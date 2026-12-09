@@ -37,7 +37,7 @@ Next.jsの`generateMetadata`で、ページごとに次を出す。
 | title | 「{名称} - {市町村} \| つくばについて」。一覧は「{市町村}の{種類}一覧 \| つくばについて」 |
 | description | 事実から組み立てる。イベントは日時、場所、料金を入れる。AIの文は使わない |
 | canonical | `SITE_URL`を基にした絶対URL。クエリパラメーターを外す |
-| OGP（SNSで共有したときの表示） | title、description、URL、サイト名。Xでは大きな画像のカード（`summary_large_image`）で出す。イベント、施設、スポットの詳細は、名称、市町村、種類、サイト名を描いた1200×630の画像をページごとに作る（`opengraph-image.tsx`と`twitter-image.tsx`）。日本語のフォント（Noto Sans JP）はGoogle Fontsから取ってサーバーのキャッシュに置き、3秒で取れなければ共通の画像を返す。トップ、一覧、地域のページは共通の1枚（`web/public/og.png`）を使う。他サイトの画像は使わない |
+| OGP（SNSで共有したときの表示） | title、description、URL、サイト名。Xでは大きな画像のカード（`summary_large_image`）で出す。イベント、施設、スポットの詳細は、名称、市町村、種類、サイト名を描いた1200×630の画像をページごとに作る（`opengraph-image.tsx`と`twitter-image.tsx`）。日本語のフォント（Noto Sans JP）はGoogle Fontsから取ってサーバーのキャッシュに置き、3秒で取れなければ共通の画像を返す。トップ、一覧、地域のページは共通の1枚（`web/public/og.png`）を使う。共通の1枚も詳細と同じ配置（左上にサイト名、中央に見出し、左下に説明）で描き、白地に文字だけのシンプルな形に揃える。他サイトの画像は使わない |
 
 ## 構造化データ
 
