@@ -2,7 +2,7 @@
 
 つくば周辺の地域情報（イベント、公共施設、公園・スポット、作業場所）を、出典と最終確認日時つきで探せるデータベース型のWebサービスである。
 
-- サイト：`https://tsukuba-info-index.vercel.app`
+- サイト：`https://tsukuba-about.com`
 - 設計と運用：[docs/](docs/README.md)
 - 開発のコマンドとルール：[AGENTS.md](AGENTS.md)
 

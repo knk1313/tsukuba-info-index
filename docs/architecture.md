@@ -63,7 +63,7 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 
 | 環境変数 | 使う所 | 中身 |
 | --- | --- | --- |
-| `SITE_URL` | web | サイトのURL。仮の値は`https://tsukuba-about.com` |
+| `SITE_URL` | web | サイトの正規のURL（本番は`https://tsukuba-about.com`）。正規のURL、サイトマップ、共有の画像の絶対URLに使う。本番では、これと違うホストへのリクエストを、このURLへ転送する |
 | `NEXT_PUBLIC_SUPABASE_URL` | web | SupabaseのURL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | 公開用の鍵。RLSで読める範囲が決まる |
 | `GOOGLE_SITE_VERIFICATION` | web | Google Search Consoleの所有権の確認に使う値。設定したときだけメタタグを出す |

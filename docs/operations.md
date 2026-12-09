@@ -6,7 +6,8 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| サイト | `https://tsukuba-info-index.vercel.app`（Vercelのチーム`knk1313s-projects`のプロジェクト`tsukuba-info-index`）。2026-12-09に公開した |
+| サイト | `https://tsukuba-about.com`（Vercelのチーム`knk1313s-projects`のプロジェクト`tsukuba-info-index`）。2026-12-09に公開した |
+| ドメイン | `tsukuba-about.com`はVercelで取得し、DNSもVercelにある。更新は毎年12月。`www`付きと`tsukuba-info-index.vercel.app`へのリクエストは、本番では`tsukuba-about.com`へ転送する |
 | DB | Supabaseのプロジェクト`svkfhpaakryxydamvcxh`（リージョンは`ap-southeast-2`） |
 | Basic認証 | プレビューのデプロイにだけかける。本番にはかけない |
 | 新規登録 | Supabase Authの「Allow new users to sign up」を切っている。管理者のユーザーは手で作る |

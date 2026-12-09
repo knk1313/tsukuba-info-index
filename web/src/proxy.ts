@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminClaims } from "@/lib/admin/claims";
 import { basicAuthConfig, isAuthorized } from "@/lib/basic-auth";
+import { canonicalRedirect } from "@/lib/seo/canonical-host";
 import { isImpossiblePath } from "@/lib/seo/paths";
 
 export async function proxy(request: NextRequest) {
@@ -12,6 +13,8 @@ export async function proxy(request: NextRequest) {
       headers: { "WWW-Authenticate": 'Basic realm="tsukuba-about", charset="UTF-8"' },
     });
   }
+  const canonical = canonicalRedirect(request.nextUrl, process.env.SITE_URL, process.env.VERCEL_ENV);
+  if (canonical) return NextResponse.redirect(canonical, 308);
   if (isImpossiblePath(request.nextUrl.pathname)) {
     return NextResponse.rewrite(new URL("/not-found-page", request.url), { status: 404 });
   }
