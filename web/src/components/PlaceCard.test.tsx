@@ -67,12 +67,12 @@ describe("PlaceCard", () => {
     expect(items[0]).toContain(">Wi-Fi<");
   });
 
-  it("leaves the row empty, without an icon or 不明, when the address, hours or fee is missing", () => {
+  it("leaves the row empty, without an icon or 不明, when the address, hours or fee is missing, as an empty dt and dd pair hidden from screen readers so the list stays valid HTML", () => {
     for (const layout of ["list", "compact"] as const) {
       const markup = html(<PlaceCard place={{ ...place, address: null, hoursSummary: null, feeSummary: undefined }} layout={layout} />);
-      const rows = markup.match(/<div class="bu-place__row">.*?<\/div>/g) ?? [];
+      const rows = markup.match(/<div class="bu-place__row"[^>]*>.*?<\/div>/g) ?? [];
       expect(rows.length, layout).toBeGreaterThan(0);
-      for (const row of rows) expect(row, layout).toBe('<div class="bu-place__row"></div>');
+      for (const row of rows) expect(row, layout).toBe('<div class="bu-place__row" aria-hidden="true"><dt></dt><dd></dd></div>');
       expect(markup, layout).not.toMatch(/住所不明|営業時間不明|料金不明/);
       expect(markup, layout).not.toContain("bu-place__sr\">住所");
       expect(markup, layout).not.toContain("bu-place__sr\">営業時間");

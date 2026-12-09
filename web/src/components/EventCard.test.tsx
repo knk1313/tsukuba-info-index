@@ -160,14 +160,14 @@ describe("EventCard", () => {
     expect(ended).toMatch(/^<article class="bu-event bu-event--list is-ended"/);
   });
 
-  it("leaves the row empty, without an icon or 不明, when the date, place or fee is missing", () => {
+  it("leaves the row empty, without an icon or 不明, when the date, place or fee is missing, as an empty dt and dd pair hidden from screen readers so the list stays valid HTML", () => {
     for (const layout of ["list", "compact"] as const) {
       const markup = html(
         <EventCard event={{ ...event, schedule: null, venue: null, municipality: null, fee: null }} layout={layout} now={NOW} />,
       );
-      const rows = markup.match(/<div class="bu-event__row">.*?<\/div>/g) ?? [];
+      const rows = markup.match(/<div class="bu-event__row"[^>]*>.*?<\/div>/g) ?? [];
       expect(rows.length, layout).toBeGreaterThan(0);
-      for (const row of rows) expect(row, layout).toBe('<div class="bu-event__row"></div>');
+      for (const row of rows) expect(row, layout).toBe('<div class="bu-event__row" aria-hidden="true"><dt></dt><dd></dd></div>');
       expect(markup, layout).not.toMatch(/日時不明|場所不明|料金不明/);
       expect(markup, layout).not.toContain("bu-event__sr");
     }

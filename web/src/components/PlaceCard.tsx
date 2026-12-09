@@ -61,7 +61,13 @@ export function amenityLabel(key: PlaceAmenityKey, value: AmenityAvailability | 
 }
 
 function PlaceRow({ icon, label, value }: { icon: ReactNode; label: string; value?: string | null }) {
-  if (!value) return <div className="bu-place__row"></div>;
+  if (!value)
+    return (
+      <div className="bu-place__row" aria-hidden="true">
+        <dt></dt>
+        <dd></dd>
+      </div>
+    );
   return (
     <div className="bu-place__row">
       <dt>

@@ -90,7 +90,13 @@ function eventPlace(venue?: string | null, municipality?: string | null): string
 }
 
 function EventRow({ icon, label, value }: { icon: ReactNode; label: string; value: string | null }) {
-  if (!value) return <div className="bu-event__row"></div>;
+  if (!value)
+    return (
+      <div className="bu-event__row" aria-hidden="true">
+        <dt></dt>
+        <dd></dd>
+      </div>
+    );
   return (
     <div className="bu-event__row">
       <dt>
