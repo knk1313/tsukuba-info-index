@@ -120,6 +120,22 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 - 管理者（`app_metadata.role = 'admin'`のユーザー）は全ての行を読み書きできる
 - パイプラインはservice roleの鍵で書き込む
 
+## 関数
+
+画面とパイプラインがDBに対して行う操作は、関数にまとめる。定義は`supabase/migrations/`にある。
+
+| 関数 | 使う人 | 中身 |
+| --- | --- | --- |
+| `search_events`、`search_places`、`get_entity` | 誰でも | 公開済みのデータの検索と詳細 |
+| `admin_snapshot` | 管理者 | データの今の値を、項目名をキーにした1つのJSONで返す |
+| `admin_update_entity` | 管理者 | 値を直し、項目の出どころを`human`にし、変更前と後を履歴に残す |
+| `admin_approve_review`、`admin_reject_review` | 管理者 | 確認待ちを承認して公開する、または却下する。却下した新規のデータは削除せず`archived`にする |
+| `admin_set_status` | 管理者 | 公開、確認待ち、`archived`を手で切り替える |
+| `admin_decide_duplicate` | 管理者 | 重複の候補を判定する。同じものなら片方を`archived`にする |
+| `admin_create_entity` | 管理者 | 手で新しいデータを入れる。出典は「運営者が確かめた情報」になる |
+
+管理者用の関数は、中で管理者かどうかを確かめ、管理者でなければ拒む。
+
 ## 索引
 
 - `entities.search_text`にPGroonga（日本語の全文検索の拡張）の索引

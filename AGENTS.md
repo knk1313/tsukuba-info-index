@@ -21,7 +21,7 @@ See `README.md` (tech stack, directory layout).
 | webの依存の導入 | `web/` | `npm install` |
 | webのテスト | `web/` | `npm test` |
 | webのlint | `web/` | `npm run lint` |
-| webの型チェック | `web/` | `npm run typecheck` |
+| webの型チェック（ルートの型を作ってから調べる） | `web/` | `npm run typecheck` |
 | webのビルド（型チェックを含む） | `web/` | `npm run build` |
 | webの開発サーバー | `web/` | `npm run dev` |
 | pipelineの依存の導入 | `pipeline/` | `uv sync` |

@@ -23,3 +23,15 @@ Docker、Node.js、uv、Supabase CLIを入れておく。
 4. `web/`で`npm install`と`npm run dev`を実行する。部品の一覧は`/canvas`で見られる
 
 AIで抽出する情報源（`pipeline run --ai`）は、Claude APIの認証情報が要る。`ant auth login`でログインするか、`ANTHROPIC_API_KEY`を設定する。
+
+## 管理画面の管理者を作る
+
+管理画面（`/admin`）は、Supabase Authのユーザーのうち、`app_metadata.role`が`admin`のユーザーだけが使える。`app_metadata`はユーザー自身では書き換えられない。
+
+ローカルでは、Supabase Studioか次のSQLで管理者にする。メールアドレスは、先にSupabase Authで作ったユーザーのものにする。
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}'
+where email = '<管理者のメールアドレス>';
+```
