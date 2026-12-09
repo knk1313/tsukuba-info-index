@@ -56,6 +56,8 @@ Claude APIの鍵を使わずに、Claude Codeのサブエージェントに抽�
 2. サブエージェントに`pipeline/offline-ai/instructions.md`の手順で抽出させ、回答を`pipeline/offline-ai/responses/`に書かせる
 3. `pipeline run --source <情報源のID> --ai-offline replay --force`で回答を読み込む。回答はスキーマで検証し、根拠を元の本文と照合してから取り込む
 
+サブエージェントは、回答を別のページのファイル名で書く取り違えを起こすことがある（2026-12-09に93ページ中9ページで起きた）。名称の根拠の照合で弾かれるため誤ったデータは入らないが、弾かれたページは抽出し直す。根拠の文が見つかったページに回答を付け替えてはいけない。ページの本文には「新着情報」などとして他の記事の題名も載るためである。
+
 `pipeline/offline-ai/`は作業用のディレクトリで、Gitには入れない。手順書の元は`pipeline/src/tsukuba_pipeline/prompts/event-v1-offline.md`にあり、書き出しのときにスキーマと一緒に写す。手順書の決まりは、APIに渡すプロンプト（`event-v1.md`）とそろえる。
 
 ## 照合と重複
