@@ -125,7 +125,7 @@ describe("every style sheet takes its type from the tokens", () => {
     }
   });
 
-  it("computes any room a block reserves for clamped lines from the line height tokens, so where space for two lines is kept, one line of text fills exactly that space", () => {
+  it("reserves room for clamped lines from the line height tokens, so a card with one line of text stays as tall as one with two", () => {
     for (const [file, css] of sheets) {
       for (const { selector, value } of declarations(css, "min-height")) {
         if (!/^calc\(.*em\b/.test(value)) continue;

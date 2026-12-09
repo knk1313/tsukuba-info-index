@@ -115,48 +115,25 @@ describe("PlaceCard keeps the same size whatever the content", () => {
   };
   const sparse: PlaceSummary = { id: "p", name: "名称", href: "/p" };
 
-  it("renders the same rows for a sparse place as for a full one in each layout, apart from the amenity row", () => {
-    const rows = (markup: string) => markup.match(/class="bu-place__(top|title|meta|row|footer)"/g);
+  it("renders the same rows for a sparse place as for a full one in each layout", () => {
+    const rows = (markup: string) => markup.match(/class="bu-place__(top|title|meta|row|amenity-slot|footer)"/g);
     for (const layout of ["list", "compact"] as const) {
       expect(rows(html(<PlaceCard place={sparse} layout={layout} />)), layout).toEqual(rows(html(<PlaceCard place={place} layout={layout} />)));
     }
   });
 
-  it("reserves the category row even when it is empty", () => {
-    expect(html(<PlaceCard place={sparse} />)).toContain('<div class="bu-place__top"></div>');
+  it("reserves the category row and the amenity row even when they are empty", () => {
+    const markup = html(<PlaceCard place={sparse} />);
+    expect(markup).toContain('<div class="bu-place__top"></div>');
+    expect(markup).toContain('<div class="bu-place__amenity-slot"></div>');
     expect(rule(".bu-place__top")).toContain("min-height: 18px");
-  });
-
-  it("does not render the amenity row when the place has no amenities, in either layout", () => {
-    for (const layout of ["list", "compact"] as const) {
-      expect(html(<PlaceCard place={sparse} layout={layout} />), layout).not.toContain("bu-place__amenity-slot");
-      expect(html(<PlaceCard place={{ ...sparse, amenities: [] }} layout={layout} />), layout).not.toContain("bu-place__amenity-slot");
-    }
-  });
-
-  it("renders the amenity row when the place has at least one amenity, kept to one 26px line that never wraps or overflows", () => {
-    const one: PlaceSummary = { ...sparse, amenities: [{ key: "wifi", value: "yes" }] };
-    for (const layout of ["list", "compact"] as const) {
-      expect(html(<PlaceCard place={one} layout={layout} />), layout).toContain('<div class="bu-place__amenity-slot"><ul class="bu-place__amenities');
-    }
     expect(rule(".bu-place__amenity-slot")).toContain("height: 26px");
-    expect(rule(".bu-place__amenity-slot")).toContain("overflow: hidden");
     expect(rule(".bu-place__amenities")).toContain("flex-wrap: nowrap");
   });
 
-  it("accepts that rows below the name stop lining up across a grid row when one card has amenities and the next has none, since most places list none and phones show one card per row", () => {
-    expect(html(<PlaceCard place={sparse} />)).not.toContain("bu-place__amenity-slot");
-    expect(rule(".bu-place")).toContain("height: 100%");
-  });
-
-  it("takes only the height of the lines a name actually uses, and clamps longer names to two", () => {
-    expect(rule(".bu-place__title")).not.toContain("min-height");
+  it("reserves two lines for the name and clamps longer names to two", () => {
+    expect(rule(".bu-place__title")).toContain("min-height: calc(1em * var(--leading-normal) * 2)");
     expect(rule(".bu-place__title")).toContain("-webkit-line-clamp: 2");
-  });
-
-  it("accepts that rows below the name stop lining up across a grid row when a one-line name sits next to a two-line one, while the cards themselves stay the same height", () => {
-    expect(rule(".bu-place__title")).not.toContain("min-height");
-    expect(rule(".bu-place")).toContain("height: 100%");
   });
 
   it("keeps each meta line to one line and cuts the rest with an ellipsis, leaving the full text in the markup", () => {

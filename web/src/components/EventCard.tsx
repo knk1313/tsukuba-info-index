@@ -132,13 +132,15 @@ export function EventCard({ event, now, layout = "list", headingLevel = 3, foote
           </div>
         )}
       </dl>
-      {!compact && audiences.length > 0 && (
+      {!compact && (
         <div className="bu-event__audience-slot">
-          <ul className="bu-event__audiences" aria-label="対象">
-            {audiences.map((audience) => (
-              <li key={audience}>{audience}</li>
-            ))}
-          </ul>
+          {audiences.length > 0 && (
+            <ul className="bu-event__audiences" aria-label="対象">
+              {audiences.map((audience) => (
+                <li key={audience}>{audience}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
       {footer && <div className="bu-event__footer">{footer}</div>}

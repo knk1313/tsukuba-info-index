@@ -39,6 +39,7 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  min-height: calc(1em * var(--leading-normal) * 2);
   overflow: hidden;
 }
 .bu-event--list .bu-event__title {
