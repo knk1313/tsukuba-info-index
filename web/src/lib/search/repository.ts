@@ -26,6 +26,7 @@ export async function searchEvents(query: EventQuery, now: Date, limit = PAGE_SI
     p_q: query.q,
     p_cities: query.cities,
     p_areas: query.areas ?? [],
+    p_place: query.place ?? null,
     p_categories: query.categories,
     p_from: range?.from ?? null,
     p_to: range?.to ?? null,
@@ -76,6 +77,7 @@ export interface EntityDetail {
     official_url: string | null;
     application_url: string | null;
     place_public_id: string | null;
+    place_kind: "facility" | "spot" | "workspace" | null;
     occurrences: { starts_on: string; ends_on: string; start_time: string | null; end_time: string | null }[];
   } | null;
   place: {

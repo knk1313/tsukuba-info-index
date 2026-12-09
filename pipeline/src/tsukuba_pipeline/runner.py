@@ -6,10 +6,10 @@ from pydantic import ValidationError
 
 from tsukuba_pipeline.adapters.base import Adapter, ExtractContext
 from tsukuba_pipeline.db import Repository, utcnow
-from tsukuba_pipeline.dedupe import PLACE_DISTANCE_METERS, SIMILARITY_THRESHOLD, name_similarity
+from tsukuba_pipeline.dedupe import PLACE_DISTANCE_METERS, SIMILARITY_THRESHOLD, match_venue, name_similarity
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.reconcile import Change, origin_label, plan_update, review_reasons_for_new, snapshot
-from tsukuba_pipeline.records import Record
+from tsukuba_pipeline.records import EventRecord, Record
 from tsukuba_pipeline.storage import RawStore, content_hash, storage_path
 
 STALE_AFTER_MISSES = 2
@@ -188,6 +188,7 @@ class Runner:
                 detail = {"missing": record.missing_required()} if reason == "missing_required" else {}
                 self.repo.open_review(entity_id, reason, extraction_id, detail)
             self._find_duplicates(entity_id, record, extraction_id)
+            self._link_venue(entity_id, record)
             summary.created += 1
             return entity_id
         plan = plan_update(existing.snapshot, snapshot(record), existing.field_origins)
@@ -219,6 +220,8 @@ class Runner:
                     },
                 )
             summary.updated += 1
+        if isinstance(record, EventRecord):
+            self._link_venue(existing.id, record)
         self.repo.mark_seen(source_id, record.external_key, document_id, now)
         return existing.id
 
@@ -232,6 +235,13 @@ class Runner:
             )
             if added:
                 self.repo.open_review(entity_id, "duplicate", extraction_id, {"other": str(other["id"])})
+
+    def _link_venue(self, entity_id: str, record: Record) -> None:
+        if not isinstance(record, EventRecord):
+            return
+        place_id = match_venue(record.venue_name, self.repo.city_places(record.city_slug))
+        if place_id:
+            self.repo.link_event_place(entity_id, place_id)
 
     def _mark_missing(self, source_id: str, started_at: datetime) -> None:
         for row in self.repo.mark_missing(source_id, started_at, self.now()):

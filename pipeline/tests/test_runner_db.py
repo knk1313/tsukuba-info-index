@@ -311,3 +311,35 @@ def test_far_apart_places_with_the_same_name_are_not_candidates(repo):
     r.run(FakeAdapter(spec("t-far-b", True), [library(name="中央公民館", latitude=36.20)]))
     second = entity(repo, "t-far-b", "lib-1")
     assert open_reviews(repo, second["id"]) == []
+
+
+def test_an_event_is_linked_to_the_place_named_in_its_venue_and_inherits_its_area(repo):
+    r = runner(repo)
+    r.run(
+        FakeAdapter(
+            spec("t-venue-place", True),
+            [library(name="つくば駅前交流館", city_slug="tsukuba", latitude=36.0826, longitude=140.1112)],
+        )
+    )
+    event = EventRecord(
+        external_key="ev-venue",
+        source_url="https://example.com/ev",
+        name="駅前の講座",
+        city_slug="tsukuba",
+        venue_name="つくば駅前交流館 2階会議室",
+        occurrences=[Occurrence(starts_on=date(2026, 12, 20), ends_on=date(2026, 12, 20))],
+    )
+    r.run(FakeAdapter(spec("t-venue-event", False, fetch_method="json"), [event]))
+    place = entity(repo, "t-venue-place", "lib-1")
+    linked = entity(repo, "t-venue-event", "ev-venue")
+    detail = row(
+        repo, "select place_id, location is not null as located from public.events where entity_id = %s", linked["id"]
+    )
+    assert (str(detail["place_id"]), detail["located"]) == (str(place["id"]), True)
+    assert linked["field_origins"]["place_id"]["by"] == "rule"
+    area = row(
+        repo,
+        "select a.slug from public.entity_areas ea join public.areas a on a.id = ea.area_id where ea.entity_id = %s",
+        linked["id"],
+    )
+    assert area["slug"] == "tsukuba-station"

@@ -139,9 +139,9 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
             </div>
           ))}
         </dl>
-        {event.place_public_id && (
+        {event.place_public_id && event.place_kind && (
           <p>
-            <Link href={placePath("facility", event.place_public_id)}>会場の施設の情報を見る</Link>
+            <Link href={placePath(event.place_kind, event.place_public_id)}>会場の情報を見る</Link>
           </p>
         )}
       </section>

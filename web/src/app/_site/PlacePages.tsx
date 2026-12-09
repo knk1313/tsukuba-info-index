@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import {
   EntityHeader,
+  EventCard,
   FilterPanel,
   Pagination,
   PlaceCard,
@@ -15,9 +16,9 @@ import {
 } from "@/components";
 import { placeFilterGroups } from "./filters";
 import type { PlaceKindConfig } from "@/lib/places";
-import { placeAmenities, placePath, toPlaceSummary, toSources } from "@/lib/search/mappers";
-import { PLACE_SORTS, pageHref, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
-import { getEntity, listCategories, listCities, searchPlaces } from "@/lib/search/repository";
+import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
+import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
+import { getEntity, listCategories, listCities, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, listMetadata, placeDescription, title } from "@/lib/seo/metadata";
 
@@ -141,6 +142,7 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
   if (!entity || entity.kind !== config.kind || !entity.place) notFound();
   const now = new Date().toISOString();
   const place = entity.place;
+  const events = await searchEvents({ ...parseEventQuery({}), place: entity.public_id }, new Date(now), 6);
   const amenities = placeAmenities(place.amenities, place.is_free).map((a) => amenityLabel(a.key, a.value));
   const rows = [
     { term: "住所", value: place.address },
@@ -199,6 +201,16 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
           ))}
         </dl>
       </section>
+      {events.items.length > 0 && (
+        <section className="app__detail">
+          <h2>ここで開かれるイベント</h2>
+          <div className="app__event-grid">
+            {events.items.map((row) => (
+              <EventCard key={row.public_id} event={toEventSummary(row)} now={now} layout="compact" headingLevel={3} />
+            ))}
+          </div>
+        </section>
+      )}
       <SourceAttribution sources={toSources(entity.sources)} checkedAt={entity.last_verified_at} now={now} />
     </>
   );

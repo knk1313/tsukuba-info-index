@@ -472,6 +472,60 @@ class Repository:
         self.open_review(entity_id, "stale", None, {"cause": "missing_from_source"})
         return True
 
+    def city_places(self, city_slug: str | None) -> list[tuple[str, str]]:
+        if not city_slug:
+            return []
+        rows = self._all(
+            """
+            select e.id, e.name from public.entities e
+            join public.cities c on c.id = e.city_id
+            where c.slug = %s and e.kind <> 'event' and e.status in ('published', 'stale')
+            """,
+            (city_slug,),
+        )
+        return [(str(row["id"]), row["name"]) for row in rows]
+
+    def link_event_place(self, event_id: str, place_id: str) -> bool:
+        row = self._one(
+            """
+            update public.events ev set place_id = %s,
+              location = coalesce(ev.location, (select p.location from public.places p where p.entity_id = %s))
+            from public.entities e
+            where ev.entity_id = %s and e.id = ev.entity_id and ev.place_id is null
+              and coalesce(e.field_origins -> 'place_id' ->> 'by', '') <> 'human'
+            returning ev.entity_id
+            """,
+            (place_id, place_id, event_id),
+        )
+        if row is None:
+            return False
+        self._exec(
+            """
+            update public.entities set field_origins = field_origins || jsonb_build_object(
+              'place_id', jsonb_build_object('by', 'rule', 'matched', 'venue_name'))
+            where id = %s
+            """,
+            (event_id,),
+        )
+        self._exec(
+            """
+            insert into public.entity_relations (from_id, to_id, relation) values (%s, %s, 'held_at')
+            on conflict do nothing
+            """,
+            (event_id, place_id),
+        )
+        self._exec("delete from public.entity_areas where entity_id = %s", (event_id,))
+        self._exec(
+            """
+            insert into public.entity_areas (entity_id, area_id)
+            select ev.entity_id, a.id from public.events ev join public.areas a
+              on ev.location is not null and extensions.st_covers(a.boundary, ev.location)
+            where ev.entity_id = %s
+            """,
+            (event_id,),
+        )
+        return True
+
     def duplicate_neighbours(self, entity_id: str, kind: str, meters: int) -> list[dict[str, Any]]:
         if kind == "event":
             return self._all(

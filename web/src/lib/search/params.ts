@@ -28,6 +28,7 @@ export interface EventQuery {
   q: string | null;
   cities: string[];
   areas?: string[];
+  place?: string;
   categories: string[];
   date: DatePreset | null;
   fee: "free" | "paid" | null;
