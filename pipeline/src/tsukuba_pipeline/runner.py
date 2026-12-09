@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from tsukuba_pipeline.adapters.base import Adapter, ExtractContext
 from tsukuba_pipeline.db import Repository, utcnow
+from tsukuba_pipeline.dedupe import PLACE_DISTANCE_METERS, SIMILARITY_THRESHOLD, name_similarity
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.reconcile import Change, origin_label, plan_update, review_reasons_for_new, snapshot
 from tsukuba_pipeline.records import Record
@@ -186,6 +187,7 @@ class Runner:
             for reason in reasons:
                 detail = {"missing": record.missing_required()} if reason == "missing_required" else {}
                 self.repo.open_review(entity_id, reason, extraction_id, detail)
+            self._find_duplicates(entity_id, record, extraction_id)
             summary.created += 1
             return entity_id
         plan = plan_update(existing.snapshot, snapshot(record), existing.field_origins)
@@ -219,6 +221,17 @@ class Runner:
             summary.updated += 1
         self.repo.mark_seen(source_id, record.external_key, document_id, now)
         return existing.id
+
+    def _find_duplicates(self, entity_id: str, record: Record, extraction_id: str) -> None:
+        for other in self.repo.duplicate_neighbours(entity_id, record.kind, PLACE_DISTANCE_METERS):
+            score = name_similarity(record.name, other["name"])
+            if score < SIMILARITY_THRESHOLD:
+                continue
+            added = self.repo.add_duplicate_candidate(
+                entity_id, str(other["id"]), score, {"names": [record.name, other["name"]], "kind": record.kind}
+            )
+            if added:
+                self.repo.open_review(entity_id, "duplicate", extraction_id, {"other": str(other["id"])})
 
     def _mark_missing(self, source_id: str, started_at: datetime) -> None:
         for row in self.repo.mark_missing(source_id, started_at, self.now()):

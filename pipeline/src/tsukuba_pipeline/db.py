@@ -472,6 +472,44 @@ class Repository:
         self.open_review(entity_id, "stale", None, {"cause": "missing_from_source"})
         return True
 
+    def duplicate_neighbours(self, entity_id: str, kind: str, meters: int) -> list[dict[str, Any]]:
+        if kind == "event":
+            return self._all(
+                """
+                select distinct e.id, e.name from public.event_occurrences mine
+                join public.event_occurrences theirs on theirs.starts_on = mine.starts_on
+                  and theirs.event_id <> mine.event_id
+                join public.entities e on e.id = theirs.event_id
+                join public.entities me on me.id = mine.event_id
+                where mine.event_id = %s and e.city_id is not distinct from me.city_id
+                  and e.status <> 'archived'
+                """,
+                (entity_id,),
+            )
+        return self._all(
+            """
+            select e.id, e.name from public.places mine
+            join public.places theirs on theirs.entity_id <> mine.entity_id
+              and extensions.st_dwithin(theirs.location, mine.location, %s)
+            join public.entities e on e.id = theirs.entity_id
+            where mine.entity_id = %s and mine.location is not null and e.status <> 'archived'
+            """,
+            (meters, entity_id),
+        )
+
+    def add_duplicate_candidate(self, a: str, b: str, score: float, evidence: dict[str, Any]) -> bool:
+        first, second = sorted((a, b))
+        row = self._one(
+            """
+            insert into public.duplicate_candidates (entity_a, entity_b, score, evidence)
+            values (%s, %s, %s, %s)
+            on conflict (entity_a, entity_b) do nothing
+            returning id
+            """,
+            (first, second, round(score, 3), Jsonb(evidence)),
+        )
+        return row is not None
+
     def add_revision(
         self,
         entity_id: str,

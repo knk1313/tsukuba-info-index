@@ -288,3 +288,26 @@ def test_ai_extracted_events_wait_for_review_and_record_model_and_mismatches(rep
     assert extraction["evidence"]["venue_name"] == "会場 牛久市立中央図書館"
     event = row(repo, "select fee_text, is_free from public.events where entity_id = %s", e["id"])
     assert (event["fee_text"], event["is_free"]) == (None, True)
+
+
+def test_the_same_place_from_two_sources_becomes_one_duplicate_candidate(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-dup-a", True), [library(name="土浦市立図書館")]))
+    r.run(FakeAdapter(spec("t-dup-b", True), [library(name="土浦市立 図書館", latitude=36.0801)]))
+    r.run(FakeAdapter(spec("t-dup-b", True), [library(name="土浦市立 図書館", latitude=36.0801)], body=b"v2"))
+    second = entity(repo, "t-dup-b", "lib-1")
+    count = row(
+        repo,
+        "select count(*) as n from public.duplicate_candidates where %s in (entity_a, entity_b)",
+        second["id"],
+    )
+    assert count["n"] == 1
+    assert open_reviews(repo, second["id"]) == ["duplicate"]
+
+
+def test_far_apart_places_with_the_same_name_are_not_candidates(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-far-a", True), [library(name="中央公民館")]))
+    r.run(FakeAdapter(spec("t-far-b", True), [library(name="中央公民館", latitude=36.20)]))
+    second = entity(repo, "t-far-b", "lib-1")
+    assert open_reviews(repo, second["id"]) == []
