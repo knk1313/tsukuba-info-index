@@ -16,6 +16,9 @@ export function SiteHeader() {
       <Link className="app__nav" href="/spots">
         公園・スポット
       </Link>
+      <Link className="app__nav" href="/areas">
+        地域
+      </Link>
       <SiteSearch />
     </header>
   );

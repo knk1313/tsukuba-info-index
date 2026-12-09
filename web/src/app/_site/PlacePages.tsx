@@ -156,7 +156,7 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
   const breadcrumbs = [
     { label: "ホーム", href: "/" },
     { label: config.label, href: config.path },
-    ...(entity.city ? [{ label: entity.city.name, href: `${config.path}?city=${entity.city.slug}` }] : []),
+    ...(entity.city ? [{ label: entity.city.name, href: `/areas/${entity.city.slug}${config.path}` }] : []),
     { label: entity.name },
   ];
   const path = placePath(config.kind, entity.public_id);

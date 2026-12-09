@@ -25,6 +25,7 @@ export async function searchEvents(query: EventQuery, now: Date, limit = PAGE_SI
   const { data, error } = await publicClient().rpc("search_events", {
     p_q: query.q,
     p_cities: query.cities,
+    p_areas: query.areas ?? [],
     p_categories: query.categories,
     p_from: range?.from ?? null,
     p_to: range?.to ?? null,
@@ -42,6 +43,7 @@ export async function searchPlaces(kind: string, query: PlaceQuery, limit = PAGE
     p_kind: kind,
     p_q: query.q,
     p_cities: query.cities,
+    p_areas: query.areas ?? [],
     p_categories: query.categories,
     p_amenities: query.amenities,
     p_free: query.fee === null ? null : query.fee === "free",
@@ -138,4 +140,30 @@ export async function listIndexableEntities(): Promise<IndexableEntity[]> {
     .limit(50000);
   if (error) fail("entities", error);
   return (data ?? []) as IndexableEntity[];
+}
+
+export interface Region {
+  slug: string;
+  name: string;
+  region_type: "city" | "area";
+  description: string | null;
+}
+
+export async function listRegions(): Promise<Region[]> {
+  const { data, error } = await publicClient().rpc("list_regions");
+  if (error) fail("list_regions", error);
+  return (data ?? []) as Region[];
+}
+
+export interface RegionCount {
+  kind: string;
+  category_slug: string | null;
+  category_name: string | null;
+  count: number;
+}
+
+export async function regionCounts(slug: string): Promise<RegionCount[]> {
+  const { data, error } = await publicClient().rpc("region_counts", { p_slug: slug });
+  if (error) fail("region_counts", error);
+  return (data ?? []) as RegionCount[];
 }

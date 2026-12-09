@@ -114,16 +114,13 @@ async function HomeSections() {
       </section>
       <section className="app__section">
         <div className="app__section-head">
-          <h2>市町村から探す</h2>
+          <h2>地域から探す</h2>
+          <Link href="/areas">すべての地域</Link>
         </div>
         <ul className="app__links">
           {cities.map((c) => (
             <li key={c.slug}>
-              <Link href={`/events?city=${c.slug}`}>{c.name}のイベント</Link>
-              {" / "}
-              <Link href={`/facilities?city=${c.slug}`}>施設</Link>
-              {" / "}
-              <Link href={`/spots?city=${c.slug}`}>公園・スポット</Link>
+              <Link href={`/areas/${c.slug}`}>{c.name}</Link>
             </li>
           ))}
         </ul>

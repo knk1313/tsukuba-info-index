@@ -1,0 +1,275 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { Breadcrumb, EventCard, Pagination, PlaceCard, SortSelect, hiddenFieldsFrom } from "@/components";
+import {
+  regionKind,
+  regionPath,
+  regionTotal,
+  scopeFor,
+  summarize,
+  type RegionKind,
+} from "@/lib/regions";
+import { toEventSummary, toPlaceSummary } from "@/lib/search/mappers";
+import {
+  EVENT_SORTS,
+  PLACE_SORTS,
+  pageHref,
+  parseEventQuery,
+  parsePlaceQuery,
+  toSearchParams,
+  type RawParams,
+} from "@/lib/search/params";
+import { listRegions, regionCounts, searchEvents, searchPlaces, type Region } from "@/lib/search/repository";
+import { INDEX_THRESHOLDS, meetsThreshold } from "@/lib/seo/config";
+import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
+import { regionMetadata, title } from "@/lib/seo/metadata";
+
+const SECTION_SIZE = 6;
+
+async function findRegion(slug: string): Promise<Region | null> {
+  return (await listRegions()).find((r) => r.slug === slug) ?? null;
+}
+
+function regionPrefix(region: Region): string {
+  return region.region_type === "city" ? region.name : `${region.name}（つくば市）`;
+}
+
+export async function regionIndexMetadata(): Promise<Metadata> {
+  return regionMetadata(
+    "/areas",
+    "地域から探す",
+    "つくば市と周辺の市町村、研究学園やつくば駅周辺などのエリアごとに、イベント、公共施設、公園をまとめています。",
+    true,
+  );
+}
+
+export function RegionIndexPage() {
+  return (
+    <main className="app__main">
+      <h1 className="app__page-title">地域から探す</h1>
+      <Suspense fallback={<p className="app__empty">地域を読み込んでいます</p>}>
+        <RegionIndex />
+      </Suspense>
+    </main>
+  );
+}
+
+async function RegionIndex() {
+  await connection();
+  const regions = await listRegions();
+  const totals = await Promise.all(regions.map(async (r) => regionTotal(summarize(await regionCounts(r.slug)))));
+  const groups = [
+    { label: "市町村", items: regions.map((r, i) => ({ ...r, total: totals[i] })).filter((r) => r.region_type === "city") },
+    { label: "エリア", items: regions.map((r, i) => ({ ...r, total: totals[i] })).filter((r) => r.region_type === "area") },
+  ];
+  return (
+    <>
+      {groups.map((group) => (
+        <section key={group.label} className="app__section">
+          <div className="app__section-head">
+            <h2>{group.label}</h2>
+          </div>
+          <ul className="app__links">
+            {group.items.map((r) => (
+              <li key={r.slug}>
+                <Link href={regionPath(r.slug)}>{r.name}</Link>（{r.total}件）
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
+}
+
+export async function regionSummaryMetadata(params: Promise<{ slug: string }>): Promise<Metadata> {
+  const { slug } = await params;
+  const region = await findRegion(slug);
+  if (!region) return { title: title("地域が見つかりません"), robots: { index: false } };
+  const total = regionTotal(summarize(await regionCounts(slug)));
+  return regionMetadata(
+    regionPath(slug),
+    `${regionPrefix(region)}のイベント・公共施設・公園`,
+    `${region.name}で開かれるイベントと、${region.name}の公共施設、公園、スポットを、出典と最終確認日時つきでまとめています。`,
+    meetsThreshold(total, INDEX_THRESHOLDS.areaSummary),
+  );
+}
+
+export function RegionSummaryPage({ params }: { params: Promise<{ slug: string }> }) {
+  return (
+    <main className="app__main">
+      <Suspense fallback={<p className="app__empty">地域を読み込んでいます</p>}>
+        <RegionSummary params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+function crumbs(region: Region, kind?: RegionKind, category?: { slug: string; name: string }) {
+  return [
+    { label: "ホーム", href: "/" },
+    { label: "地域", href: "/areas" },
+    { label: region.name, href: kind ? regionPath(region.slug) : undefined },
+    ...(kind ? [{ label: kind.label, href: category ? regionPath(region.slug, kind.segment) : undefined }] : []),
+    ...(category ? [{ label: category.name }] : []),
+  ];
+}
+
+async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) {
+  await connection();
+  const { slug } = await params;
+  const region = await findRegion(slug);
+  if (!region) notFound();
+  const now = new Date();
+  const scope = scopeFor(region);
+  const summaries = summarize(await regionCounts(slug));
+  const [events, facilities, spots] = await Promise.all([
+    searchEvents({ ...parseEventQuery({}), ...scope }, now, SECTION_SIZE),
+    searchPlaces("facility", { ...parsePlaceQuery({}), ...scope }, SECTION_SIZE),
+    searchPlaces("spot", { ...parsePlaceQuery({}), ...scope }, SECTION_SIZE),
+  ]);
+  const items = crumbs(region);
+  const sections = [
+    { summary: summaries[0], cards: events.items.map((row) => <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} layout="compact" />) },
+    { summary: summaries[1], cards: facilities.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "facility")} layout="compact" />) },
+    { summary: summaries[2], cards: spots.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "spot")} layout="compact" />) },
+  ];
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, regionPath(slug))) }} />
+      <Breadcrumb items={items} />
+      <h1 className="app__page-title">{regionPrefix(region)}のイベント・公共施設・公園</h1>
+      {region.description && <p className="app__notice">範囲：{region.description}</p>}
+      {sections.map(({ summary, cards }) => (
+        <section key={summary.kind.segment} className="app__section">
+          <div className="app__section-head">
+            <h2>
+              {summary.kind.label}（{summary.total}件）
+            </h2>
+            {summary.total > 0 && <Link href={regionPath(slug, summary.kind.segment)}>すべて見る</Link>}
+          </div>
+          {cards.length === 0 ? (
+            <p className="app__empty">{region.name}の{summary.kind.label}は、まだ掲載していません。</p>
+          ) : (
+            <div className="app__event-grid">{cards}</div>
+          )}
+          {summary.categories.length > 0 && (
+            <ul className="app__links">
+              {summary.categories.map((c) => (
+                <li key={c.slug}>
+                  <Link href={regionPath(slug, summary.kind.segment, c.slug)}>
+                    {c.name}（{c.count}件）
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+    </>
+  );
+}
+
+interface ListParams {
+  slug: string;
+  kind: string;
+  category?: string;
+}
+
+export async function regionListMetadata(
+  params: Promise<ListParams>,
+  searchParams: Promise<RawParams>,
+): Promise<Metadata> {
+  const { slug, kind: segment, category } = await params;
+  const region = await findRegion(slug);
+  const kind = regionKind(segment);
+  if (!region || !kind) return { title: title("ページが見つかりません"), robots: { index: false } };
+  const counts = summarize(await regionCounts(slug)).find((s) => s.kind.segment === segment);
+  const categoryInfo = category ? counts?.categories.find((c) => c.slug === category) : null;
+  if (category && !categoryInfo) return { title: title("ページが見つかりません"), robots: { index: false } };
+  const label = categoryInfo ? categoryInfo.name : kind.label;
+  const count = categoryInfo ? categoryInfo.count : (counts?.total ?? 0);
+  return regionMetadata(
+    regionPath(slug, segment, category),
+    `${regionPrefix(region)}の${label}一覧`,
+    `${region.name}の${label}を${count}件まとめています。出典と最終確認日時つきで、公式サイトの情報を確かめられます。`,
+    meetsThreshold(count, INDEX_THRESHOLDS.areaKindList),
+    await searchParams,
+  );
+}
+
+export function RegionListPage({ params, searchParams }: { params: Promise<ListParams>; searchParams: Promise<RawParams> }) {
+  return (
+    <main className="app__main">
+      <Suspense fallback={<p className="app__empty">読み込んでいます</p>}>
+        <RegionList params={params} searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function RegionList({ params, searchParams }: { params: Promise<ListParams>; searchParams: Promise<RawParams> }) {
+  await connection();
+  const { slug, kind: segment, category } = await params;
+  const raw = await searchParams;
+  const region = await findRegion(slug);
+  const kind = regionKind(segment);
+  if (!region || !kind) notFound();
+  const counts = summarize(await regionCounts(slug)).find((s) => s.kind.segment === segment);
+  const categoryInfo = category ? counts?.categories.find((c) => c.slug === category) : undefined;
+  if (category && !categoryInfo) notFound();
+  const scope = { ...scopeFor(region), categories: category ? [category] : [] };
+  const path = regionPath(slug, segment, category);
+  const now = new Date();
+  const search = toSearchParams(raw);
+  const pageOnly = { page: raw.page, sort: raw.sort };
+  const items = crumbs(region, kind, categoryInfo);
+  let total = 0;
+  let page = 1;
+  let totalPages = 1;
+  let cards: React.ReactNode[] = [];
+  let sortOptions: readonly { value: string; label: string }[] = PLACE_SORTS;
+  let sortValue: string = "name";
+  if (kind.kind === "event") {
+    const query = { ...parseEventQuery(pageOnly), ...scope };
+    const result = await searchEvents(query, now);
+    ({ total, page, totalPages } = result);
+    cards = result.items.map((row) => <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} headingLevel={2} />);
+    sortOptions = EVENT_SORTS;
+    sortValue = query.sort;
+  } else {
+    const query = { ...parsePlaceQuery(pageOnly), ...scope };
+    const result = await searchPlaces(kind.kind, query);
+    ({ total, page, totalPages } = result);
+    cards = result.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, kind.kind)} headingLevel={2} />);
+    sortValue = query.sort;
+  }
+  const label = categoryInfo ? categoryInfo.name : kind.label;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, path)) }} />
+      <Breadcrumb items={items} />
+      <h1 className="app__page-title">
+        {regionPrefix(region)}の{label}
+      </h1>
+      <div className="app__events-main">
+        <div className="app__events-bar">
+          <span>{total}件</span>
+          <SortSelect options={sortOptions} value={sortValue} action={path} hiddenFields={hiddenFieldsFrom(search, ["sort", "page"])} />
+        </div>
+        {cards.length === 0 ? (
+          <p className="app__empty">
+            {region.name}の{label}は、まだ掲載していません。<Link href={regionPath(slug)}>{region.name}のまとめ</Link>に戻れます。
+          </p>
+        ) : (
+          <div className="app__event-grid">{cards}</div>
+        )}
+        <Pagination page={page} totalPages={totalPages} hrefFor={(p) => pageHref(path, pageOnly, p)} />
+      </div>
+    </>
+  );
+}
+

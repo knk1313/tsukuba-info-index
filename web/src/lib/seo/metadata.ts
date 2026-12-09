@@ -77,3 +77,22 @@ export function placeDescription(facts: PlaceFacts): string {
   const lead = `${facts.city ?? "つくば周辺"}の${kind}「${facts.name}」の情報。`;
   return `${lead}${parts.join("。")}${parts.length ? "。" : ""}`.slice(0, 160);
 }
+
+export function regionMetadata(
+  path: string,
+  heading: string,
+  description: string,
+  indexable: boolean,
+  params: RawParams = {},
+): Metadata {
+  const page = pageNumber(params);
+  const canonical = page > 1 ? `${path}?page=${page}` : path;
+  const fullTitle = title(page > 1 ? `${heading}（${page}ページ目）` : heading);
+  return {
+    title: fullTitle,
+    description,
+    alternates: { canonical },
+    robots: indexable ? undefined : { index: false, follow: true },
+    openGraph: { title: fullTitle, description, url: canonical, siteName: SITE_NAME, locale: "ja_JP", type: "website" },
+  };
+}

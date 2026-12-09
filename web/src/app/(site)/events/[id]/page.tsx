@@ -90,7 +90,7 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
   const breadcrumbs = [
     { label: "ホーム", href: "/" },
     { label: "イベント", href: "/events" },
-    ...(entity.city ? [{ label: entity.city.name, href: `/events?city=${entity.city.slug}` }] : []),
+    ...(entity.city ? [{ label: entity.city.name, href: `/areas/${entity.city.slug}/events` }] : []),
     { label: entity.name },
   ];
   const path = eventPath(entity.public_id);

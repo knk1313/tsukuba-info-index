@@ -27,6 +27,7 @@ export type PlaceAmenityFilter = (typeof PLACE_AMENITY_FILTERS)[number]["value"]
 export interface EventQuery {
   q: string | null;
   cities: string[];
+  areas?: string[];
   categories: string[];
   date: DatePreset | null;
   fee: "free" | "paid" | null;
@@ -37,6 +38,7 @@ export interface EventQuery {
 export interface PlaceQuery {
   q: string | null;
   cities: string[];
+  areas?: string[];
   categories: string[];
   amenities: string[];
   fee: "free" | "paid" | null;
