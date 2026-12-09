@@ -1,0 +1,135 @@
+.bu-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  color: var(--color-text);
+}
+.bu-timeline__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.bu-timeline__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.bu-timeline__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bu-timeline__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 0 20px 24px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.bu-timeline__item::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  background: var(--color-border);
+}
+.bu-timeline__item:last-child {
+  padding-bottom: 0;
+}
+.bu-timeline__item:last-child::before {
+  content: none;
+}
+.bu-timeline__marker {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+.bu-timeline__item.is-ai .bu-timeline__marker {
+  background: var(--color-ai);
+}
+.bu-timeline__item.is-auto .bu-timeline__marker {
+  background: var(--color-info);
+}
+.bu-timeline__item.is-opendata .bu-timeline__marker {
+  background: var(--color-success);
+}
+.bu-timeline__item.is-human .bu-timeline__marker {
+  background: var(--color-text);
+}
+.bu-timeline__item.is-system .bu-timeline__marker {
+  background: var(--color-surface-muted);
+}
+.bu-timeline__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.bu-timeline__actor {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.bu-timeline__reason {
+  margin: 0;
+}
+.bu-timeline__nochange {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.bu-timeline__changes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  list-style: none;
+  font-size: 13px;
+}
+.bu-timeline__changes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  overflow-wrap: anywhere;
+}
+.bu-timeline__field {
+  min-width: 5em;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+.bu-timeline__changes del {
+  color: var(--color-text-muted);
+  text-decoration-thickness: 1px;
+}
+.bu-timeline__changes ins {
+  font-weight: 700;
+  text-decoration: none;
+}
+.bu-timeline__changes .is-empty {
+  font-weight: 400;
+  text-decoration: none;
+}
+.bu-timeline__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

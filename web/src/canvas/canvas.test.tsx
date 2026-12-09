@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { SURFACE_ATTR } from "./controller";
 import { DialogDemo } from "./demos";
-import { getEventStatus, getFreshness } from "../components";
-import { LOCAL_NOW, articleMenuItems, articles, attribution, authors, eventByStatus } from "./fixtures";
+import { PROVENANCES, getEventStatus, getFreshness } from "../components";
+import { LOCAL_NOW, articleMenuItems, articles, attribution, authors, eventByStatus, revisionSamples } from "./fixtures";
 import { GroupView } from "./GroupView";
 import { GROUP_WIDTH } from "./layout";
 import { OMITTED } from "./variants";
@@ -73,6 +73,10 @@ describe("sample data and demos", () => {
     for (const [freshness, checkedAt] of Object.entries(attribution.checkedAt)) {
       expect(getFreshness(checkedAt, LOCAL_NOW, 90), freshness).toBe(freshness);
     }
+  });
+
+  it("shows one revision for every actor, so each actor's color and label appear", () => {
+    expect(revisionSamples.map((r) => r.actor).sort()).toEqual([...PROVENANCES].sort());
   });
 
   it("explains every omitted variant", () => {

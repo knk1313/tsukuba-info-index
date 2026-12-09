@@ -96,3 +96,12 @@ export function formatEventSchedule(schedule: EventSchedule): string | null {
   if (!end) return from;
   return sameDay(start, end) ? `${from}${end.time}` : `${from}${endDay(end)} ${end.time}`;
 }
+
+export function toDateInputValue(iso: string): string {
+  if (DATE_ONLY.test(iso)) return iso;
+  const date = parseInstant(iso);
+  if (!date) return "";
+  const { year, month, day } = inTokyo(date);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${year}-${pad(month)}-${pad(day)}`;
+}

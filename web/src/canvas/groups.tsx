@@ -1,14 +1,25 @@
 import type { ReactNode } from "react";
 import {
+  ADMIN_NAV_LAYOUTS,
+  ALERT_TONES,
+  AdminNav,
   ARTICLE_ACTIONS_VARIANTS,
+  Alert,
   ARTICLE_CARD_LAYOUTS,
   ArticleActions,
   ArticleHeader,
   AuthorProfileCard,
   Breadcrumb,
   CodeBlock,
+  DATA_TABLE_LAYOUTS,
+  DataTable,
+  type DataTableColumn,
   LinkCard,
   PROSE_SIZES,
+  PROVENANCES,
+  ProvenanceBadge,
+  ReviewComparison,
+  RevisionTimeline,
   Pagination,
   AMENITY_AVAILABILITIES,
   PLACE_CARD_LAYOUTS,
@@ -34,6 +45,8 @@ import {
   EventCard,
   ExternalIcon,
   FILTER_PANEL_LAYOUTS,
+  FORM_FIELD_TYPES,
+  FormField,
   FilterPanel,
   FlagIcon,
   ICON_BUTTON_SIZES,
@@ -58,6 +71,7 @@ import {
   TAG_SIZES,
   TAG_VARIANTS,
   Tabs,
+  TriStateField,
   Tag,
   TrashIcon,
 } from "../components";
@@ -76,6 +90,11 @@ import {
   authors,
   feedTabs,
   LOCAL_NOW,
+  adminNavItems,
+  adminPlaceRows,
+  reviewSamples,
+  revisionSamples,
+  type AdminPlaceRow,
   allAmenities,
   attribution,
   filterGroups,
@@ -122,6 +141,28 @@ const menuItems = articleMenuItems({
 });
 
 const pageHref = (page: number) => (page === 1 ? "/events" : `/events?page=${page}`);
+
+const placeColumns: DataTableColumn<AdminPlaceRow>[] = [
+  { key: "name", header: "名称", cell: (r) => r.name, sortKey: "name", width: "38%" },
+  { key: "category", header: "種類", cell: (r) => r.category },
+  { key: "municipality", header: "市町村", cell: (r) => r.municipality },
+  { key: "status", header: "状態", cell: (r) => r.status },
+  { key: "updatedAt", header: "更新日", cell: (r) => r.updatedAt, sortKey: "updated", align: "end" },
+];
+const placeSortHref = (key: string, direction: "asc" | "desc") => `/settings/places?sort=${key}&dir=${direction}`;
+const placeRowHref = (row: AdminPlaceRow) => `/settings/places/${row.id}`;
+
+const fieldSamples = {
+  text: { label: "名称", defaultValue: "冬の星空観察会" },
+  textarea: { label: "概要", defaultValue: "ふたご座流星群を望遠鏡で観察します。" },
+  select: { label: "市町村", defaultValue: "minami" },
+  date: { label: "開催日", defaultValue: "2026-12-12" },
+  url: { label: "公式サイト", defaultValue: "https://example.com/events/star" },
+} as const;
+const cityOptions = [
+  { value: "minami", label: "みなみ市" },
+  { value: "kita", label: "きた町" },
+];
 
 const BUTTON_TEXT = "続ける";
 const TAG_TEXT = "デザイン";
@@ -985,6 +1026,272 @@ export const GROUPS: readonly CanvasGroup[] = [
     id: "article-page",
     title: "記事ページ（組み合わせ）",
     comparisons: [examples("page", "部品を組んだ記事ページ", [{ label: "記事ページ", render: () => <ArticlePageDemo /> }])],
+  },
+  {
+    id: "provenance-badge",
+    title: "ProvenanceBadge",
+    comparisons: [compare("source", "値の出どころ（source）", "source", PROVENANCES, (source) => <ProvenanceBadge source={source} />, 120)],
+  },
+  {
+    id: "alert",
+    title: "Alert",
+    comparisons: [
+      compare(
+        "tone",
+        "種類（tone）",
+        "tone",
+        ALERT_TONES,
+        (tone) => (
+          <Alert tone={tone} title="取り込みが終わりました">
+            42件を確認待ちに入れました。
+          </Alert>
+        ),
+        400,
+      ),
+      examples(
+        "content",
+        "中身（tone=error）",
+        [
+          { label: "題だけ", render: () => <Alert tone="error" title="保存できませんでした" /> },
+          {
+            label: "本文とリンク",
+            render: () => (
+              <Alert tone="error" title="保存できませんでした" action={{ label: "入力し直す", href: "#group-form-field" }}>
+                開催日の形が正しくありません。2026-12-12 のように入力してください。
+              </Alert>
+            ),
+          },
+        ],
+        400,
+      ),
+    ],
+  },
+  {
+    id: "admin-nav",
+    title: "AdminNav",
+    comparisons: [
+      compare(
+        "layout",
+        "レイアウト（layout、current=review）",
+        "layout",
+        ADMIN_NAV_LAYOUTS,
+        (layout) => (
+          <div style={{ width: "100%", maxWidth: layout === "horizontal" ? 360 : 240 }}>
+            <AdminNav layout={layout} items={adminNavItems} current="review" />
+          </div>
+        ),
+        260,
+      ),
+      examples(
+        "current",
+        "今のページ（layout=vertical）",
+        [
+          { label: "current=review", render: () => <div style={{ width: 240 }}><AdminNav layout="vertical" items={adminNavItems} current="review" /></div> },
+          { label: "current=history", render: () => <div style={{ width: 240 }}><AdminNav layout="vertical" items={adminNavItems} current="history" /></div> },
+          { label: "current なし", render: () => <div style={{ width: 240 }}><AdminNav layout="vertical" items={adminNavItems} /></div> },
+        ],
+        260,
+      ),
+    ],
+  },
+  {
+    id: "data-table",
+    title: "DataTable",
+    comparisons: [
+      compare(
+        "layout",
+        "レイアウト（layout、sort=updated desc）",
+        "layout",
+        DATA_TABLE_LAYOUTS,
+        (layout) => (
+          <div style={{ width: "100%" }}>
+            <DataTable
+              layout={layout}
+              caption="施設の一覧"
+              columns={placeColumns}
+              rows={adminPlaceRows}
+              rowKey={(r) => r.id}
+              rowHref={placeRowHref}
+              sort={{ key: "updated", direction: "desc" }}
+              sortHref={placeSortHref}
+            />
+          </div>
+        ),
+        860,
+      ),
+      examples(
+        "state",
+        "状態（layout=table）",
+        [
+          {
+            label: "名称で昇順",
+            render: () => (
+              <div style={{ width: "100%" }}>
+                <DataTable
+                  layout="table"
+                  caption="施設の一覧"
+                  columns={placeColumns}
+                  rows={adminPlaceRows}
+                  rowKey={(r) => r.id}
+                  sort={{ key: "name", direction: "asc" }}
+                  sortHref={placeSortHref}
+                />
+              </div>
+            ),
+          },
+          {
+            label: "行がない",
+            render: () => (
+              <div style={{ width: "100%" }}>
+                <DataTable
+                  layout="table"
+                  caption="施設の一覧"
+                  columns={placeColumns}
+                  rows={[]}
+                  rowKey={(r) => r.id}
+                  sortHref={placeSortHref}
+                  empty="条件に合う施設はありません。"
+                />
+              </div>
+            ),
+          },
+        ],
+        860,
+      ),
+    ],
+  },
+  {
+    id: "form-field",
+    title: "FormField",
+    comparisons: [
+      compare(
+        "type",
+        "入力欄の種類（type）",
+        "type",
+        FORM_FIELD_TYPES,
+        (type) => (
+          <div style={{ width: "100%" }}>
+            <FormField type={type} name={`sample-${type}`} options={cityOptions} {...fieldSamples[type]} />
+          </div>
+        ),
+        240,
+      ),
+      examples(
+        "state",
+        "状態（type=text）",
+        [
+          { label: "ふつう", render: () => <div style={{ width: "100%" }}><FormField type="text" name="s1" label="名称" defaultValue="冬の星空観察会" /></div> },
+          {
+            label: "必須と説明",
+            render: () => (
+              <div style={{ width: "100%" }}>
+                <FormField type="text" name="s2" label="名称" defaultValue="冬の星空観察会" required description="公式の表記どおりに入力します。" />
+              </div>
+            ),
+          },
+          {
+            label: "エラー",
+            render: () => <div style={{ width: "100%" }}><FormField type="text" name="s3" label="名称" required error="名称を入力してください" /></div>,
+          },
+        ],
+        240,
+      ),
+      examples(
+        "source",
+        "値の出どころ（type=text）",
+        [
+          { label: "source=ai", render: () => <div style={{ width: "100%" }}><FormField type="text" name="s4" label="名称" defaultValue="冬の星空観察会" source="ai" /></div> },
+          { label: "source=human", render: () => <div style={{ width: "100%" }}><FormField type="text" name="s5" label="名称" defaultValue="冬の星空観察会" source="human" /></div> },
+        ],
+        240,
+      ),
+      examples(
+        "form",
+        "POST のフォームで送る（送信先は左下に出る）",
+        [
+          {
+            label: "method=post",
+            render: () => (
+              <form method="post" action="/settings/events/ev-star" className="cv-admin-form">
+                <FormField type="text" name="title" label="名称" defaultValue="冬の星空観察会" required />
+                <FormField type="date" name="date" label="開催日" defaultValue="2026-12-12" />
+                <Button type="submit">保存する</Button>
+              </form>
+            ),
+          },
+        ],
+        400,
+      ),
+    ],
+  },
+  {
+    id: "tri-state-field",
+    title: "TriStateField",
+    comparisons: [
+      compare("value", "選んでいる値（value）", "value", AMENITY_AVAILABILITIES, (value) => (
+        <TriStateField name={`wifi-${value}`} label="Wi-Fi" value={value} />
+      ), 260),
+      examples(
+        "state",
+        "状態",
+        [
+          { label: "value=null（未決定）", render: () => <TriStateField name="wifi-null" label="Wi-Fi" value={null} /> },
+          { label: "必須とエラー", render: () => <TriStateField name="wifi-err" label="Wi-Fi" value={null} required error="ある・ない・不明のどれかを選んでください" /> },
+          { label: "source=ai", render: () => <TriStateField name="wifi-ai" label="Wi-Fi" value="yes" source="ai" description="公式サイトの「館内設備」の記載から" /> },
+        ],
+        260,
+      ),
+    ],
+  },
+  {
+    id: "review-comparison",
+    title: "ReviewComparison",
+    comparisons: [
+      examples(
+        "flag",
+        "目立たせる理由（項目1つ）",
+        [
+          { label: "なし", render: () => <ReviewComparison items={[reviewSamples.same]} /> },
+          { label: "changed", render: () => <ReviewComparison items={[reviewSamples.changed]} /> },
+          { label: "evidenceMissing", render: () => <ReviewComparison items={[reviewSamples.evidenceMissing]} /> },
+          { label: "requiredEmpty", render: () => <ReviewComparison items={[reviewSamples.requiredEmpty]} /> },
+        ],
+        400,
+      ),
+      examples(
+        "content",
+        "中身",
+        [
+          { label: "長い根拠（折りたたみ）", render: () => <ReviewComparison items={[reviewSamples.longEvidence]} /> },
+          { label: "まとめて並べる", render: () => <ReviewComparison items={Object.values(reviewSamples)} /> },
+        ],
+        400,
+      ),
+    ],
+  },
+  {
+    id: "revision-timeline",
+    title: "RevisionTimeline",
+    comparisons: [
+      {
+        id: "actor",
+        title: "変えた主体（履歴1件）",
+        minSlotWidth: 260,
+        slots: revisionSamples.map((revision) => ({
+          label: revision.actor,
+          render: () => <RevisionTimeline revisions={[revision]} />,
+        })),
+      },
+      examples(
+        "content",
+        "中身",
+        [
+          { label: "新しい順に並べる", render: () => <RevisionTimeline revisions={revisionSamples} /> },
+          { label: "履歴がない", render: () => <RevisionTimeline revisions={[]} /> },
+        ],
+        400,
+      ),
+    ],
   },
   {
     id: "local-pages",

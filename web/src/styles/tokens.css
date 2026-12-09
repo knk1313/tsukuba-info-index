@@ -21,6 +21,8 @@
   --color-success-soft: #e2f2e7;
   --color-info: #1f5aa6;
   --color-info-soft: #e4edf9;
+  --color-ai: #6a3db0;
+  --color-ai-soft: #efe8fb;
   --color-focus: #2d5bd7;
   --color-overlay: rgb(20 16 12 / 0.45);
   --shadow-popover: 0 8px 24px rgb(31 27 23 / 0.14), 0 1px 3px rgb(31 27 23 / 0.08);
@@ -51,6 +53,8 @@
   --color-success-soft: #1b3224;
   --color-info: #86b4f0;
   --color-info-soft: #1c2a3e;
+  --color-ai: #bfa2f5;
+  --color-ai-soft: #2a2140;
   --color-focus: #8fb0ff;
   --color-overlay: rgb(0 0 0 / 0.6);
   --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);

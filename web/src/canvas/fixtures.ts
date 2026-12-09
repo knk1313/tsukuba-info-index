@@ -1,4 +1,5 @@
 import type {
+  AdminNavItem,
   AmenityAvailability,
   Article,
   Author,
@@ -7,6 +8,8 @@ import type {
   FilterGroup,
   MenuItem,
   PlaceSummary,
+  ReviewItem,
+  Revision,
   Source,
   TabItem,
   TocItem,
@@ -380,4 +383,98 @@ export const sortOptions = [
   { value: "date", label: "開催日が近い順" },
   { value: "new", label: "新着順" },
   { value: "popular", label: "人気順" },
+];
+
+export const adminNavItems: AdminNavItem[] = [
+  { id: "review", label: "確認待ち", href: "/settings/review", count: 42 },
+  { id: "events", label: "イベント", href: "/settings/events", count: 1280 },
+  { id: "places", label: "施設・スポット", href: "/settings/places" },
+  { id: "imports", label: "取り込み", href: "/settings/imports", count: 3 },
+  { id: "history", label: "変更の履歴", href: "/settings/history" },
+  { id: "settings", label: "設定", href: "/settings/preferences" },
+];
+
+export interface AdminPlaceRow {
+  id: string;
+  name: string;
+  category: string;
+  municipality: string;
+  status: string;
+  updatedAt: string;
+}
+
+export const adminPlaceRows: AdminPlaceRow[] = [
+  { id: "pl-1", name: "まちなかコワーキング いとま", category: "作業場所", municipality: "浜松市", status: "公開中", updatedAt: "2026/12/8" },
+  { id: "pl-2", name: "南部生涯学習センター", category: "公共施設", municipality: "浜松市", status: "確認待ち", updatedAt: "2026/12/7" },
+  { id: "pl-3", name: "中田島砂丘", category: "公園・スポット", municipality: "浜松市", status: "公開中", updatedAt: "2026/11/30" },
+];
+
+const reviewBase: ReviewItem = {
+  key: "title",
+  label: "名称",
+  current: "冬の星空観察会",
+  incoming: "冬の星空観察会",
+  source: "opendata",
+  evidence: "冬の星空観察会を開催します。",
+  evidenceUrl: "https://example.com/events/star",
+  evidenceFound: true,
+};
+
+export const reviewSamples = {
+  same: reviewBase,
+  changed: { ...reviewBase, key: "date", label: "開催日", current: "2026/12/12(土) 18:00〜20:00", incoming: "2026/12/13(日) 18:00〜20:00", source: "ai", evidence: "観察会は12月13日（日）の18時から20時まで行います。" },
+  evidenceMissing: { ...reviewBase, key: "fee", label: "料金", current: "有料 ￥500", incoming: "無料", source: "ai", evidence: "参加費は無料です。", evidenceFound: false },
+  requiredEmpty: { ...reviewBase, key: "venue", label: "会場", current: "みなみ市民天文台", incoming: null, source: "auto", required: true, evidence: null },
+  longEvidence: {
+    ...reviewBase,
+    key: "summary",
+    label: "概要",
+    current: "ふたご座流星群を望遠鏡で観察します。",
+    incoming: "ふたご座流星群が見ごろを迎える夜に、天文台の望遠鏡で冬の星座と流星を観察します。",
+    source: "ai",
+    evidence:
+      "12月のふたご座流星群にあわせて、冬の星空観察会を開きます。天文台の口径60cmの望遠鏡で冬の星座を案内したあと、屋上で流星を観察します。雨天・曇天のときは館内でプラネタリウムの解説を行います。防寒具をお持ちください。",
+  },
+} satisfies Record<string, ReviewItem>;
+
+export const revisionSamples: Revision[] = [
+  {
+    id: "rv-1",
+    at: "2026-11-20T03:00:00+09:00",
+    actor: "opendata",
+    reason: "みなみ市オープンデータの定期取り込み",
+    changes: [
+      { field: "名称", before: null, after: "冬の星空観察会" },
+      { field: "開催日", before: null, after: "2026/12/12" },
+    ],
+  },
+  {
+    id: "rv-2",
+    at: "2026-12-05T03:00:00+09:00",
+    actor: "ai",
+    reason: "公式サイトの告知文から抽出",
+    changes: [{ field: "料金", before: "有料 ￥500", after: "無料" }],
+  },
+  {
+    id: "rv-3",
+    at: "2026-12-05T03:01:00+09:00",
+    actor: "auto",
+    reason: "住所から市町村を補完",
+    changes: [{ field: "市町村", before: null, after: "みなみ市" }],
+  },
+  {
+    id: "rv-4",
+    at: "2026-12-08T15:30:00+09:00",
+    actor: "human",
+    actorName: "佐藤",
+    reason: "公式サイトで確認し、料金をもとに戻して確定",
+    changes: [{ field: "料金", before: "無料", after: "有料 ￥500" }],
+  },
+  {
+    id: "rv-5",
+    at: "2026-12-08T15:31:00+09:00",
+    actor: "system",
+    reason: "公開",
+    changes: [],
+  },
 ];

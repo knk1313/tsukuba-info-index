@@ -224,3 +224,16 @@ html.cv-page body {
   margin: 0 auto;
   cursor: auto;
 }
+
+.cv-admin-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  max-width: 420px;
+  cursor: auto;
+}
+.cv-admin-form > .bu-field {
+  width: 100%;
+}

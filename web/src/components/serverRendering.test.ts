@@ -1,4 +1,12 @@
 import { describe, expect, it } from "vitest";
+import adminNav from "./AdminNav.tsx?raw";
+import alert from "./Alert.tsx?raw";
+import dataTable from "./DataTable.tsx?raw";
+import formField from "./FormField.tsx?raw";
+import provenanceBadge from "./ProvenanceBadge.tsx?raw";
+import reviewComparison from "./ReviewComparison.tsx?raw";
+import revisionTimeline from "./RevisionTimeline.tsx?raw";
+import triStateField from "./TriStateField.tsx?raw";
 import entityHeader from "./EntityHeader.tsx?raw";
 import eventCard from "./EventCard.tsx?raw";
 import filterPanel from "./FilterPanel.tsx?raw";
@@ -11,6 +19,14 @@ import statusBadge from "./StatusBadge.tsx?raw";
 import url from "./url.ts?raw";
 
 const sources: Record<string, string> = {
+  AdminNav: adminNav,
+  Alert: alert,
+  DataTable: dataTable,
+  FormField: formField,
+  ProvenanceBadge: provenanceBadge,
+  ReviewComparison: reviewComparison,
+  RevisionTimeline: revisionTimeline,
+  TriStateField: triStateField,
   EntityHeader: entityHeader,
   EventCard: eventCard,
   FilterPanel: filterPanel,
@@ -23,7 +39,7 @@ const sources: Record<string, string> = {
   url,
 };
 
-describe("local information components render the same on the server and in the browser", () => {
+describe("local information and admin components render the same on the server and in the browser", () => {
   it("never touch window, document or localStorage", () => {
     for (const [name, source] of Object.entries(sources)) expect(source, name).not.toMatch(/\b(window|document|localStorage)\b/);
   });

@@ -1,0 +1,113 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { DATA_TABLE_LAYOUTS, DataTable, type DataTableColumn } from ".";
+import css from "./DataTable.css?raw";
+import source from "./DataTable.tsx?raw";
+
+const html = (node: React.ReactElement) => renderToStaticMarkup(node);
+
+interface Row {
+  id: string;
+  name: string;
+  city: string;
+  updated: string;
+}
+
+const rows: Row[] = [
+  { id: "p1", name: "中央図書館", city: "みなみ市", updated: "2026/12/8" },
+  { id: "p2", name: "駅前ひろば", city: "みなみ市", updated: "2026/12/1" },
+];
+
+const columns: DataTableColumn<Row>[] = [
+  { key: "name", header: "名称", cell: (r) => r.name, sortKey: "name", width: "40%" },
+  { key: "city", header: "市町村", cell: (r) => r.city },
+  { key: "updated", header: "更新日", cell: (r) => r.updated, sortKey: "updated", align: "end" },
+];
+
+const sortHref = (key: string, direction: "asc" | "desc") => `/settings/places?sort=${key}&dir=${direction}`;
+
+const table = (extra: Partial<React.ComponentProps<typeof DataTable<Row>>> = {}) =>
+  html(
+    <DataTable
+      caption="施設の一覧"
+      columns={columns}
+      rows={rows}
+      rowKey={(r) => r.id}
+      sort={{ key: "updated", direction: "desc" }}
+      sortHref={sortHref}
+      {...extra}
+    />,
+  );
+
+describe("DataTable", () => {
+  it("is a real table with a caption and column headers", () => {
+    const markup = table();
+    expect(markup).toContain('<caption class="bu-table__caption">施設の一覧</caption>');
+    expect(markup.match(/<th scope="col"/g)).toHaveLength(3);
+  });
+
+  it("sorts with plain links, so sorting works without JavaScript and crawlers can follow it", () => {
+    const markup = table();
+    expect(markup).toContain('href="/settings/places?sort=name&amp;dir=asc"');
+    expect(markup).not.toContain("<button");
+  });
+
+  it("marks the sorted column with aria-sort, other sortable columns with none, and leaves plain columns without it", () => {
+    const heads = table().match(/<th [^>]*>/g)!;
+    expect(heads[0]).toContain('aria-sort="none"');
+    expect(heads[1]).not.toContain("aria-sort");
+    expect(heads[2]).toContain('aria-sort="descending"');
+  });
+
+  it("links the sorted column to the opposite direction, and other columns to ascending first", () => {
+    const markup = table();
+    expect(markup).toContain('href="/settings/places?sort=updated&amp;dir=asc"');
+    expect(table({ sort: { key: "updated", direction: "asc" } })).toContain('href="/settings/places?sort=updated&amp;dir=desc"');
+  });
+
+  it("tells screen readers what a sort link will do", () => {
+    expect(table()).toContain('<span class="bu-table__sr">（昇順に並べ替える）</span>');
+    expect(table({ sort: { key: "updated", direction: "asc" } })).toContain('<span class="bu-table__sr">（降順に並べ替える）</span>');
+  });
+
+  it("shows sortable headers as text when no sortHref is given", () => {
+    const markup = table({ sortHref: undefined });
+    expect(markup).not.toContain("<a ");
+  });
+
+  it("links the first cell of each row to its detail page when rowHref is given", () => {
+    const markup = table({ rowHref: (r) => `/settings/places/${r.id}` });
+    expect(markup).toContain('<a class="bu-table__rowlink" href="/settings/places/p1">中央図書館</a>');
+    expect(markup.match(/bu-table__rowlink/g)).toHaveLength(2);
+  });
+
+  it("labels every cell with its column header, so the card layout can show it", () => {
+    expect(table()).toContain('<td data-label="市町村">みなみ市</td>');
+  });
+
+  it("applies the column width and alignment", () => {
+    const markup = table();
+    expect(markup).toMatch(/<th scope="col"[^>]*style="width:40%"/);
+    expect(markup).toContain('<td data-label="更新日" class="is-end">');
+  });
+
+  it("shows an empty message across all columns when there are no rows", () => {
+    expect(table({ rows: [] })).toContain('<td class="bu-table__empty" colSpan="3">データがありません。</td>');
+    expect(table({ rows: [], empty: "確認待ちはありません。" })).toContain(">確認待ちはありません。<");
+  });
+
+  it("offers an automatic layout plus fixed table and card layouts", () => {
+    expect(DATA_TABLE_LAYOUTS).toEqual(["auto", "table", "cards"]);
+    expect(table({ layout: "cards" })).toMatch(/^<div class="bu-table bu-table--cards">/);
+  });
+
+  it("stacks rows as cards on screens 640px wide or less in the auto layout, keeping the sort links", () => {
+    expect(css).toMatch(/@media \(max-width: 640px\) \{[^@]*\.bu-table--auto tbody tr \{/);
+    expect(css).toMatch(/\.bu-table--cards td::before \{\s*content: attr\(data-label\);/);
+    expect(css).toMatch(/\.bu-table--cards thead tr \{\s*display: flex;/);
+  });
+
+  it("is a server component, because it takes functions that cannot cross into a client component", () => {
+    expect(source).not.toContain('"use client"');
+  });
+});

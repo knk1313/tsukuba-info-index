@@ -61,7 +61,8 @@ export function CanvasApp() {
         [name, typeof value === "string" ? value : value.name],
       );
       const target = formTarget(form.getAttribute("action") ?? "", entries);
-      setStatus({ text: `送信先（${target}）はキャンバスの外なので開きません`, id: Date.now() });
+      const method = (form.getAttribute("method") ?? "get").toUpperCase();
+      setStatus({ text: `${method} の送信先（${target}）はキャンバスの外なので開きません`, id: Date.now() });
     };
     document.addEventListener("click", onClick);
     document.addEventListener("auxclick", onClick);

@@ -27,4 +27,12 @@ describe("component style sheets", () => {
   it("has a body for every selector, so nothing dangles at the end of a file", () => {
     for (const [file, css] of Object.entries(sheets)) expect(css.trim(), file).toMatch(/\}$/);
   });
+
+  it("never marks a card, an alert or a menu item with a thick colored bar on its left edge, leaving only the thin gray line of quotes", () => {
+    for (const [file, css] of Object.entries(sheets)) {
+      expect(css, file).not.toMatch(/border-left-(width|color)/);
+      expect(css, file).not.toMatch(/inset\s+[2-9]px\s+0\s+0/);
+      for (const line of css.match(/border-left:[^;]*;/g) ?? []) expect(line, file).toMatch(/var\(--color-border\)/);
+    }
+  });
 });
