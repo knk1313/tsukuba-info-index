@@ -87,6 +87,9 @@ export function eventJsonLd(input: EventLdInput): Json[] {
       eventStatus: EVENT_STATUS[input.eventStatus],
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       isAccessibleForFree: input.isFree ?? undefined,
+      offers: input.isFree
+        ? { "@type": "Offer", price: 0, priceCurrency: "JPY", availability: "https://schema.org/InStock", url: absoluteUrl(input.path) }
+        : undefined,
       sameAs: input.officialUrl,
       location,
     }),
@@ -100,6 +103,8 @@ const PLACE_TYPES: Record<string, string> = {
   "community-center": "CivicStructure",
   "study-space": "CivicStructure",
   park: "Park",
+  tourist: "TouristAttraction",
+  viewpoint: "TouristAttraction",
   museum: "Museum",
   coworking: "LocalBusiness",
 };
@@ -113,6 +118,8 @@ export interface PlaceLdInput {
   latitude: number | null;
   longitude: number | null;
   officialUrl: string | null;
+  description: string | null;
+  isFree: boolean | null;
 }
 
 export function placeJsonLd(input: PlaceLdInput): Json {
@@ -120,8 +127,10 @@ export function placeJsonLd(input: PlaceLdInput): Json {
     "@context": "https://schema.org",
     "@type": PLACE_TYPES[input.categorySlug ?? ""] ?? "Place",
     name: input.name,
+    description: input.description,
     url: absoluteUrl(input.path),
     sameAs: input.officialUrl,
+    isAccessibleForFree: input.isFree ?? undefined,
     address: compact({
       "@type": "PostalAddress",
       streetAddress: input.address,
@@ -137,5 +146,29 @@ export function placeJsonLd(input: PlaceLdInput): Json {
 }
 
 export function websiteJsonLd(): Json {
-  return { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/") };
+  return { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/"), inLanguage: "ja" };
+}
+
+export interface WebPageLdInput {
+  path: string;
+  name: string;
+  description: string;
+  lastVerifiedAt: string | null;
+  sources: readonly { name: string; url?: string | null }[];
+}
+
+export function webPageJsonLd(input: WebPageLdInput): Json {
+  return compact({
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    url: absoluteUrl(input.path),
+    name: input.name,
+    description: input.description,
+    inLanguage: "ja",
+    dateModified: input.lastVerifiedAt,
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/") },
+    isBasedOn: input.sources
+      .filter((source): source is { name: string; url: string } => Boolean(source.url))
+      .map((source) => ({ "@type": "CreativeWork", name: source.name, url: source.url })),
+  });
 }

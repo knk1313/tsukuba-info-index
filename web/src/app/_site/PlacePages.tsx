@@ -20,7 +20,7 @@ import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } 
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { getEntity, listCategories, listCities, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { presentFacts } from "@/lib/facts";
-import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
+import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, listMetadata, placeDescription, title } from "@/lib/seo/metadata";
 
 const FILTER_NAMES = ["city", "category", "amenity", "fee"];
@@ -167,8 +167,22 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
     { label: entity.name },
   ];
   const path = placePath(config.kind, entity.public_id);
+  const description = placeDescription({
+    name: entity.name,
+    city: entity.city?.name ?? null,
+    category: entity.category?.name ?? null,
+    address: place.address,
+    hours: place.hours_text,
+  });
   const structured = [
     breadcrumbJsonLd(breadcrumbs, path),
+    webPageJsonLd({
+      path,
+      name: `${entity.name}（${entity.city?.name ?? "つくば周辺"}）`,
+      description,
+      lastVerifiedAt: entity.last_verified_at,
+      sources: toSources(entity.sources),
+    }),
     placeJsonLd({
       name: entity.name,
       path,
@@ -178,6 +192,8 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
       latitude: place.latitude,
       longitude: place.longitude,
       officialUrl: place.official_url,
+      description,
+      isFree: place.is_free,
     }),
   ];
 

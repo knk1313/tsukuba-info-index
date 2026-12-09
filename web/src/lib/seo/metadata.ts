@@ -40,8 +40,8 @@ export function detailMetadata(path: string, heading: string, description: strin
     description,
     alternates: { canonical: path },
     robots: archived ? { index: false, follow: true } : undefined,
-    openGraph: { title: fullTitle, description, url: path, siteName: SITE_NAME, locale: "ja_JP", type: "article", images: [OG_IMAGE] },
-    twitter: { card: "summary_large_image", title: fullTitle, description, images: [OG_IMAGE.url] },
+    openGraph: { title: fullTitle, description, url: path, siteName: SITE_NAME, locale: "ja_JP", type: "article" },
+    twitter: { card: "summary_large_image", title: fullTitle, description },
   };
 }
 

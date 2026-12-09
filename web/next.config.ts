@@ -5,6 +5,7 @@ import { securityHeaders } from "./src/lib/security-headers";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   htmlLimitedBots: HTML_LIMITED_BOTS,
+  outputFileTracingIncludes: { "/**/{opengraph,twitter}-image{,/**}": ["./public/og.png"] },
   partialPrefetching: true,
   poweredByHeader: false,
   async headers() {
