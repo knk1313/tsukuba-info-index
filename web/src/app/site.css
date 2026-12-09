@@ -1,0 +1,217 @@
+.app__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 24px;
+}
+.app__header .bu-search {
+  margin-left: auto;
+}
+.app__logo {
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.app__main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 8px 24px 64px;
+}
+.app__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+.app__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+.app__note {
+  margin-top: 48px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.app__note a {
+  color: var(--color-accent);
+}
+.app__article {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 768px;
+}
+.app__article .bu-prose > section:first-child > :first-child {
+  margin-top: 0;
+}
+.app__missing {
+  margin: 48px 0 8px;
+  font-size: 24px;
+}
+.app__nav {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+.app__nav:hover {
+  color: var(--color-text);
+}
+.app__section {
+  margin-top: 48px;
+}
+.app__section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.app__section-head h2,
+.app__detail h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.app__section-head a {
+  font-size: 13px;
+  color: var(--color-accent);
+}
+.app__event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.app__page-title {
+  margin: 16px 0 24px;
+  font-family: var(--font-serif);
+  font-size: 26px;
+}
+.app__events {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+.app__events-main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.app__events-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.app__empty {
+  margin: 0;
+  padding: 32px 16px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+.app__empty a {
+  color: var(--color-accent);
+}
+.app__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.app__facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.app__facts > div {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  gap: 12px;
+}
+.app__facts dt {
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.app__facts dd {
+  margin: 0;
+  white-space: pre-line;
+}
+@media (max-width: 800px) {
+  .app__events {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .app__header {
+    gap: 12px 16px;
+    padding: 12px 16px;
+  }
+  .app__header .bu-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+  .app__header .bu-btn {
+    margin-left: auto;
+  }
+  .app__main {
+    padding: 8px 16px 48px;
+  }
+}
+.app__footer {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+  border-top: 1px solid var(--color-border);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+.app__notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.app__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.app__links a {
+  color: var(--color-accent);
+}
+.app__hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px 0 16px;
+}
+.app__hero p {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}

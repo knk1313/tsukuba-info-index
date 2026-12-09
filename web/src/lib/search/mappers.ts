@@ -1,0 +1,156 @@
+import type {
+  EventFee,
+  EventSchedule,
+  EventSummary,
+  PlaceAmenity,
+  PlaceAmenityKey,
+  PlaceSummary,
+  Source,
+} from "@/components";
+
+export interface EventRow {
+  public_id: string;
+  name: string;
+  city_name: string | null;
+  category_name: string | null;
+  venue_name: string | null;
+  is_free: boolean | null;
+  fee_text: string | null;
+  event_status: string;
+  next_starts_on: string;
+  next_ends_on: string;
+  next_start_time: string | null;
+  next_end_time: string | null;
+  audiences: string[] | null;
+  last_verified_at: string | null;
+  source_names: string[] | null;
+  total_count: number;
+}
+
+export interface PlaceRow {
+  public_id: string;
+  name: string;
+  city_name: string | null;
+  category_name: string | null;
+  area_names: string[] | null;
+  address: string | null;
+  hours_text: string | null;
+  fee_text: string | null;
+  is_free: boolean | null;
+  amenities: Record<string, string> | null;
+  last_verified_at: string | null;
+  source_names: string[] | null;
+  total_count: number;
+}
+
+const AMENITY_KEYS: Record<string, PlaceAmenityKey> = {
+  wifi: "wifi",
+  power: "power",
+  parking: "parking",
+  food_allowed: "food",
+  private_room: "privateRoom",
+};
+
+function hhmm(time: string): string {
+  return time.slice(0, 5);
+}
+
+export function eventSchedule(
+  startsOn: string,
+  endsOn: string,
+  startTime: string | null,
+  endTime: string | null,
+): EventSchedule {
+  if (startTime && startsOn === endsOn) {
+    return {
+      kind: "timed",
+      start: `${startsOn}T${hhmm(startTime)}:00+09:00`,
+      end: endTime ? `${endsOn}T${hhmm(endTime)}:00+09:00` : null,
+    };
+  }
+  if (startsOn !== endsOn) return { kind: "period", start: startsOn, end: endsOn };
+  return { kind: "allDay", date: startsOn };
+}
+
+export function eventFee(isFree: boolean | null, feeText: string | null): EventFee | null {
+  if (isFree === true) return { kind: "free" };
+  if (isFree === false) return { kind: "paid", amount: null, note: feeText };
+  return null;
+}
+
+export function eventStatus(status: string): EventSummary["status"] {
+  if (status === "cancelled") return "cancelled";
+  if (status === "postponed") return "rescheduled";
+  return "scheduled";
+}
+
+export function eventPath(publicId: string): string {
+  return `/events/${encodeURIComponent(publicId)}`;
+}
+
+export function placePath(kind: string, publicId: string): string {
+  const base = kind === "facility" ? "facilities" : kind === "spot" ? "spots" : "workspaces";
+  return `/${base}/${encodeURIComponent(publicId)}`;
+}
+
+export function toEventSummary(row: EventRow): EventSummary {
+  return {
+    id: row.public_id,
+    title: row.name,
+    href: eventPath(row.public_id),
+    schedule: eventSchedule(row.next_starts_on, row.next_ends_on, row.next_start_time, row.next_end_time),
+    venue: row.venue_name,
+    municipality: row.city_name,
+    category: row.category_name,
+    fee: eventFee(row.is_free, row.fee_text),
+    audiences: row.audiences ?? [],
+    status: eventStatus(row.event_status),
+  };
+}
+
+export function placeAmenities(amenities: Record<string, string> | null, isFree: boolean | null): PlaceAmenity[] {
+  const list: PlaceAmenity[] = [];
+  for (const [name, value] of Object.entries(amenities ?? {})) {
+    const key = AMENITY_KEYS[name];
+    if (key && (value === "yes" || value === "no" || value === "unknown")) list.push({ key, value });
+  }
+  if (isFree !== null) list.push({ key: "free", value: isFree ? "yes" : "no" });
+  return list;
+}
+
+export function toPlaceSummary(row: PlaceRow, kind: string): PlaceSummary {
+  return {
+    id: row.public_id,
+    name: row.name,
+    href: placePath(kind, row.public_id),
+    category: row.category_name,
+    municipality: row.city_name,
+    area: row.area_names?.length ? row.area_names.join("、") : null,
+    address: row.address,
+    hoursSummary: row.hours_text,
+    feeSummary: row.fee_text,
+    amenities: placeAmenities(row.amenities, row.is_free),
+  };
+}
+
+export interface EntitySourceRow {
+  name: string;
+  url: string | null;
+  retrieved_at: string | null;
+  license: string | null;
+  attribution: string | null;
+}
+
+const LICENSE_URLS: Record<string, string> = {
+  "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/deed.ja",
+};
+
+export function toSources(rows: readonly EntitySourceRow[]): Source[] {
+  return rows.map((row) => ({
+    name: row.attribution || row.name,
+    url: row.url,
+    retrievedAt: row.retrieved_at,
+    license: row.license,
+    licenseUrl: row.license ? (LICENSE_URLS[row.license] ?? null) : null,
+  }));
+}

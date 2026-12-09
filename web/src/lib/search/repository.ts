@@ -1,0 +1,120 @@
+import { publicClient } from "../supabase";
+import { resolveDatePreset } from "./dates";
+import { PAGE_SIZE, type EventQuery, type PlaceQuery } from "./params";
+import type { EntitySourceRow, EventRow, PlaceRow } from "./mappers";
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+function paged<T extends { total_count: number }>(rows: T[] | null, page: number): Page<T> {
+  const items = rows ?? [];
+  const total = items[0]?.total_count ?? 0;
+  return { items, total, page, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+}
+
+function fail(what: string, error: { message: string }): never {
+  throw new Error(`${what}: ${error.message}`);
+}
+
+export async function searchEvents(query: EventQuery, now: Date, limit = PAGE_SIZE): Promise<Page<EventRow>> {
+  const range = query.date ? resolveDatePreset(query.date, now) : null;
+  const { data, error } = await publicClient().rpc("search_events", {
+    p_q: query.q,
+    p_cities: query.cities,
+    p_categories: query.categories,
+    p_from: range?.from ?? null,
+    p_to: range?.to ?? null,
+    p_free: query.fee === null ? null : query.fee === "free",
+    p_sort: query.sort,
+    p_limit: limit,
+    p_offset: (query.page - 1) * limit,
+  });
+  if (error) fail("search_events", error);
+  return paged(data as EventRow[], query.page);
+}
+
+export async function searchPlaces(kind: string, query: PlaceQuery, limit = PAGE_SIZE): Promise<Page<PlaceRow>> {
+  const { data, error } = await publicClient().rpc("search_places", {
+    p_kind: kind,
+    p_q: query.q,
+    p_cities: query.cities,
+    p_categories: query.categories,
+    p_amenities: query.amenities,
+    p_sort: query.sort,
+    p_limit: limit,
+    p_offset: (query.page - 1) * limit,
+  });
+  if (error) fail("search_places", error);
+  return paged(data as PlaceRow[], query.page);
+}
+
+export interface EntityDetail {
+  public_id: string;
+  kind: "event" | "facility" | "spot" | "workspace";
+  status: "published" | "stale";
+  name: string;
+  summary: string | null;
+  city: { slug: string; name: string } | null;
+  category: { slug: string; name: string } | null;
+  areas: { slug: string; name: string }[];
+  last_verified_at: string | null;
+  last_fetched_at: string | null;
+  event: {
+    event_status: string;
+    venue_name: string | null;
+    address: string | null;
+    is_free: boolean | null;
+    fee_text: string | null;
+    audiences: string[];
+    official_url: string | null;
+    application_url: string | null;
+    place_public_id: string | null;
+    occurrences: { starts_on: string; ends_on: string; start_time: string | null; end_time: string | null }[];
+  } | null;
+  place: {
+    address: string | null;
+    latitude: number | null;
+    longitude: number | null;
+    hours_text: string | null;
+    closed_days_text: string | null;
+    is_free: boolean | null;
+    fee_text: string | null;
+    reservation_text: string | null;
+    conditions_text: string | null;
+    access_text: string | null;
+    official_url: string | null;
+    amenities: Record<string, string>;
+  } | null;
+  sources: EntitySourceRow[];
+}
+
+export async function getEntity(publicId: string): Promise<EntityDetail | null> {
+  const { data, error } = await publicClient().rpc("get_entity", { p_public_id: publicId });
+  if (error) fail("get_entity", error);
+  return (data as EntityDetail | null) ?? null;
+}
+
+export interface Option {
+  slug: string;
+  name: string;
+}
+
+export async function listCities(): Promise<Option[]> {
+  const { data, error } = await publicClient().from("cities").select("slug, name").order("sort_order");
+  if (error) fail("cities", error);
+  return data ?? [];
+}
+
+export async function listCategories(kind: string): Promise<Option[]> {
+  const { data, error } = await publicClient()
+    .from("categories")
+    .select("slug, name")
+    .eq("kind", kind)
+    .order("sort_order");
+  if (error) fail("categories", error);
+  return data ?? [];
+}
