@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import "@/styles/tokens.css";
+import { SITE_NAME, siteUrl } from "@/lib/seo/config";
 
 export const metadata: Metadata = {
-  title: "つくばについて",
-  description: "つくば周辺のイベント、公共施設、公園、作業場所を、出典つきで探せるデータベース",
+  metadataBase: new URL(siteUrl()),
+  title: SITE_NAME,
+  description: "つくば周辺のイベント、公共施設、公園、作業場所を、出典と最終確認日時つきで探せるデータベース",
+  openGraph: { siteName: SITE_NAME, locale: "ja_JP", type: "website" },
 };
 
 const themeScript = `(() => {

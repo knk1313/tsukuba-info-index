@@ -6,12 +6,16 @@ import { SiteSearch } from "../_site/SiteSearch";
 import { toEventSummary, toPlaceSummary } from "@/lib/search/mappers";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
 import { listCategories, listCities, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { serializeJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
+
+export const metadata = { alternates: { canonical: "/" } };
 
 const SECTION_SIZE = 6;
 
 export default function HomePage() {
   return (
     <main className="app__main">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd()) }} />
       <section className="app__hero">
         <h1 className="app__page-title">つくば周辺の、イベントと施設を探す</h1>
         <p>つくば市と周辺の市町村のイベントと公共施設を、出典と最終確認日時つきでまとめています。</p>

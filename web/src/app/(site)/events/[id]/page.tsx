@@ -5,15 +5,44 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { EVENT_STATUS_BADGES, EntityHeader, SourceAttribution, formatEventFee, getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
-import { eventFee, eventSchedule, eventStatus, placePath, toSources } from "@/lib/search/mappers";
+import { eventFee, eventPath, eventSchedule, eventStatus, placePath, toSources } from "@/lib/search/mappers";
+import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
+import { detailMetadata, eventDescription, title } from "@/lib/seo/metadata";
 import { tokyoToday } from "@/lib/search/dates";
 import { getEntity } from "@/lib/search/repository";
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
   const { id } = await params;
   const entity = await getEntity(id);
-  if (!entity || entity.kind !== "event") return { title: "イベントが見つかりません | つくばについて" };
-  return { title: `${entity.name} - ${entity.city?.name ?? "つくば周辺"} | つくばについて` };
+  if (!entity || entity.kind !== "event" || !entity.event) {
+    return { title: title("イベントが見つかりません"), robots: { index: false } };
+  }
+  await connection();
+  const today = tokyoToday(new Date());
+  const next = entity.event.occurrences.find((o) => o.ends_on >= today) ?? entity.event.occurrences[0];
+  const dateText = next
+    ? formatEventSchedule(eventSchedule(next.starts_on, next.ends_on, next.start_time, next.end_time))
+    : null;
+  return detailMetadata(
+    eventPath(entity.public_id),
+    `${entity.name}（${entity.city?.name ?? "つくば周辺"}）`,
+    eventDescription({
+      name: entity.name,
+      city: entity.city?.name ?? null,
+      dateText,
+      venue: entity.event.venue_name,
+      feeText: entity.event.fee_text ?? (entity.event.is_free ? "無料" : null),
+    }),
+    false,
+  );
+}
+
+function isoStart(o: { starts_on: string; start_time: string | null }): string {
+  return o.start_time ? `${o.starts_on}T${o.start_time.slice(0, 5)}:00+09:00` : o.starts_on;
+}
+
+function isoEnd(o: { ends_on: string; end_time: string | null }): string {
+  return o.end_time ? `${o.ends_on}T${o.end_time.slice(0, 5)}:00+09:00` : o.ends_on;
 }
 
 export default function EventPage({ params }: PageProps<"/events/[id]">) {
@@ -58,15 +87,34 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
     { term: "対象", value: event.audiences.length ? event.audiences.join("、") : "記載なし", note: null },
   ];
 
+  const breadcrumbs = [
+    { label: "ホーム", href: "/" },
+    { label: "イベント", href: "/events" },
+    ...(entity.city ? [{ label: entity.city.name, href: `/events?city=${entity.city.slug}` }] : []),
+    { label: entity.name },
+  ];
+  const path = eventPath(entity.public_id);
+  const structured = [
+    breadcrumbJsonLd(breadcrumbs, path),
+    eventJsonLd({
+      name: entity.name,
+      path,
+      startDate: next ? isoStart(next) : null,
+      endDate: next ? isoEnd(next) : null,
+      eventStatus: event.event_status,
+      venueName: event.venue_name,
+      address: event.address,
+      city: entity.city?.name ?? null,
+      isFree: event.is_free,
+      officialUrl: event.official_url,
+    }),
+  ].filter((item) => item !== null);
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
       <EntityHeader
-        breadcrumbs={[
-          { label: "ホーム", href: "/" },
-          { label: "イベント", href: "/events" },
-          ...(entity.city ? [{ label: entity.city.name, href: `/events?city=${entity.city.slug}` }] : []),
-          { label: entity.name },
-        ]}
+        breadcrumbs={breadcrumbs}
         category={entity.category?.name}
         title={entity.name}
         municipality={entity.city?.name}

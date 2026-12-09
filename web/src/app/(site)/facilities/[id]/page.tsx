@@ -3,14 +3,29 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { EntityHeader, SourceAttribution, amenityLabel } from "@/components";
-import { placeAmenities, toSources } from "@/lib/search/mappers";
+import { placeAmenities, placePath, toSources } from "@/lib/search/mappers";
+import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
+import { detailMetadata, placeDescription, title } from "@/lib/seo/metadata";
 import { getEntity } from "@/lib/search/repository";
 
 export async function generateMetadata({ params }: PageProps<"/facilities/[id]">): Promise<Metadata> {
   const { id } = await params;
   const entity = await getEntity(id);
-  if (!entity || entity.kind !== "facility") return { title: "施設が見つかりません | つくばについて" };
-  return { title: `${entity.name} - ${entity.city?.name ?? "つくば周辺"} | つくばについて` };
+  if (!entity || entity.kind !== "facility" || !entity.place) {
+    return { title: title("施設が見つかりません"), robots: { index: false } };
+  }
+  return detailMetadata(
+    placePath("facility", entity.public_id),
+    `${entity.name}（${entity.city?.name ?? "つくば周辺"}）`,
+    placeDescription({
+      name: entity.name,
+      city: entity.city?.name ?? null,
+      category: entity.category?.name ?? null,
+      address: entity.place.address,
+      hours: entity.place.hours_text,
+    }),
+    false,
+  );
 }
 
 export default function FacilityPage({ params }: PageProps<"/facilities/[id]">) {
@@ -43,15 +58,32 @@ async function FacilityDetail({ params }: { params: Promise<{ id: string }> }) {
     { term: "設備", value: amenities.length ? amenities.join("、") : null },
   ];
 
+  const breadcrumbs = [
+    { label: "ホーム", href: "/" },
+    { label: "公共施設", href: "/facilities" },
+    ...(entity.city ? [{ label: entity.city.name, href: `/facilities?city=${entity.city.slug}` }] : []),
+    { label: entity.name },
+  ];
+  const path = placePath("facility", entity.public_id);
+  const structured = [
+    breadcrumbJsonLd(breadcrumbs, path),
+    placeJsonLd({
+      name: entity.name,
+      path,
+      categorySlug: entity.category?.slug ?? null,
+      address: place.address,
+      city: entity.city?.name ?? null,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      officialUrl: place.official_url,
+    }),
+  ];
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
       <EntityHeader
-        breadcrumbs={[
-          { label: "ホーム", href: "/" },
-          { label: "公共施設", href: "/facilities" },
-          ...(entity.city ? [{ label: entity.city.name, href: `/facilities?city=${entity.city.slug}` }] : []),
-          { label: entity.name },
-        ]}
+        breadcrumbs={breadcrumbs}
         category={entity.category?.name}
         title={entity.name}
         municipality={entity.city?.name}

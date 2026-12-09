@@ -7,11 +7,16 @@ import { eventFilterGroups } from "../../_site/filters";
 import { toEventSummary } from "@/lib/search/mappers";
 import { EVENT_SORTS, pageHref, parseEventQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { listCategories, listCities, searchEvents } from "@/lib/search/repository";
+import { listMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "イベントを探す | つくばについて",
-  description: "つくば市と周辺の市町村で開かれるイベントを、開催日、市町村、種類、料金で探せます。",
-};
+export async function generateMetadata({ searchParams }: PageProps<"/events">): Promise<Metadata> {
+  return listMetadata(
+    LIST_PATH,
+    await searchParams,
+    "つくば周辺のイベントを探す",
+    "つくば市と周辺の市町村で開かれるイベントを、開催日、市町村、種類、料金で探せます。出典と最終確認日時つきです。",
+  );
+}
 
 const LIST_PATH = "/events";
 const FILTER_NAMES = ["date", "city", "category", "fee"];

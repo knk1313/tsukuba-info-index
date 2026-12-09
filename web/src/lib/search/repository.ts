@@ -118,3 +118,23 @@ export async function listCategories(kind: string): Promise<Option[]> {
   if (error) fail("categories", error);
   return data ?? [];
 }
+
+export interface IndexableEntity {
+  public_id: string;
+  kind: "event" | "facility" | "spot" | "workspace";
+  last_verified_at: string | null;
+}
+
+const SITEMAP_KINDS = ["event", "facility"];
+
+export async function listIndexableEntities(): Promise<IndexableEntity[]> {
+  const { data, error } = await publicClient()
+    .from("entities")
+    .select("public_id, kind, last_verified_at")
+    .in("status", ["published", "stale"])
+    .in("kind", SITEMAP_KINDS)
+    .order("public_id")
+    .limit(50000);
+  if (error) fail("entities", error);
+  return (data ?? []) as IndexableEntity[];
+}

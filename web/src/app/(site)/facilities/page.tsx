@@ -7,11 +7,16 @@ import { placeFilterGroups } from "../../_site/filters";
 import { toPlaceSummary } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { listCategories, listCities, searchPlaces } from "@/lib/search/repository";
+import { listMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "公共施設を探す | つくばについて",
-  description: "つくば市と周辺の図書館、公民館、体育館、文化施設を、市町村、種類、設備で探せます。",
-};
+export async function generateMetadata({ searchParams }: PageProps<"/facilities">): Promise<Metadata> {
+  return listMetadata(
+    LIST_PATH,
+    await searchParams,
+    "つくば周辺の公共施設を探す",
+    "つくば市と周辺の図書館、公民館、体育館、文化施設を、市町村、種類、設備で探せます。出典と最終確認日時つきです。",
+  );
+}
 
 const LIST_PATH = "/facilities";
 const FILTER_NAMES = ["city", "category", "amenity"];
