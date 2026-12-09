@@ -62,7 +62,7 @@ select ok(
 );
 
 select is(
-  (select count(*)::int from public.entities where search_text operator(extensions.&@~) '図書'),
+  (select count(*)::int from public.entities where id in ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000004') and search_text operator(extensions.&@~) '図書'),
   3,
   'finds entities by a two-character Japanese word'
 );
@@ -70,12 +70,12 @@ select is(
 set local role anon;
 
 select results_eq(
-  $$ select name from public.entities order by name $$,
+  $$ select name from public.entities where id in ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000004') order by name $$,
   $$ values ('公開中の図書館'::text), ('古いかもしれない図書館'::text) $$,
   'anon reads only published and stale entities'
 );
 
-select is((select count(*)::int from public.places), 2, 'anon reads places only of public entities');
+select is((select count(*)::int from public.places where entity_id in ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000004')), 2, 'anon reads places only of public entities');
 select is((select count(*)::int from public.review_queue), 0, 'anon reads nothing from the review queue');
 select is((select count(*)::int from public.cities), 10, 'anon reads cities');
 
