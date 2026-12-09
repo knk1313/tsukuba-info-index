@@ -35,3 +35,12 @@ update auth.users
 set raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}'
 where email = '<管理者のメールアドレス>';
 ```
+
+## 本番
+
+| 項目 | 内容 |
+| --- | --- |
+| サイト | `https://tsukuba-info-index.vercel.app`（Vercelのチーム`knk1313s-projects`のプロジェクト`tsukuba-info-index`）。公開前のため、Basic認証をかけている |
+| DB | Supabaseのプロジェクト`svkfhpaakryxydamvcxh`（リージョンは`ap-southeast-2`） |
+| デプロイ | `web/`で`vercel deploy --prod`を実行する。GitHubとの自動デプロイは、まだつないでいない |
+| マイグレーション | ルートで`supabase db push --remote`を実行する |
