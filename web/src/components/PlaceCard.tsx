@@ -102,8 +102,8 @@ export function PlaceCard({ place, layout = "list", headingLevel = 3, footer, cl
           </div>
         )}
       </dl>
-      <div className="bu-place__amenity-slot">
-        {amenities.length > 0 && (
+      {amenities.length > 0 && (
+        <div className="bu-place__amenity-slot">
           <ul className={cx("bu-place__amenities", compact && "bu-place__amenities--icons")} aria-label="設備">
             {amenities.map(({ key, value }) => {
               const state = value ?? "unknown";
@@ -125,8 +125,8 @@ export function PlaceCard({ place, layout = "list", headingLevel = 3, footer, cl
               );
             })}
           </ul>
-        )}
-      </div>
+        </div>
+      )}
       {footer && <div className="bu-place__footer">{footer}</div>}
     </article>
   );

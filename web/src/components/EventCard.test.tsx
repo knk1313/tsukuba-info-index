@@ -206,8 +206,8 @@ describe("EventCard keeps the same size whatever the content", () => {
   };
   const sparse = { ...event, schedule: null, venue: null, municipality: null, category: null, fee: null, audiences: [] };
 
-  it("renders the same rows for a sparse event as for a full one in each layout", () => {
-    const rows = (markup: string) => markup.match(/class="bu-event__(top|title|meta|row|audience-slot|footer)"/g);
+  it("renders the same rows for a sparse event as for a full one in each layout, apart from the audience row", () => {
+    const rows = (markup: string) => markup.match(/class="bu-event__(top|title|meta|row|footer)"/g);
     for (const layout of ["list", "compact"] as const) {
       expect(rows(html(<EventCard event={sparse} layout={layout} />)), layout).toEqual(
         rows(html(<EventCard event={event} layout={layout} now="2026-12-09T12:00:00+09:00" />)),
@@ -215,15 +215,32 @@ describe("EventCard keeps the same size whatever the content", () => {
     }
   });
 
-  it("reserves the audience row in the list layout even when there are no audiences", () => {
-    expect(html(<EventCard event={sparse} />)).toContain('<div class="bu-event__audience-slot"></div>');
+  it("does not render the audience row when the event has no audiences", () => {
+    expect(html(<EventCard event={sparse} />)).not.toContain("bu-event__audience-slot");
+    expect(html(<EventCard event={{ ...sparse, audiences: undefined }} />)).not.toContain("bu-event__audience-slot");
+  });
+
+  it("renders the audience row in the list layout when the event has at least one audience, kept to one 24px line that never wraps or overflows", () => {
+    expect(html(<EventCard event={{ ...sparse, audiences: ["親子"] }} />)).toContain('<div class="bu-event__audience-slot"><ul class="bu-event__audiences"');
+    expect(html(<EventCard event={{ ...sparse, audiences: ["親子"] }} layout="compact" />)).not.toContain("bu-event__audience-slot");
     expect(rule(".bu-event__audience-slot")).toContain("height: 24px");
+    expect(rule(".bu-event__audience-slot")).toContain("overflow: hidden");
     expect(rule(".bu-event__audiences")).toContain("flex-wrap: nowrap");
   });
 
-  it("reserves two lines for the title and clamps longer titles to two", () => {
-    expect(rule(".bu-event__title")).toContain("min-height: calc(1em * var(--leading-normal) * 2)");
+  it("accepts that rows below the title stop lining up across a grid row when one card has audiences and the next has none, since phones show one card per row", () => {
+    expect(html(<EventCard event={sparse} />)).not.toContain("bu-event__audience-slot");
+    expect(rule(".bu-event")).toContain("height: 100%");
+  });
+
+  it("takes only the height of the lines a title actually uses, and clamps longer titles to two", () => {
+    expect(rule(".bu-event__title")).not.toContain("min-height");
     expect(rule(".bu-event__title")).toContain("-webkit-line-clamp: 2");
+  });
+
+  it("accepts that rows below the title stop lining up across a grid row when a one-line title sits next to a two-line one, while the cards themselves stay the same height", () => {
+    expect(rule(".bu-event__title")).not.toContain("min-height");
+    expect(rule(".bu-event")).toContain("height: 100%");
   });
 
   it("keeps each meta line to one line and cuts the rest with an ellipsis, leaving the full text in the markup", () => {

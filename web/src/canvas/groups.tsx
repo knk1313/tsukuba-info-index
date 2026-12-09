@@ -818,6 +818,16 @@ export const GROUPS: readonly CanvasGroup[] = [
         ],
         260,
       ),
+      examples(
+        "content-compact",
+        "中身（layout=compact）",
+        [
+          { label: "名前が1行", render: () => <EventCard layout="compact" event={events.base} now={LOCAL_NOW} /> },
+          { label: "長いイベント名", render: () => <EventCard layout="compact" event={events.longTitle} now={LOCAL_NOW} /> },
+          { label: "項目が欠けている", render: () => <EventCard layout="compact" event={events.sparse} now={LOCAL_NOW} /> },
+        ],
+        260,
+      ),
     ],
   },
   {
@@ -863,7 +873,23 @@ export const GROUPS: readonly CanvasGroup[] = [
       examples(
         "content",
         "中身（layout=list）",
-        [{ label: "項目が欠けている", render: () => <PlaceCard place={places.sparse} /> }],
+        [
+          { label: "名前が1行、設備あり", render: () => <PlaceCard place={places.workspace} /> },
+          { label: "長い名前", render: () => <PlaceCard place={places.longName} /> },
+          { label: "設備なし", render: () => <PlaceCard place={places.noAmenities} /> },
+          { label: "項目が欠けている", render: () => <PlaceCard place={places.sparse} /> },
+        ],
+        260,
+      ),
+      examples(
+        "content-compact",
+        "中身（layout=compact）",
+        [
+          { label: "名前が1行、設備あり", render: () => <PlaceCard layout="compact" place={places.workspace} /> },
+          { label: "長い名前", render: () => <PlaceCard layout="compact" place={places.longName} /> },
+          { label: "設備なし", render: () => <PlaceCard layout="compact" place={places.noAmenities} /> },
+          { label: "項目が欠けている", render: () => <PlaceCard layout="compact" place={places.sparse} /> },
+        ],
         260,
       ),
     ],

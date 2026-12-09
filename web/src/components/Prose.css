@@ -50,8 +50,11 @@
   font-size: var(--text-xl);
 }
 .bu-prose a {
-  color: var(--color-accent);
+  color: var(--color-link);
   text-underline-offset: 3px;
+}
+.bu-prose a:visited {
+  color: var(--color-link-visited);
 }
 .bu-prose a:focus-visible {
   outline: 2px solid var(--color-focus);

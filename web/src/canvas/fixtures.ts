@@ -289,6 +289,24 @@ export const places = {
     feeSummary: null,
     amenities: [{ key: "wifi", value: null }],
   },
+  noAmenities: {
+    id: "pl-5",
+    name: "北部市民サービスセンター",
+    href: "/places/pl-5",
+    category: "公共施設",
+    municipality: "浜松市",
+    area: "浜名区",
+    address: "静岡県浜松市浜名区細江町気賀305",
+    hoursSummary: "8:30〜17:15（土日祝休み）",
+    feeSummary: "無料",
+    amenities: [],
+  },
+  longName: {
+    ...workspace,
+    id: "pl-6",
+    name: "浜松駅北口 まちなかコワーキングスペース いとま 第二ラウンジ（個室ブースと会議室を併設）",
+    href: "/places/pl-6",
+  },
 } satisfies Record<string, PlaceSummary>;
 
 export const entityHeaders = {

@@ -4,10 +4,13 @@
 }
 .bu-source a {
   display: inline;
-  color: inherit;
+  color: var(--color-link);
   text-decoration: underline;
   text-decoration-color: var(--color-border);
   text-underline-offset: 3px;
+}
+.bu-source a:visited {
+  color: var(--color-link-visited);
 }
 .bu-source a:hover {
   text-decoration-color: currentColor;

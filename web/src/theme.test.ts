@@ -74,7 +74,7 @@ describe("colors follow note.com", () => {
     expect(light("--color-text")).toBe("#08131a");
   });
 
-  it("uses ink as the accent, so primary buttons, links and the current tab are black like note.com, not a brand red", () => {
+  it("uses ink as the accent, so primary buttons and the current tab are black like note.com, not a brand red, while links in sentences take their own blue", () => {
     expect(light("--color-accent")).toBe(light("--color-text"));
     expect(light("--color-on-accent")).toBe("#ffffff");
     expect(dark("--color-on-accent")).toBe(dark("--color-bg"));

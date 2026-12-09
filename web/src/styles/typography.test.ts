@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import tokens from "./tokens.css?raw";
 
 const all = import.meta.glob<string>("../**/*.css", { query: "?raw", import: "default", eager: true });
-const sheets = Object.entries(all).filter(([file]) => !file.endsWith("/styles/tokens.css"));
+const sheets = Object.entries(all).filter(([file]) => !file.endsWith("/tokens.css"));
 
 function declarations(css: string, property: string): { selector: string; value: string }[] {
   const found: { selector: string; value: string }[] = [];
@@ -31,10 +31,28 @@ function rule(css: string, selector: string): string {
 const sheet = (name: string) => all[`../components/${name}.css`] ?? "";
 
 describe("typography follows the rules of note.com", () => {
-  it("sets text in the same sans stack as note.com, Helvetica Neue for Latin before Hiragino Sans for Japanese", () => {
+  it("sets every text, Latin included, in Yu Gothic on Windows and in Chrome on macOS, falling back to Hiragino Sans and Noto Sans JP elsewhere", () => {
     expect(rootValue("--font-sans")).toBe(
-      '"Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Arial, "Noto Sans JP", Meiryo, sans-serif',
+      '"BU Yu Gothic", YuGothic, "Yu Gothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif',
     );
+  });
+
+  it("also names Yu Gothic by its family names after the local() alias, since macOS keeps it as a downloadable font that Chrome finds by family name but not by local(), while Safari and every iOS browser refuse downloadable fonts and show Hiragino Sans, accepted instead of paying for a Yu Gothic web font", () => {
+    const stack = rootValue("--font-sans").split(", ");
+    expect(stack.slice(0, 3)).toEqual(['"BU Yu Gothic"', "YuGothic", '"Yu Gothic"']);
+  });
+
+  it("maps the normal weight to Yu Gothic Medium and the bold weight to Yu Gothic Bold, so Windows never shows its thin Regular face", () => {
+    const faces = tokens.match(/@font-face \{[^}]*\}/g) ?? [];
+    const face = (weight: string) => faces.find((f) => f.includes(`font-weight: ${weight};`)) ?? "";
+    expect(faces).toHaveLength(2);
+    for (const f of faces) expect(f).toContain('font-family: "BU Yu Gothic";');
+    expect(face("400")).toContain('src: local("Yu Gothic Medium"), local("YuGothic-Medium");');
+    expect(face("700")).toContain('src: local("Yu Gothic Bold"), local("YuGothic-Bold");');
+  });
+
+  it("only uses the Yu Gothic already installed on the device and never downloads a font, since Yu Gothic is a licensed typeface this template cannot ship", () => {
+    expect(tokens).not.toMatch(/url\(/);
   });
 
   it("drops the Mincho stack, where note.com offers Mincho as a per-article option this template does not have", () => {
@@ -107,7 +125,7 @@ describe("every style sheet takes its type from the tokens", () => {
     }
   });
 
-  it("reserves room for clamped lines from the line height tokens, so a card with one line of text stays as tall as one with two", () => {
+  it("computes any room a block reserves for clamped lines from the line height tokens, so where space for two lines is kept, one line of text fills exactly that space", () => {
     for (const [file, css] of sheets) {
       for (const { selector, value } of declarations(css, "min-height")) {
         if (!/^calc\(.*em\b/.test(value)) continue;
