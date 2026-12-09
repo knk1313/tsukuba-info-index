@@ -26,7 +26,7 @@ MVPで使う情報源と、使わない情報源を決める。2026-12-09に各�
 | --- | --- | --- | --- | --- |
 | 土浦市 `www.city.tsuchiura.lg.jp/opendata.php` | 公共施設一覧（緯度経度と利用時間つき、217件）、子育て施設、駐車場 | CSV | CC BY 4.0 | 2024年4月 |
 | つくば市 `www.city.tsukuba.lg.jp/opendata/10060.html` | 都市公園・緑地一覧、公衆無線LAN一覧、2か月ごとのイベント情報 | xlsx、CSV | CC BY 4.0 | イベントは2か月ごと |
-| 守谷市 `www.city.moriya.ibaraki.jp/opendata/index.html` | 公共施設一覧、公園一覧、スポーツ施設 | Excel | CC BY | 2024年1月 |
+| 守谷市 `www.city.moriya.ibaraki.jp/shisei/toukei/1005521.html` | 公共施設一覧、公園一覧、スポーツ施設一覧 | Excel（独自の列。緯度経度なし） | CC BY | 2024年1月 |
 | 茨城オープンデータポータル `ibaraki-opendata.jp` | 取手市、常総市、阿見町の公共施設一覧と観光施設一覧、取手市のイベント一覧 | CSV | CC BY 4.0 | 市町村ごとに異なる。常総市の観光施設は2019年で古い |
 | 牛久市 `www.city.ushiku.lg.jp/opendata.php` | 公共施設一覧、観光施設一覧、公衆無線LAN | xlsx | CC BY 4.0 | 2022年6月から更新なし |
 | OpenStreetMap | 公園の位置と名前（つくば・土浦・牛久・守谷で名前つき435件） | Geofabrikの抽出ファイル | ODbL | 随時 |
