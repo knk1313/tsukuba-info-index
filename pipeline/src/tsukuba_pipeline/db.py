@@ -1,0 +1,635 @@
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import UTC, datetime, time
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+from tsukuba_pipeline.adapters.base import SourceSpec
+from tsukuba_pipeline.reconcile import Change
+from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
+
+JST = ZoneInfo("Asia/Tokyo")
+POINT = "extensions.st_setsrid(extensions.st_makepoint(%s, %s), 4326)::extensions.geography"
+
+
+@dataclass(frozen=True)
+class ExistingEntity:
+    id: str
+    kind: str
+    status: str
+    field_origins: dict[str, Any]
+    snapshot: dict[str, Any]
+
+
+def connect(database_url: str) -> psycopg.Connection:
+    return psycopg.connect(database_url, row_factory=dict_row)
+
+
+def _time_text(value: time | None) -> str | None:
+    return value.isoformat() if value else None
+
+
+def event_bounds(occurrences: list[Occurrence]) -> tuple[datetime | None, datetime | None, bool]:
+    if not occurrences:
+        return None, None, False
+    first = min(occurrences, key=lambda o: (o.starts_on, o.start_time or time.min))
+    last = max(occurrences, key=lambda o: (o.ends_on, o.end_time or time.max))
+    all_day = first.start_time is None
+    starts_at = datetime.combine(first.starts_on, first.start_time or time.min, JST)
+    ends_at = datetime.combine(last.ends_on, last.end_time or time(23, 59), JST)
+    return starts_at, ends_at, all_day
+
+
+class Repository:
+    def __init__(self, conn: psycopg.Connection) -> None:
+        self.conn = conn
+        self._cities: dict[str, str] | None = None
+        self._categories: dict[tuple[str, str], str] | None = None
+
+    def commit(self) -> None:
+        self.conn.commit()
+
+    def _one(self, sql: str, params: Iterable[Any] = ()) -> dict[str, Any] | None:
+        with self.conn.cursor() as cur:
+            cur.execute(sql, tuple(params))
+            return cur.fetchone()
+
+    def _all(self, sql: str, params: Iterable[Any] = ()) -> list[dict[str, Any]]:
+        with self.conn.cursor() as cur:
+            cur.execute(sql, tuple(params))
+            return cur.fetchall()
+
+    def _exec(self, sql: str, params: Iterable[Any] = ()) -> None:
+        with self.conn.cursor() as cur:
+            cur.execute(sql, tuple(params))
+
+    def city_id(self, slug: str | None) -> str | None:
+        if self._cities is None:
+            self._cities = {row["slug"]: str(row["id"]) for row in self._all("select id, slug from public.cities")}
+        return self._cities.get(slug) if slug else None
+
+    def category_id(self, kind: str, slug: str | None) -> str | None:
+        if self._categories is None:
+            rows = self._all("select id, kind::text as kind, slug from public.categories")
+            self._categories = {(row["kind"], row["slug"]): str(row["id"]) for row in rows}
+        return self._categories.get((kind, slug)) if slug else None
+
+    def upsert_source(self, spec: SourceSpec) -> str:
+        allowed = spec.commercial_use == "allowed" and not spec.permission_required
+        row = self._one(
+            """
+            insert into public.sources
+              (slug, name, url, fetch_method, license, attribution, commercial_use, permission_required,
+               fetch_interval, enabled, notes)
+            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            on conflict (slug) do update set
+              name = excluded.name, url = excluded.url, fetch_method = excluded.fetch_method,
+              license = excluded.license, attribution = excluded.attribution,
+              commercial_use = excluded.commercial_use, permission_required = excluded.permission_required,
+              fetch_interval = excluded.fetch_interval, notes = excluded.notes,
+              enabled = public.sources.enabled and excluded.commercial_use = 'allowed'
+                and not excluded.permission_required
+            returning id
+            """,
+            (
+                spec.slug,
+                spec.name,
+                spec.url,
+                spec.fetch_method,
+                spec.license,
+                spec.attribution,
+                spec.commercial_use,
+                spec.permission_required,
+                spec.fetch_interval,
+                allowed,
+                spec.notes,
+            ),
+        )
+        assert row is not None
+        return str(row["id"])
+
+    def source_enabled(self, source_id: str) -> bool:
+        row = self._one("select enabled from public.sources where id = %s", (source_id,))
+        return bool(row and row["enabled"])
+
+    def start_job(self, source_id: str) -> tuple[str, datetime]:
+        row = self._one(
+            "insert into public.ingestion_jobs (source_id) values (%s) returning id, started_at", (source_id,)
+        )
+        assert row is not None
+        return str(row["id"]), row["started_at"]
+
+    def finish_job(self, job_id: str, status: str, counts: dict[str, int], message: str | None) -> None:
+        self._exec(
+            """
+            update public.ingestion_jobs set status = %s, finished_at = now(), documents_fetched = %s,
+              documents_changed = %s, records_extracted = %s, error_count = %s, message = %s
+            where id = %s
+            """,
+            (
+                status,
+                counts.get("fetched", 0),
+                counts.get("changed", 0),
+                counts.get("records", 0),
+                counts.get("errors", 0),
+                message,
+                job_id,
+            ),
+        )
+
+    def record_error(
+        self,
+        job_id: str,
+        source_id: str,
+        stage: str,
+        message: str,
+        document_id: str | None = None,
+        detail: dict[str, Any] | None = None,
+    ) -> None:
+        self._exec(
+            """
+            insert into public.job_errors (job_id, source_id, document_id, stage, message, detail)
+            values (%s, %s, %s, %s, %s, %s)
+            """,
+            (job_id, source_id, document_id, stage, message[:2000], Jsonb(detail or {})),
+        )
+
+    def last_document(self, source_id: str, url: str) -> dict[str, Any] | None:
+        return self._one(
+            """
+            select id, content_hash from public.source_documents
+            where source_id = %s and url = %s order by fetched_at desc limit 1
+            """,
+            (source_id, url),
+        )
+
+    def insert_document(
+        self,
+        source_id: str,
+        job_id: str,
+        url: str,
+        status: int,
+        content_type: str | None,
+        content_hash: str,
+        storage_path: str,
+        changed: bool,
+    ) -> str:
+        row = self._one(
+            """
+            insert into public.source_documents
+              (source_id, job_id, url, http_status, content_type, content_hash, storage_path, changed)
+            values (%s, %s, %s, %s, %s, %s, %s, %s) returning id
+            """,
+            (source_id, job_id, url, status, content_type, content_hash, storage_path, changed),
+        )
+        assert row is not None
+        return str(row["id"])
+
+    def carry_seen(self, source_id: str, previous_document_id: str, document_id: str, now: datetime) -> int:
+        with self.conn.cursor() as cur:
+            cur.execute(
+                """
+                update public.entity_sources
+                set last_seen_at = %s, last_document_id = %s, missed_count = 0, missing_since = null
+                where source_id = %s and last_document_id = %s
+                """,
+                (now, document_id, source_id, previous_document_id),
+            )
+            return cur.rowcount
+
+    def insert_extraction(
+        self,
+        document_id: str,
+        job_id: str,
+        method: str,
+        record: Record | None,
+        raw_output: dict[str, Any],
+        external_key: str,
+        valid: bool,
+        errors: list[Any],
+        model: str | None = None,
+        prompt_version: str | None = None,
+    ) -> str:
+        row = self._one(
+            """
+            insert into public.extractions
+              (document_id, job_id, method, model, prompt_version, external_key, output, evidence, valid,
+               validation_errors)
+            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) returning id
+            """,
+            (
+                document_id,
+                job_id,
+                method,
+                model,
+                prompt_version,
+                external_key,
+                Jsonb(raw_output),
+                Jsonb(record.evidence if record else {}),
+                valid,
+                Jsonb(errors),
+            ),
+        )
+        assert row is not None
+        return str(row["id"])
+
+    def find_by_source(self, source_id: str, external_key: str) -> ExistingEntity | None:
+        row = self._one(
+            """
+            select e.id, e.kind::text as kind, e.status::text as status, e.field_origins
+            from public.entity_sources s join public.entities e on e.id = s.entity_id
+            where s.source_id = %s and s.external_key = %s
+            """,
+            (source_id, external_key),
+        )
+        if row is None:
+            return None
+        entity_id = str(row["id"])
+        return ExistingEntity(
+            id=entity_id,
+            kind=row["kind"],
+            status=row["status"],
+            field_origins=row["field_origins"] or {},
+            snapshot=self.load_snapshot(entity_id, row["kind"]),
+        )
+
+    def load_snapshot(self, entity_id: str, kind: str) -> dict[str, Any]:
+        base = self._one(
+            """
+            select e.name, e.summary, c.slug as city_slug, g.slug as category_slug
+            from public.entities e
+            left join public.cities c on c.id = e.city_id
+            left join public.categories g on g.id = e.category_id
+            where e.id = %s
+            """,
+            (entity_id,),
+        )
+        assert base is not None
+        snap: dict[str, Any] = dict(base)
+        if kind == "event":
+            row = self._one(
+                """
+                select event_status::text as event_status, venue_name, address,
+                  extensions.st_y(location::extensions.geometry) as latitude,
+                  extensions.st_x(location::extensions.geometry) as longitude,
+                  is_free, fee_text, audiences, official_url, application_url
+                from public.events where entity_id = %s
+                """,
+                (entity_id,),
+            )
+            snap.update(row or {})
+            snap["audiences"] = list(snap.get("audiences") or [])
+            snap["occurrences"] = [
+                {
+                    "starts_on": o["starts_on"].isoformat(),
+                    "ends_on": o["ends_on"].isoformat(),
+                    "start_time": _time_text(o["start_time"]),
+                    "end_time": _time_text(o["end_time"]),
+                }
+                for o in self._all(
+                    """
+                    select starts_on, ends_on, start_time, end_time from public.event_occurrences
+                    where event_id = %s order by starts_on, ends_on, start_time
+                    """,
+                    (entity_id,),
+                )
+            ]
+        else:
+            row = self._one(
+                """
+                select address,
+                  extensions.st_y(location::extensions.geometry) as latitude,
+                  extensions.st_x(location::extensions.geometry) as longitude,
+                  hours_text, closed_days_text, is_free, fee_text, reservation_text, conditions_text,
+                  access_text, official_url
+                from public.places where entity_id = %s
+                """,
+                (entity_id,),
+            )
+            snap.update(row or {})
+            snap["amenities"] = {
+                a["amenity"]: a["value"]
+                for a in self._all(
+                    "select amenity, value::text as value from public.place_amenities where place_id = %s",
+                    (entity_id,),
+                )
+            }
+        return snap
+
+    def create_entity(
+        self,
+        record: Record,
+        source_id: str,
+        document_id: str,
+        extraction_id: str,
+        status: str,
+        verification: str,
+        origin: str,
+        now: datetime,
+    ) -> str:
+        published_at = now if status == "published" else None
+        verified_at = now if status == "published" else None
+        origins = {
+            name: {"by": origin, "extraction_id": extraction_id}
+            for name, value in record.model_dump(mode="json").items()
+            if value not in (None, [], {}) and name not in ("external_key", "source_url", "evidence", "kind")
+        }
+        row = self._one(
+            """
+            insert into public.entities
+              (kind, status, verification, name, summary, city_id, category_id, search_extra, field_origins,
+               first_seen_at, last_fetched_at, last_verified_at, published_at)
+            values (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) returning id
+            """,
+            (
+                record.kind,
+                status,
+                verification,
+                record.name,
+                record.summary,
+                self.city_id(record.city_slug),
+                self.category_id(record.kind, record.category_slug),
+                _search_extra(record),
+                Jsonb(origins),
+                now,
+                now,
+                verified_at,
+                published_at,
+            ),
+        )
+        assert row is not None
+        entity_id = str(row["id"])
+        self._write_detail(entity_id, record, insert=True)
+        self._exec(
+            """
+            insert into public.entity_sources
+              (entity_id, source_id, external_key, source_url, last_document_id, first_seen_at, last_seen_at)
+            values (%s, %s, %s, %s, %s, %s, %s)
+            """,
+            (entity_id, source_id, record.external_key, record.source_url, document_id, now, now),
+        )
+        return entity_id
+
+    def update_entity(
+        self,
+        entity_id: str,
+        record: Record,
+        updates: dict[str, Any],
+        origins: dict[str, Any],
+        origin: str,
+        extraction_id: str,
+        verified: bool,
+        now: datetime,
+    ) -> None:
+        new_origins = dict(origins)
+        for name in updates:
+            new_origins[name] = {"by": origin, "extraction_id": extraction_id}
+        entity_updates = {k: v for k, v in updates.items() if k in ("name", "summary", "city_slug", "category_slug")}
+        self._exec(
+            """
+            update public.entities set
+              name = coalesce(%s, name),
+              summary = case when %s then %s else summary end,
+              city_id = case when %s then %s else city_id end,
+              category_id = case when %s then %s else category_id end,
+              search_extra = %s,
+              field_origins = %s,
+              last_fetched_at = %s,
+              last_verified_at = case when %s then %s else last_verified_at end
+            where id = %s
+            """,
+            (
+                entity_updates.get("name"),
+                "summary" in entity_updates,
+                entity_updates.get("summary"),
+                "city_slug" in entity_updates,
+                self.city_id(entity_updates.get("city_slug")),
+                "category_slug" in entity_updates,
+                self.category_id(record.kind, entity_updates.get("category_slug")),
+                _search_extra(record),
+                Jsonb(new_origins),
+                now,
+                verified,
+                now,
+                entity_id,
+            ),
+        )
+        if set(updates) - {"name", "summary", "city_slug", "category_slug"}:
+            self._write_detail(entity_id, record, insert=False, only=set(updates))
+
+    def touch_fetched(self, entity_id: str, verified: bool, now: datetime) -> None:
+        self._exec(
+            """
+            update public.entities set last_fetched_at = %s,
+              last_verified_at = case when %s then %s else last_verified_at end
+            where id = %s
+            """,
+            (now, verified, now, entity_id),
+        )
+
+    def mark_seen(self, source_id: str, external_key: str, document_id: str, now: datetime) -> None:
+        self._exec(
+            """
+            update public.entity_sources set last_seen_at = %s, last_document_id = %s, missed_count = 0,
+              missing_since = null
+            where source_id = %s and external_key = %s
+            """,
+            (now, document_id, source_id, external_key),
+        )
+
+    def mark_missing(self, source_id: str, job_started_at: datetime, now: datetime) -> list[dict[str, Any]]:
+        return self._all(
+            """
+            update public.entity_sources set missed_count = missed_count + 1,
+              missing_since = coalesce(missing_since, %s)
+            where source_id = %s and last_seen_at < %s
+            returning entity_id, missed_count
+            """,
+            (now, source_id, job_started_at),
+        )
+
+    def mark_stale(self, entity_id: str) -> bool:
+        row = self._one(
+            """
+            update public.entities e set status = 'stale'
+            where e.id = %s and e.status = 'published'
+              and not exists (
+                select 1 from public.events ev
+                where ev.entity_id = e.id and ev.ends_at is not null and ev.ends_at < now()
+              )
+            returning id
+            """,
+            (entity_id,),
+        )
+        if row is None:
+            return False
+        self.add_revision(entity_id, "system", "not found in source", [], None)
+        self.open_review(entity_id, "stale", None, {"cause": "missing_from_source"})
+        return True
+
+    def add_revision(
+        self,
+        entity_id: str,
+        actor: str,
+        reason: str,
+        changes: list[Change],
+        extraction_id: str | None,
+    ) -> None:
+        self._exec(
+            """
+            insert into public.entity_revisions (entity_id, actor, extraction_id, reason, changes)
+            values (%s, %s, %s, %s, %s)
+            """,
+            (
+                entity_id,
+                actor,
+                extraction_id,
+                reason,
+                Jsonb({c.field: {"before": c.before, "after": c.after} for c in changes}),
+            ),
+        )
+
+    def open_review(
+        self,
+        entity_id: str,
+        reason: str,
+        extraction_id: str | None,
+        detail: dict[str, Any] | None = None,
+    ) -> None:
+        self._exec(
+            """
+            insert into public.review_queue (entity_id, extraction_id, reason, detail)
+            values (%s, %s, %s, %s)
+            on conflict (entity_id, reason) where state = 'open' do nothing
+            """,
+            (entity_id, extraction_id, reason, Jsonb(detail or {})),
+        )
+
+    def _write_detail(self, entity_id: str, record: Record, insert: bool, only: set[str] | None = None) -> None:
+        if isinstance(record, PlaceRecord):
+            self._write_place(entity_id, record, insert)
+            if insert or (only and "amenities" in only):
+                self._exec("delete from public.place_amenities where place_id = %s", (entity_id,))
+                for amenity, value in record.amenities.items():
+                    self._exec(
+                        "insert into public.place_amenities (place_id, amenity, value) values (%s, %s, %s)",
+                        (entity_id, amenity, value),
+                    )
+        else:
+            self._write_event(entity_id, record, insert)
+            if insert or (only and "occurrences" in only):
+                self._exec("delete from public.event_occurrences where event_id = %s", (entity_id,))
+                for o in record.occurrences:
+                    self._exec(
+                        """
+                        insert into public.event_occurrences (event_id, starts_on, ends_on, start_time, end_time)
+                        values (%s, %s, %s, %s, %s) on conflict do nothing
+                        """,
+                        (entity_id, o.starts_on, o.ends_on, o.start_time, o.end_time),
+                    )
+        self._exec("delete from public.entity_areas where entity_id = %s", (entity_id,))
+        if record.latitude is not None and record.longitude is not None:
+            self._exec(
+                f"""
+                insert into public.entity_areas (entity_id, area_id)
+                select %s, id from public.areas where extensions.st_covers(boundary, {POINT})
+                """,
+                (entity_id, record.longitude, record.latitude),
+            )
+
+    def _location_params(self, record: Record) -> tuple[Any, Any]:
+        return record.longitude, record.latitude
+
+    def _write_place(self, entity_id: str, r: PlaceRecord, insert: bool) -> None:
+        lng, lat = self._location_params(r)
+        values = (
+            r.address,
+            lng,
+            lat,
+            r.hours_text,
+            r.closed_days_text,
+            r.is_free,
+            r.fee_text,
+            r.reservation_text,
+            r.conditions_text,
+            r.access_text,
+            r.official_url,
+        )
+        location = f"case when %s::float8 is null then null else {POINT} end"
+        if insert:
+            self._exec(
+                f"""
+                insert into public.places
+                  (entity_id, kind, address, location, hours_text, closed_days_text, is_free, fee_text,
+                   reservation_text, conditions_text, access_text, official_url)
+                values (%s, %s, %s, {location}, %s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (entity_id, r.kind, values[0], lat, lng, lat, *values[3:]),
+            )
+        else:
+            self._exec(
+                f"""
+                update public.places set address = %s, location = {location}, hours_text = %s,
+                  closed_days_text = %s, is_free = %s, fee_text = %s, reservation_text = %s,
+                  conditions_text = %s, access_text = %s, official_url = %s
+                where entity_id = %s
+                """,
+                (values[0], lat, lng, lat, *values[3:], entity_id),
+            )
+
+    def _write_event(self, entity_id: str, r: EventRecord, insert: bool) -> None:
+        lng, lat = self._location_params(r)
+        starts_at, ends_at, all_day = event_bounds(r.occurrences)
+        location = f"case when %s::float8 is null then null else {POINT} end"
+        params = (
+            starts_at,
+            ends_at,
+            all_day,
+            r.event_status,
+            r.venue_name,
+            r.address,
+            lat,
+            lng,
+            lat,
+            r.is_free,
+            r.fee_text,
+            r.audiences,
+            r.official_url,
+            r.application_url,
+        )
+        if insert:
+            self._exec(
+                f"""
+                insert into public.events
+                  (entity_id, starts_at, ends_at, all_day, event_status, venue_name, address, location, is_free,
+                   fee_text, audiences, official_url, application_url)
+                values (%s, %s, %s, %s, %s, %s, %s, {location}, %s, %s, %s, %s, %s)
+                """,
+                (entity_id, *params),
+            )
+        else:
+            self._exec(
+                f"""
+                update public.events set starts_at = %s, ends_at = %s, all_day = %s, event_status = %s,
+                  venue_name = %s, address = %s, location = {location}, is_free = %s, fee_text = %s,
+                  audiences = %s, official_url = %s, application_url = %s
+                where entity_id = %s
+                """,
+                (*params, entity_id),
+            )
+
+
+def _search_extra(record: Record) -> str | None:
+    parts = [record.address]
+    if isinstance(record, EventRecord):
+        parts.append(record.venue_name)
+    text = " ".join(p for p in parts if p)
+    return text or None
+
+
+def utcnow() -> datetime:
+    return datetime.now(UTC)

@@ -1,0 +1,188 @@
+import json
+import re
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from datetime import date, time, timedelta
+from urllib.parse import urljoin
+
+from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.http import FetchResult, PoliteFetcher
+from tsukuba_pipeline.records import EventRecord, Occurrence, Record
+
+SITE_FACTS_LICENSE = "公式サイト（事実とリンクだけを使う）"
+
+_TIME_PART = r"(午前|午後)?(\d{1,2})時(?:(\d{1,2})分|半)?|正午"
+_TIME_RANGE = re.compile(rf"(?P<start>{_TIME_PART})から(?P<end>{_TIME_PART})まで")
+
+
+def parse_japanese_time(text: str) -> time | None:
+    if text == "正午":
+        return time(12, 0)
+    match = re.fullmatch(_TIME_PART, text)
+    if not match:
+        return None
+    meridiem, hour_text, minute_text = match.groups()
+    hour = int(hour_text)
+    minute = 30 if text.endswith("半") else int(minute_text or 0)
+    if meridiem == "午後" and hour < 12:
+        hour += 12
+    if hour > 23 or minute > 59:
+        return None
+    return time(hour, minute)
+
+
+def parse_time_range(text: str) -> tuple[time | None, time | None]:
+    match = _TIME_RANGE.search(text)
+    if not match:
+        return None, None
+    return parse_japanese_time(match.group("start")), parse_japanese_time(match.group("end"))
+
+
+def _slash_date(text: str) -> date | None:
+    try:
+        year, month, day = (int(part) for part in text.split("/"))
+        return date(year, month, day)
+    except ValueError:
+        return None
+
+
+def upcoming(occurrences: Iterable[Occurrence], today: date) -> list[Occurrence]:
+    return sorted((o for o in occurrences if o.ends_on >= today), key=lambda o: (o.starts_on, o.ends_on))
+
+
+def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRecord]:
+    text = body.decode("utf-8")
+    start = text.index("events:") + len("events:")
+    items, _ = json.JSONDecoder().raw_decode(text[start:].lstrip())
+    records: list[EventRecord] = []
+    for item in items:
+        title = (item.get("eventtitle") or "").strip()
+        path = item.get("url")
+        if not title or not path:
+            continue
+        times = item.get("times") or []
+        start_time, end_time = parse_time_range(times[0]) if len(times) == 1 else (None, None)
+        occurrences: list[Occurrence] = []
+        for day_text in item.get("opendays") or []:
+            day = _slash_date(day_text)
+            if day:
+                occurrences.append(Occurrence(starts_on=day, ends_on=day, start_time=start_time, end_time=end_time))
+        if not occurrences:
+            for period in item.get("kikandays") or []:
+                for span in period if isinstance(period, list) else [period]:
+                    begin, end = _slash_date(span.get("from", "")), _slash_date(span.get("to", ""))
+                    if begin and end and end >= begin:
+                        occurrences.append(Occurrence(starts_on=begin, ends_on=end))
+        future = upcoming(occurrences, today)
+        if not future:
+            continue
+        url = urljoin(base_url, path)
+        venue = (item.get("place2") or "").strip() or None
+        records.append(
+            EventRecord(
+                external_key=path,
+                source_url=url,
+                name=title,
+                city_slug="moriya",
+                occurrences=future,
+                venue_name=venue,
+                official_url=url,
+            )
+        )
+    return records
+
+
+def parse_tsukuba_calendar(body: bytes, today: date) -> list[EventRecord]:
+    items = json.loads(body.decode("utf-8"))
+    records: list[EventRecord] = []
+    for item in items:
+        name = (item.get("page_name") or "").strip()
+        url = item.get("url")
+        if not name or not url:
+            continue
+        occurrences: list[Occurrence] = []
+        for pair in item.get("date_list") or []:
+            if not isinstance(pair, list) or len(pair) != 2:
+                continue
+            try:
+                begin, end = date.fromisoformat(pair[0]), date.fromisoformat(pair[1])
+            except (TypeError, ValueError):
+                continue
+            if end >= begin:
+                occurrences.append(Occurrence(starts_on=begin, ends_on=end))
+        future = upcoming(occurrences, today)
+        if not future:
+            continue
+        records.append(
+            EventRecord(
+                external_key=str(item.get("page_no") or url),
+                source_url=url,
+                name=name,
+                city_slug="tsukuba",
+                occurrences=future,
+                official_url=url,
+            )
+        )
+    return records
+
+
+@dataclass(frozen=True)
+class MoriyaEventsAdapter:
+    spec: SourceSpec
+    data_url: str = "https://www.city.moriya.ibaraki.jp/event.js"
+    base_url: str = "https://www.city.moriya.ibaraki.jp/"
+
+    def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
+        return [fetcher.get(self.data_url)]
+
+    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
+        return parse_moriya_events(document.body, self.base_url, context.today)
+
+
+@dataclass(frozen=True)
+class TsukubaCalendarAdapter:
+    spec: SourceSpec
+    data_url: str = "https://www.city.tsukuba.lg.jp/calendar.json"
+
+    def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
+        return [fetcher.get(self.data_url)]
+
+    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
+        return parse_tsukuba_calendar(document.body, context.today)
+
+
+def _site_spec(slug: str, name: str, url: str, attribution: str, notes: str) -> SourceSpec:
+    return SourceSpec(
+        slug=slug,
+        name=name,
+        url=url,
+        fetch_method="json",
+        license=SITE_FACTS_LICENSE,
+        attribution=attribution,
+        commercial_use="allowed",
+        permission_required=False,
+        fetch_interval=timedelta(days=1),
+        open_data=False,
+        notes=notes,
+    )
+
+
+MORIYA_EVENTS = MoriyaEventsAdapter(
+    spec=_site_spec(
+        "moriya-events",
+        "守谷市 イベントカレンダー",
+        "https://www.city.moriya.ibaraki.jp/event_calendar.html",
+        "守谷市ホームページ「イベントカレンダー」",
+        "event.jsの名称、開催日、時刻、会場、URLだけを使う。説明文は使わない。分類と対象者は番号の意味が分からないため使わない",
+    )
+)
+
+TSUKUBA_CALENDAR = TsukubaCalendarAdapter(
+    spec=_site_spec(
+        "tsukuba-calendar",
+        "つくば市 イベントカレンダー",
+        "https://www.city.tsukuba.lg.jp/calendar.html",
+        "つくば市ホームページ「イベントカレンダー」",
+        "calendar.jsonのページ名、期間、URLだけを使う。イベントでないお知らせも含むため、全件を確認待ちに入れる",
+    )
+)

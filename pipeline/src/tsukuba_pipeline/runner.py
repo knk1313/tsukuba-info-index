@@ -1,0 +1,225 @@
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, field
+from datetime import date, datetime
+
+from pydantic import ValidationError
+
+from tsukuba_pipeline.adapters.base import Adapter, ExtractContext
+from tsukuba_pipeline.db import Repository, utcnow
+from tsukuba_pipeline.http import FetchResult, PoliteFetcher
+from tsukuba_pipeline.reconcile import Change, origin_label, plan_update, review_reasons_for_new, snapshot
+from tsukuba_pipeline.records import Record
+from tsukuba_pipeline.storage import RawStore, content_hash, storage_path
+
+STALE_AFTER_MISSES = 2
+
+
+@dataclass
+class RunSummary:
+    source: str
+    fetched: int = 0
+    changed: int = 0
+    records: int = 0
+    created: int = 0
+    updated: int = 0
+    unchanged: int = 0
+    errors: int = 0
+    messages: list[str] = field(default_factory=list)
+
+    @property
+    def status(self) -> str:
+        if self.errors == 0:
+            return "succeeded"
+        return "partial" if self.records or self.fetched else "failed"
+
+
+@dataclass
+class Runner:
+    repo: Repository
+    fetcher: PoliteFetcher
+    store: RawStore
+    today: Callable[[], date] = date.today
+    now: Callable[[], datetime] = utcnow
+    force: bool = False
+
+    def run(self, adapter: Adapter) -> RunSummary:
+        spec = adapter.spec
+        summary = RunSummary(source=spec.slug)
+        source_id = self.repo.upsert_source(spec)
+        if not self.repo.source_enabled(source_id):
+            summary.messages.append("source is disabled")
+            return summary
+        job_id, _ = self.repo.start_job(source_id)
+        started_at = self.now()
+        self.repo.commit()
+        try:
+            documents = adapter.fetch(self.fetcher)
+        except Exception as error:
+            summary.errors += 1
+            self.repo.record_error(job_id, source_id, "fetch", repr(error))
+            documents = []
+        summary.fetched = len(documents)
+        for document in documents:
+            self._process_document(adapter, document, source_id, job_id, summary)
+            self.repo.commit()
+        if summary.fetched and not summary.errors:
+            self._mark_missing(source_id, started_at)
+        self.repo.finish_job(
+            job_id,
+            summary.status,
+            {
+                "fetched": summary.fetched,
+                "changed": summary.changed,
+                "records": summary.records,
+                "errors": summary.errors,
+            },
+            "; ".join(summary.messages) or None,
+        )
+        self.repo.commit()
+        return summary
+
+    def _process_document(
+        self, adapter: Adapter, document: FetchResult, source_id: str, job_id: str, summary: RunSummary
+    ) -> None:
+        spec = adapter.spec
+        fetched_at = self.now()
+        digest = content_hash(document.body)
+        previous = self.repo.last_document(source_id, document.url)
+        changed = previous is None or previous["content_hash"] != digest
+        path = storage_path(spec.slug, fetched_at, digest, document.content_type)
+        try:
+            self.store.put(path, document.body, document.content_type)
+        except Exception as error:
+            summary.errors += 1
+            self.repo.record_error(job_id, source_id, "store", repr(error))
+            return
+        document_id = self.repo.insert_document(
+            source_id, job_id, document.url, document.status, document.content_type, digest, path, changed
+        )
+        if not changed and not self.force:
+            assert previous is not None
+            self.repo.carry_seen(source_id, str(previous["id"]), document_id, self.now())
+            return
+        summary.changed += 1
+        try:
+            records = adapter.extract(document, ExtractContext(today=self.today()))
+        except ValidationError as error:
+            summary.errors += 1
+            self.repo.record_error(
+                job_id,
+                source_id,
+                "validate",
+                "record failed schema validation",
+                document_id,
+                {"errors": error.errors(include_url=False, include_context=False)},
+            )
+            return
+        except Exception as error:
+            summary.errors += 1
+            self.repo.record_error(job_id, source_id, "extract", repr(error), document_id)
+            return
+        for record in records:
+            summary.records += 1
+            try:
+                with self.repo.conn.transaction():
+                    self.apply_record(record, source_id, document_id, job_id, spec.open_data, "rule", summary)
+            except Exception as error:
+                summary.errors += 1
+                self.repo.record_error(
+                    job_id, source_id, "reconcile", repr(error), document_id, {"external_key": record.external_key}
+                )
+
+    def apply_record(
+        self,
+        record: Record,
+        source_id: str,
+        document_id: str,
+        job_id: str,
+        open_data: bool,
+        method: str,
+        summary: RunSummary,
+        model: str | None = None,
+        prompt_version: str | None = None,
+    ) -> str:
+        now = self.now()
+        extraction_id = self.repo.insert_extraction(
+            document_id,
+            job_id,
+            method,
+            record,
+            record.model_dump(mode="json"),
+            record.external_key,
+            True,
+            [],
+            model=model,
+            prompt_version=prompt_version,
+        )
+        origin = origin_label(method, open_data)
+        existing = self.repo.find_by_source(source_id, record.external_key)
+        if existing is None:
+            reasons = review_reasons_for_new(record, open_data or False)
+            if method == "ai" and "new" not in reasons:
+                reasons.append("new")
+            status = "published" if not reasons else "pending_review"
+            verification = {"open_data": "open_data", "rule": "rule_extracted", "ai": "ai_extracted"}[origin]
+            entity_id = self.repo.create_entity(
+                record, source_id, document_id, extraction_id, status, verification, origin, now
+            )
+            created = snapshot(record)
+            self.repo.add_revision(
+                entity_id,
+                origin,
+                "created",
+                [_change(name, None, value) for name, value in created.items() if value not in (None, [], {})],
+                extraction_id,
+            )
+            for reason in reasons:
+                detail = {"missing": record.missing_required()} if reason == "missing_required" else {}
+                self.repo.open_review(entity_id, reason, extraction_id, detail)
+            summary.created += 1
+            return entity_id
+        plan = plan_update(existing.snapshot, snapshot(record), existing.field_origins)
+        public = existing.status in ("published", "stale")
+        if plan.unchanged:
+            self.repo.touch_fetched(existing.id, verified=public, now=now)
+            summary.unchanged += 1
+        else:
+            if plan.updates:
+                self.repo.update_entity(
+                    existing.id,
+                    record,
+                    plan.updates,
+                    existing.field_origins,
+                    origin,
+                    extraction_id,
+                    verified=False,
+                    now=now,
+                )
+                self.repo.add_revision(existing.id, origin, "source changed", plan.changes, extraction_id)
+            if plan.important and public:
+                self.repo.open_review(
+                    existing.id,
+                    "important_change",
+                    extraction_id,
+                    {
+                        "fields": [c.field for c in plan.changes + plan.human_conflicts],
+                        "human_conflicts": [c.field for c in plan.human_conflicts],
+                    },
+                )
+            summary.updated += 1
+        self.repo.mark_seen(source_id, record.external_key, document_id, now)
+        return existing.id
+
+    def _mark_missing(self, source_id: str, started_at: datetime) -> None:
+        for row in self.repo.mark_missing(source_id, started_at, self.now()):
+            if row["missed_count"] >= STALE_AFTER_MISSES:
+                self.repo.mark_stale(str(row["entity_id"]))
+        self.repo.commit()
+
+
+def _change(name: str, before: object, after: object) -> Change:
+    return Change(field=name, before=before, after=after)
+
+
+def run_all(runner: Runner, adapters: Sequence[Adapter]) -> list[RunSummary]:
+    return [runner.run(adapter) for adapter in adapters]

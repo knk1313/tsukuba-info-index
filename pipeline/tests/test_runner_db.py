@@ -1,0 +1,236 @@
+import os
+from collections.abc import Sequence
+from dataclasses import dataclass, field, replace
+from datetime import UTC, date, datetime, timedelta
+
+import psycopg
+import pytest
+
+from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.db import Repository, connect
+from tsukuba_pipeline.http import FetchResult
+from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
+from tsukuba_pipeline.runner import Runner
+from tsukuba_pipeline.storage import MemoryStore
+
+pytestmark = pytest.mark.db
+
+LOCAL_DB = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+
+
+class RolledBackRepository(Repository):
+    def commit(self) -> None:
+        pass
+
+
+@pytest.fixture
+def repo():
+    try:
+        conn = connect(os.environ.get("TEST_DATABASE_URL", LOCAL_DB))
+    except psycopg.OperationalError:
+        pytest.skip("local Supabase database is not running (supabase start)")
+    try:
+        yield RolledBackRepository(conn)
+    finally:
+        conn.rollback()
+        conn.close()
+
+
+def spec(slug: str, open_data: bool, **overrides) -> SourceSpec:
+    base = SourceSpec(
+        slug=slug,
+        name=slug,
+        url=f"https://example.com/{slug}",
+        fetch_method="csv",
+        license="CC BY 4.0",
+        attribution="example",
+        commercial_use="allowed",
+        permission_required=False,
+        fetch_interval=timedelta(days=1),
+        open_data=open_data,
+    )
+    return replace(base, **overrides)
+
+
+@dataclass
+class FakeAdapter:
+    spec: SourceSpec
+    records: list[Record]
+    body: bytes = b"v1"
+    calls: list[str] = field(default_factory=list)
+
+    def fetch(self, fetcher) -> Sequence[FetchResult]:
+        return [FetchResult(url=self.spec.url, status=200, content_type="text/csv", body=self.body)]
+
+    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
+        self.calls.append(document.body.decode())
+        return self.records
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.value = datetime(2026, 12, 9, 0, 0, tzinfo=UTC)
+
+    def __call__(self) -> datetime:
+        self.value += timedelta(seconds=1)
+        return self.value
+
+
+def runner(repo: Repository) -> Runner:
+    return Runner(repo=repo, fetcher=None, store=MemoryStore(), today=lambda: date(2026, 12, 9), now=Clock())
+
+
+def library(**overrides) -> PlaceRecord:
+    data = dict(
+        kind="facility",
+        external_key="lib-1",
+        source_url="https://example.com/lib",
+        name="テスト図書館",
+        city_slug="tsuchiura",
+        category_slug="library",
+        address="茨城県土浦市大和町1-1",
+        latitude=36.08,
+        longitude=140.20,
+        hours_text="9:00〜17:00",
+    )
+    data.update(overrides)
+    return PlaceRecord(**data)
+
+
+def row(repo: Repository, sql: str, *params):
+    with repo.conn.cursor() as cur:
+        cur.execute(sql, params)
+        return cur.fetchone()
+
+
+def entity(repo: Repository, source_slug: str, key: str):
+    return row(
+        repo,
+        """
+        select e.*, e.status::text as status_text from public.entities e
+        join public.entity_sources s on s.entity_id = e.id
+        join public.sources src on src.id = s.source_id
+        where src.slug = %s and s.external_key = %s
+        """,
+        source_slug,
+        key,
+    )
+
+
+def open_reviews(repo: Repository, entity_id) -> list[str]:
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "select reason::text as reason from public.review_queue where entity_id = %s and state = 'open' order by 1",
+            (entity_id,),
+        )
+        return [r["reason"] for r in cur.fetchall()]
+
+
+def test_open_data_record_is_published_with_its_source_and_history(repo):
+    summary = runner(repo).run(FakeAdapter(spec("t-od", True), [library()]))
+    assert (summary.status, summary.created) == ("succeeded", 1)
+    e = entity(repo, "t-od", "lib-1")
+    assert e["status_text"] == "published"
+    assert e["verification"] == "open_data"
+    assert e["field_origins"]["hours_text"]["by"] == "open_data"
+    assert open_reviews(repo, e["id"]) == []
+    revision = row(repo, "select reason, actor::text as actor from public.entity_revisions where entity_id = %s", e["id"])
+    assert (revision["reason"], revision["actor"]) == ("created", "open_data")
+
+
+def test_place_inside_an_area_is_linked_to_it(repo):
+    runner(repo).run(FakeAdapter(spec("t-area", True), [library(latitude=36.0826, longitude=140.1112)]))
+    e = entity(repo, "t-area", "lib-1")
+    linked = row(
+        repo,
+        "select a.slug from public.entity_areas ea join public.areas a on a.id = ea.area_id where ea.entity_id = %s",
+        e["id"],
+    )
+    assert linked["slug"] == "tsukuba-station"
+
+
+def test_site_records_wait_for_review(repo):
+    event = EventRecord(
+        external_key="ev-1",
+        source_url="https://example.com/ev",
+        name="冬祭り",
+        city_slug="moriya",
+        occurrences=[Occurrence(starts_on=date(2026, 12, 20), ends_on=date(2026, 12, 20))],
+    )
+    runner(repo).run(FakeAdapter(spec("t-site", False, fetch_method="json"), [event]))
+    e = entity(repo, "t-site", "ev-1")
+    assert e["status_text"] == "pending_review"
+    assert e["verification"] == "rule_extracted"
+    assert open_reviews(repo, e["id"]) == ["new"]
+    occurrences = row(repo, "select count(*) as n from public.event_occurrences where event_id = %s", e["id"])
+    assert occurrences["n"] == 1
+
+
+def test_running_the_same_content_twice_does_not_duplicate_or_reextract(repo):
+    adapter = FakeAdapter(spec("t-twice", True), [library()])
+    r = runner(repo)
+    r.run(adapter)
+    r.run(adapter)
+    assert adapter.calls == ["v1"]
+    count = row(repo, "select count(*) as n from public.entity_sources s join public.sources src on src.id = s.source_id where src.slug = 't-twice'")
+    assert count["n"] == 1
+
+
+def test_minor_source_changes_update_quietly_but_address_changes_need_review(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-change", True), [library()]))
+    r.run(FakeAdapter(spec("t-change", True), [library(hours_text="9:00〜18:00")], body=b"v2"))
+    e = entity(repo, "t-change", "lib-1")
+    hours = row(repo, "select hours_text from public.places where entity_id = %s", e["id"])
+    assert hours["hours_text"] == "9:00〜18:00"
+    assert open_reviews(repo, e["id"]) == []
+    r.run(FakeAdapter(spec("t-change", True), [library(hours_text="9:00〜18:00", address="茨城県土浦市別の場所1")], body=b"v3"))
+    assert open_reviews(repo, e["id"]) == ["important_change"]
+
+
+def test_values_confirmed_by_a_human_are_not_overwritten_by_the_source(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-human", True), [library()]))
+    e = entity(repo, "t-human", "lib-1")
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.places set hours_text = '人が確かめた時間' where entity_id = %s", (e["id"],))
+        cur.execute(
+            "update public.entities set field_origins = field_origins || '{\"hours_text\": {\"by\": \"human\"}}' where id = %s",
+            (e["id"],),
+        )
+    r.run(FakeAdapter(spec("t-human", True), [library(hours_text="9:00〜20:00")], body=b"v2"))
+    hours = row(repo, "select hours_text from public.places where entity_id = %s", e["id"])
+    assert hours["hours_text"] == "人が確かめた時間"
+    assert open_reviews(repo, e["id"]) == ["important_change"]
+
+
+def test_records_missing_from_the_source_twice_become_stale_but_are_not_deleted(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-missing", True), [library()]))
+    r.run(FakeAdapter(spec("t-missing", True), [], body=b"v2"))
+    assert entity(repo, "t-missing", "lib-1")["status_text"] == "published"
+    r.run(FakeAdapter(spec("t-missing", True), [], body=b"v3"))
+    e = entity(repo, "t-missing", "lib-1")
+    assert e["status_text"] == "stale"
+    assert open_reviews(repo, e["id"]) == ["stale"]
+
+
+def test_sources_that_need_permission_are_registered_but_never_fetched(repo):
+    adapter = FakeAdapter(spec("t-perm", False, permission_required=True, commercial_use="unknown"), [library()])
+    summary = runner(repo).run(adapter)
+    assert summary.messages == ["source is disabled"]
+    assert adapter.calls == []
+    source = row(repo, "select enabled from public.sources where slug = 't-perm'")
+    assert source["enabled"] is False
+
+
+def test_an_invalid_record_is_logged_and_does_not_stop_the_others(repo):
+    class Broken(FakeAdapter):
+        def extract(self, document, context):
+            return [library(), library(external_key="lib-2", name="二つ目", city_slug="no-such-city")]
+
+    summary = runner(repo).run(Broken(spec("t-broken", True), []))
+    assert summary.created == 2
+    second = entity(repo, "t-broken", "lib-2")
+    assert second["city_id"] is None
+    assert open_reviews(repo, second["id"]) == []

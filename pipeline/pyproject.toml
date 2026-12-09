@@ -1,0 +1,39 @@
+[project]
+name = "tsukuba-pipeline"
+version = "0.1.0"
+description = "つくばについて: 地域情報の取得、抽出、検証、照合"
+requires-python = ">=3.13"
+dependencies = [
+    "anthropic>=2.18.0",
+    "beautifulsoup4>=4.15.0",
+    "httpx>=0.29.0",
+    "lxml>=6.2.1",
+    "openpyxl>=3.1.5",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2.14.4",
+]
+
+[project.scripts]
+pipeline = "tsukuba_pipeline.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["db: needs the local Supabase database (supabase start)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.6",
+]
