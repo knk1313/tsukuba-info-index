@@ -1,14 +1,17 @@
 import re
 import unicodedata
+import warnings
 from dataclasses import dataclass, field
 from datetime import date, time
 from importlib.resources import files
 from typing import Literal, Protocol
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 from pydantic import BaseModel, ConfigDict
 
 from tsukuba_pipeline.records import EventRecord, Occurrence
+
+warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
 PROMPT_VERSION = "event-v1"
 MAX_TEXT_CHARS = 60_000
