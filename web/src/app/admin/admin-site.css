@@ -13,7 +13,7 @@
   text-decoration-color: currentColor;
 }
 .admin__header {
-  max-width: 1200px;
+  max-width: 1080px;
   margin: 0 auto;
   padding: 16px 24px 0;
   border-bottom: 0;
@@ -26,7 +26,7 @@
   font-weight: 700;
 }
 .admin__single {
-  max-width: 1200px;
+  max-width: 1080px;
 }
 .admin__single > .admin__main {
   max-width: 640px;
@@ -44,4 +44,8 @@
   .admin__header .admin__site {
     margin-left: auto;
   }
+}
+.admin__body {
+  max-width: 1080px;
+  grid-template-columns: 200px minmax(0, 1fr);
 }
