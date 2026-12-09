@@ -8,8 +8,7 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
   return (
     <>
       <AdminHeader />
-      <div className="admin__body">
-        <span />
+      <div className="admin__single">
         <main className="admin__main">
           <h1 className="admin__title">管理画面にログインする</h1>
           <Suspense fallback={null}>
