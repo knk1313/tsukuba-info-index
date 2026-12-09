@@ -50,6 +50,20 @@ def upcoming(occurrences: Iterable[Occurrence], today: date) -> list[Occurrence]
     return sorted((o for o in occurrences if o.ends_on >= today), key=lambda o: (o.starts_on, o.ends_on))
 
 
+def _moriya_spans(periods: list) -> list[tuple[date, date]]:
+    spans: list[tuple[date, date]] = []
+    for period in periods:
+        for span in period if isinstance(period, list) else [period]:
+            begin, end = _slash_date(span.get("from", "")), _slash_date(span.get("to", ""))
+            if begin and end and end >= begin:
+                spans.append((begin, end))
+    return sorted(spans)
+
+
+def _days_in(spans: list[tuple[date, date]]) -> set[date]:
+    return {begin + timedelta(days=i) for begin, end in spans for i in range((end - begin).days + 1)}
+
+
 def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRecord]:
     text = body.decode("utf-8")
     start = text.index("events:") + len("events:")
@@ -62,17 +76,14 @@ def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRe
             continue
         times = item.get("times") or []
         start_time, end_time = parse_time_range(times[0]) if len(times) == 1 else (None, None)
-        occurrences: list[Occurrence] = []
-        for day_text in item.get("opendays") or []:
-            day = _slash_date(day_text)
-            if day:
-                occurrences.append(Occurrence(starts_on=day, ends_on=day, start_time=start_time, end_time=end_time))
-        if not occurrences:
-            for period in item.get("kikandays") or []:
-                for span in period if isinstance(period, list) else [period]:
-                    begin, end = _slash_date(span.get("from", "")), _slash_date(span.get("to", ""))
-                    if begin and end and end >= begin:
-                        occurrences.append(Occurrence(starts_on=begin, ends_on=end))
+        days = sorted({day for day in (_slash_date(t) for t in item.get("opendays") or []) if day})
+        spans = _moriya_spans(item.get("kikandays") or [])
+        if spans and (not days or set(days) == _days_in(spans)):
+            occurrences = [Occurrence(starts_on=begin, ends_on=end) for begin, end in spans]
+        else:
+            occurrences = [
+                Occurrence(starts_on=day, ends_on=day, start_time=start_time, end_time=end_time) for day in days
+            ]
         future = upcoming(occurrences, today)
         if not future:
             continue

@@ -1,5 +1,5 @@
 import json
-from datetime import date, time
+from datetime import date, time, timedelta
 
 import pytest
 
@@ -79,6 +79,68 @@ def test_moriya_uses_periods_when_there_are_no_single_days():
     )
     [record] = parse_moriya_events(body, "https://www.city.moriya.ibaraki.jp/", TODAY)
     assert [(o.starts_on, o.ends_on) for o in record.occurrences] == [(date(2026, 12, 1), date(2027, 1, 31))]
+
+
+def every_day(first: date, last: date) -> list[str]:
+    return [(first + timedelta(days=i)).strftime("%Y/%m/%d") for i in range((last - first).days + 1)]
+
+
+def test_moriya_takes_the_period_when_opendays_only_spell_out_every_day_of_it():
+    body = moriya_js(
+        [
+            {
+                "eventtitle": "1歳6か月児健康診査",
+                "url": "/kosodate/kenkou/1002407.html",
+                "opendays": every_day(date(2026, 4, 1), date(2027, 3, 31)),
+                "kikandays": [{"from": "2026/04/01", "to": "2027/03/31", "term": 365}],
+                "day_text": "開催日程は上記の表を参照",
+            }
+        ]
+    )
+    [record] = parse_moriya_events(body, "https://www.city.moriya.ibaraki.jp/", TODAY)
+    assert [(o.starts_on, o.ends_on) for o in record.occurrences] == [(date(2026, 4, 1), date(2027, 3, 31))]
+
+
+def test_moriya_keeps_each_period_of_an_event_held_in_several_periods():
+    body = moriya_js(
+        [
+            {
+                "eventtitle": "美術作家展",
+                "url": "/c.html",
+                "opendays": every_day(date(2026, 12, 12), date(2026, 12, 13))
+                + every_day(date(2026, 12, 19), date(2026, 12, 20)),
+                "kikandays": [
+                    [
+                        {"from": "2026/12/12", "to": "2026/12/13", "term": 2},
+                        {"from": "2026/12/19", "to": "2026/12/20", "term": 2},
+                    ]
+                ],
+            }
+        ]
+    )
+    [record] = parse_moriya_events(body, "https://www.city.moriya.ibaraki.jp/", TODAY)
+    assert [(o.starts_on, o.ends_on) for o in record.occurrences] == [
+        (date(2026, 12, 12), date(2026, 12, 13)),
+        (date(2026, 12, 19), date(2026, 12, 20)),
+    ]
+
+
+def test_moriya_keeps_single_days_when_opendays_pick_some_days_inside_the_period():
+    body = moriya_js(
+        [
+            {
+                "eventtitle": "教室",
+                "url": "/d.html",
+                "opendays": ["2026/12/12", "2026/12/26"],
+                "kikandays": [{"from": "2026/12/01", "to": "2026/12/31", "term": 31}],
+            }
+        ]
+    )
+    [record] = parse_moriya_events(body, "https://www.city.moriya.ibaraki.jp/", TODAY)
+    assert [(o.starts_on, o.ends_on) for o in record.occurrences] == [
+        (date(2026, 12, 12), date(2026, 12, 12)),
+        (date(2026, 12, 26), date(2026, 12, 26)),
+    ]
 
 
 def test_moriya_skips_events_that_are_entirely_past():
