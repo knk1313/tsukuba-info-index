@@ -2,7 +2,6 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { EventCard, PlaceCard } from "@/components";
-import { SiteSearch } from "../_site/SiteSearch";
 import { toEventSummary, toPlaceSummary } from "@/lib/search/mappers";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
 import { listCategories, listCities, searchEvents, searchPlaces } from "@/lib/search/repository";
@@ -17,11 +16,7 @@ export default function HomePage() {
   return (
     <main className="app__main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd()) }} />
-      <section className="app__hero">
-        <h1 className="app__page-title">つくば周辺のイベントと施設を探す</h1>
-        <p>つくば市と周辺のイベント、公共施設、公園を、出典つきでまとめています。</p>
-        <SiteSearch size="md" />
-      </section>
+      <h1 className="app__sr-only">つくば周辺のイベントと施設を探す</h1>
       <Suspense fallback={<p className="app__empty">読み込んでいます</p>}>
         <HomeSections />
       </Suspense>

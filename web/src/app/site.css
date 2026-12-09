@@ -202,16 +202,14 @@
 .app__links a {
   color: var(--color-accent);
 }
-.app__hero {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 32px 0 16px;
-}
-.app__hero p {
-  margin: 0;
-  color: var(--color-text-muted);
-  line-height: var(--leading-relaxed);
+.app__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .app {
   display: flex;
@@ -231,11 +229,9 @@
 
 .app__page-title,
 .app__section-head h2,
-.app__detail h2,
-.app__hero h1 {
+.app__detail h2 {
   text-wrap: balance;
 }
-.app__hero p,
 .app__empty,
 .app__note {
   text-wrap: pretty;
