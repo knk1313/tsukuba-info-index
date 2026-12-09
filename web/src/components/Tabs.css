@@ -57,6 +57,9 @@
   background: var(--color-text);
   color: var(--color-bg);
 }
+.bu-tabs--pill .bu-tabs__tab[aria-selected="true"]:focus-visible {
+  outline-color: var(--color-bg);
+}
 
 .bu-tabs__panel {
   padding-top: 16px;

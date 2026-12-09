@@ -104,7 +104,7 @@
 }
 .bu-card--vertical .bu-card__title,
 .bu-card--horizontal .bu-card__title {
-  min-height: calc(1.5em * var(--bu-card-title-lines));
+  min-height: calc(1em * var(--leading-normal) * var(--bu-card-title-lines));
   font-size: var(--text-lg);
 }
 .bu-card--compact .bu-card__title {
@@ -126,7 +126,7 @@
 }
 
 .bu-card__excerpt {
-  min-height: calc(1.7em * 2);
+  min-height: calc(1em * var(--leading-relaxed) * 2);
   margin: 0;
   font-size: var(--text-sm);
   line-height: var(--leading-relaxed);

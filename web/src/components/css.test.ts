@@ -35,4 +35,9 @@ describe("component style sheets", () => {
       for (const line of css.match(/border-left:[^;]*;/g) ?? []) expect(line, file).toMatch(/var\(--color-border\)/);
     }
   });
+
+  it("draws the focus ring of the selected pill tab in the page color, since focus always lands on that ink-filled tab and an indigo ring inside it would barely show", () => {
+    const tabs = sheets["./Tabs.css"];
+    expect(tabs).toMatch(/\.bu-tabs--pill \.bu-tabs__tab\[aria-selected="true"\]:focus-visible \{\s*outline-color: var\(--color-bg\);/);
+  });
 });

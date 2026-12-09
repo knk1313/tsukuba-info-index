@@ -107,6 +107,23 @@ describe("every style sheet takes its type from the tokens", () => {
     }
   });
 
+  it("reserves room for clamped lines from the line height tokens, so a card with one line of text stays as tall as one with two", () => {
+    for (const [file, css] of sheets) {
+      for (const { selector, value } of declarations(css, "min-height")) {
+        if (!/^calc\(.*em\b/.test(value)) continue;
+        expect(value, `${file} ${selector}`).toMatch(/^calc\(1em \* var\(--leading-(none|normal|relaxed|loose)\) \* (\d+|var\(--[\w-]+\))\)$/);
+      }
+    }
+  });
+
+  it("reserves the excerpt of an article card with the same line height token it is set in", () => {
+    const card = all["../components/ArticleCard.css"] ?? "";
+    const excerpt = rule(card, ".bu-card__excerpt");
+    const leading = /line-height: (var\(--leading-\w+\))/.exec(excerpt)?.[1];
+    expect(leading).toBeDefined();
+    expect(excerpt).toContain(`min-height: calc(1em * ${leading} * 2)`);
+  });
+
   it("weighs text only with the two weight tokens", () => {
     for (const [file, css] of sheets) {
       for (const { selector, value } of declarations(css, "font-weight")) {
@@ -160,6 +177,10 @@ describe("the article body reads like a note.com article", () => {
 
   it("wraps body paragraphs with pretty, so a paragraph never ends on a line of a single character, leaving lists, quotes and tables to the browser default", () => {
     expect(rule(prose(), ".bu-prose p")).toContain("text-wrap: pretty");
+  });
+
+  it("lets code inside a prose heading take the heading's size, so it does not shrink to body size next to 20px or 28px heading text", () => {
+    expect(rule(prose(), ".bu-prose h2 code,\n.bu-prose h3 code")).toContain("font-size: inherit");
   });
 
   it("marks bold text in the body by weight alone, dropping the colored highlighter band note.com does not draw", () => {

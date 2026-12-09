@@ -132,7 +132,7 @@ describe("PlaceCard keeps the same size whatever the content", () => {
   });
 
   it("reserves two lines for the name and clamps longer names to two", () => {
-    expect(rule(".bu-place__title")).toContain("min-height: calc(1.5em * 2)");
+    expect(rule(".bu-place__title")).toContain("min-height: calc(1em * var(--leading-normal) * 2)");
     expect(rule(".bu-place__title")).toContain("-webkit-line-clamp: 2");
   });
 

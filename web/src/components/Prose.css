@@ -85,6 +85,10 @@
 .bu-prose--lg code {
   font-size: var(--text-base);
 }
+.bu-prose h2 code,
+.bu-prose h3 code {
+  font-size: inherit;
+}
 .bu-prose hr {
   margin: 2.4em 0;
   border: 0;

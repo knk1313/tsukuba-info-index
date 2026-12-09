@@ -222,7 +222,7 @@ describe("EventCard keeps the same size whatever the content", () => {
   });
 
   it("reserves two lines for the title and clamps longer titles to two", () => {
-    expect(rule(".bu-event__title")).toContain("min-height: calc(1.5em * 2)");
+    expect(rule(".bu-event__title")).toContain("min-height: calc(1em * var(--leading-normal) * 2)");
     expect(rule(".bu-event__title")).toContain("-webkit-line-clamp: 2");
   });
 
