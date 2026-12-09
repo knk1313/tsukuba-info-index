@@ -1,8 +1,10 @@
 import type { NextConfig } from "next";
+import { HTML_LIMITED_BOTS } from "./src/lib/seo/bots";
 import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  htmlLimitedBots: HTML_LIMITED_BOTS,
   partialPrefetching: true,
   poweredByHeader: false,
   async headers() {
