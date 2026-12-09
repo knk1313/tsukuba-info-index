@@ -184,3 +184,42 @@ export async function listOptions() {
   if (categories.error) fail("categories", categories.error);
   return { cities: cities.data ?? [], categories: categories.data ?? [] };
 }
+
+export interface ReviewFilter {
+  reason?: string;
+  kind?: string;
+  source?: string;
+}
+
+export interface ReviewRow {
+  id: string;
+  reason: string;
+  created_at: string;
+  entity_public_id: string;
+  entity_name: string;
+  entity_kind: string;
+  source_slug: string | null;
+  source_name: string | null;
+  total_count: number;
+}
+
+export async function listReviews(filter: ReviewFilter, limit = 50, offset = 0) {
+  const supabase = await adminClient();
+  const { data, error } = await supabase.rpc("admin_list_reviews", {
+    p_reason: filter.reason || null,
+    p_kind: filter.kind || null,
+    p_source: filter.source || null,
+    p_limit: limit,
+    p_offset: offset,
+  });
+  if (error) fail("admin_list_reviews", error);
+  const items = (data ?? []) as ReviewRow[];
+  return { items, total: Number(items[0]?.total_count ?? 0) };
+}
+
+export async function listReviewSources() {
+  const supabase = await adminClient();
+  const { data, error } = await supabase.rpc("admin_review_sources");
+  if (error) fail("admin_review_sources", error);
+  return (data ?? []) as { slug: string; name: string; open_count: number }[];
+}

@@ -189,3 +189,19 @@ export async function createEntityForm(form: FormData): Promise<void> {
   const state = await createEntity(INITIAL, form);
   back(returnPath(form, "/admin/entities/new"), state);
 }
+
+export async function approveReviewsForm(form: FormData): Promise<void> {
+  await requireAdmin();
+  const ids = form
+    .getAll("review_id")
+    .filter((v): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/.test(v));
+  const path = returnPath(form, "/admin");
+  if (!ids.length) back(path, failure("承認するものがありません。"));
+  const supabase = await adminClient();
+  const { data, error } = await supabase.rpc("admin_approve_reviews", { p_review_ids: ids, p_note: "bulk approved" });
+  if (error) back(path, failure(`まとめて承認できませんでした：${error.message}。`));
+  const row = (Array.isArray(data) ? data[0] : data) as { approved: number; skipped: number } | null;
+  refresh();
+  const skipped = row?.skipped ? `${row.skipped}件は個別の確認が要るため残しました。` : "";
+  back(path, { ok: true, message: `${row?.approved ?? 0}件を承認して公開しました。${skipped}`, errors: [] });
+}

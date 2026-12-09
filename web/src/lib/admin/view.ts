@@ -196,3 +196,9 @@ export const STATUS_LABELS: Record<string, string> = {
   stale: "古い可能性",
   archived: "公開終了",
 };
+
+export const BULK_SKIPPED_REASONS: readonly string[] = ["duplicate", "important_change", "evidence_mismatch", "missing_required"];
+
+export function bulkApprovable(reason: string): boolean {
+  return !BULK_SKIPPED_REASONS.includes(reason);
+}

@@ -1,16 +1,21 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Alert, DataTable, Pagination, StatusBadge, type DataTableColumn } from "@/components";
+import { Alert, Button, DataTable, FormField, Pagination, StatusBadge, type DataTableColumn } from "@/components";
 import { formatDateTime } from "@/components/format";
-import { listOpenReviews } from "@/lib/admin/queries";
-import { KIND_LABELS, REVIEW_REASON_LABELS } from "@/lib/admin/view";
+import { approveReviewsForm } from "@/lib/admin/actions";
 import type { EntityKind } from "@/lib/admin/changes";
+import { listReviewSources, listReviews, type ReviewRow } from "@/lib/admin/queries";
+import { KIND_LABELS, REVIEW_REASON_LABELS, bulkApprovable } from "@/lib/admin/view";
 import { NoticeAlert } from "../NoticeAlert";
 
 const PAGE_SIZE = 50;
+type Params = Record<string, string | string[] | undefined>;
 
-type Row = Awaited<ReturnType<typeof listOpenReviews>>["items"][number];
+function text(params: Params, name: string): string {
+  const value = params[name];
+  return typeof value === "string" ? value.slice(0, 60) : "";
+}
 
 export default function ReviewListPage({ searchParams }: PageProps<"/admin">) {
   return (
@@ -24,14 +29,23 @@ export default function ReviewListPage({ searchParams }: PageProps<"/admin">) {
   );
 }
 
-async function Reviews({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+async function Reviews({ searchParams }: { searchParams: Promise<Params> }) {
   await connection();
   const params = await searchParams;
+  const filter = { reason: text(params, "reason"), kind: text(params, "kind"), source: text(params, "source") };
   const page = Math.max(1, Number(params.page) || 1);
-  const { items, total } = await listOpenReviews(PAGE_SIZE, (page - 1) * PAGE_SIZE);
-  const columns: DataTableColumn<Row>[] = [
-    { key: "name", header: "名称", cell: (r) => entityOf(r)?.name ?? "（不明）", width: "40%" },
-    { key: "kind", header: "種類", cell: (r) => KIND_LABELS[entityOf(r)?.kind as EntityKind] ?? "" },
+  const [{ items, total }, sources, all] = await Promise.all([
+    listReviews(filter, PAGE_SIZE, (page - 1) * PAGE_SIZE),
+    listReviewSources(),
+    listReviews(filter, 500, 0),
+  ]);
+  const approvable = all.items.filter((r) => bulkApprovable(r.reason));
+  const query = new URLSearchParams(Object.entries(filter).filter(([, v]) => v));
+  const self = query.toString() ? `/admin?${query}` : "/admin";
+  const columns: DataTableColumn<ReviewRow>[] = [
+    { key: "name", header: "名称", cell: (r) => r.entity_name, width: "36%" },
+    { key: "kind", header: "種類", cell: (r) => KIND_LABELS[r.entity_kind as EntityKind] ?? "" },
+    { key: "source", header: "取り込み元", cell: (r) => r.source_name ?? "" },
     {
       key: "reason",
       header: "理由",
@@ -47,6 +61,58 @@ async function Reviews({ searchParams }: { searchParams: Promise<Record<string, 
   return (
     <>
       <NoticeAlert params={params} />
+      <form className="admin__form" method="get" action="/admin">
+        <div className="admin__row">
+          <FormField
+            type="select"
+            name="source"
+            label="取り込み元"
+            defaultValue={filter.source}
+            options={[
+              { value: "", label: "すべて" },
+              ...sources.map((s) => ({ value: s.slug, label: `${s.name}（${s.open_count}件）` })),
+            ]}
+          />
+          <FormField
+            type="select"
+            name="reason"
+            label="理由"
+            defaultValue={filter.reason}
+            options={[{ value: "", label: "すべて" }, ...Object.entries(REVIEW_REASON_LABELS).map(([value, label]) => ({ value, label }))]}
+          />
+          <FormField
+            type="select"
+            name="kind"
+            label="種類"
+            defaultValue={filter.kind}
+            options={[{ value: "", label: "すべて" }, ...Object.entries(KIND_LABELS).map(([value, label]) => ({ value, label }))]}
+          />
+        </div>
+        <div className="admin__buttons">
+          <Button type="submit" variant="secondary">
+            絞り込む
+          </Button>
+          {query.toString() && (
+            <Link className="admin__cancel" href="/admin">
+              条件をクリア
+            </Link>
+          )}
+        </div>
+      </form>
+      {approvable.length > 0 && (
+        <form className="admin__decision" action={approveReviewsForm}>
+          <input type="hidden" name="return_to" value={self} />
+          {approvable.map((r) => (
+            <input key={r.id} type="hidden" name="review_id" value={r.id} />
+          ))}
+          <p className="admin__note">
+            絞り込んだ{all.total}件のうち、{approvable.length}件をまとめて承認できます。重複の疑い、重要な変更、根拠の不一致、必須の項目が空のものは、1件ずつ確かめるため含めません。
+          </p>
+          <div className="admin__buttons">
+            <Button type="submit">{approvable.length}件をまとめて承認する</Button>
+          </div>
+        </form>
+      )}
       <p className="admin__note">{total}件</p>
       <DataTable
         caption="確認待ちの一覧"
@@ -60,12 +126,15 @@ async function Reviews({ searchParams }: { searchParams: Promise<Record<string, 
           </>
         }
       />
-      <Pagination page={page} totalPages={Math.max(1, Math.ceil(total / PAGE_SIZE))} hrefFor={(p) => (p > 1 ? `/admin?page=${p}` : "/admin")} />
+      <Pagination
+        page={page}
+        totalPages={Math.max(1, Math.ceil(total / PAGE_SIZE))}
+        hrefFor={(p) => {
+          const next = new URLSearchParams(query);
+          if (p > 1) next.set("page", String(p));
+          return next.toString() ? `/admin?${next}` : "/admin";
+        }}
+      />
     </>
   );
-}
-
-function entityOf(row: Row): { name: string; kind: string } | null {
-  const entity = row.entity as unknown;
-  return (Array.isArray(entity) ? entity[0] : entity) as { name: string; kind: string } | null;
 }

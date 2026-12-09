@@ -128,3 +128,16 @@ describe("evidence checks only for values the AI quoted", () => {
     expect(cancelled.find((i) => i.key === "event_status")?.evidenceFound).toBe(false);
   });
 });
+
+describe("bulk approval", () => {
+  it("leaves duplicates, important changes, evidence mismatches and missing required values for one-by-one review", async () => {
+    const { bulkApprovable } = await import("./view");
+    expect(["new", "stale"].map(bulkApprovable)).toEqual([true, true]);
+    expect(["duplicate", "important_change", "evidence_mismatch", "missing_required"].map(bulkApprovable)).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+});
