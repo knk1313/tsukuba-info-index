@@ -13,6 +13,18 @@ describe("paths that can never exist are answered with a real 404", () => {
     expect(isImpossiblePath("/events/0123456789")).toBe(false);
   });
 
+  it("lets the share images generated for a detail page through", () => {
+    expect(isImpossiblePath("/facilities/a272fb76a7/opengraph-image-b3udfe")).toBe(false);
+    expect(isImpossiblePath("/events/0123456789/twitter-image-1kzqac")).toBe(false);
+    expect(isImpossiblePath("/spots/a272fb76a7/opengraph-image")).toBe(false);
+  });
+
+  it("still rejects other paths under a detail page, and share images under a malformed id", () => {
+    expect(isImpossiblePath("/facilities/a272fb76a7/photos")).toBe(true);
+    expect(isImpossiblePath("/facilities/doesnotexist/opengraph-image-b3udfe")).toBe(true);
+    expect(isImpossiblePath("/facilities/a272fb76a7/opengraph-image-b3udfe/x")).toBe(true);
+  });
+
   it("rejects region pages for kinds that have no list", () => {
     expect(isImpossiblePath("/areas/tsukuba/workspaces")).toBe(true);
     expect(isImpossiblePath("/areas/tsukuba/events/kids/more")).toBe(true);
