@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(19);
+select plan(21);
 
 insert into public.entities (id, kind, status, verification, name, city_id, field_origins, published_at) values
   ('20000000-0000-0000-0000-000000000001', 'event', 'pending_review', 'ai_extracted', 'テスト冬祭り',
@@ -92,6 +92,16 @@ select lives_ok(
 );
 select is((select status::text from public.entities where id = '20000000-0000-0000-0000-000000000004'), 'archived',
   'the duplicate that is not kept is archived');
+
+select lives_ok(
+  $$ select public.admin_create_entity('workspace', 'テスト作業室', '{"address": "茨城県つくば市1", "amenities": {"wifi": "yes"}}'::jsonb) $$,
+  'an admin registers a workspace by hand'
+);
+select is(
+  (select r.reason::text from public.review_queue r join public.entities e on e.id = r.entity_id
+   where e.name = 'テスト作業室' and r.state = 'open'),
+  'new', 'a hand-registered entity waits in the review queue before it is published'
+);
 
 reset role;
 select * from finish();

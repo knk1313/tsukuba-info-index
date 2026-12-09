@@ -162,3 +162,25 @@ export async function listErrors(limit = 100) {
   if (error) fail("job_errors", error);
   return data ?? [];
 }
+
+export async function listRecentRevisions(limit = 100) {
+  const supabase = await adminClient();
+  const { data, error } = await supabase
+    .from("entity_revisions")
+    .select("id, actor, reason, changes, created_at, entity:entities(public_id, name)")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) fail("entity_revisions", error);
+  return data ?? [];
+}
+
+export async function listOptions() {
+  const supabase = await adminClient();
+  const [cities, categories] = await Promise.all([
+    supabase.from("cities").select("slug, name").order("sort_order"),
+    supabase.from("categories").select("kind, slug, name").order("sort_order"),
+  ]);
+  if (cities.error) fail("cities", cities.error);
+  if (categories.error) fail("categories", categories.error);
+  return { cities: cities.data ?? [], categories: categories.data ?? [] };
+}

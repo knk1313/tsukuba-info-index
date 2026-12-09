@@ -1,0 +1,167 @@
+import type { Provenance, ReviewItem, Revision, RevisionChange } from "@/components";
+import { AMENITY_FIELDS, editableFields, formatOccurrences, type EntityKind, type Occurrence } from "./changes";
+
+const PROVENANCE: Record<string, Provenance> = {
+  ai: "ai",
+  rule: "auto",
+  open_data: "opendata",
+  human: "human",
+  system: "system",
+};
+
+export function provenanceOf(by: unknown): Provenance {
+  return PROVENANCE[String(by)] ?? "system";
+}
+
+const AMENITY_VALUE: Record<string, string> = { yes: "あり", no: "なし", unknown: "不明" };
+
+export function displayValue(field: string, value: unknown): string | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (field === "occurrences") {
+    const text = formatOccurrences(value as Occurrence[]);
+    return text || null;
+  }
+  if (field === "amenities") {
+    const entries = Object.entries(value as Record<string, string>);
+    if (!entries.length) return null;
+    return entries
+      .map(([key, v]) => `${AMENITY_FIELDS.find((a) => a.name === key)?.label ?? key}：${AMENITY_VALUE[v] ?? v}`)
+      .join("、");
+  }
+  if (typeof value === "boolean") return value ? "はい" : "いいえ";
+  if (Array.isArray(value)) return value.length ? value.join("、") : null;
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+const REQUIRED: Record<EntityKind, readonly string[]> = {
+  event: ["name", "city_slug", "occurrences"],
+  facility: ["name", "city_slug", "address"],
+  spot: ["name", "city_slug", "address"],
+  workspace: ["name", "city_slug", "address"],
+};
+
+export interface ReviewSource {
+  kind: EntityKind;
+  snapshot: Readonly<Record<string, unknown>>;
+  origins: Readonly<Record<string, { by?: string } | undefined>>;
+  extraction: {
+    method: string;
+    output: Readonly<Record<string, unknown>>;
+    evidence: Readonly<Record<string, string>>;
+    documentUrl: string | null;
+  } | null;
+}
+
+function evidenceFor(field: string, evidence: Readonly<Record<string, string>>): string | null {
+  if (evidence[field]) return evidence[field];
+  if (field === "occurrences") {
+    const quotes = Object.entries(evidence)
+      .filter(([key]) => key.startsWith("occurrences["))
+      .map(([, quote]) => quote);
+    return quotes.length ? quotes.join("\n") : null;
+  }
+  return null;
+}
+
+export function buildReviewItems(source: ReviewSource): ReviewItem[] {
+  const { kind, snapshot, origins, extraction } = source;
+  const flags = new Set(((extraction?.output.flags as string[] | undefined) ?? []).map(String));
+  const extractionOrigin: Provenance = extraction
+    ? extraction.method === "ai"
+      ? "ai"
+      : provenanceOf(origins.name?.by ?? "rule")
+    : "system";
+  const items: ReviewItem[] = [];
+  for (const field of editableFields(kind)) {
+    if (field.name === "latitude" || field.name === "longitude") continue;
+    const current = displayValue(field.name, snapshot[field.name]);
+    const incomingRaw = extraction ? extraction.output[field.name] : undefined;
+    const incoming = extraction ? displayValue(field.name, incomingRaw) : current;
+    const required = REQUIRED[kind].includes(field.name);
+    if (current === null && incoming === null && !required) continue;
+    const mismatch = [...flags].some((flag) => flag === `evidence_mismatch:${field.name}` || flag.startsWith(`evidence_mismatch:${field.name}[`));
+    const evidence = extraction ? evidenceFor(field.name, extraction.evidence) : null;
+    items.push({
+      key: field.name,
+      label: field.label,
+      current,
+      incoming,
+      source: origins[field.name]?.by ? provenanceOf(origins[field.name]?.by) : extractionOrigin,
+      evidence,
+      evidenceUrl: extraction?.documentUrl ?? null,
+      evidenceFound: extraction?.method === "ai" ? !mismatch && evidence !== null : null,
+      required,
+    });
+  }
+  return items;
+}
+
+export interface RevisionRow {
+  id: string;
+  actor: string;
+  reason: string;
+  created_at: string;
+  changes: Record<string, { before?: unknown; after?: unknown } | unknown>;
+}
+
+const FIELD_LABELS: Record<string, string> = Object.fromEntries(
+  (["event", "facility"] as EntityKind[]).flatMap((kind) => editableFields(kind).map((f) => [f.name, f.label])),
+);
+
+export function toRevision(row: RevisionRow, target?: string): Revision {
+  const changes: RevisionChange[] = Object.entries(row.changes ?? {}).map(([field, change]) => {
+    const value = (change ?? {}) as { before?: unknown; after?: unknown };
+    const isPair = typeof change === "object" && change !== null && ("before" in value || "after" in value);
+    return {
+      field: FIELD_LABELS[field] ?? (field === "status" ? "公開状態" : field),
+      before: isPair ? displayValue(field, value.before) : null,
+      after: isPair ? displayValue(field, value.after) : displayValue(field, change),
+    };
+  });
+  const reason = REASONS[row.reason] ?? row.reason;
+  return {
+    id: row.id,
+    at: row.created_at,
+    actor: provenanceOf(row.actor),
+    reason: target ? `${target}：${reason}` : reason,
+    changes,
+  };
+}
+
+const REASONS: Record<string, string> = {
+  created: "取り込み",
+  "source changed": "取り込み元の変更",
+  "corrected during review": "確認での修正",
+  approved: "承認して公開",
+  rejected: "却下",
+  "edited by admin": "管理画面での修正",
+  "not found in source": "取り込み元で見つからない",
+  "merged as duplicate": "重複としてまとめた",
+  "created by admin": "管理画面での登録",
+};
+
+export const REVIEW_REASON_LABELS: Record<string, string> = {
+  new: "新規",
+  important_change: "重要な変更",
+  evidence_mismatch: "根拠の不一致",
+  missing_required: "必須の項目が空",
+  duplicate: "重複の疑い",
+  stale: "古い可能性",
+};
+
+export const KIND_LABELS: Record<EntityKind, string> = {
+  event: "イベント",
+  facility: "公共施設",
+  spot: "公園・スポット",
+  workspace: "作業場所",
+};
+
+export const STATUS_LABELS: Record<string, string> = {
+  discovered: "発見",
+  extracted: "抽出済み",
+  pending_review: "確認待ち",
+  published: "公開",
+  stale: "古い可能性",
+  archived: "公開終了",
+};

@@ -1,8 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { changesFromForm, type EntityKind } from "./changes";
+import { notice } from "./notice";
 import { adminClient } from "./server-client";
 import { LOGIN_PATH, isAdminClaims, requireAdmin } from "./session";
 
@@ -34,19 +36,24 @@ function refresh() {
   revalidatePath("/", "layout");
 }
 
-export async function signIn(_: ActionState, form: FormData): Promise<ActionState> {
+export async function requestSignInLink(form: FormData): Promise<void> {
+  const email = field(form, "email");
+  if (!/^[^@\s]+@[^@\s]+$/.test(email)) redirect(`${LOGIN_PATH}?${notice("error", "メールアドレスを入れてください")}`);
+  const origin = (await headers()).get("origin") ?? process.env.SITE_URL ?? "";
   const supabase = await adminClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: field(form, "email"),
-    password: field(form, "password"),
+  await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false, emailRedirectTo: `${origin}/admin/auth/confirm` },
   });
-  if (error || !data.session) return failure("メールアドレスかパスワードが違います");
-  const { data: claims } = await supabase.auth.getClaims();
-  if (!isAdminClaims(claims?.claims as Record<string, unknown> | undefined)) {
-    await supabase.auth.signOut();
-    return failure("このアカウントには管理画面を使う権限がありません");
-  }
-  redirect("/admin");
+  redirect(`${LOGIN_PATH}?${notice("info", "登録済みの管理者のメールアドレスなら、ログインのリンクを送りました。メールを開いてください")}`);
+}
+
+export async function confirmedIsAdmin(): Promise<boolean> {
+  const supabase = await adminClient();
+  const { data } = await supabase.auth.getClaims();
+  if (isAdminClaims(data?.claims as Record<string, unknown> | undefined)) return true;
+  await supabase.auth.signOut();
+  return false;
 }
 
 export async function signOut(): Promise<void> {
@@ -144,4 +151,41 @@ export async function createEntity(_: ActionState, form: FormData): Promise<Acti
   if (error) return failure(`登録できませんでした：${error.message}`);
   refresh();
   redirect(`/admin/entities/${data}`);
+}
+
+
+function back(path: string, state: ActionState): never {
+  redirect(`${path}${path.includes("?") ? "&" : "?"}${notice(state.ok ? "success" : "error", state.message ?? "", state.errors)}`);
+}
+
+const INITIAL: ActionState = { ok: true, message: null, errors: [] };
+
+function returnPath(form: FormData, fallback: string): string {
+  const value = field(form, "return_to");
+  return value.startsWith("/admin") ? value : fallback;
+}
+
+export async function approveReviewForm(form: FormData): Promise<void> {
+  back(returnPath(form, "/admin"), await approveReview(INITIAL, form));
+}
+
+export async function rejectReviewForm(form: FormData): Promise<void> {
+  back(returnPath(form, "/admin"), await rejectReview(INITIAL, form));
+}
+
+export async function updateEntityForm(form: FormData): Promise<void> {
+  back(returnPath(form, "/admin/entities"), await updateEntity(INITIAL, form));
+}
+
+export async function setStatusForm(form: FormData): Promise<void> {
+  back(returnPath(form, "/admin/entities"), await setStatus(INITIAL, form));
+}
+
+export async function decideDuplicateForm(form: FormData): Promise<void> {
+  back(returnPath(form, "/admin/duplicates"), await decideDuplicate(INITIAL, form));
+}
+
+export async function createEntityForm(form: FormData): Promise<void> {
+  const state = await createEntity(INITIAL, form);
+  back(returnPath(form, "/admin/entities/new"), state);
 }
