@@ -9,16 +9,20 @@ describe("home page top", () => {
     expect(source).not.toMatch(/<p>[^<]*まとめています/);
   });
 
-  it("keeps one h1 for search engines and screen readers, hidden from view", () => {
+  it("shows one visible h1 above the sections, styled like other page titles", () => {
     expect(source.match(/<h1\b/g)).toHaveLength(1);
-    expect(source).toContain('<h1 className="app__sr-only">つくば周辺のイベントと施設を探す</h1>');
+    expect(source).toContain('<h1 className="app__page-title app__home-title">\n        つくば周辺の<wbr />\n        イベントと施設を探す\n      </h1>');
+    expect(source).not.toContain("app__sr-only");
   });
 
-  it("hides text visually without removing it from the accessibility tree", () => {
-    const rule = css.match(/\.app__sr-only\s*\{([^}]*)\}/)?.[1] ?? "";
-    expect(rule).toContain("position: absolute");
-    expect(rule).toContain("clip-path: inset(50%)");
-    expect(rule).not.toMatch(/display:\s*none|visibility:\s*hidden/);
+  it("gives the home title the space the page title had above the first section", () => {
+    const rule = css.match(/\.app__home-title\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toContain("padding-top: 32px");
+  });
+
+  it("wraps the home title only after つくば周辺の on narrow screens, never inside a word", () => {
+    const rule = css.match(/\.app__home-title\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toContain("word-break: keep-all");
   });
 
   it("leaves no styles for the removed top block", () => {

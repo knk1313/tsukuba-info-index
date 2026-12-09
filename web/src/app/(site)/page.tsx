@@ -16,7 +16,10 @@ export default function HomePage() {
   return (
     <main className="app__main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd()) }} />
-      <h1 className="app__sr-only">つくば周辺のイベントと施設を探す</h1>
+      <h1 className="app__page-title app__home-title">
+        つくば周辺の<wbr />
+        イベントと施設を探す
+      </h1>
       <Suspense fallback={<p className="app__empty">読み込んでいます</p>}>
         <HomeSections />
       </Suspense>
