@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminClaims } from "@/lib/admin/claims";
 import { basicAuthConfig, isAuthorized } from "@/lib/basic-auth";
+import { isImpossiblePath } from "@/lib/seo/paths";
 
 export async function proxy(request: NextRequest) {
   const basic = basicAuthConfig(process.env);
@@ -10,6 +11,9 @@ export async function proxy(request: NextRequest) {
       status: 401,
       headers: { "WWW-Authenticate": 'Basic realm="tsukuba-about", charset="UTF-8"' },
     });
+  }
+  if (isImpossiblePath(request.nextUrl.pathname)) {
+    return NextResponse.rewrite(new URL("/not-found-page", request.url), { status: 404 });
   }
   let response = NextResponse.next({ request });
   if (!request.nextUrl.pathname.startsWith("/admin")) return response;

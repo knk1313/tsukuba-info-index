@@ -8,6 +8,7 @@ import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
 import { listCategories, listCities, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { serializeJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 
+
 export const metadata = { alternates: { canonical: "/" } };
 
 const SECTION_SIZE = 6;

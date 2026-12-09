@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { publicClient } from "../supabase";
 import { resolveDatePreset } from "./dates";
 import { PAGE_SIZE, type EventQuery, type PlaceQuery } from "./params";
@@ -97,7 +98,7 @@ export interface EntityDetail {
   sources: EntitySourceRow[];
 }
 
-export async function getEntity(publicId: string): Promise<EntityDetail | null> {
+async function loadGetEntity(publicId: string): Promise<EntityDetail | null> {
   const { data, error } = await publicClient().rpc("get_entity", { p_public_id: publicId });
   if (error) fail("get_entity", error);
   return (data as EntityDetail | null) ?? null;
@@ -108,13 +109,13 @@ export interface Option {
   name: string;
 }
 
-export async function listCities(): Promise<Option[]> {
+async function loadListCities(): Promise<Option[]> {
   const { data, error } = await publicClient().from("cities").select("slug, name").order("sort_order");
   if (error) fail("cities", error);
   return data ?? [];
 }
 
-export async function listCategories(kind: string): Promise<Option[]> {
+async function loadListCategories(kind: string): Promise<Option[]> {
   const { data, error } = await publicClient()
     .from("categories")
     .select("slug, name")
@@ -132,16 +133,21 @@ export interface IndexableEntity {
 
 const SITEMAP_KINDS = ["event", "facility", "spot"];
 
-export async function listIndexableEntities(): Promise<IndexableEntity[]> {
-  const { data, error } = await publicClient()
-    .from("entities")
-    .select("public_id, kind, last_verified_at")
-    .in("status", ["published", "stale"])
-    .in("kind", SITEMAP_KINDS)
-    .order("public_id")
-    .limit(50000);
-  if (error) fail("entities", error);
-  return (data ?? []) as IndexableEntity[];
+export async function listIndexableEntities(pageSize = 1000): Promise<IndexableEntity[]> {
+  const all: IndexableEntity[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await publicClient()
+      .from("entities")
+      .select("public_id, kind, last_verified_at")
+      .in("status", ["published", "stale"])
+      .in("kind", SITEMAP_KINDS)
+      .order("public_id")
+      .range(from, from + pageSize - 1);
+    if (error) fail("entities", error);
+    const rows = (data ?? []) as IndexableEntity[];
+    all.push(...rows);
+    if (rows.length < pageSize) return all;
+  }
 }
 
 export interface Region {
@@ -151,7 +157,7 @@ export interface Region {
   description: string | null;
 }
 
-export async function listRegions(): Promise<Region[]> {
+async function loadListRegions(): Promise<Region[]> {
   const { data, error } = await publicClient().rpc("list_regions");
   if (error) fail("list_regions", error);
   return (data ?? []) as Region[];
@@ -164,8 +170,18 @@ export interface RegionCount {
   count: number;
 }
 
-export async function regionCounts(slug: string): Promise<RegionCount[]> {
+async function loadRegionCounts(slug: string): Promise<RegionCount[]> {
   const { data, error } = await publicClient().rpc("region_counts", { p_slug: slug });
   if (error) fail("region_counts", error);
   return (data ?? []) as RegionCount[];
 }
+
+export const getEntity = cache(loadGetEntity);
+
+export const listRegions = cache(loadListRegions);
+
+export const regionCounts = cache(loadRegionCounts);
+
+export const listCities = cache(loadListCities);
+
+export const listCategories = cache(loadListCategories);

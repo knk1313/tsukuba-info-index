@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE_NAME } from "./config";
+import { OG_IMAGE, SITE_NAME } from "./config";
 import type { RawParams } from "../search/params";
 
 function hasNonPageConditions(params: RawParams): boolean {
@@ -28,7 +28,8 @@ export function listMetadata(path: string, params: RawParams, heading: string, d
     description,
     alternates: { canonical },
     robots: filtered ? { index: false, follow: true } : undefined,
-    openGraph: { title: fullTitle, description, url: canonical, siteName: SITE_NAME, locale: "ja_JP", type: "website" },
+    openGraph: { title: fullTitle, description, url: canonical, siteName: SITE_NAME, locale: "ja_JP", type: "website", images: [OG_IMAGE] },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [OG_IMAGE.url] },
   };
 }
 
@@ -39,7 +40,8 @@ export function detailMetadata(path: string, heading: string, description: strin
     description,
     alternates: { canonical: path },
     robots: archived ? { index: false, follow: true } : undefined,
-    openGraph: { title: fullTitle, description, url: path, siteName: SITE_NAME, locale: "ja_JP", type: "article" },
+    openGraph: { title: fullTitle, description, url: path, siteName: SITE_NAME, locale: "ja_JP", type: "article", images: [OG_IMAGE] },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [OG_IMAGE.url] },
   };
 }
 
@@ -93,6 +95,7 @@ export function regionMetadata(
     description,
     alternates: { canonical },
     robots: indexable ? undefined : { index: false, follow: true },
-    openGraph: { title: fullTitle, description, url: canonical, siteName: SITE_NAME, locale: "ja_JP", type: "website" },
+    openGraph: { title: fullTitle, description, url: canonical, siteName: SITE_NAME, locale: "ja_JP", type: "website", images: [OG_IMAGE] },
+    twitter: { card: "summary_large_image", title: fullTitle, description, images: [OG_IMAGE.url] },
   };
 }

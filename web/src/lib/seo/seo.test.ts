@@ -101,3 +101,12 @@ describe("structured data", () => {
     expect(placeJsonLd({ ...base, categorySlug: "library" })).not.toHaveProperty("geo");
   });
 });
+
+describe("share previews", () => {
+  it("gives list and detail pages the site image and a large Twitter card", () => {
+    for (const meta of [listMetadata("/events", {}, "イベント", "説明"), detailMetadata("/events/a", "祭り", "説明", false)]) {
+      expect(meta.openGraph?.images).toEqual([{ url: "/og.png", width: 1200, height: 630, alt: "つくばについて" }]);
+      expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: ["/og.png"] });
+    }
+  });
+});

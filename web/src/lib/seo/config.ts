@@ -5,6 +5,8 @@ export const INDEX_THRESHOLDS = {
   areaKindList: 5,
 } as const;
 
+export const OG_IMAGE = { url: "/og.png", width: 1200, height: 630, alt: "つくばについて" } as const;
+
 export function siteUrl(): string {
   return (process.env.SITE_URL ?? "https://tsukuba-about.com").replace(/\/+$/, "");
 }

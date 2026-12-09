@@ -142,7 +142,20 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
   if (!entity || entity.kind !== config.kind || !entity.place) notFound();
   const now = new Date().toISOString();
   const place = entity.place;
-  const events = await searchEvents({ ...parseEventQuery({}), place: entity.public_id }, new Date(now), 6);
+  const [events, nearby] = await Promise.all([
+    searchEvents({ ...parseEventQuery({}), place: entity.public_id }, new Date(now), 6),
+    entity.city
+      ? searchPlaces(
+          config.kind,
+          { ...parsePlaceQuery({}), cities: [entity.city.slug], categories: entity.category ? [entity.category.slug] : [] },
+          7,
+        )
+      : Promise.resolve(null),
+  ]);
+  const related = (nearby?.items ?? []).filter((row) => row.public_id !== entity.public_id).slice(0, 6);
+  const regionList = entity.city
+    ? `/areas/${entity.city.slug}${config.path}${entity.category ? `/${entity.category.slug}` : ""}`
+    : null;
   const amenities = placeAmenities(place.amenities, place.is_free).map((a) => amenityLabel(a.key, a.value));
   const rows = [
     { term: "住所", value: place.address },
@@ -207,6 +220,21 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
           <div className="app__event-grid">
             {events.items.map((row) => (
               <EventCard key={row.public_id} event={toEventSummary(row)} now={now} layout="compact" headingLevel={3} />
+            ))}
+          </div>
+        </section>
+      )}
+      {related.length > 0 && entity.city && (
+        <section className="app__detail">
+          <div className="app__section-head">
+            <h2>
+              {entity.city.name}の{entity.category?.name ?? config.label}
+            </h2>
+            {regionList && <Link href={regionList}>すべて見る</Link>}
+          </div>
+          <div className="app__event-grid">
+            {related.map((row) => (
+              <PlaceCard key={row.public_id} place={toPlaceSummary(row, config.kind)} layout="compact" headingLevel={3} />
             ))}
           </div>
         </section>

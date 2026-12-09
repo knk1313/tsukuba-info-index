@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { EVENT_STATUS_BADGES, EntityHeader, SourceAttribution, formatEventFee, getEventStatus } from "@/components";
+import { EVENT_STATUS_BADGES, EntityHeader, EventCard, SourceAttribution, formatEventFee, getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
-import { eventFee, eventPath, eventSchedule, eventStatus, placePath, toSources } from "@/lib/search/mappers";
+import { eventFee, eventPath, eventSchedule, eventStatus, placePath, toEventSummary, toSources } from "@/lib/search/mappers";
+import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, title } from "@/lib/seo/metadata";
 import { tokyoToday } from "@/lib/search/dates";
-import { getEntity } from "@/lib/search/repository";
+import { getEntity, searchEvents } from "@/lib/search/repository";
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -63,6 +64,11 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
   const entity = await getEntity(id);
   if (!entity || entity.kind !== "event" || !entity.event) notFound();
   const now = new Date().toISOString();
+  const others = entity.city
+    ? (await searchEvents({ ...parseEventQuery({}), cities: [entity.city.slug] }, new Date(now), 7)).items
+        .filter((row) => row.public_id !== entity.public_id)
+        .slice(0, 6)
+    : [];
   const event = entity.event;
   const today = tokyoToday(new Date(now));
   const occurrences = event.occurrences.filter((o) => o.ends_on >= today);
@@ -145,6 +151,19 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
           </p>
         )}
       </section>
+      {others.length > 0 && entity.city && (
+        <section className="app__detail">
+          <div className="app__section-head">
+            <h2>{entity.city.name}のほかのイベント</h2>
+            <Link href={`/areas/${entity.city.slug}/events`}>すべて見る</Link>
+          </div>
+          <div className="app__event-grid">
+            {others.map((row) => (
+              <EventCard key={row.public_id} event={toEventSummary(row)} now={now} layout="compact" headingLevel={3} />
+            ))}
+          </div>
+        </section>
+      )}
       <SourceAttribution sources={toSources(entity.sources)} checkedAt={entity.last_verified_at} now={now} />
     </>
   );
