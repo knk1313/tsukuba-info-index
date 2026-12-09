@@ -13,13 +13,13 @@ const items: AdminNavItem[] = [
 
 describe("AdminNav", () => {
   it("is a navigation landmark with a plain link for every item", () => {
-    const markup = html(<AdminNav items={items} current="events" />);
-    expect(markup).toMatch(/^<nav class="bu-adminnav bu-adminnav--auto" aria-label="管理メニュー">/);
+    const markup = html(<AdminNav layout="vertical" items={items} current="events" />);
+    expect(markup).toMatch(/^<nav class="bu-adminnav bu-adminnav--vertical" aria-label="管理メニュー">/);
     expect(markup.match(/<a /g)).toHaveLength(3);
   });
 
   it("marks only the current page with aria-current=page", () => {
-    const markup = html(<AdminNav items={items} current="events" />);
+    const markup = html(<AdminNav layout="vertical" items={items} current="events" />);
     expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
     expect(markup).toMatch(/href="\/settings\/events" aria-current="page"/);
   });
@@ -39,12 +39,62 @@ describe("AdminNav", () => {
     expect(html(<AdminNav items={items.slice(1)} />)).not.toContain("bu-adminnav__count");
   });
 
-  it("offers an automatic layout plus fixed vertical and horizontal ones", () => {
-    expect(ADMIN_NAV_LAYOUTS).toEqual(["auto", "vertical", "horizontal"]);
+  it("offers an automatic layout plus fixed vertical, horizontal and collapsed ones", () => {
+    expect(ADMIN_NAV_LAYOUTS).toEqual(["auto", "vertical", "horizontal", "collapsed"]);
   });
 
-  it("lays out vertically by default and scrolls sideways on screens 640px wide or less in the auto layout", () => {
-    expect(css).toMatch(/@media \(max-width: 640px\) \{\s*\.bu-adminnav--auto \.bu-adminnav__list \{[^}]*flex-direction: row;[^}]*overflow-x: auto;/);
+  it("in the vertical and horizontal layouts renders only the list, with no disclosure", () => {
+    for (const layout of ["vertical", "horizontal"] as const) expect(html(<AdminNav layout={layout} items={items} />), layout).not.toContain("<details");
+    expect(html(<AdminNav layout="collapsed" items={items} />)).not.toMatch(/<\/details>.*<ul/);
+  });
+
+  it("in the collapsed layout puts the list in the same details disclosure as NavMenu, opening from the left edge like a sidebar, so it opens without JavaScript", () => {
+    const markup = html(<AdminNav layout="collapsed" items={items} current="events" />);
+    expect(markup).toMatch(/^<nav class="bu-adminnav bu-adminnav--collapsed" aria-label="管理メニュー"><details class="bu-navdisclosure bu-navdisclosure--start bu-adminnav__collapsed">/);
+    expect(markup).toMatch(/<div class="bu-navdisclosure__panel"><ul class="bu-adminnav__list">/);
+    expect(markup.match(/<a /g)).toHaveLength(3);
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(markup).not.toContain("aria-expanded");
+  });
+
+  it("in the collapsed layout shows the total of the counts beside the closed button, and each item's own count inside the panel", () => {
+    const markup = html(<AdminNav layout="collapsed" items={[...items, { id: "x", label: "X", href: "/x", count: 36 }]} />);
+    expect(markup).toContain('aria-label="メニューを開く（要対応 78件）"');
+    expect(markup).toContain('<span class="bu-adminnav__total" aria-hidden="true">要対応<span class="bu-adminnav__count">78</span></span></summary>');
+    expect(markup).toContain(">42<");
+    expect(markup).toContain(">36<");
+  });
+
+  it("names the total with totalLabel and groups its digits", () => {
+    const markup = html(<AdminNav layout="collapsed" totalLabel="未処理" items={[{ ...items[0], count: 1234 }]} />);
+    expect(markup).toContain('aria-label="メニューを開く（未処理 1,234件）"');
+    expect(markup).toContain('未処理<span class="bu-adminnav__count">1,234</span>');
+  });
+
+  it("leaves the total off, and names the button plainly, when no item has a count above zero", () => {
+    const markup = html(<AdminNav layout="collapsed" items={items.slice(1)} />);
+    expect(markup).toContain('aria-label="メニューを開く"');
+    expect(markup).not.toContain("bu-adminnav__total");
+  });
+
+  it("shows the total only in the collapsed form, never in the vertical or horizontal lists", () => {
+    for (const layout of ["vertical", "horizontal"] as const) expect(html(<AdminNav layout={layout} items={items} />), layout).not.toContain("bu-adminnav__total");
+  });
+
+  it("in the auto layout renders both the vertical list and the collapsed disclosure, and the style sheet shows exactly one of them at any width", () => {
+    const markup = html(<AdminNav items={items} current="events" />);
+    expect(markup).toMatch(/^<nav class="bu-adminnav bu-adminnav--auto" aria-label="管理メニュー"><ul class="bu-adminnav__list">/);
+    expect(markup).toContain('<details class="bu-navdisclosure bu-navdisclosure--start bu-adminnav__collapsed">');
+    expect(markup.match(/aria-current="page"/g)).toHaveLength(2);
+    expect(css).toMatch(/\.bu-adminnav--auto \.bu-adminnav__collapsed \{\s*display: none;/);
+    expect(css).toMatch(
+      /@media \(max-width: 640px\) \{\s*\.bu-adminnav--auto > \.bu-adminnav__list \{\s*display: none;\s*\}\s*\.bu-adminnav--auto \.bu-adminnav__collapsed \{\s*display: block;/,
+    );
+  });
+
+  it("no longer scrolls sideways on narrow screens in the auto layout; that form stays available only as the fixed horizontal layout", () => {
+    const media = css.slice(css.indexOf("@media (max-width: 640px)"));
+    expect(media).not.toContain("overflow-x");
     expect(css).toMatch(/\.bu-adminnav--horizontal \.bu-adminnav__list \{[^}]*overflow-x: auto;/);
   });
 });

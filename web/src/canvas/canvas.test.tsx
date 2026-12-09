@@ -3,7 +3,20 @@ import { describe, expect, it } from "vitest";
 import { SURFACE_ATTR } from "./controller";
 import { DialogDemo } from "./demos";
 import { PROVENANCES, getEventStatus, getFreshness } from "../components";
-import { LOCAL_NOW, articleMenuItems, articles, attribution, authors, eventByStatus, revisionSamples } from "./fixtures";
+import { reviewEntries } from "./samples/sampleAdmin";
+import { sampleArticles } from "./samples/sampleArticles";
+import {
+  LOCAL_NOW,
+  adminArticleRows,
+  adminNavItems,
+  articleMenuItems,
+  articles,
+  attribution,
+  authors,
+  eventByStatus,
+  reviewSamples,
+  revisionSamples,
+} from "./fixtures";
 import { GroupView } from "./GroupView";
 import { GROUP_WIDTH } from "./layout";
 import { OMITTED } from "./variants";
@@ -77,6 +90,13 @@ describe("sample data and demos", () => {
 
   it("shows one revision for every actor, so each actor's color and label appear", () => {
     expect(revisionSamples.map((r) => r.actor).sort()).toEqual([...PROVENANCES].sort());
+  });
+
+  it("shows the admin components with the same articles and review queue as the blog admin demo", () => {
+    expect(adminArticleRows).toBe(sampleArticles);
+    expect(adminNavItems.map((i) => i.count)).toEqual([sampleArticles.length, reviewEntries.length, undefined]);
+    const demoItems = new Set(reviewEntries.flatMap((e) => e.items));
+    for (const key of ["same", "changed", "evidenceMissing", "requiredEmpty"] as const) expect(demoItems.has(reviewSamples[key]), key).toBe(true);
   });
 
   it("explains every omitted variant", () => {

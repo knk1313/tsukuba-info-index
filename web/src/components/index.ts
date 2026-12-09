@@ -18,6 +18,7 @@ export * from "./FormField";
 export * from "./icons";
 export * from "./LikeButton";
 export * from "./LinkCard";
+export * from "./NavMenu";
 export * from "./Pagination";
 export * from "./PlaceCard";
 export * from "./ProvenanceBadge";

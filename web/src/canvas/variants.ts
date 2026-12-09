@@ -18,6 +18,7 @@ import {
   ICON_BUTTON_VARIANTS,
   LIKE_BUTTON_SIZES,
   MENU_PLACEMENTS,
+  NAV_MENU_LAYOUTS,
   PLACE_CARD_LAYOUTS,
   PROSE_SIZES,
   PROVENANCES,
@@ -39,6 +40,7 @@ export const VARIANTS: Record<string, Record<string, readonly string[]>> = {
   "search-field": { size: SEARCH_FIELD_SIZES },
   "article-card": { layout: ARTICLE_CARD_LAYOUTS },
   tabs: { variant: TABS_VARIANTS },
+  "nav-menu": { layout: NAV_MENU_LAYOUTS },
   menu: { placement: MENU_PLACEMENTS },
   dialog: { size: DIALOG_SIZES, placement: DIALOG_PLACEMENTS },
   prose: { size: PROSE_SIZES },
@@ -81,6 +83,16 @@ export const OMITTED: ReadonlyArray<{ group: string; what: string; why: string }
     group: "menu / dialog",
     what: "container（ポータル先の変更）",
     why: "既定の document.body で位置とフォーカスが正しく動くため、別の入れ物は不要。",
+  },
+  {
+    group: "nav-menu",
+    what: "layout=auto のスマートフォン幅での見た目と、breakpoint のいろいろな値",
+    why: "auto はブラウザの画面の幅（既定は 640px 以下）で切り替わり、キャンバスの拡大や縮小では変わらないため。画面の幅を狭めると確かめられる。同じ見た目は layout=collapsed の例で常に見られる。",
+  },
+  {
+    group: "nav-menu / admin-nav",
+    what: "JavaScript を読み込む前の見た目",
+    why: "見た目は同じで、開閉を <details> が受け持つため。サーバーの出力が <details> と <summary> で、aria-expanded を付けないことをテストで約束している。",
   },
   {
     group: "menu",
@@ -135,7 +147,7 @@ export const OMITTED: ReadonlyArray<{ group: string; what: string; why: string }
   {
     group: "admin-nav / data-table",
     what: "layout=auto のスマートフォン幅での見た目",
-    why: "auto はブラウザの画面の幅（640px 以下）で切り替わり、キャンバスの拡大や縮小では変わらないため。同じ見た目は、AdminNav は layout=horizontal、DataTable は layout=cards の例で見られる。",
+    why: "auto はブラウザの画面の幅（640px 以下）で切り替わり、キャンバスの拡大や縮小では変わらないため。同じ見た目は、AdminNav は layout=collapsed、DataTable は layout=cards の例で見られる。",
   },
   {
     group: "review-comparison",

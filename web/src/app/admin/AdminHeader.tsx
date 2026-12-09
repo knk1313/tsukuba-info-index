@@ -12,9 +12,9 @@ export function AdminHeader({ email }: { email?: string | null }) {
         サイトを見る
       </Link>
       {email && (
-        <form action={signOut}>
+        <form action={signOut} title={email}>
           <Button type="submit" variant="secondary" size="sm">
-            ログアウト（{email}）
+            ログアウト
           </Button>
         </form>
       )}

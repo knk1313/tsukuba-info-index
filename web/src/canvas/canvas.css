@@ -237,3 +237,16 @@ html.cv-page body {
 .cv-admin-form > .bu-field {
   width: 100%;
 }
+
+.cv-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}

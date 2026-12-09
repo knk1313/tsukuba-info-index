@@ -107,17 +107,26 @@ describe("DataTable", () => {
     expect(css).toMatch(/\.bu-table--cards thead tr \{\s*display: flex;/);
   });
 
+  it("left-aligns end-aligned columns in the card form too, outranking .bu-table .is-end, and keeps cell contents at their own width on the label's baseline", () => {
+    const media = css.indexOf("@media (max-width: 640px)");
+    const rule = (selectors: string, from: number) => {
+      const start = css.indexOf(`${selectors} {`, from);
+      expect(start, selectors).toBeGreaterThan(-1);
+      return css.slice(start, css.indexOf("}", start));
+    };
+    for (const [selectors, from] of [
+      [".bu-table--cards td,\n.bu-table--cards td.is-end", 0],
+      [".bu-table--auto td,\n  .bu-table--auto td.is-end", media],
+    ] as const) {
+      const body = rule(selectors, from);
+      expect(body).toContain("display: grid;");
+      expect(body).toContain("text-align: start;");
+      expect(body).toContain("justify-items: start;");
+      expect(body).toContain("align-items: baseline;");
+    }
+  });
+
   it("is a server component, because it takes functions that cannot cross into a client component", () => {
     expect(source).not.toContain('"use client"');
-  });
-});
-
-describe("DataTable cards keep every row aligned to the start", () => {
-  it("does not let end-aligned columns or badges drift in the card layout", async () => {
-    const { default: css } = await import("./DataTable.css?raw");
-    for (const layout of ["--cards", "--auto"]) {
-      const rule = new RegExp(`\\.bu-table${layout} td,\\s*\\.bu-table${layout} td\\.is-end \\{[^}]*justify-items: start;[^}]*text-align: start;`);
-      expect(css).toMatch(rule);
-    }
   });
 });

@@ -13,6 +13,7 @@ import {
   CodeBlock,
   DATA_TABLE_LAYOUTS,
   DataTable,
+  type Article,
   type DataTableColumn,
   LinkCard,
   PROSE_SIZES,
@@ -57,6 +58,8 @@ import {
   LinkIcon,
   MENU_PLACEMENTS,
   Menu,
+  NAV_MENU_LAYOUTS,
+  NavMenu,
   PenIcon,
   SEARCH_FIELD_SIZES,
   STATUS_BADGE_TONES,
@@ -75,7 +78,10 @@ import {
   Tag,
   TrashIcon,
 } from "../components";
-import { ArticlePageDemo, DialogDemo, LocalDetailPageDemo, LocalListPageDemo, TagToggleDemo } from "./demos";
+import { ADMIN_AUTHORS, ARTICLE_SETTING_FIELDS } from "./samples/sampleAdmin";
+import { adminPath } from "../routes";
+import { formatDate } from "../components/format";
+import { ArticlePageDemo, DialogDemo, LocalDetailPageDemo, LocalListPageDemo, OpenedDisclosure, TagToggleDemo } from "./demos";
 import {
   PUBLISHED_AT,
   articleHeading,
@@ -91,10 +97,10 @@ import {
   feedTabs,
   LOCAL_NOW,
   adminNavItems,
-  adminPlaceRows,
+  navMenuItems,
+  adminArticleRows,
   reviewSamples,
   revisionSamples,
-  type AdminPlaceRow,
   allAmenities,
   attribution,
   filterGroups,
@@ -142,27 +148,24 @@ const menuItems = articleMenuItems({
 
 const pageHref = (page: number) => (page === 1 ? "/events" : `/events?page=${page}`);
 
-const placeColumns: DataTableColumn<AdminPlaceRow>[] = [
-  { key: "name", header: "名称", cell: (r) => r.name, sortKey: "name", width: "38%" },
-  { key: "category", header: "種類", cell: (r) => r.category },
-  { key: "municipality", header: "市町村", cell: (r) => r.municipality },
-  { key: "status", header: "状態", cell: (r) => r.status },
-  { key: "updatedAt", header: "更新日", cell: (r) => r.updatedAt, sortKey: "updated", align: "end" },
+const articleColumns: DataTableColumn<Article>[] = [
+  { key: "title", header: "タイトル", cell: (a) => a.title, sortKey: "title", width: "42%" },
+  { key: "author", header: "書き手", cell: (a) => a.author.name },
+  { key: "publishedAt", header: "公開日", cell: (a) => formatDate(a.publishedAt), sortKey: "publishedAt", align: "end" },
+  { key: "likes", header: "いいね", cell: (a) => a.likes.toLocaleString("ja-JP"), sortKey: "likes", align: "end" },
 ];
-const placeSortHref = (key: string, direction: "asc" | "desc") => `/settings/places?sort=${key}&dir=${direction}`;
-const placeRowHref = (row: AdminPlaceRow) => `/settings/places/${row.id}`;
+const articleSortHref = (key: string, direction: "asc" | "desc") => adminPath(`?sort=${key}&dir=${direction}`);
+const articleRowHref = (row: Article) => adminPath(`/articles/${row.id}`);
 
+const firstArticle = adminArticleRows[0];
 const fieldSamples = {
-  text: { label: "名称", defaultValue: "冬の星空観察会" },
-  textarea: { label: "概要", defaultValue: "ふたご座流星群を望遠鏡で観察します。" },
-  select: { label: "市町村", defaultValue: "minami" },
-  date: { label: "開催日", defaultValue: "2026-12-12" },
-  url: { label: "公式サイト", defaultValue: "https://example.com/events/star" },
+  text: { label: "タイトル", defaultValue: firstArticle.title },
+  textarea: { label: "抜粋", defaultValue: firstArticle.excerpt ?? "" },
+  select: { label: "書き手", defaultValue: "kotori" },
+  date: { label: "公開日", defaultValue: firstArticle.publishedAt },
+  url: { label: "元の掲載先", defaultValue: "https://example.com/minato/week-in-the-hills" },
 } as const;
-const cityOptions = [
-  { value: "minami", label: "みなみ市" },
-  { value: "kita", label: "きた町" },
-];
+const commentSetting = ARTICLE_SETTING_FIELDS.find((f) => f.key === "comments")!;
 
 const BUTTON_TEXT = "続ける";
 const TAG_TEXT = "デザイン";
@@ -315,6 +318,64 @@ export const GROUPS: readonly CanvasGroup[] = [
           },
         ],
         240,
+      ),
+    ],
+  },
+  {
+    id: "nav-menu",
+    title: "NavMenu",
+    comparisons: [
+      compare(
+        "layout",
+        "レイアウト（layout、current=イベント）",
+        "layout",
+        NAV_MENU_LAYOUTS,
+        (layout) => (
+          <div className="cv-header-bar">
+            <strong>Blog UI</strong>
+            <NavMenu layout={layout} items={navMenuItems} current={navMenuItems[1].href} />
+          </div>
+        ),
+        280,
+      ),
+      examples(
+        "current",
+        "今のページ（layout=inline）",
+        [
+          {
+            label: "current=イベント",
+            render: () => (
+              <div className="cv-header-bar">
+                <NavMenu layout="inline" items={navMenuItems} current={navMenuItems[1].href} />
+              </div>
+            ),
+          },
+          {
+            label: "current なし",
+            render: () => (
+              <div className="cv-header-bar">
+                <NavMenu layout="inline" items={navMenuItems} />
+              </div>
+            ),
+          },
+        ],
+        280,
+      ),
+      examples(
+        "open",
+        "開いたパネル（layout=collapsed）",
+        [
+          {
+            label: "current=イベント",
+            render: () => (
+              <OpenedDisclosure height={240}>
+                <strong>Blog UI</strong>
+                <NavMenu layout="collapsed" items={navMenuItems} current={navMenuItems[1].href} />
+              </OpenedDisclosure>
+            ),
+          },
+        ],
+        280,
       ),
     ],
   },
@@ -1042,8 +1103,8 @@ export const GROUPS: readonly CanvasGroup[] = [
         "tone",
         ALERT_TONES,
         (tone) => (
-          <Alert tone={tone} title="取り込みが終わりました">
-            42件を確認待ちに入れました。
+          <Alert tone={tone} title="AIの提案を受け取りました">
+            4件が確認待ちになりました。
           </Alert>
         ),
         400,
@@ -1057,7 +1118,7 @@ export const GROUPS: readonly CanvasGroup[] = [
             label: "本文とリンク",
             render: () => (
               <Alert tone="error" title="保存できませんでした" action={{ label: "入力し直す", href: "#group-form-field" }}>
-                開催日の形が正しくありません。2026-12-12 のように入力してください。
+                価格は半角の数字で入力してください。無料なら空にします。
               </Alert>
             ),
           },
@@ -1083,6 +1144,29 @@ export const GROUPS: readonly CanvasGroup[] = [
         260,
       ),
       examples(
+        "open",
+        "開いたパネル（layout=collapsed）",
+        [
+          {
+            label: "current=review",
+            render: () => (
+              <OpenedDisclosure height={220}>
+                <AdminNav layout="collapsed" items={adminNavItems} current="review" />
+              </OpenedDisclosure>
+            ),
+          },
+          {
+            label: "件数なし",
+            render: () => (
+              <OpenedDisclosure height={220}>
+                <AdminNav layout="collapsed" items={adminNavItems.map(({ count: _count, ...item }) => item)} current="history" />
+              </OpenedDisclosure>
+            ),
+          },
+        ],
+        260,
+      ),
+      examples(
         "current",
         "今のページ（layout=vertical）",
         [
@@ -1100,20 +1184,20 @@ export const GROUPS: readonly CanvasGroup[] = [
     comparisons: [
       compare(
         "layout",
-        "レイアウト（layout、sort=updated desc）",
+        "レイアウト（layout、sort=publishedAt desc）",
         "layout",
         DATA_TABLE_LAYOUTS,
         (layout) => (
           <div style={{ width: "100%" }}>
             <DataTable
               layout={layout}
-              caption="施設の一覧"
-              columns={placeColumns}
-              rows={adminPlaceRows}
+              caption="記事の一覧"
+              columns={articleColumns}
+              rows={adminArticleRows}
               rowKey={(r) => r.id}
-              rowHref={placeRowHref}
-              sort={{ key: "updated", direction: "desc" }}
-              sortHref={placeSortHref}
+              rowHref={articleRowHref}
+              sort={{ key: "publishedAt", direction: "desc" }}
+              sortHref={articleSortHref}
             />
           </div>
         ),
@@ -1124,17 +1208,17 @@ export const GROUPS: readonly CanvasGroup[] = [
         "状態（layout=table）",
         [
           {
-            label: "名称で昇順",
+            label: "タイトルで昇順",
             render: () => (
               <div style={{ width: "100%" }}>
                 <DataTable
                   layout="table"
-                  caption="施設の一覧"
-                  columns={placeColumns}
-                  rows={adminPlaceRows}
+                  caption="記事の一覧"
+                  columns={articleColumns}
+                  rows={adminArticleRows}
                   rowKey={(r) => r.id}
-                  sort={{ key: "name", direction: "asc" }}
-                  sortHref={placeSortHref}
+                  sort={{ key: "title", direction: "asc" }}
+                  sortHref={articleSortHref}
                 />
               </div>
             ),
@@ -1145,12 +1229,12 @@ export const GROUPS: readonly CanvasGroup[] = [
               <div style={{ width: "100%" }}>
                 <DataTable
                   layout="table"
-                  caption="施設の一覧"
-                  columns={placeColumns}
+                  caption="記事の一覧"
+                  columns={articleColumns}
                   rows={[]}
                   rowKey={(r) => r.id}
-                  sortHref={placeSortHref}
-                  empty="条件に合う施設はありません。"
+                  sortHref={articleSortHref}
+                  empty="記事はまだありません。"
                 />
               </div>
             ),
@@ -1171,7 +1255,7 @@ export const GROUPS: readonly CanvasGroup[] = [
         FORM_FIELD_TYPES,
         (type) => (
           <div style={{ width: "100%" }}>
-            <FormField type={type} name={`sample-${type}`} options={cityOptions} {...fieldSamples[type]} />
+            <FormField type={type} name={`sample-${type}`} options={ADMIN_AUTHORS} {...fieldSamples[type]} />
           </div>
         ),
         240,
@@ -1180,18 +1264,18 @@ export const GROUPS: readonly CanvasGroup[] = [
         "state",
         "状態（type=text）",
         [
-          { label: "ふつう", render: () => <div style={{ width: "100%" }}><FormField type="text" name="s1" label="名称" defaultValue="冬の星空観察会" /></div> },
+          { label: "ふつう", render: () => <div style={{ width: "100%" }}><FormField type="text" name="s1" label="タイトル" defaultValue={firstArticle.title} /></div> },
           {
             label: "必須と説明",
             render: () => (
               <div style={{ width: "100%" }}>
-                <FormField type="text" name="s2" label="名称" defaultValue="冬の星空観察会" required description="公式の表記どおりに入力します。" />
+                <FormField type="text" name="s2" label="タイトル" defaultValue={firstArticle.title} required description="記事のカードと記事の冒頭に出ます。" />
               </div>
             ),
           },
           {
             label: "エラー",
-            render: () => <div style={{ width: "100%" }}><FormField type="text" name="s3" label="名称" required error="名称を入力してください" /></div>,
+            render: () => <div style={{ width: "100%" }}><FormField type="text" name="s3" label="タイトル" required error="タイトルを入力してください" /></div>,
           },
         ],
         240,
@@ -1200,8 +1284,8 @@ export const GROUPS: readonly CanvasGroup[] = [
         "source",
         "値の出どころ（type=text）",
         [
-          { label: "source=ai", render: () => <div style={{ width: "100%" }}><FormField type="text" name="s4" label="名称" defaultValue="冬の星空観察会" source="ai" /></div> },
-          { label: "source=human", render: () => <div style={{ width: "100%" }}><FormField type="text" name="s5" label="名称" defaultValue="冬の星空観察会" source="human" /></div> },
+          { label: "source=ai", render: () => <div style={{ width: "100%" }}><FormField type="text" name="s4" label="タグ" defaultValue="エッセイ、習慣、文章、朝活" source="ai" /></div> },
+          { label: "source=human", render: () => <div style={{ width: "100%" }}><FormField type="text" name="s5" label="タグ" defaultValue="エッセイ、習慣、文章" source="human" /></div> },
         ],
         240,
       ),
@@ -1212,9 +1296,9 @@ export const GROUPS: readonly CanvasGroup[] = [
           {
             label: "method=post",
             render: () => (
-              <form method="post" action="/settings/events/ev-star" className="cv-admin-form">
-                <FormField type="text" name="title" label="名称" defaultValue="冬の星空観察会" required />
-                <FormField type="date" name="date" label="開催日" defaultValue="2026-12-12" />
+              <form method="post" action={adminPath(`/articles/${firstArticle.id}`)} className="cv-admin-form">
+                <FormField type="text" name="title" label="タイトル" defaultValue={firstArticle.title} required />
+                <FormField type="date" name="publishedAt" label="公開日" defaultValue={firstArticle.publishedAt} />
                 <Button type="submit">保存する</Button>
               </form>
             ),
@@ -1229,15 +1313,26 @@ export const GROUPS: readonly CanvasGroup[] = [
     title: "TriStateField",
     comparisons: [
       compare("value", "選んでいる値（value）", "value", AMENITY_AVAILABILITIES, (value) => (
-        <TriStateField name={`wifi-${value}`} label="Wi-Fi" value={value} />
+        <TriStateField name={`comments-${value}`} label={commentSetting.label} labels={commentSetting.labels} value={value} />
       ), 260),
       examples(
         "state",
         "状態",
         [
-          { label: "value=null（未決定）", render: () => <TriStateField name="wifi-null" label="Wi-Fi" value={null} /> },
-          { label: "必須とエラー", render: () => <TriStateField name="wifi-err" label="Wi-Fi" value={null} required error="ある・ない・不明のどれかを選んでください" /> },
-          { label: "source=ai", render: () => <TriStateField name="wifi-ai" label="Wi-Fi" value="yes" source="ai" description="公式サイトの「館内設備」の記載から" /> },
+          { label: "value=null（未決定）", render: () => <TriStateField name="comments-null" label={commentSetting.label} labels={commentSetting.labels} value={null} /> },
+          {
+            label: "必須とエラー",
+            render: () => (
+              <TriStateField name="comments-err" label={commentSetting.label} labels={commentSetting.labels} value={null} required error="どれか1つを選んでください" />
+            ),
+          },
+          {
+            label: "source=ai",
+            render: () => (
+              <TriStateField name="comments-ai" label={commentSetting.label} labels={commentSetting.labels} value="no" source="ai" description={commentSetting.description} />
+            ),
+          },
+          { label: "既定の文言（ある・ない・不明）", render: () => <TriStateField name="default-labels" label="画像の代替テキスト" value="unknown" /> },
         ],
         260,
       ),

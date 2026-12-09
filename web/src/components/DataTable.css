@@ -140,9 +140,9 @@
   gap: 8px;
   padding: 4px 0;
   border: 0;
+  text-align: start;
   justify-items: start;
   align-items: baseline;
-  text-align: start;
   overflow-wrap: anywhere;
 }
 .bu-table--cards td::before {
@@ -204,12 +204,12 @@
   .bu-table--auto td.is-end {
     display: grid;
     grid-template-columns: 6em minmax(0, 1fr);
-    justify-items: start;
-    align-items: baseline;
     gap: 8px;
     padding: 4px 0;
     border: 0;
     text-align: start;
+    justify-items: start;
+    align-items: baseline;
     overflow-wrap: anywhere;
   }
   .bu-table--auto td::before {

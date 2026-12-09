@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArticleActions,
   ArticleHeader,
@@ -193,6 +193,19 @@ export function LocalDetailPageDemo() {
       <EntityHeader {...entityHeaders.event} status={EVENT_STATUS_BADGES[getEventStatus(events.base, LOCAL_NOW)]} />
       <PlaceCard place={places.facility} />
       <SourceAttribution sources={attribution.sources} checkedAt={attribution.checkedAt.fresh} now={LOCAL_NOW} />
+    </div>
+  );
+}
+
+export function OpenedDisclosure({ height, children }: { height: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const details = ref.current?.querySelector("details");
+    if (details) details.open = true;
+  }, []);
+  return (
+    <div ref={ref} className="cv-header-bar" style={{ minHeight: height, alignItems: "flex-start" }}>
+      {children}
     </div>
   );
 }

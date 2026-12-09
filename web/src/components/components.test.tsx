@@ -9,8 +9,10 @@ import {
   IconButton,
   LikeButton,
   Menu,
+  MenuIcon,
   PenIcon,
   SearchField,
+  SearchIcon,
   Tabs,
   Tag,
   type Article,
@@ -291,5 +293,16 @@ describe("helpers", () => {
 
   it("joins class names and skips empty values", () => {
     expect(cx("a", false, null, undefined, "", "b")).toBe("a b");
+  });
+});
+
+describe("MenuIcon", () => {
+  it("draws three horizontal lines with the same size and stroke as the other icons", () => {
+    const menu = html(<MenuIcon />);
+    const search = html(<SearchIcon />);
+    const frame = (svg: string) => svg.slice(0, svg.indexOf(">"));
+    expect(frame(menu)).toBe(frame(search));
+    expect(menu).toContain('stroke-width="1.8"');
+    expect(menu.match(/M\d+ \d+h\d+/g)).toHaveLength(3);
   });
 });

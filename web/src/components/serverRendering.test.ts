@@ -11,6 +11,8 @@ import entityHeader from "./EntityHeader.tsx?raw";
 import eventCard from "./EventCard.tsx?raw";
 import filterPanel from "./FilterPanel.tsx?raw";
 import format from "./format.ts?raw";
+import navDisclosure from "./NavDisclosure.tsx?raw";
+import navMenu from "./NavMenu.tsx?raw";
 import pagination from "./Pagination.tsx?raw";
 import placeCard from "./PlaceCard.tsx?raw";
 import sortSelect from "./SortSelect.tsx?raw";
@@ -30,6 +32,8 @@ const sources: Record<string, string> = {
   EntityHeader: entityHeader,
   EventCard: eventCard,
   FilterPanel: filterPanel,
+  NavDisclosure: navDisclosure,
+  NavMenu: navMenu,
   Pagination: pagination,
   PlaceCard: placeCard,
   SortSelect: sortSelect,
@@ -54,6 +58,6 @@ describe("local information and admin components render the same on the server a
     const clients = Object.entries(sources)
       .filter(([, source]) => source.startsWith('"use client";'))
       .map(([name]) => name);
-    expect(clients).toEqual(["FilterPanel"]);
+    expect(clients).toEqual(["FilterPanel", "NavDisclosure"]);
   });
 });

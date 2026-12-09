@@ -55,16 +55,6 @@
   margin: 48px 0 8px;
   font-size: 24px;
 }
-.app__nav {
-  white-space: nowrap;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text-muted);
-  text-decoration: none;
-}
-.app__nav:hover {
-  color: var(--color-text);
-}
 .app__section {
   margin-top: 48px;
 }
@@ -168,7 +158,8 @@
     max-width: none;
     margin-left: 0;
   }
-  .app__header .bu-btn {
+  .app__header .bu-navmenu {
+    order: 2;
     margin-left: auto;
   }
   .app__main {
