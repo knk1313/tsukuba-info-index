@@ -13,6 +13,7 @@
 | [data-pipeline.md](data-pipeline.md) | 取得から公開までの処理 |
 | [seo-strategy.md](seo-strategy.md) | 検索エンジンに載せるページとメタデータ |
 | [implementation-plan.md](implementation-plan.md) | 段階（P0〜P6）とタスク |
+| [operations.md](operations.md) | 本番の環境、デプロイ、管理者の作り方 |
 
 ## 用語
 

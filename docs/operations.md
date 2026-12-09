@@ -1,0 +1,38 @@
+# 運用
+
+本番の環境、デプロイ、管理者の作り方をまとめる。開発のコマンドは[AGENTS.md](../AGENTS.md)にある。
+
+## 本番の環境
+
+| 項目 | 内容 |
+| --- | --- |
+| サイト | `https://tsukuba-info-index.vercel.app`（Vercelのチーム`knk1313s-projects`のプロジェクト`tsukuba-info-index`）。2026-12-09に公開した |
+| DB | Supabaseのプロジェクト`svkfhpaakryxydamvcxh`（リージョンは`ap-southeast-2`） |
+| Basic認証 | プレビューのデプロイにだけかける。本番にはかけない |
+| 新規登録 | Supabase Authの「Allow new users to sign up」を切っている。管理者のユーザーは手で作る |
+
+## デプロイ
+
+- `main`にpushすると本番に、ほかのブランチにpushするとプレビューにデプロイされる
+- 手で出すときは、ルートで`vercel deploy --prod`を実行する。Vercelのプロジェクトのルートは`web`にしてある
+- 環境変数は[architecture.md](architecture.md)の「環境と設定」にある。Vercelでは、本番とプレビューの両方に入れる
+
+## マイグレーション
+
+ルートで`supabase db push --remote`を実行する。本番に出す前に、ローカルで`supabase db reset`と`supabase test db`を通しておく。
+
+## 管理者を作る
+
+管理画面（`/admin`）には、メールで届くログインのリンクで入る。パスワードは使わない。`app_metadata.role`が`admin`のユーザーだけが使え、`app_metadata`はユーザー自身では書き換えられない。
+
+ユーザーを作ってから、Supabase Studioか次のSQLで管理者にする。ローカルで送ったログインのリンクは、Mailpit（`http://127.0.0.1:54324`）で読める。
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}'
+where email = '<管理者のメールアドレス>';
+```
+
+## 情報源の定期実行
+
+GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が毎日動かす。シークレットを登録し、変数`PIPELINE_ENABLED`を`true`にすると動く。AIで抽出する情報源（`pipeline run --ai`）は、Claude APIの鍵（`ANTHROPIC_API_KEY`）が要る。

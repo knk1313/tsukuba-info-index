@@ -59,7 +59,7 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 
 ## 環境と設定
 
-ローカルでは、Supabase CLIでDBを立ち上げて開発する。本番のSupabaseとVercelは、[implementation-plan.md](implementation-plan.md)のP3（公開ページ）までがローカルで動いてから作る。
+ローカルでは、Supabase CLIでDBを立ち上げて開発する。本番の環境とデプロイは[operations.md](operations.md)にある。
 
 | 環境変数 | 使う所 | 中身 |
 | --- | --- | --- |
@@ -84,5 +84,4 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 
 | 項目 | 推奨 | 決める人 |
 | --- | --- | --- |
-| 本番のSupabaseとVercelを作る時期 | P3（Webの一覧と詳細）が手元で動いてから | 運営者 |
 | AIのモデル | 運営者の指定で初期値は`claude-haiku-5-5`。根拠の不一致が多いときは、実際の記事で`claude-sonnet-5-5`と精度を比べる | 運営者 |
