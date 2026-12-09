@@ -133,12 +133,15 @@
   border-radius: var(--radius-md);
   background: var(--color-surface);
 }
-.bu-table--cards td {
+.bu-table--cards td,
+.bu-table--cards td.is-end {
   display: grid;
   grid-template-columns: 6em minmax(0, 1fr);
   gap: 8px;
   padding: 4px 0;
   border: 0;
+  justify-items: start;
+  align-items: baseline;
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -197,9 +200,12 @@
     border-radius: var(--radius-md);
     background: var(--color-surface);
   }
-  .bu-table--auto td {
+  .bu-table--auto td,
+  .bu-table--auto td.is-end {
     display: grid;
     grid-template-columns: 6em minmax(0, 1fr);
+    justify-items: start;
+    align-items: baseline;
     gap: 8px;
     padding: 4px 0;
     border: 0;

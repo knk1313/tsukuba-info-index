@@ -102,11 +102,30 @@ export function buildReviewItems(source: ReviewSource): ReviewItem[] {
       source: origins[field.name]?.by ? provenanceOf(origins[field.name]?.by) : extractionOrigin,
       evidence,
       evidenceUrl: extraction?.documentUrl ?? null,
-      evidenceFound: extraction?.method === "ai" ? !mismatch && evidence !== null : null,
+      evidenceFound:
+        extraction?.method === "ai" && needsEvidence(field.name, extraction.output) && incoming !== null
+          ? !mismatch && evidence !== null
+          : null,
       required,
     });
   }
   return items;
+}
+
+const EVIDENCED_FIELDS = new Set([
+  "name",
+  "occurrences",
+  "venue_name",
+  "address",
+  "fee_text",
+  "is_free",
+  "organizer_name",
+  "application_url",
+]);
+
+function needsEvidence(field: string, output: Readonly<Record<string, unknown>>): boolean {
+  if (field === "event_status") return output.event_status === "cancelled" || output.event_status === "postponed";
+  return EVIDENCED_FIELDS.has(field);
 }
 
 export interface RevisionRow {

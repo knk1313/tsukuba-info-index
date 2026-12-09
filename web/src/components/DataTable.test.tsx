@@ -111,3 +111,13 @@ describe("DataTable", () => {
     expect(source).not.toContain('"use client"');
   });
 });
+
+describe("DataTable cards keep every row aligned to the start", () => {
+  it("does not let end-aligned columns or badges drift in the card layout", async () => {
+    const { default: css } = await import("./DataTable.css?raw");
+    for (const layout of ["--cards", "--auto"]) {
+      const rule = new RegExp(`\\.bu-table${layout} td,\\s*\\.bu-table${layout} td\\.is-end \\{[^}]*justify-items: start;[^}]*text-align: start;`);
+      expect(css).toMatch(rule);
+    }
+  });
+});

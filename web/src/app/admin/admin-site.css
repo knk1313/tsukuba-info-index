@@ -3,3 +3,12 @@
   margin: 0 auto;
   padding: 32px 24px;
 }
+.admin__main .bu-table td a:not([class]) {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 3px;
+}
+.admin__main .bu-table td a:not([class]):hover {
+  text-decoration-color: currentColor;
+}

@@ -111,3 +111,20 @@ describe("revisions", () => {
     });
   });
 });
+
+describe("evidence checks only for values the AI quoted", () => {
+  const extraction = (output: Record<string, unknown>) => ({ method: "ai", output, evidence: {}, documentUrl: null });
+  const base = { kind: "event" as const, snapshot: { name: "冬祭り", city_slug: "moriya", event_status: "scheduled" }, origins: {} };
+
+  it("does not flag the municipality, which comes from the source and not from the page", () => {
+    const items = buildReviewItems({ ...base, extraction: extraction({ name: "冬祭り", city_slug: "moriya", event_status: "scheduled" }) });
+    expect(items.find((i) => i.key === "city_slug")?.evidenceFound).toBeNull();
+  });
+
+  it("does not flag a scheduled status but does check a cancellation", () => {
+    const scheduled = buildReviewItems({ ...base, extraction: extraction({ event_status: "scheduled" }) });
+    expect(scheduled.find((i) => i.key === "event_status")?.evidenceFound).toBeNull();
+    const cancelled = buildReviewItems({ ...base, extraction: extraction({ event_status: "cancelled" }) });
+    expect(cancelled.find((i) => i.key === "event_status")?.evidenceFound).toBe(false);
+  });
+});
