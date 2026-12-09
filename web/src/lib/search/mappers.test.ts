@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventFee, eventSchedule, eventStatus, placeAmenities, toSources } from "./mappers";
+import { eventFee, eventSchedule, eventStatus, placeAmenities, toPlaceSummary, toSources, type PlaceRow } from "./mappers";
 
 describe("event schedule", () => {
   it("uses a timed schedule in Japan time when a one-day event has a start time", () => {
@@ -61,5 +61,24 @@ describe("sources", () => {
         licenseUrl: "https://creativecommons.org/licenses/by/4.0/deed.ja",
       },
     ]);
+  });
+});
+
+describe("place summary", () => {
+  const row: PlaceRow = {
+    public_id: "p1", name: "広場", city_name: "阿見町", category_name: "観光スポット", area_names: [], address: null,
+    hours_text: null, fee_text: null, is_free: true, amenities: {}, last_verified_at: null, source_names: [], total_count: 1,
+  };
+
+  it("shows free entry as the fee when no fee text is written", () => {
+    expect(toPlaceSummary(row, "spot").feeSummary).toBe("無料");
+  });
+
+  it("leaves the fee unknown when neither text nor free entry is known", () => {
+    expect(toPlaceSummary({ ...row, is_free: null }, "spot").feeSummary).toBeNull();
+  });
+
+  it("links spots to the spot pages", () => {
+    expect(toPlaceSummary(row, "spot").href).toBe("/spots/p1");
   });
 });

@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/") },
     { url: absoluteUrl("/events") },
     { url: absoluteUrl("/facilities") },
+    { url: absoluteUrl("/spots") },
     ...entities.map((entity) => ({
       url: absoluteUrl(entity.kind === "event" ? eventPath(entity.public_id) : placePath(entity.kind, entity.public_id)),
       lastModified: entity.last_verified_at ?? undefined,

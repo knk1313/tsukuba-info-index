@@ -1,5 +1,6 @@
 import type { FilterGroup } from "@/components";
 import { PLACE_AMENITY_FILTERS } from "@/lib/search/params";
+import type { PlaceKindConfig } from "@/lib/places";
 import type { Option } from "@/lib/search/repository";
 
 export function eventFilterGroups(cities: Option[], categories: Option[]): FilterGroup[] {
@@ -30,15 +31,31 @@ export function eventFilterGroups(cities: Option[], categories: Option[]): Filte
   ];
 }
 
-export function placeFilterGroups(cities: Option[], categories: Option[]): FilterGroup[] {
-  return [
+export function placeFilterGroups(cities: Option[], categories: Option[], config: PlaceKindConfig): FilterGroup[] {
+  const groups: FilterGroup[] = [
     { type: "checkbox", name: "city", label: "市町村", options: cities.map((c) => ({ value: c.slug, label: c.name })) },
     { type: "checkbox", name: "category", label: "種類", options: categories.map((c) => ({ value: c.slug, label: c.name })) },
     {
       type: "checkbox",
       name: "amenity",
       label: "設備",
-      options: PLACE_AMENITY_FILTERS.map((a) => ({ value: a.value, label: a.label })),
+      options: PLACE_AMENITY_FILTERS.filter((a) => config.amenityFilters.includes(a.value)).map((a) => ({
+        value: a.value,
+        label: a.label,
+      })),
     },
   ];
+  if (config.feeFilter) {
+    groups.push({
+      type: "radio",
+      name: "fee",
+      label: "料金",
+      anyLabel: "指定しない",
+      options: [
+        { value: "free", label: "無料" },
+        { value: "paid", label: "有料" },
+      ],
+    });
+  }
+  return groups;
 }

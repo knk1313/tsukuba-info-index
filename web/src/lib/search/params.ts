@@ -22,6 +22,8 @@ export const PLACE_AMENITY_FILTERS = [
   { value: "private_room", label: "個室あり" },
 ] as const;
 
+export type PlaceAmenityFilter = (typeof PLACE_AMENITY_FILTERS)[number]["value"];
+
 export interface EventQuery {
   q: string | null;
   cities: string[];
@@ -37,6 +39,7 @@ export interface PlaceQuery {
   cities: string[];
   categories: string[];
   amenities: string[];
+  fee: "free" | "paid" | null;
   sort: "name" | "new";
   page: number;
 }
@@ -88,6 +91,7 @@ export function parsePlaceQuery(params: RawParams): PlaceQuery {
     cities: slugs(params, "city"),
     categories: slugs(params, "category"),
     amenities: [...new Set(all(params, "amenity").filter((a) => allowed.has(a)))],
+    fee: first(params, "fee") === "free" || first(params, "fee") === "paid" ? (first(params, "fee") as "free" | "paid") : null,
     sort: first(params, "sort") === "new" ? "new" : "name",
     page: page(params),
   };

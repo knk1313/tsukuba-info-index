@@ -31,10 +31,11 @@ export default function HomePage() {
 async function HomeSections() {
   await connection();
   const now = new Date();
-  const [weekend, latest, facilities, cities, eventCategories, facilityCategories] = await Promise.all([
+  const [weekend, latest, facilities, spots, cities, eventCategories, facilityCategories] = await Promise.all([
     searchEvents(parseEventQuery({ date: "weekend" }), now, SECTION_SIZE),
     searchEvents(parseEventQuery({ sort: "new" }), now, SECTION_SIZE),
     searchPlaces("facility", parsePlaceQuery({ sort: "new" }), SECTION_SIZE),
+    searchPlaces("spot", parsePlaceQuery({}), SECTION_SIZE),
     listCities(),
     listCategories("event"),
     listCategories("facility"),
@@ -85,6 +86,17 @@ async function HomeSections() {
       </section>
       <section className="app__section">
         <div className="app__section-head">
+          <h2>公園・スポット</h2>
+          <Link href="/spots">すべて見る</Link>
+        </div>
+        <div className="app__event-grid">
+          {spots.items.map((row) => (
+            <PlaceCard key={row.public_id} place={toPlaceSummary(row, "spot")} layout="compact" />
+          ))}
+        </div>
+      </section>
+      <section className="app__section">
+        <div className="app__section-head">
           <h2>種類から探す</h2>
         </div>
         <ul className="app__links">
@@ -110,6 +122,8 @@ async function HomeSections() {
               <Link href={`/events?city=${c.slug}`}>{c.name}のイベント</Link>
               {" / "}
               <Link href={`/facilities?city=${c.slug}`}>施設</Link>
+              {" / "}
+              <Link href={`/spots?city=${c.slug}`}>公園・スポット</Link>
             </li>
           ))}
         </ul>

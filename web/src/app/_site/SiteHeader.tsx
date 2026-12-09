@@ -13,6 +13,9 @@ export function SiteHeader() {
       <Link className="app__nav" href="/facilities">
         公共施設
       </Link>
+      <Link className="app__nav" href="/spots">
+        公園・スポット
+      </Link>
       <SiteSearch />
     </header>
   );

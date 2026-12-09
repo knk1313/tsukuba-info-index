@@ -39,9 +39,10 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
     );
   }
   const now = new Date();
-  const [events, places] = await Promise.all([
+  const [events, places, spots] = await Promise.all([
     searchEvents(eventQuery, now, SECTION_SIZE),
     searchPlaces("facility", placeQuery, SECTION_SIZE),
+    searchPlaces("spot", placeQuery, SECTION_SIZE),
   ]);
   const encoded = encodeURIComponent(keyword);
   return (
@@ -73,6 +74,21 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
           <div className="app__event-grid">
             {places.items.map((row) => (
               <PlaceCard key={row.public_id} place={toPlaceSummary(row, "facility")} headingLevel={3} />
+            ))}
+          </div>
+        )}
+      </section>
+      <section className="app__section">
+        <div className="app__section-head">
+          <h2>公園・スポット（{spots.total}件）</h2>
+          {spots.total > SECTION_SIZE && <Link href={`/spots?q=${encoded}`}>すべて見る</Link>}
+        </div>
+        {spots.items.length === 0 ? (
+          <p className="app__empty">合う公園・スポットはありません。</p>
+        ) : (
+          <div className="app__event-grid">
+            {spots.items.map((row) => (
+              <PlaceCard key={row.public_id} place={toPlaceSummary(row, "spot")} headingLevel={3} />
             ))}
           </div>
         )}

@@ -44,6 +44,7 @@ export async function searchPlaces(kind: string, query: PlaceQuery, limit = PAGE
     p_cities: query.cities,
     p_categories: query.categories,
     p_amenities: query.amenities,
+    p_free: query.fee === null ? null : query.fee === "free",
     p_sort: query.sort,
     p_limit: limit,
     p_offset: (query.page - 1) * limit,
@@ -125,7 +126,7 @@ export interface IndexableEntity {
   last_verified_at: string | null;
 }
 
-const SITEMAP_KINDS = ["event", "facility"];
+const SITEMAP_KINDS = ["event", "facility", "spot"];
 
 export async function listIndexableEntities(): Promise<IndexableEntity[]> {
   const { data, error } = await publicClient()
