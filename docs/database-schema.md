@@ -1,0 +1,125 @@
+# データベース設計
+
+PostgreSQL（Supabase）に、公開するデータと、収集の記録を分けて持つ。地理情報はPostGISで、日本語の検索はPGroongaで扱う。実際の定義はマイグレーション（`supabase/migrations/`）が正であり、この文書は設計の考え方と主な列を示す。
+
+## 設計の方針
+
+- イベント、施設、スポット、作業場所は、共通の親テーブル`entities`を持つ。出典、タグ、関連、変更履歴、確認待ちは全て`entities.id`を参照する
+- 施設、スポット、作業場所は、項目の大半が共通するため1つの`places`テーブルにまとめ、`kind`で見分ける
+- AIが取り出した値（`extractions`）と、公開している値（`events`、`places`）を分ける。公開している値の各項目に、AI由来か人の確定かを記録する
+- 行は削除しない。公開を終えるときは`archived`にする
+- `entities`の行は、パイプラインの照合の段階で、新規のデータを見つけた時点で作る（状態は`extracted`か`pending_review`）。公開する前の行も同じテーブルに持つ
+
+### 選ばなかった案
+
+- 種類ごとに独立したテーブル（`facilities`、`spots`、`workspaces`）：出典やタグのテーブルが種類ごとに要るか、参照先が曖昧になる
+- 全ての項目をJSONBに入れる：絞り込みに使う列に索引を張りにくい
+
+## テーブル
+
+### 地域
+
+| テーブル | 主な列 | 補足 |
+| --- | --- | --- |
+| `cities` | `id`、`slug`（例：`tsukuba`）、`name`、`pref_code`、`city_code`（全国地方公共団体コード）、`boundary`（ポリゴン） | 都道府県を足すときは`pref_code`で見分ける |
+| `areas` | `id`、`slug`、`name`、`boundary`（ポリゴン）、`description` | 研究学園、つくば駅周辺などを手で描く |
+| `area_cities` | `area_id`、`city_id` | エリアが市町村をまたぐときに複数の行を持つ |
+| `entity_areas` | `entity_id`、`area_id` | 場所がどのエリアに入るか |
+
+位置を持つデータを保存するとき、`areas.boundary`に位置が含まれるかを計算し、`entity_areas`に書く。市町村は`cities.boundary`ではなく、住所の市町村名で決める。
+
+### 公開するデータ
+
+`entities`は、種類によらない共通の列を持つ。
+
+| 列 | 中身 |
+| --- | --- |
+| `id` | UUID |
+| `public_id` | URLに使う短いID（例：`e8k2f1`）。一度決めたら変えない |
+| `kind` | `event`、`facility`、`spot`、`workspace` |
+| `status` | 公開状態。`discovered`、`extracted`、`pending_review`、`published`、`stale`、`archived` |
+| `verification` | 行全体の確認の状態。`ai_extracted`（AIの抽出のまま）、`human_verified`（人が確かめた）、`open_data`（オープンデータの値のまま）。項目ごとの出どころは`field_origins`に持ち、`verification`はその要約として扱う |
+| `name`、`summary` | 名称と概要。概要は事実からAIで作った文か、人が書いた文 |
+| `city_id`、`category_id` | 市町村とカテゴリ |
+| `first_seen_at`、`last_fetched_at`、`last_verified_at` | 初回取得、最終取得、最終確認の日時 |
+| `published_at` | 公開した日時 |
+| `field_origins` | 項目ごとの出どころ。`by`は`ai`、`human`、`open_data`のどれか。例：`{"fee": {"by": "ai", "extraction_id": "..."}, "hours": {"by": "open_data", "extraction_id": "..."}}` |
+| `search_text` | 名称、概要、住所などをつないだ検索用の文。PGroongaの索引を張る |
+
+`events`はイベントだけの列を持つ。
+
+| 列 | 中身 |
+| --- | --- |
+| `entity_id` | `entities.id` |
+| `starts_at`、`ends_at`、`all_day` | 開催日時。期間のイベントは`starts_at`と`ends_at`で表す |
+| `event_status` | `scheduled`、`ongoing`、`ended`、`cancelled`、`postponed`、`unknown` |
+| `place_id` | 開催場所の`places.entity_id`。結び付けられないときは空 |
+| `venue_name`、`address`、`location` | 開催場所の名前、住所、位置。`place_id`がないときに使う |
+| `is_free`、`fee_text` | 無料かどうか（不明なら空）と、料金の記載 |
+| `audiences` | 対象者の配列（例：`children`、`adults`） |
+| `organization_id` | 主催者 |
+| `official_url`、`application_url` | 公式ページ、申込ページ |
+
+`places`は施設、スポット、作業場所の列を持つ。
+
+| 列 | 中身 |
+| --- | --- |
+| `entity_id` | `entities.id` |
+| `address`、`location` | 住所と位置（`geography(Point, 4326)`） |
+| `hours`、`hours_text` | 営業時間。曜日ごとの構造（JSONB）と、元の記載 |
+| `closed_days_text` | 休館日 |
+| `is_free`、`fee_text` | 無料かどうかと、料金の記載 |
+| `reservation_text`、`conditions_text` | 予約の方法、利用の条件 |
+| `access_text` | アクセス |
+| `official_url` | 公式サイト |
+| `attributes` | 種類ごとの項目（JSONB）。スキーマで検証する |
+
+`place_amenities`は設備を持つ。絞り込みに使うため、列に分ける。
+
+| 列 | 中身 |
+| --- | --- |
+| `place_id`、`amenity` | 場所と設備（`wifi`、`power`、`parking`、`food_allowed`、`private_room`など） |
+| `value` | `yes`、`no`、`unknown` |
+
+ほかに次のテーブルを持つ。
+
+| テーブル | 中身 |
+| --- | --- |
+| `organizations` | 主催者と運営者。名前、公式URL |
+| `categories` | `kind`ごとのカテゴリ。`parent_id`で親子にする |
+| `tags`、`entity_tags` | 自由なタグと、その付与 |
+| `entity_relations` | 関連。`from_id`、`to_id`、`relation`（`held_at`：イベントの会場、`near`：近くの場所、`same_series`：同じ催しの別の回） |
+
+### 収集の記録
+
+| テーブル | 中身 |
+| --- | --- |
+| `sources` | 情報源。名前、URL、取得方法（`csv`、`xlsx`、`json`、`rss`、`html`、`pdf`、`manual`）、ライセンス、出典の表示文、`commercial_use`（商用可否）、`permission_required`（許諾の要否）、取得の間隔、`enabled`（取得するかどうか） |
+| `ingestion_jobs` | 取得ジョブ。情報源、開始と終了の日時、状態、件数、エラー |
+| `source_documents` | 取得した文書。URL、取得日時、中身のハッシュ、Storageのパス、前回からの変化の有無 |
+| `extractions` | 抽出の結果。文書、抽出の方法（`rule`か`ai`）、モデル名、プロンプトの版、出力のJSON、項目ごとの根拠、検証の結果 |
+| `entity_sources` | 公開データと文書の対応。初回と最後に見た日時、その文書で見つからなくなった日時 |
+| `review_queue` | 確認待ち。対象の`entity_id`と、きっかけの`extraction_id`、理由（`new`：新規、`important_change`：重要な変更、`evidence_mismatch`：根拠の不一致、`missing_required`：必須の項目が空、`duplicate`：重複の疑い、`stale`：古い）、状態、担当、決めた内容 |
+| `duplicate_candidates` | 重複の候補。2つの`entities.id`、似ている度合い、根拠、判定 |
+| `entity_revisions` | 変更履歴。変更前と後の差分、変えた主体（`ai`、`human`、`open_data`）、理由、日時 |
+| `job_errors` | 取得と抽出のエラー。ジョブ、文書、段階、内容 |
+
+`sources`のライセンスと商用可否は、情報源を登録するときに必ず埋める。許諾が要る、または商用可否が分からない情報源は、`enabled`を真にできない。DBの制約（CHECK制約）で止める。
+
+## 権限（RLS）
+
+- 公開用の鍵（anon）は、`status`が`published`か`stale`の行と、それにひもづく地域、カテゴリ、出典だけを読める
+- 管理者（`app_metadata.role = 'admin'`のユーザー）は全ての行を読み書きできる
+- パイプラインはservice roleの鍵で書き込む
+
+## 索引
+
+- `entities.search_text`にPGroonga（日本語の全文検索の拡張）の索引
+- `places.location`、`events.location`、`cities.boundary`、`areas.boundary`にGiSTの索引
+- `events.starts_at`、`entities(kind, status, city_id)`に通常の索引
+
+## 未決のこと
+
+| 項目 | 推奨 | 決める人 |
+| --- | --- | --- |
+| 市町村の境界の出典 | 国土数値情報の行政区域データ。使用許諾条件が商用可かはP0で確かめる。使えなければ境界を持たず、住所の市町村名で決める | P0の実装時に確かめ、運営者に報告する |
