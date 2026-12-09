@@ -36,11 +36,18 @@ const EVENT_STATUS: Record<string, string> = {
   scheduled: "https://schema.org/EventScheduled",
 };
 
+export interface EventOccurrenceLd {
+  starts_on: string;
+  ends_on: string;
+  start_time: string | null;
+  end_time: string | null;
+}
+
 export interface EventLdInput {
   name: string;
   path: string;
-  startDate: string | null;
-  endDate: string | null;
+  description: string | null;
+  occurrences: readonly EventOccurrenceLd[];
   eventStatus: string;
   venueName: string | null;
   address: string | null;
@@ -49,31 +56,41 @@ export interface EventLdInput {
   officialUrl: string | null;
 }
 
-export function eventJsonLd(input: EventLdInput): Json | null {
-  if (!input.startDate || !(input.venueName || input.address || input.city)) return null;
-  return compact({
-    "@context": "https://schema.org",
-    "@type": "Event",
-    name: input.name,
-    url: absoluteUrl(input.path),
-    startDate: input.startDate,
-    endDate: input.endDate,
-    eventStatus: EVENT_STATUS[input.eventStatus],
-    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    isAccessibleForFree: input.isFree ?? undefined,
-    sameAs: input.officialUrl,
-    location: compact({
-      "@type": "Place",
-      name: input.venueName ?? input.city,
-      address: compact({
-        "@type": "PostalAddress",
-        streetAddress: input.address,
-        addressLocality: input.city,
-        addressRegion: "茨城県",
-        addressCountry: "JP",
-      }),
+export const EVENT_LD_LIMIT = 10;
+
+function japanTime(date: string, time: string | null): string {
+  return time ? `${date}T${time.slice(0, 5)}:00+09:00` : date;
+}
+
+export function eventJsonLd(input: EventLdInput): Json[] {
+  if (!(input.venueName || input.address || input.city)) return [];
+  const location = compact({
+    "@type": "Place",
+    name: input.venueName ?? input.city,
+    address: compact({
+      "@type": "PostalAddress",
+      streetAddress: input.address,
+      addressLocality: input.city,
+      addressRegion: "茨城県",
+      addressCountry: "JP",
     }),
   });
+  return input.occurrences.slice(0, EVENT_LD_LIMIT).map((occurrence) =>
+    compact({
+      "@context": "https://schema.org",
+      "@type": "Event",
+      name: input.name,
+      description: input.description,
+      url: absoluteUrl(input.path),
+      startDate: japanTime(occurrence.starts_on, occurrence.start_time),
+      endDate: japanTime(occurrence.ends_on, occurrence.end_time),
+      eventStatus: EVENT_STATUS[input.eventStatus],
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      isAccessibleForFree: input.isFree ?? undefined,
+      sameAs: input.officialUrl,
+      location,
+    }),
+  );
 }
 
 const PLACE_TYPES: Record<string, string> = {

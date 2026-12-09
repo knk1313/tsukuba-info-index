@@ -9,6 +9,7 @@ import { eventFee, eventPath, eventSchedule, eventStatus, placePath, toEventSumm
 import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, title } from "@/lib/seo/metadata";
+import { presentFacts } from "@/lib/facts";
 import { tokyoToday } from "@/lib/search/dates";
 import { getEntity, searchEvents } from "@/lib/search/repository";
 
@@ -36,14 +37,6 @@ export async function generateMetadata({ params }: PageProps<"/events/[id]">): P
     }),
     false,
   );
-}
-
-function isoStart(o: { starts_on: string; start_time: string | null }): string {
-  return o.start_time ? `${o.starts_on}T${o.start_time.slice(0, 5)}:00+09:00` : o.starts_on;
-}
-
-function isoEnd(o: { ends_on: string; end_time: string | null }): string {
-  return o.end_time ? `${o.ends_on}T${o.end_time.slice(0, 5)}:00+09:00` : o.ends_on;
 }
 
 export default function EventPage({ params }: PageProps<"/events/[id]">) {
@@ -82,7 +75,7 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
     status: eventStatus(event.event_status),
   };
   const place = [event.venue_name, event.address].filter(Boolean).join("　");
-  const rows = [
+  const rows = presentFacts([
     {
       term: "日時",
       value: schedules.length ? schedules.join("\n") : "日時不明",
@@ -90,8 +83,8 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
     },
     { term: "場所", value: place || "場所不明", note: null },
     { term: "料金", value: formatEventFee(eventFee(event.is_free, event.fee_text)), note: event.fee_text },
-    { term: "対象", value: event.audiences.length ? event.audiences.join("、") : "記載なし", note: null },
-  ];
+    { term: "対象", value: event.audiences.length ? event.audiences.join("、") : null, note: null },
+  ]);
 
   const breadcrumbs = [
     { label: "ホーム", href: "/" },
@@ -102,11 +95,17 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
   const path = eventPath(entity.public_id);
   const structured = [
     breadcrumbJsonLd(breadcrumbs, path),
-    eventJsonLd({
+    ...eventJsonLd({
       name: entity.name,
       path,
-      startDate: next ? isoStart(next) : null,
-      endDate: next ? isoEnd(next) : null,
+      description: eventDescription({
+        name: entity.name,
+        city: entity.city?.name ?? null,
+        venue: event.venue_name,
+        dateText: schedules[0] ?? null,
+        feeText: event.fee_text ?? (event.is_free ? "無料" : null),
+      }),
+      occurrences: shown,
       eventStatus: event.event_status,
       venueName: event.venue_name,
       address: event.address,
@@ -114,7 +113,7 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
       isFree: event.is_free,
       officialUrl: event.official_url,
     }),
-  ].filter((item) => item !== null);
+  ];
 
   return (
     <>

@@ -19,6 +19,7 @@ import type { PlaceKindConfig } from "@/lib/places";
 import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { getEntity, listCategories, listCities, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { presentFacts } from "@/lib/facts";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, listMetadata, placeDescription, title } from "@/lib/seo/metadata";
 
@@ -148,7 +149,7 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
     ? `/areas/${entity.city.slug}${config.path}${entity.category ? `/${entity.category.slug}` : ""}`
     : null;
   const amenities = placeAmenities(place.amenities, place.is_free).map((a) => amenityLabel(a.key, a.value));
-  const rows = [
+  const rows = presentFacts([
     { term: "住所", value: place.address },
     { term: "地域", value: entity.areas.length ? entity.areas.map((a) => a.name).join("、") : null },
     { term: "利用時間", value: place.hours_text },
@@ -158,7 +159,7 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
     { term: "利用条件", value: place.conditions_text },
     { term: "アクセス", value: place.access_text },
     { term: "設備", value: amenities.length ? amenities.join("、") : null },
-  ];
+  ]);
   const breadcrumbs = [
     { label: "ホーム", href: "/" },
     { label: config.label, href: config.path },
@@ -194,17 +195,19 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
       {entity.status === "stale" && (
         <p className="app__notice">情報が古い可能性があります。公式サイトで確かめてください。</p>
       )}
-      <section className="app__detail">
-        <h2>{config.label}の情報</h2>
-        <dl className="app__facts">
-          {rows.map((row) => (
-            <div key={row.term}>
-              <dt>{row.term}</dt>
-              <dd>{row.value ?? "記載なし"}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      {rows.length > 0 && (
+        <section className="app__detail">
+          <h2>{config.label}の情報</h2>
+          <dl className="app__facts">
+            {rows.map((row) => (
+              <div key={row.term}>
+                <dt>{row.term}</dt>
+                <dd>{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       {events.items.length > 0 && (
         <section className="app__detail">
           <h2>ここで開かれるイベント</h2>

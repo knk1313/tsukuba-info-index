@@ -75,22 +75,49 @@ describe("structured data", () => {
     ]);
   });
 
+  const eventBase = {
+    name: "祭り", path: "/events/a", description: "守谷市で開かれる「祭り」の開催情報。", eventStatus: "scheduled",
+    venueName: "中央公民館", address: null, city: "守谷市", isFree: null, officialUrl: null,
+  };
+  const day = (starts_on: string, ends_on = starts_on, start_time: string | null = null, end_time: string | null = null) => ({
+    starts_on, ends_on, start_time, end_time,
+  });
+
   it("omits Event data when the date or place is unknown, as search engines require both", () => {
-    const base = {
-      name: "祭り", path: "/events/a", startDate: "2026-12-20", endDate: null, eventStatus: "unknown",
-      venueName: null, address: null, city: null, isFree: null, officialUrl: null,
-    };
-    expect(eventJsonLd(base)).toBeNull();
-    expect(eventJsonLd({ ...base, startDate: null, city: "守谷市" })).toBeNull();
+    expect(eventJsonLd({ ...eventBase, occurrences: [] })).toEqual([]);
+    expect(eventJsonLd({ ...eventBase, venueName: null, city: null, occurrences: [day("2026-12-20")] })).toEqual([]);
+  });
+
+  it("emits one Event per occurrence, as Google asks for events held on several dates", () => {
+    const data = eventJsonLd({ ...eventBase, occurrences: [day("2026-12-20"), day("2026-12-27")] });
+    expect(data.map((d) => d.startDate)).toEqual(["2026-12-20", "2026-12-27"]);
+    expect(new Set(data.map((d) => d.url)).size).toBe(1);
+  });
+
+  it("stops at ten occurrences so a weekly class does not flood the page", () => {
+    const occurrences = Array.from({ length: 30 }, (_, i) => day(`2027-01-${String(i + 1).padStart(2, "0")}`));
+    expect(eventJsonLd({ ...eventBase, occurrences })).toHaveLength(10);
+  });
+
+  it("writes times in Japan time and keeps a whole-day event as a date only", () => {
+    const [timed, allDay] = eventJsonLd({
+      ...eventBase,
+      occurrences: [day("2026-12-20", "2026-12-20", "10:00:00", "15:30:00"), day("2026-12-21", "2026-12-23")],
+    });
+    expect(timed).toMatchObject({ startDate: "2026-12-20T10:00:00+09:00", endDate: "2026-12-20T15:30:00+09:00" });
+    expect(allDay).toMatchObject({ startDate: "2026-12-21", endDate: "2026-12-23" });
+  });
+
+  it("carries the page description, and leaves it out when there is none", () => {
+    const [withText] = eventJsonLd({ ...eventBase, occurrences: [day("2026-12-20")] });
+    expect(withText.description).toBe("守谷市で開かれる「祭り」の開催情報。");
+    const [withoutText] = eventJsonLd({ ...eventBase, description: null, occurrences: [day("2026-12-20")] });
+    expect(withoutText).not.toHaveProperty("description");
   });
 
   it("marks cancelled events and leaves out unknown fields", () => {
-    const data = eventJsonLd({
-      name: "祭り", path: "/events/a", startDate: "2026-12-20", endDate: null, eventStatus: "cancelled",
-      venueName: "中央公民館", address: null, city: "守谷市", isFree: null, officialUrl: null,
-    });
-    expect(data?.eventStatus).toBe("https://schema.org/EventCancelled");
-    expect(data).not.toHaveProperty("endDate");
+    const [data] = eventJsonLd({ ...eventBase, eventStatus: "cancelled", occurrences: [day("2026-12-20")] });
+    expect(data.eventStatus).toBe("https://schema.org/EventCancelled");
     expect(data).not.toHaveProperty("isAccessibleForFree");
   });
 
