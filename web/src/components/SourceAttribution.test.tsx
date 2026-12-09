@@ -62,25 +62,53 @@ describe("SourceAttribution full", () => {
     const stale = full({ checkedAt: "2026-06-01T10:00:00+09:00" });
     expect(stale).toMatch(/bu-status--warning[^>]*>.*古い可能性あり/);
     expect(stale).toContain('<p class="bu-source__note">');
-    expect(full({ now: undefined })).toMatch(/bu-status--neutral[^>]*>.*鮮度不明/);
+  });
+
+  it("still shows the badge and the checked time when they are known", () => {
+    const markup = full();
+    expect(markup).toContain('<div class="bu-source__status">');
+    expect(markup).toMatch(/bu-status--success[^>]*>.*確認済み/);
+    expect(markup).toContain('最終確認 <time dateTime="2026-12-01T10:00:00+09:00">');
+  });
+
+  it("omits only the badge when there is no now to judge freshness, keeping the checked time and never saying 鮮度不明", () => {
+    const markup = full({ now: undefined });
+    expect(markup).not.toContain("bu-status");
+    expect(markup).not.toContain("鮮度不明");
+    expect(markup).toContain('最終確認 <time dateTime="2026-12-01T10:00:00+09:00">');
   });
 
   it("uses the stale threshold given by the caller", () => {
     expect(full({ staleAfterDays: 7 })).toMatch(/bu-status--warning/);
   });
 
-  it("says the last check time is unknown when it is missing", () => {
-    expect(full({ checkedAt: null })).toContain("最終確認 不明");
+  it("omits the freshness badge and the checked time when nothing has been checked, instead of saying 不明", () => {
+    for (const checkedAt of [null, undefined, "not a date"]) {
+      const markup = full({ checkedAt });
+      expect(markup, String(checkedAt)).not.toContain("bu-source__status");
+      expect(markup, String(checkedAt)).not.toContain("最終確認");
+      expect(markup, String(checkedAt)).not.toContain("不明");
+      expect(markup, String(checkedAt)).toContain("浜松市オープンデータ");
+    }
   });
 
   it("links each source name to its URL in a new tab with rel=noopener", () => {
     expect(full()).toMatch(/<a href="https:\/\/example.com\/opendata\/events.csv" target="_blank" rel="noopener">浜松市オープンデータ/);
   });
 
-  it("shows each retrieval time, and says it is unknown when the source has none", () => {
-    const markup = full();
-    expect(markup).toContain('取得 <time dateTime="2026-12-01T03:00:00+09:00">2026/12/1 03:00</time>');
-    expect(markup).toContain("取得 不明");
+  it("shows each retrieval time that is known", () => {
+    expect(full()).toContain('取得 <time dateTime="2026-12-01T03:00:00+09:00">2026/12/1 03:00</time>');
+  });
+
+  it("omits the retrieved time of a source when it is unknown or unreadable, keeping its name and license", () => {
+    const items = (markup: string) => markup.match(/<li class="bu-source__item">.*?<\/li>/g) ?? [];
+    const osm = items(full())[1];
+    expect(osm).toContain("OpenStreetMap");
+    expect(osm).toContain("© OpenStreetMap contributors");
+    expect(osm).not.toContain("bu-source__retrieved");
+    expect(osm).not.toContain("不明");
+    const unreadable = items(html(<SourceAttribution sources={[{ name: "電話での確認", retrievedAt: "not a date" }]} now={NOW} />))[0];
+    expect(unreadable).not.toContain("取得");
   });
 
   it("shows the license, linked only when it has an http URL", () => {
@@ -125,10 +153,25 @@ describe("SourceAttribution inline", () => {
     expect(inline()).toContain('<span class="bu-source__fresh is-fresh">確認済み</span>');
   });
 
-  it("marks stale and unknown with their own words, not color alone", () => {
+  it("marks stale with its own words, not color alone", () => {
     expect(inline({ checkedAt: "2026-01-01T00:00:00+09:00" })).toMatch(/is-stale[^>]*>.*古い可能性あり/);
-    expect(inline({ checkedAt: null })).toMatch(/is-unknown[^>]*>.*鮮度不明/);
-    expect(inline({ checkedAt: null })).toContain("最終確認 不明");
+  });
+
+  it("omits the freshness badge and the checked time when nothing has been checked, keeping the source and the licenses", () => {
+    for (const checkedAt of [null, "not a date"]) {
+      const markup = inline({ checkedAt });
+      expect(markup, String(checkedAt)).not.toContain("bu-source__fresh");
+      expect(markup, String(checkedAt)).not.toContain("最終確認");
+      expect(markup, String(checkedAt)).not.toContain("不明");
+      expect(markup, String(checkedAt)).toContain("出典 浜松市オープンデータ ほか1件");
+      expect(markup, String(checkedAt)).toContain(">CC BY 4.0、© OpenStreetMap contributors<");
+    }
+  });
+
+  it("omits only the freshness word when there is no now, keeping the check date", () => {
+    const markup = inline({ now: undefined });
+    expect(markup).not.toContain("bu-source__fresh");
+    expect(markup).toContain('<time dateTime="2026-12-01T10:00:00+09:00">2026/12/1</time>');
   });
 
   it("leaves out the source part when there are no sources", () => {

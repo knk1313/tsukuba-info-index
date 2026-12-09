@@ -60,6 +60,19 @@ export function amenityLabel(key: PlaceAmenityKey, value: AmenityAvailability | 
   return AMENITY_LABELS[key][value ?? "unknown"];
 }
 
+function PlaceRow({ icon, label, value }: { icon: ReactNode; label: string; value?: string | null }) {
+  if (!value) return <div className="bu-place__row"></div>;
+  return (
+    <div className="bu-place__row">
+      <dt>
+        {icon}
+        <span className="bu-place__sr">{label}</span>
+      </dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
 export function PlaceCard({ place, layout = "list", headingLevel = 3, footer, className }: PlaceCardProps) {
   const Heading = `h${headingLevel}` as const;
   const compact = layout === "compact";
@@ -76,31 +89,9 @@ export function PlaceCard({ place, layout = "list", headingLevel = 3, footer, cl
         <a href={place.href}>{place.name}</a>
       </Heading>
       <dl className="bu-place__meta">
-        {!compact && (
-          <div className="bu-place__row">
-            <dt>
-              <MapPinIcon size={15} />
-              <span className="bu-place__sr">住所</span>
-            </dt>
-            <dd>{place.address || "住所不明"}</dd>
-          </div>
-        )}
-        <div className="bu-place__row">
-          <dt>
-            <ClockIcon size={15} />
-            <span className="bu-place__sr">営業時間</span>
-          </dt>
-          <dd>{place.hoursSummary || "営業時間不明"}</dd>
-        </div>
-        {!compact && (
-          <div className="bu-place__row">
-            <dt>
-              <YenIcon size={15} />
-              <span className="bu-place__sr">料金</span>
-            </dt>
-            <dd>{place.feeSummary || "料金不明"}</dd>
-          </div>
-        )}
+        {!compact && <PlaceRow icon={<MapPinIcon size={15} />} label="住所" value={place.address} />}
+        <PlaceRow icon={<ClockIcon size={15} />} label="営業時間" value={place.hoursSummary} />
+        {!compact && <PlaceRow icon={<YenIcon size={15} />} label="料金" value={place.feeSummary} />}
       </dl>
       <div className="bu-place__amenity-slot">
         {amenities.length > 0 && (

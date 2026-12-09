@@ -55,12 +55,8 @@ function ExternalLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-function CheckedAt({ iso, format }: { iso: string | null | undefined; format: (iso: string) => string }) {
-  return (
-    <>
-      最終確認 {iso && parseInstant(iso) ? <time dateTime={iso}>{format(iso)}</time> : "不明"}
-    </>
-  );
+function readable(iso: string | null | undefined): iso is string {
+  return Boolean(iso && parseInstant(iso));
 }
 
 export function SourceAttribution({
@@ -75,17 +71,19 @@ export function SourceAttribution({
 }: SourceAttributionProps) {
   const freshness = getFreshness(checkedAt, now, staleAfterDays);
   const badge = FRESHNESS_BADGES[freshness];
+  const showBadge = freshness !== "unknown";
+  const checked = readable(checkedAt) ? checkedAt : null;
   const licenses = [...new Set(sources.map((s) => s.license).filter((l): l is string => Boolean(l)))];
 
   if (variant === "inline") {
     return (
       <p className={cx("bu-source", "bu-source--inline", className)}>
-        <span className={cx("bu-source__fresh", `is-${freshness}`)}>
-          {badge.label}
-        </span>
-        <span>
-          <CheckedAt iso={checkedAt} format={formatDate} />
-        </span>
+        {showBadge && <span className={cx("bu-source__fresh", `is-${freshness}`)}>{badge.label}</span>}
+        {checked && (
+          <span>
+            最終確認 <time dateTime={checked}>{formatDate(checked)}</time>
+          </span>
+        )}
         {sources.length > 0 && (
           <span>
             出典 {sources[0].name}
@@ -101,12 +99,16 @@ export function SourceAttribution({
   return (
     <section className={cx("bu-source", "bu-source--full", className)}>
       <Heading className="bu-source__title">{title}</Heading>
-      <div className="bu-source__status">
-        <StatusBadge label={badge.label} tone={badge.tone} />
-        <span className="bu-source__checked">
-          <CheckedAt iso={checkedAt} format={formatDateTime} />
-        </span>
-      </div>
+      {(showBadge || checked) && (
+        <div className="bu-source__status">
+          {showBadge && <StatusBadge label={badge.label} tone={badge.tone} />}
+          {checked && (
+            <span className="bu-source__checked">
+              最終確認 <time dateTime={checked}>{formatDateTime(checked)}</time>
+            </span>
+          )}
+        </div>
+      )}
       {freshness === "stale" && (
         <p className="bu-source__note">
           最終確認から{staleAfterDays}日以上たっています。最新の情報は公式サイトなどでご確認ください。
@@ -121,14 +123,11 @@ export function SourceAttribution({
               <span className="bu-source__name">
                 {isHttpUrl(source.url) ? <ExternalLink href={source.url}>{source.name}</ExternalLink> : source.name}
               </span>
-              <span className="bu-source__retrieved">
-                取得{" "}
-                {source.retrievedAt && parseInstant(source.retrievedAt) ? (
-                  <time dateTime={source.retrievedAt}>{formatDateTime(source.retrievedAt)}</time>
-                ) : (
-                  "不明"
-                )}
-              </span>
+              {readable(source.retrievedAt) && (
+                <span className="bu-source__retrieved">
+                  取得 <time dateTime={source.retrievedAt}>{formatDateTime(source.retrievedAt)}</time>
+                </span>
+              )}
               {source.license && (
                 <span className="bu-source__license">
                   {isHttpUrl(source.licenseUrl) ? <ExternalLink href={source.licenseUrl}>{source.license}</ExternalLink> : source.license}

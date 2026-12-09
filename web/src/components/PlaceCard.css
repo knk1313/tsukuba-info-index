@@ -78,6 +78,7 @@
   align-items: flex-start;
   gap: 6px;
   min-width: 0;
+  min-height: calc(1em * var(--leading-normal) * 1);
 }
 .bu-place__row dt {
   display: flex;

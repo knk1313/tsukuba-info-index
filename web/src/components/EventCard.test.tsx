@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { EVENT_STATUSES, EventCard, getEventStatus, type EventSummary } from ".";
+import { EVENT_STATUSES, EventCard, formatEventFee, getEventStatus, type EventSummary } from ".";
 import css from "./EventCard.css?raw";
 import { formatDateTime, formatEventSchedule } from "./format";
 
@@ -160,14 +160,32 @@ describe("EventCard", () => {
     expect(ended).toMatch(/^<article class="bu-event bu-event--list is-ended"/);
   });
 
-  it("says 不明 for a missing date, place or fee instead of leaving a gap", () => {
-    const markup = html(
-      <EventCard event={{ ...event, schedule: null, venue: null, municipality: null, fee: null }} now={NOW} />,
-    );
-    expect(markup).toContain(">日時不明<");
-    expect(markup).toContain(">場所不明<");
-    expect(markup).toContain(">料金不明<");
+  it("leaves the row empty, without an icon or 不明, when the date, place or fee is missing", () => {
+    for (const layout of ["list", "compact"] as const) {
+      const markup = html(
+        <EventCard event={{ ...event, schedule: null, venue: null, municipality: null, fee: null }} layout={layout} now={NOW} />,
+      );
+      const rows = markup.match(/<div class="bu-event__row">.*?<\/div>/g) ?? [];
+      expect(rows.length, layout).toBeGreaterThan(0);
+      for (const row of rows) expect(row, layout).toBe('<div class="bu-event__row"></div>');
+      expect(markup, layout).not.toMatch(/日時不明|場所不明|料金不明/);
+      expect(markup, layout).not.toContain("bu-event__sr");
+    }
+  });
+
+  it("still marks the status as 不明 when the date is missing, since the badge is not a meta row", () => {
+    const markup = html(<EventCard event={{ ...event, schedule: null }} now={NOW} />);
     expect(markup).toMatch(/bu-status--neutral[^>]*>.*不明</);
+  });
+
+  it("leaves the place row empty in the compact layout when the municipality is missing, even if the venue is known", () => {
+    const markup = html(<EventCard event={{ ...event, municipality: null }} layout="compact" now={NOW} />);
+    expect(markup).not.toContain("bu-event__sr\">場所");
+    expect(markup).not.toContain("場所不明");
+  });
+
+  it("keeps formatEventFee saying 料金不明 for a missing fee, for pages that list every field such as the event page", () => {
+    expect(formatEventFee(null)).toBe("料金不明");
   });
 
   it("shows whichever of the venue and the municipality is known", () => {
@@ -224,6 +242,14 @@ describe("EventCard keeps the same size whatever the content", () => {
   it("reserves two lines for the title and clamps longer titles to two", () => {
     expect(rule(".bu-event__title")).toContain("min-height: calc(1em * var(--leading-normal) * 2)");
     expect(rule(".bu-event__title")).toContain("-webkit-line-clamp: 2");
+  });
+
+  it("keeps the same rows for a sparse card as for a full one, giving an empty row the height of one line, so rows still line up in a grid", () => {
+    const rows = (markup: string) => markup.match(/class="bu-event__row"/g)?.length;
+    for (const layout of ["list", "compact"] as const) {
+      expect(rows(html(<EventCard event={sparse} layout={layout} />)), layout).toBe(rows(html(<EventCard event={event} layout={layout} />)));
+    }
+    expect(rule(".bu-event__row")).toContain("min-height: calc(1em * var(--leading-normal) * 1)");
   });
 
   it("keeps each meta line to one line and cuts the rest with an ellipsis, leaving the full text in the markup", () => {

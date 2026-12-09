@@ -67,11 +67,23 @@ describe("PlaceCard", () => {
     expect(items[0]).toContain(">Wi-Fi<");
   });
 
-  it("says 不明 for a missing address, hours or fee", () => {
-    const markup = html(<PlaceCard place={{ ...place, address: null, hoursSummary: null, feeSummary: undefined }} />);
-    expect(markup).toContain(">住所不明<");
-    expect(markup).toContain(">営業時間不明<");
-    expect(markup).toContain(">料金不明<");
+  it("leaves the row empty, without an icon or 不明, when the address, hours or fee is missing", () => {
+    for (const layout of ["list", "compact"] as const) {
+      const markup = html(<PlaceCard place={{ ...place, address: null, hoursSummary: null, feeSummary: undefined }} layout={layout} />);
+      const rows = markup.match(/<div class="bu-place__row">.*?<\/div>/g) ?? [];
+      expect(rows.length, layout).toBeGreaterThan(0);
+      for (const row of rows) expect(row, layout).toBe('<div class="bu-place__row"></div>');
+      expect(markup, layout).not.toMatch(/住所不明|営業時間不明|料金不明/);
+      expect(markup, layout).not.toContain("bu-place__sr\">住所");
+      expect(markup, layout).not.toContain("bu-place__sr\">営業時間");
+      expect(markup, layout).not.toContain("bu-place__sr\">料金");
+    }
+  });
+
+  it("keeps the icon and the screen reader label on the rows that do have a value", () => {
+    const markup = html(<PlaceCard place={{ ...place, address: null }} />);
+    expect(markup).not.toContain("bu-place__sr\">住所");
+    expect(markup).toContain('<span class="bu-place__sr">営業時間</span></dt><dd>9:30〜19:00（月曜休館）</dd>');
   });
 
   it("leaves out the category, the area and the amenity list when the data has none", () => {
@@ -134,6 +146,14 @@ describe("PlaceCard keeps the same size whatever the content", () => {
   it("reserves two lines for the name and clamps longer names to two", () => {
     expect(rule(".bu-place__title")).toContain("min-height: calc(1em * var(--leading-normal) * 2)");
     expect(rule(".bu-place__title")).toContain("-webkit-line-clamp: 2");
+  });
+
+  it("keeps the same rows for a sparse card as for a full one, giving an empty row the height of one line, so rows still line up in a grid", () => {
+    const rows = (markup: string) => markup.match(/class="bu-place__row"/g)?.length;
+    for (const layout of ["list", "compact"] as const) {
+      expect(rows(html(<PlaceCard place={sparse} layout={layout} />)), layout).toBe(rows(html(<PlaceCard place={place} layout={layout} />)));
+    }
+    expect(rule(".bu-place__row")).toContain("min-height: calc(1em * var(--leading-normal) * 1)");
   });
 
   it("keeps each meta line to one line and cuts the rest with an ellipsis, leaving the full text in the markup", () => {

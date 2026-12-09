@@ -84,9 +84,22 @@ export function formatEventFee(fee: EventFee | null): string {
   return fee.note ? `${amount}（${fee.note}）` : amount;
 }
 
-function eventPlace(venue?: string | null, municipality?: string | null): string {
+function eventPlace(venue?: string | null, municipality?: string | null): string | null {
   if (venue && municipality) return `${venue}（${municipality}）`;
-  return venue || municipality || "場所不明";
+  return venue || municipality || null;
+}
+
+function EventRow({ icon, label, value }: { icon: ReactNode; label: string; value: string | null }) {
+  if (!value) return <div className="bu-event__row"></div>;
+  return (
+    <div className="bu-event__row">
+      <dt>
+        {icon}
+        <span className="bu-event__sr">{label}</span>
+      </dt>
+      <dd>{value}</dd>
+    </div>
+  );
 }
 
 export function EventCard({ event, now, layout = "list", headingLevel = 3, footer, className }: EventCardProps) {
@@ -94,8 +107,9 @@ export function EventCard({ event, now, layout = "list", headingLevel = 3, foote
   const status = getEventStatus(event, now);
   const badge = EVENT_STATUS_BADGES[status];
   const compact = layout === "compact";
-  const schedule = (event.schedule && formatEventSchedule(event.schedule)) ?? "日時不明";
-  const place = compact ? event.municipality || "場所不明" : eventPlace(event.venue, event.municipality);
+  const schedule = event.schedule ? formatEventSchedule(event.schedule) : null;
+  const place = compact ? event.municipality || null : eventPlace(event.venue, event.municipality);
+  const fee = event.fee ? formatEventFee(event.fee) : null;
   const audiences = event.audiences ?? [];
 
   return (
@@ -108,29 +122,9 @@ export function EventCard({ event, now, layout = "list", headingLevel = 3, foote
         <a href={event.href}>{event.title}</a>
       </Heading>
       <dl className="bu-event__meta">
-        <div className="bu-event__row">
-          <dt>
-            <CalendarIcon size={15} />
-            <span className="bu-event__sr">日時</span>
-          </dt>
-          <dd>{schedule}</dd>
-        </div>
-        <div className="bu-event__row">
-          <dt>
-            <MapPinIcon size={15} />
-            <span className="bu-event__sr">場所</span>
-          </dt>
-          <dd>{place}</dd>
-        </div>
-        {!compact && (
-          <div className="bu-event__row">
-            <dt>
-              <YenIcon size={15} />
-              <span className="bu-event__sr">料金</span>
-            </dt>
-            <dd>{formatEventFee(event.fee)}</dd>
-          </div>
-        )}
+        <EventRow icon={<CalendarIcon size={15} />} label="日時" value={schedule} />
+        <EventRow icon={<MapPinIcon size={15} />} label="場所" value={place} />
+        {!compact && <EventRow icon={<YenIcon size={15} />} label="料金" value={fee} />}
       </dl>
       {!compact && (
         <div className="bu-event__audience-slot">
