@@ -17,8 +17,8 @@ export default function HomePage() {
     <main className="app__main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd()) }} />
       <section className="app__hero">
-        <h1 className="app__page-title">つくば周辺の、イベントと施設を探す</h1>
-        <p>つくば市と周辺の市町村のイベントと公共施設を、出典と最終確認日時つきでまとめています。</p>
+        <h1 className="app__page-title">つくば周辺のイベントと施設を探す</h1>
+        <p>つくば市と周辺のイベント、公共施設、公園を、出典つきでまとめています。</p>
         <SiteSearch size="md" />
       </section>
       <Suspense fallback={<p className="app__empty">読み込んでいます</p>}>
@@ -49,7 +49,7 @@ async function HomeSections() {
           <Link href="/events?date=weekend">すべて見る</Link>
         </div>
         {weekend.items.length === 0 ? (
-          <p className="app__empty">今週末に開かれるイベントは、まだ掲載していません。</p>
+          <p className="app__empty">今週末のイベントはまだありません。</p>
         ) : (
           <div className="app__event-grid">
             {weekend.items.map((row) => (
@@ -64,7 +64,7 @@ async function HomeSections() {
           <Link href="/events?sort=new">すべて見る</Link>
         </div>
         {latest.items.length === 0 ? (
-          <p className="app__empty">掲載しているイベントはまだありません。</p>
+          <p className="app__empty">イベントはまだありません。</p>
         ) : (
           <div className="app__event-grid">
             {latest.items.map((row) => (

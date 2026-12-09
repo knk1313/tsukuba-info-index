@@ -188,7 +188,7 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
         officialUrl={place.official_url}
       />
       {entity.status === "stale" && (
-        <p className="app__notice">この情報は古くなっている可能性があります。公式サイトで最新の情報を確かめてください。</p>
+        <p className="app__notice">情報が古い可能性があります。公式サイトで確かめてください。</p>
       )}
       <section className="app__detail">
         <h2>{config.label}の情報</h2>

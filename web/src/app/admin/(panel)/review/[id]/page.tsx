@@ -78,22 +78,22 @@ async function Review({
       {!open && <Alert tone="info" title="この確認は済んでいます">{review.state === "approved" ? "承認済み" : "却下済み"}です。</Alert>}
       {review.reason === "duplicate" && (
         <Alert tone="warning" title="重複の疑いがあります" action={{ label: "重複の候補を見る", href: "/admin/duplicates" }}>
-          重複かどうかは、重複の候補の画面で決めます。
+          重複かどうかは、重複の候補の画面で判定します。
         </Alert>
       )}
       <ReviewComparison items={items} />
       {open && (
         <>
           <p className="admin__note">
-            値を直してから公開するときは、<Link href={`/admin/entities/${entity.public_id}?return_to=${encodeURIComponent(self)}`}>このデータを編集</Link>
-            して保存し、この画面に戻って承認します。
+            値を直すときは、<Link href={`/admin/entities/${entity.public_id}?return_to=${encodeURIComponent(self)}`}>このデータを編集</Link>
+            してから承認します。
           </p>
           <form className="admin__decision" action={approveReviewForm}>
             <input type="hidden" name="review_id" value={review.id} />
             <input type="hidden" name="entity_id" value={entity.id} />
             <input type="hidden" name="kind" value={kind} />
             <input type="hidden" name="return_to" value="/admin" />
-            <FormField type="textarea" name="note" label="メモ" description="確かめた公式のページや、却下する理由を書いておきます。" rows={3} />
+            <FormField type="textarea" name="note" label="メモ" description="確かめたページや、却下の理由を書きます。" rows={3} />
             <div className="admin__buttons">
               <Button type="submit">承認して公開する</Button>
               <Button type="submit" variant="secondary" formAction={rejectReviewForm}>

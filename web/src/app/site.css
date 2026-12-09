@@ -206,3 +206,18 @@
   color: var(--color-text-muted);
   line-height: 1.7;
 }
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.app > main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+.app > .app__header,
+.app > .app__footer {
+  width: 100%;
+  box-sizing: border-box;
+}

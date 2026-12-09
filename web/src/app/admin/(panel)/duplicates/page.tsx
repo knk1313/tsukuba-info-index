@@ -19,7 +19,7 @@ export default function DuplicatesPage({ searchParams }: PageProps<"/admin/dupli
   return (
     <>
       <h1 className="admin__title">重複の候補</h1>
-      <p className="admin__note">名前が似ていて、場所や日付が近いデータの組です。同じものなら残す方を選び、もう一方は公開を終えます。</p>
+      <p className="admin__note">名前と場所、または名前と日付が近いデータの組です。同じものなら残す方を選ぶと、もう一方は非公開になります。</p>
       <Suspense fallback={<p className="admin__note">読み込んでいます</p>}>
         <Duplicates searchParams={searchParams} />
       </Suspense>

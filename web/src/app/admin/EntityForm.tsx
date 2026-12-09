@@ -90,7 +90,7 @@ export function EntityFields({
       {kind !== "event" && (
         <section className="admin__section">
           <h2>設備</h2>
-          <p className="admin__note">分からないときは「不明」を選びます。どれも選ばないと、今の値のままにします。</p>
+          <p className="admin__note">分からないときは「不明」を選びます。選ばない項目は、今の値のままです。</p>
           <div className="admin__amenities">
             {AMENITY_FIELDS.map((a) => (
               <TriStateField

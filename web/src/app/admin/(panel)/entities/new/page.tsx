@@ -44,7 +44,7 @@ async function NewEntity({ searchParams }: { searchParams: Promise<Record<string
     <>
       <NoticeAlert params={params} />
       <p className="admin__note">
-        公式サイトで確かめた事実だけを入れます。登録すると確認待ちになり、確認待ちの画面で公開します。
+        公式サイトで確かめた事実だけを入れます。登録したデータは、確認待ちの画面で承認すると公開されます。
       </p>
       <form className="admin__form" action={createEntityForm}>
         <input type="hidden" name="kind" value={kind} />

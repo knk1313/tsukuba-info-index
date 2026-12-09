@@ -12,7 +12,7 @@ export default function SourcesPage() {
     <>
       <h1 className="admin__title">情報源</h1>
       <p className="admin__note">
-        情報源の追加と条件の変更は、パイプラインのコード（pipeline/src/tsukuba_pipeline/adapters/）で行います。許諾が要る、または商用利用の可否が分からない情報源は、取得できないようにDBで止めています。
+        情報源の追加と変更は、パイプラインのコードで行います。許諾が要る情報源と、商用利用の可否が分からない情報源は取得しません。
       </p>
       <Suspense fallback={<p className="admin__note">読み込んでいます</p>}>
         <Sources />

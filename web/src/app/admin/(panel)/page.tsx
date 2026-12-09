@@ -16,9 +16,7 @@ export default function ReviewListPage({ searchParams }: PageProps<"/admin">) {
   return (
     <>
       <h1 className="admin__title">確認待ち</h1>
-      <Alert tone="info" title="取り込んだ値は、人が確かめてから公開します">
-        AIで抽出したイベントと、公式サイトから取り込んだデータは、ここで確かめて承認すると公開されます。
-      </Alert>
+      <Alert tone="info" title="取り込んだデータは、ここで承認すると公開されます" />
       <Suspense fallback={<p className="admin__note">読み込んでいます</p>}>
         <Reviews searchParams={searchParams} />
       </Suspense>

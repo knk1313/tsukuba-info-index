@@ -38,14 +38,14 @@ function refresh() {
 
 export async function requestSignInLink(form: FormData): Promise<void> {
   const email = field(form, "email");
-  if (!/^[^@\s]+@[^@\s]+$/.test(email)) redirect(`${LOGIN_PATH}?${notice("error", "メールアドレスを入れてください")}`);
+  if (!/^[^@\s]+@[^@\s]+$/.test(email)) redirect(`${LOGIN_PATH}?${notice("error", "メールアドレスを入れてください。")}`);
   const origin = (await headers()).get("origin") ?? process.env.SITE_URL ?? "";
   const supabase = await adminClient();
   await supabase.auth.signInWithOtp({
     email,
     options: { shouldCreateUser: false, emailRedirectTo: `${origin}/admin/auth/confirm` },
   });
-  redirect(`${LOGIN_PATH}?${notice("info", "登録済みの管理者のメールアドレスなら、ログインのリンクを送りました。メールを開いてください")}`);
+  redirect(`${LOGIN_PATH}?${notice("info", "管理者のメールアドレスなら、ログインのリンクを送りました。メールを確かめてください。")}`);
 }
 
 export async function confirmedIsAdmin(): Promise<boolean> {
@@ -67,18 +67,18 @@ export async function approveReview(_: ActionState, form: FormData): Promise<Act
   const reviewId = field(form, "review_id");
   const entityId = field(form, "entity_id");
   const kind = field(form, "kind") as EntityKind;
-  if (!KINDS.includes(kind)) return failure("種類が分かりません");
+  if (!KINDS.includes(kind)) return failure("種類が分かりません。");
   const { supabase, before } = await snapshot(entityId);
   const { changes, errors } = changesFromForm(kind, form, before);
-  if (errors.length) return failure("入力を直してください", errors);
+  if (errors.length) return failure("入力を直してください。", errors);
   const { error } = await supabase.rpc("admin_approve_review", {
     p_review_id: reviewId,
     p_changes: Object.keys(changes).length ? changes : null,
     p_note: field(form, "note") || null,
   });
-  if (error) return failure(`承認できませんでした：${error.message}`);
+  if (error) return failure(`承認できませんでした：${error.message}。`);
   refresh();
-  return { ok: true, message: "承認して公開しました", errors: [] };
+  return { ok: true, message: "承認して公開しました。", errors: [] };
 }
 
 export async function rejectReview(_: ActionState, form: FormData): Promise<ActionState> {
@@ -88,67 +88,67 @@ export async function rejectReview(_: ActionState, form: FormData): Promise<Acti
     p_review_id: field(form, "review_id"),
     p_note: field(form, "note") || null,
   });
-  if (error) return failure(`却下できませんでした：${error.message}`);
+  if (error) return failure(`却下できませんでした：${error.message}。`);
   refresh();
-  return { ok: true, message: "却下しました", errors: [] };
+  return { ok: true, message: "却下しました。", errors: [] };
 }
 
 export async function updateEntity(_: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin();
   const entityId = field(form, "entity_id");
   const kind = field(form, "kind") as EntityKind;
-  if (!KINDS.includes(kind)) return failure("種類が分かりません");
+  if (!KINDS.includes(kind)) return failure("種類が分かりません。");
   const { supabase, before } = await snapshot(entityId);
   const { changes, errors } = changesFromForm(kind, form, before);
-  if (errors.length) return failure("入力を直してください", errors);
-  if (!Object.keys(changes).length) return { ok: true, message: "変わった項目はありません", errors: [] };
+  if (errors.length) return failure("入力を直してください。", errors);
+  if (!Object.keys(changes).length) return { ok: true, message: "変わった項目はありません。", errors: [] };
   const { error } = await supabase.rpc("admin_update_entity", { p_entity_id: entityId, p_changes: changes });
-  if (error) return failure(`保存できませんでした：${error.message}`);
+  if (error) return failure(`保存できませんでした：${error.message}。`);
   refresh();
-  return { ok: true, message: `${Object.keys(changes).length}項目を保存しました`, errors: [] };
+  return { ok: true, message: `${Object.keys(changes).length}項目を保存しました。`, errors: [] };
 }
 
 export async function setStatus(_: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin();
   const status = field(form, "status");
-  if (!["published", "archived", "pending_review"].includes(status)) return failure("状態が分かりません");
+  if (!["published", "archived", "pending_review"].includes(status)) return failure("状態が分かりません。");
   const supabase = await adminClient();
   const { error } = await supabase.rpc("admin_set_status", {
     p_entity_id: field(form, "entity_id"),
     p_status: status,
     p_note: field(form, "note") || null,
   });
-  if (error) return failure(`状態を変えられませんでした：${error.message}`);
+  if (error) return failure(`状態を変えられませんでした：${error.message}。`);
   refresh();
-  return { ok: true, message: "状態を変えました", errors: [] };
+  return { ok: true, message: "状態を変えました。", errors: [] };
 }
 
 export async function decideDuplicate(_: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin();
   const decision = field(form, "decision");
-  if (decision !== "same" && decision !== "different") return failure("判定が分かりません");
+  if (decision !== "same" && decision !== "different") return failure("判定が分かりません。");
   const supabase = await adminClient();
   const { error } = await supabase.rpc("admin_decide_duplicate", {
     p_candidate_id: field(form, "candidate_id"),
     p_decision: decision,
     p_keep: decision === "same" ? field(form, "keep") || null : null,
   });
-  if (error) return failure(`判定を保存できませんでした：${error.message}`);
+  if (error) return failure(`判定を保存できませんでした：${error.message}。`);
   refresh();
-  return { ok: true, message: decision === "same" ? "同じものとしてまとめました" : "別のものとして記録しました", errors: [] };
+  return { ok: true, message: decision === "same" ? "同じものとしてまとめました。" : "別のものとして記録しました。", errors: [] };
 }
 
 export async function createEntity(_: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin();
   const kind = field(form, "kind") as EntityKind;
-  if (!KINDS.includes(kind)) return failure("種類が分かりません");
+  if (!KINDS.includes(kind)) return failure("種類が分かりません。");
   const name = field(form, "name");
-  if (!name) return failure("名称を入れてください");
+  if (!name) return failure("名称を入れてください。");
   const { changes, errors } = changesFromForm(kind, form, { name });
-  if (errors.length) return failure("入力を直してください", errors);
+  if (errors.length) return failure("入力を直してください。", errors);
   const supabase = await adminClient();
   const { data, error } = await supabase.rpc("admin_create_entity", { p_kind: kind, p_name: name, p_changes: changes });
-  if (error) return failure(`登録できませんでした：${error.message}`);
+  if (error) return failure(`登録できませんでした：${error.message}。`);
   refresh();
   redirect(`/admin/entities/${data}`);
 }
