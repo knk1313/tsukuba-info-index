@@ -1,0 +1,47 @@
+.bu-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text);
+}
+.bu-sort__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bu-sort__label {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.bu-sort__control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.bu-sort__control select {
+  height: 32px;
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  appearance: none;
+  cursor: pointer;
+}
+.bu-sort__control select:hover {
+  border-color: var(--color-text-muted);
+}
+.bu-sort__control select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.bu-sort__chevron {
+  position: absolute;
+  right: 10px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}

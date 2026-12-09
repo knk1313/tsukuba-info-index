@@ -1,0 +1,149 @@
+import type { ReactNode } from "react";
+import { cx } from "./cx";
+import { endOfTokyoDay, formatEventSchedule, parseInstant, startOfTokyoDay, type EventSchedule } from "./format";
+import { CalendarIcon, MapPinIcon, YenIcon } from "./icons";
+import { StatusBadge, type StatusBadgeTone } from "./StatusBadge";
+import "./EventCard.css";
+
+export type { EventSchedule } from "./format";
+
+export const EVENT_CARD_LAYOUTS = ["list", "compact"] as const;
+export type EventCardLayout = (typeof EVENT_CARD_LAYOUTS)[number];
+
+export const EVENT_STATUSES = ["upcoming", "ongoing", "ended", "cancelled", "rescheduled", "unknown"] as const;
+export type EventStatus = (typeof EVENT_STATUSES)[number];
+
+export const EVENT_STATUS_BADGES: Record<EventStatus, { label: string; tone: StatusBadgeTone }> = {
+  upcoming: { label: "開催前", tone: "info" },
+  ongoing: { label: "開催中", tone: "success" },
+  ended: { label: "終了", tone: "muted" },
+  cancelled: { label: "中止", tone: "danger" },
+  rescheduled: { label: "日程変更", tone: "warning" },
+  unknown: { label: "不明", tone: "neutral" },
+};
+
+export type EventFee =
+  | { kind: "free" }
+  | { kind: "paid"; amount: number | null; note?: string | null };
+
+export interface EventSummary {
+  id: string;
+  title: string;
+  href: string;
+  schedule: EventSchedule | null;
+  venue?: string | null;
+  municipality?: string | null;
+  category?: string | null;
+  fee: EventFee | null;
+  audiences?: readonly string[];
+  status?: "scheduled" | "cancelled" | "rescheduled" | null;
+}
+
+export interface EventCardProps {
+  event: EventSummary;
+  now?: string;
+  layout?: EventCardLayout;
+  headingLevel?: 2 | 3 | 4;
+  footer?: ReactNode;
+  className?: string;
+}
+
+function scheduleRange(schedule: EventSchedule): { start: number; end: number } | null {
+  if (schedule.kind === "allDay") {
+    const date = parseInstant(schedule.date);
+    return date ? { start: startOfTokyoDay(date).getTime(), end: endOfTokyoDay(date).getTime() } : null;
+  }
+  const start = parseInstant(schedule.start);
+  if (!start) return null;
+  if (schedule.kind === "period") {
+    const end = parseInstant(schedule.end);
+    return end ? { start: startOfTokyoDay(start).getTime(), end: endOfTokyoDay(end).getTime() } : null;
+  }
+  if (schedule.end == null) return { start: start.getTime(), end: endOfTokyoDay(start).getTime() };
+  const end = parseInstant(schedule.end);
+  return end ? { start: start.getTime(), end: end.getTime() } : null;
+}
+
+export function getEventStatus(event: Pick<EventSummary, "schedule" | "status">, now?: string): EventStatus {
+  if (event.status === "cancelled" || event.status === "rescheduled") return event.status;
+  const at = now === undefined ? null : parseInstant(now);
+  const range = event.schedule ? scheduleRange(event.schedule) : null;
+  if (!at || !range) return "unknown";
+  const t = at.getTime();
+  if (t < range.start) return "upcoming";
+  if (t < range.end) return "ongoing";
+  return "ended";
+}
+
+const yen = new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" });
+
+export function formatEventFee(fee: EventFee | null): string {
+  if (!fee) return "料金不明";
+  if (fee.kind === "free") return "無料";
+  const amount = fee.amount === null ? "有料（金額不明）" : `有料 ${yen.format(fee.amount)}`;
+  return fee.note ? `${amount}（${fee.note}）` : amount;
+}
+
+function eventPlace(venue?: string | null, municipality?: string | null): string {
+  if (venue && municipality) return `${venue}（${municipality}）`;
+  return venue || municipality || "場所不明";
+}
+
+export function EventCard({ event, now, layout = "list", headingLevel = 3, footer, className }: EventCardProps) {
+  const Heading = `h${headingLevel}` as const;
+  const status = getEventStatus(event, now);
+  const badge = EVENT_STATUS_BADGES[status];
+  const compact = layout === "compact";
+  const schedule = (event.schedule && formatEventSchedule(event.schedule)) ?? "日時不明";
+  const place = compact ? event.municipality || "場所不明" : eventPlace(event.venue, event.municipality);
+  const audiences = event.audiences ?? [];
+
+  return (
+    <article className={cx("bu-event", `bu-event--${layout}`, status === "ended" && "is-ended", className)}>
+      <div className="bu-event__top">
+        <StatusBadge label={badge.label} tone={badge.tone} />
+        {!compact && event.category && <span className="bu-event__category">{event.category}</span>}
+      </div>
+      <Heading className="bu-event__title">
+        <a href={event.href}>{event.title}</a>
+      </Heading>
+      <dl className="bu-event__meta">
+        <div className="bu-event__row">
+          <dt>
+            <CalendarIcon size={15} />
+            <span className="bu-event__sr">日時</span>
+          </dt>
+          <dd>{schedule}</dd>
+        </div>
+        <div className="bu-event__row">
+          <dt>
+            <MapPinIcon size={15} />
+            <span className="bu-event__sr">場所</span>
+          </dt>
+          <dd>{place}</dd>
+        </div>
+        {!compact && (
+          <div className="bu-event__row">
+            <dt>
+              <YenIcon size={15} />
+              <span className="bu-event__sr">料金</span>
+            </dt>
+            <dd>{formatEventFee(event.fee)}</dd>
+          </div>
+        )}
+      </dl>
+      {!compact && (
+        <div className="bu-event__audience-slot">
+          {audiences.length > 0 && (
+            <ul className="bu-event__audiences" aria-label="対象">
+              {audiences.map((audience) => (
+                <li key={audience}>{audience}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+      {footer && <div className="bu-event__footer">{footer}</div>}
+    </article>
+  );
+}

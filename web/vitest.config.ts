@@ -5,6 +5,6 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "node",
-    css: { include: [/tokens\.css/] },
+    css: { include: [/tokens\.css/, /\.css\?raw$/] },
   },
 });

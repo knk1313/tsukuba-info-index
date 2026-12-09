@@ -62,3 +62,24 @@
   padding: 12px 20px 20px;
   border-top: 1px solid var(--color-border);
 }
+
+.bu-dialog-overlay--bottom {
+  place-items: end center;
+  padding: 24px 0 0;
+}
+.bu-dialog--bottom {
+  max-height: min(85vh, calc(100vh - 24px));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bu-dialog--bottom {
+    animation: bu-dialog-sheet-in 0.2s ease-out;
+  }
+}
+@keyframes bu-dialog-sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}

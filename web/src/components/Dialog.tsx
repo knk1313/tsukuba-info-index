@@ -10,6 +10,9 @@ import "./Dialog.css";
 export const DIALOG_SIZES = ["sm", "md"] as const;
 export type DialogSize = (typeof DIALOG_SIZES)[number];
 
+export const DIALOG_PLACEMENTS = ["center", "bottom"] as const;
+export type DialogPlacement = (typeof DIALOG_PLACEMENTS)[number];
+
 export interface DialogProps {
   open: boolean;
   onClose: () => void;
@@ -18,13 +21,24 @@ export interface DialogProps {
   children?: ReactNode;
   footer?: ReactNode;
   size?: DialogSize;
+  placement?: DialogPlacement;
   container?: HTMLElement | null;
 }
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function Dialog({ open, onClose, title, description, children, footer, size = "md", container }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  size = "md",
+  placement = "center",
+  container,
+}: DialogProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -82,7 +96,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
   return createPortal(
     <div
       ref={overlayRef}
-      className="bu-dialog-overlay"
+      className={cx("bu-dialog-overlay", `bu-dialog-overlay--${placement}`)}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -94,7 +108,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={cx("bu-dialog", `bu-dialog--${size}`)}
+        className={cx("bu-dialog", `bu-dialog--${size}`, `bu-dialog--${placement}`)}
         onKeyDown={onKeyDown}
       >
         <header className="bu-dialog__header">

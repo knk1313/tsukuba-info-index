@@ -9,3 +9,7 @@ export function linkAction(href: string, groupIds: ReadonlySet<string>): LinkAct
   }
   return { kind: "stay" };
 }
+
+export function formTarget(action: string, entries: Iterable<[string, string]>): string {
+  return `${action}?${new URLSearchParams([...entries]).toString()}`;
+}

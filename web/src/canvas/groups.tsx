@@ -9,6 +9,10 @@ import {
   CodeBlock,
   LinkCard,
   PROSE_SIZES,
+  Pagination,
+  AMENITY_AVAILABILITIES,
+  PLACE_CARD_LAYOUTS,
+  PlaceCard,
   Prose,
   RssIcon,
   TableOfContents,
@@ -21,8 +25,16 @@ import {
   BYLINE_SIZES,
   BookmarkIcon,
   Button,
+  DIALOG_PLACEMENTS,
   DIALOG_SIZES,
+  EVENT_CARD_LAYOUTS,
+  EVENT_STATUSES,
+  EVENT_STATUS_BADGES,
+  EntityHeader,
+  EventCard,
   ExternalIcon,
+  FILTER_PANEL_LAYOUTS,
+  FilterPanel,
   FlagIcon,
   ICON_BUTTON_SIZES,
   ICON_BUTTON_VARIANTS,
@@ -34,8 +46,14 @@ import {
   Menu,
   PenIcon,
   SEARCH_FIELD_SIZES,
+  STATUS_BADGE_TONES,
   SearchField,
+  SOURCE_ATTRIBUTION_VARIANTS,
+  SortSelect,
   ShareIcon,
+  SourceAttribution,
+  FRESHNESS_STATES,
+  StatusBadge,
   TABS_VARIANTS,
   TAG_SIZES,
   TAG_VARIANTS,
@@ -43,7 +61,7 @@ import {
   Tag,
   TrashIcon,
 } from "../components";
-import { ArticlePageDemo, DialogDemo, TagToggleDemo } from "./demos";
+import { ArticlePageDemo, DialogDemo, LocalDetailPageDemo, LocalListPageDemo, TagToggleDemo } from "./demos";
 import {
   PUBLISHED_AT,
   articleHeading,
@@ -57,6 +75,16 @@ import {
   articles,
   authors,
   feedTabs,
+  LOCAL_NOW,
+  allAmenities,
+  attribution,
+  filterGroups,
+  filterValues,
+  entityHeaders,
+  places,
+  sortOptions,
+  eventByStatus,
+  events,
   feedTabsWithCounts,
   feedTabsWithPanels,
   longDialogText,
@@ -92,6 +120,8 @@ const menuItems = articleMenuItems({
   flag: <FlagIcon size={16} />,
   trash: <TrashIcon size={16} />,
 });
+
+const pageHref = (page: number) => (page === 1 ? "/events" : `/events?page=${page}`);
 
 const BUTTON_TEXT = "続ける";
 const TAG_TEXT = "デザイン";
@@ -359,6 +389,11 @@ export const GROUPS: readonly CanvasGroup[] = [
           この記事のリンクを共有できます。
         </DialogDemo>
       )),
+      compare("placement", "表示位置（placement）", "placement", DIALOG_PLACEMENTS, (placement) => (
+        <DialogDemo placement={placement} title="記事をシェア">
+          この記事のリンクを共有できます。
+        </DialogDemo>
+      )),
       examples("content", "中身（size=md）", [
         {
           label: "説明とフッター",
@@ -613,8 +648,350 @@ export const GROUPS: readonly CanvasGroup[] = [
     ],
   },
   {
+    id: "status-badge",
+    title: "StatusBadge",
+    comparisons: [
+      compare("tone", "色合い（tone）", "tone", STATUS_BADGE_TONES, (tone) => <StatusBadge tone={tone} label="開催中" />, 120),
+      examples(
+        "label",
+        "長さの違う文字（tone=neutral）",
+        [
+          { label: "短い", render: () => <StatusBadge label="不明" /> },
+          { label: "長い", render: () => <StatusBadge label="古い可能性あり" /> },
+        ],
+        160,
+      ),
+    ],
+  },
+  {
+    id: "event-card",
+    title: "EventCard",
+    comparisons: [
+      compare(
+        "layout",
+        "レイアウト（layout）",
+        "layout",
+        EVENT_CARD_LAYOUTS,
+        (layout) => <EventCard layout={layout} event={events.base} now={LOCAL_NOW} />,
+        400,
+      ),
+      {
+        id: "status",
+        title: `開催状況（layout=list、now=${LOCAL_NOW}）`,
+        minSlotWidth: 260,
+        slots: EVENT_STATUSES.map((status) => ({
+          label: status,
+          render: () => <EventCard event={eventByStatus[status]} now={LOCAL_NOW} />,
+        })),
+      },
+      examples(
+        "schedule",
+        "開催日時の形（layout=list）",
+        [
+          { label: "時刻あり", render: () => <EventCard event={events.base} now={LOCAL_NOW} /> },
+          { label: "終日", render: () => <EventCard event={events.allDay} now={LOCAL_NOW} /> },
+          { label: "期間（年をまたぐ）", render: () => <EventCard event={events.period} now={LOCAL_NOW} /> },
+        ],
+        260,
+      ),
+      examples(
+        "fee",
+        "料金（layout=list）",
+        [
+          { label: "無料", render: () => <EventCard event={events.free} now={LOCAL_NOW} /> },
+          { label: "有料と金額", render: () => <EventCard event={events.base} now={LOCAL_NOW} /> },
+          { label: "有料（金額不明）", render: () => <EventCard event={events.paidUnknown} now={LOCAL_NOW} /> },
+          { label: "不明", render: () => <EventCard event={events.feeUnknown} now={LOCAL_NOW} /> },
+        ],
+        200,
+      ),
+      examples(
+        "content",
+        "中身（layout=list）",
+        [
+          { label: "項目が欠けている", render: () => <EventCard event={events.sparse} now={LOCAL_NOW} /> },
+          { label: "長いイベント名", render: () => <EventCard event={events.longTitle} now={LOCAL_NOW} /> },
+          { label: "now を渡さない", render: () => <EventCard event={events.base} /> },
+        ],
+        260,
+      ),
+    ],
+  },
+  {
+    id: "place-card",
+    title: "PlaceCard",
+    comparisons: [
+      compare(
+        "layout",
+        "レイアウト（layout）",
+        "layout",
+        PLACE_CARD_LAYOUTS,
+        (layout) => <PlaceCard layout={layout} place={places.workspace} />,
+        400,
+      ),
+      {
+        id: "amenity",
+        title: "設備の状態（layout=list、6つの設備をすべて同じ状態にする）",
+        minSlotWidth: 260,
+        slots: AMENITY_AVAILABILITIES.map((value) => ({
+          label: value,
+          render: () => <PlaceCard place={{ ...places.workspace, amenities: allAmenities(value) }} />,
+        })),
+      },
+      {
+        id: "amenity-compact",
+        title: "設備の状態（layout=compact、アイコンだけ）",
+        minSlotWidth: 260,
+        slots: AMENITY_AVAILABILITIES.map((value) => ({
+          label: value,
+          render: () => <PlaceCard layout="compact" place={{ ...places.workspace, amenities: allAmenities(value) }} />,
+        })),
+      },
+      examples(
+        "category",
+        "場所の種類（layout=list）",
+        [
+          { label: "公共施設", render: () => <PlaceCard place={places.facility} /> },
+          { label: "公園・スポット", render: () => <PlaceCard place={places.park} /> },
+          { label: "作業場所", render: () => <PlaceCard place={places.workspace} /> },
+        ],
+        260,
+      ),
+      examples(
+        "content",
+        "中身（layout=list）",
+        [{ label: "項目が欠けている", render: () => <PlaceCard place={places.sparse} /> }],
+        260,
+      ),
+    ],
+  },
+  {
+    id: "entity-header",
+    title: "EntityHeader",
+    comparisons: [
+      examples(
+        "content",
+        "中身",
+        [
+          {
+            label: "イベント（ボタン2つ）",
+            render: () => <EntityHeader {...entityHeaders.event} status={EVENT_STATUS_BADGES.upcoming} />,
+          },
+          {
+            label: "施設（申込の URL なし）",
+            render: () => <EntityHeader {...entityHeaders.place} status={{ label: "営業中", tone: "success" }} />,
+          },
+          {
+            label: "項目が欠けている（ボタンなし）",
+            render: () => <EntityHeader title="名称だけが分かっている場所" breadcrumbs={[{ label: "ホーム", href: "/" }, { label: "名称だけが分かっている場所" }]} />,
+          },
+        ],
+        400,
+      ),
+      examples(
+        "status",
+        "状態のバッジ（イベント）",
+        [
+          { label: "中止", render: () => <EntityHeader {...entityHeaders.event} status={EVENT_STATUS_BADGES.cancelled} /> },
+          { label: "日程変更", render: () => <EntityHeader {...entityHeaders.event} status={EVENT_STATUS_BADGES.rescheduled} /> },
+        ],
+        400,
+      ),
+    ],
+  },
+  {
+    id: "source-attribution",
+    title: "SourceAttribution",
+    comparisons: [
+      compare(
+        "variant",
+        "表示の形（variant）",
+        "variant",
+        SOURCE_ATTRIBUTION_VARIANTS,
+        (variant) => (
+          <SourceAttribution variant={variant} sources={attribution.sources} checkedAt={attribution.checkedAt.fresh} now={LOCAL_NOW} />
+        ),
+        400,
+      ),
+      {
+        id: "freshness",
+        title: `鮮度（variant=full、now=${LOCAL_NOW}、staleAfterDays=90）`,
+        minSlotWidth: 260,
+        slots: FRESHNESS_STATES.map((freshness) => ({
+          label: freshness,
+          render: () => (
+            <SourceAttribution sources={attribution.sources.slice(0, 1)} checkedAt={attribution.checkedAt[freshness]} now={LOCAL_NOW} />
+          ),
+        })),
+      },
+      {
+        id: "freshness-inline",
+        title: "鮮度（variant=inline）",
+        minSlotWidth: 260,
+        slots: FRESHNESS_STATES.map((freshness) => ({
+          label: freshness,
+          render: () => (
+            <SourceAttribution
+              variant="inline"
+              sources={attribution.sources}
+              checkedAt={attribution.checkedAt[freshness]}
+              now={LOCAL_NOW}
+            />
+          ),
+        })),
+      },
+      examples(
+        "content",
+        "中身（variant=full）",
+        [
+          { label: "出典なし", render: () => <SourceAttribution sources={[]} checkedAt={attribution.checkedAt.fresh} now={LOCAL_NOW} /> },
+          {
+            label: "カードの下に inline",
+            render: () => (
+              <EventCard
+                event={events.base}
+                now={LOCAL_NOW}
+                footer={
+                  <SourceAttribution
+                    variant="inline"
+                    sources={attribution.sources}
+                    checkedAt={attribution.checkedAt.fresh}
+                    now={LOCAL_NOW}
+                  />
+                }
+              />
+            ),
+          },
+        ],
+        400,
+      ),
+    ],
+  },
+  {
+    id: "filter-panel",
+    title: "FilterPanel",
+    comparisons: [
+      compare(
+        "layout",
+        "レイアウト（layout）",
+        "layout",
+        FILTER_PANEL_LAYOUTS,
+        (layout) => <FilterPanel layout={layout} groups={filterGroups} values={filterValues} clearHref="/events" />,
+        260,
+      ),
+      examples(
+        "type",
+        "条件のグループの型（layout=inline）",
+        [
+          {
+            label: "checkbox",
+            render: () => <FilterPanel layout="inline" groups={[filterGroups[1]]} values={filterValues} clearHref="/events" />,
+          },
+          {
+            label: "radio",
+            render: () => <FilterPanel layout="inline" groups={[filterGroups[2]]} values={filterValues} clearHref="/events" />,
+          },
+          {
+            label: "datePreset",
+            render: () => <FilterPanel layout="inline" groups={[filterGroups[0]]} values={filterValues} clearHref="/events" />,
+          },
+        ],
+        260,
+      ),
+      examples(
+        "values",
+        "選んである値（layout=inline）",
+        [
+          { label: "なし", render: () => <FilterPanel layout="inline" groups={filterGroups} clearHref="/events" /> },
+          {
+            label: "4つ",
+            render: () => <FilterPanel layout="inline" groups={filterGroups} values={filterValues} clearHref="/events" />,
+          },
+        ],
+        260,
+      ),
+    ],
+  },
+  {
+    id: "sort-select",
+    title: "SortSelect",
+    comparisons: [
+      {
+        id: "value",
+        title: "選んでいる値（value）",
+        minSlotWidth: 260,
+        slots: sortOptions.map((option) => ({
+          label: option.value,
+          render: () => <SortSelect options={sortOptions} value={option.value} />,
+        })),
+      },
+      examples(
+        "hidden",
+        "ほかのクエリパラメーター（value=date）",
+        [
+          { label: "なし", render: () => <SortSelect options={sortOptions} value="date" /> },
+          {
+            label: "category と q を保つ",
+            render: () => (
+              <SortSelect
+                options={sortOptions}
+                value="date"
+                hiddenFields={[
+                  { name: "category", value: "nature" },
+                  { name: "q", value: "星" },
+                ]}
+              />
+            ),
+          },
+        ],
+        260,
+      ),
+    ],
+  },
+  {
+    id: "pagination",
+    title: "Pagination",
+    comparisons: [
+      examples(
+        "page",
+        "今のページ（totalPages=20）",
+        [1, 4, 10, 17, 20].map((page) => ({
+          label: `page=${page}`,
+          render: () => <Pagination page={page} totalPages={20} hrefFor={pageHref} />,
+        })),
+        400,
+      ),
+      examples(
+        "total",
+        "全体のページ数（page=2）",
+        [
+          { label: "totalPages=1（何も出ない）", render: () => <Pagination page={1} totalPages={1} hrefFor={pageHref} /> },
+          { label: "totalPages=5", render: () => <Pagination page={2} totalPages={5} hrefFor={pageHref} /> },
+        ],
+        400,
+      ),
+      examples(
+        "siblings",
+        "前後に出すページの数（page=10、totalPages=20）",
+        [
+          { label: "siblings=1", render: () => <Pagination page={10} totalPages={20} hrefFor={pageHref} /> },
+          { label: "siblings=2", render: () => <Pagination page={10} totalPages={20} siblings={2} hrefFor={pageHref} /> },
+        ],
+        400,
+      ),
+    ],
+  },
+  {
     id: "article-page",
     title: "記事ページ（組み合わせ）",
     comparisons: [examples("page", "部品を組んだ記事ページ", [{ label: "記事ページ", render: () => <ArticlePageDemo /> }])],
+  },
+  {
+    id: "local-pages",
+    title: "地域情報のページ（組み合わせ）",
+    comparisons: [
+      examples("list", "一覧ページ", [{ label: "イベントの一覧", render: () => <LocalListPageDemo /> }]),
+      examples("detail", "詳細ページ", [{ label: "イベントの詳細", render: () => <LocalDetailPageDemo /> }]),
+    ],
   },
 ];

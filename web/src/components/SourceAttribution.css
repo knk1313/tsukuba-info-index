@@ -1,0 +1,123 @@
+.bu-source {
+  position: relative;
+  color: var(--color-text);
+}
+.bu-source a {
+  display: inline;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 3px;
+}
+.bu-source a:hover {
+  text-decoration-color: currentColor;
+}
+.bu-source a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.bu-source a svg {
+  display: inline;
+  margin-left: 3px;
+  vertical-align: -2px;
+  color: var(--color-text-muted);
+}
+
+.bu-source--full {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.bu-source__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.bu-source__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 13px;
+}
+.bu-source__checked {
+  color: var(--color-text-muted);
+}
+.bu-source__note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-soft);
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.bu-source__empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+.bu-source__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.bu-source__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-border);
+}
+.bu-source__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.bu-source__retrieved,
+.bu-source__license {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.bu-source--inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.bu-source__fresh {
+  font-weight: 600;
+}
+.bu-source__fresh.is-fresh {
+  color: var(--color-success);
+}
+.bu-source__fresh.is-stale {
+  color: var(--color-warning);
+}
+.bu-source__fresh.is-unknown {
+  color: var(--color-text-muted);
+}
+
+.bu-source__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -6,7 +6,7 @@ import { CanvasController } from "./controller";
 import { GROUPS } from "./groups";
 import { GroupView, surface } from "./GroupView";
 import { COLUMNS, groupElementId } from "./layout";
-import { linkAction } from "./links";
+import { formTarget, linkAction } from "./links";
 import "./canvas.css";
 
 const STATUS_MS = 4000;
@@ -53,11 +53,23 @@ export function CanvasApp() {
       }
       setStatus({ text: `リンク先（${href}）はキャンバスの外なので開きません`, id: Date.now() });
     };
+    const onSubmit = (e: SubmitEvent) => {
+      if (e.defaultPrevented || !(e.target instanceof HTMLFormElement)) return;
+      e.preventDefault();
+      const form = e.target;
+      const entries = [...new FormData(form, e.submitter)].map(([name, value]): [string, string] =>
+        [name, typeof value === "string" ? value : value.name],
+      );
+      const target = formTarget(form.getAttribute("action") ?? "", entries);
+      setStatus({ text: `送信先（${target}）はキャンバスの外なので開きません`, id: Date.now() });
+    };
     document.addEventListener("click", onClick);
     document.addEventListener("auxclick", onClick);
+    document.addEventListener("submit", onSubmit);
     return () => {
       document.removeEventListener("click", onClick);
       document.removeEventListener("auxclick", onClick);
+      document.removeEventListener("submit", onSubmit);
     };
   }, []);
 

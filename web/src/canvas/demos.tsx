@@ -7,16 +7,42 @@ import {
   Button,
   CodeBlock,
   Dialog,
+  EVENT_STATUS_BADGES,
+  EntityHeader,
+  EventCard,
+  FilterPanel,
+  Pagination,
+  PlaceCard,
+  SortSelect,
+  SourceAttribution,
+  getEventStatus,
   LinkCard,
   Prose,
   ShareIcon,
   TableOfContents,
   Tag,
+  type DialogPlacement,
   type DialogSize,
   type TagSize,
   type TagVariant,
 } from "../components";
-import { PUBLISHED_AT, articleHeading, breadcrumbs, codeSample, linkSamples, profile, tocItems } from "./fixtures";
+import {
+  LOCAL_NOW,
+  PUBLISHED_AT,
+  articleHeading,
+  attribution,
+  breadcrumbs,
+  codeSample,
+  entityHeaders,
+  events,
+  filterGroups,
+  filterValues,
+  linkSamples,
+  places,
+  profile,
+  sortOptions,
+  tocItems,
+} from "./fixtures";
 
 const LIKES = 128;
 
@@ -37,12 +63,14 @@ export function TagToggleDemo({
 
 export function DialogDemo({
   size,
+  placement,
   title,
   description,
   children,
   withFooter = false,
 }: {
   size?: DialogSize;
+  placement?: DialogPlacement;
   title: string;
   description?: string;
   children?: ReactNode;
@@ -59,6 +87,7 @@ export function DialogDemo({
         open={open}
         onClose={close}
         size={size}
+        placement={placement}
         title={title}
         description={description}
         footer={
@@ -120,6 +149,50 @@ export function ArticlePageDemo() {
       </div>
       <ArticleActions likes={LIKES} />
       <AuthorProfileCard author={profile.author} bio={profile.bio} followers={profile.followers} />
+    </div>
+  );
+}
+
+const listEvents = [events.base, events.ongoing, events.cancelled, events.sparse, events.longTitle, events.ended];
+
+export function LocalListPageDemo() {
+  return (
+    <div className="cv-local-list">
+      <FilterPanel layout="inline" groups={filterGroups} values={filterValues} clearHref="/events" />
+      <div className="cv-local-list__main">
+        <div className="cv-local-list__bar">
+          <span>42件</span>
+          <SortSelect options={sortOptions} value="date" hiddenFields={[{ name: "date", value: "weekend" }]} />
+        </div>
+        <div className="cv-local-list__grid">
+          {listEvents.map((event, i) => (
+            <EventCard
+              key={i}
+              event={event}
+              now={LOCAL_NOW}
+              footer={
+                <SourceAttribution
+                  variant="inline"
+                  sources={attribution.sources.slice(0, 1)}
+                  checkedAt={attribution.checkedAt.fresh}
+                  now={LOCAL_NOW}
+                />
+              }
+            />
+          ))}
+        </div>
+        <Pagination page={2} totalPages={5} hrefFor={(page) => (page === 1 ? "/events" : `/events?page=${page}`)} />
+      </div>
+    </div>
+  );
+}
+
+export function LocalDetailPageDemo() {
+  return (
+    <div className="cv-local-detail">
+      <EntityHeader {...entityHeaders.event} status={EVENT_STATUS_BADGES[getEventStatus(events.base, LOCAL_NOW)]} />
+      <PlaceCard place={places.facility} />
+      <SourceAttribution sources={attribution.sources} checkedAt={attribution.checkedAt.fresh} now={LOCAL_NOW} />
     </div>
   );
 }
