@@ -400,6 +400,8 @@ export const adminNavItems: AdminNavItem[] = [
   { id: "history", label: "変更の履歴", href: adminPath("/history") },
 ];
 
+export const adminNavItemsWithoutCount: AdminNavItem[] = adminNavItems.map((item) => ({ id: item.id, label: item.label, href: item.href }));
+
 export const adminArticleRows: Article[] = sampleArticles;
 
 const reviewItem = (entryId: string, key: string): ReviewItem => {

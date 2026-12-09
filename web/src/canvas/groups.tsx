@@ -97,6 +97,7 @@ import {
   feedTabs,
   LOCAL_NOW,
   adminNavItems,
+  adminNavItemsWithoutCount,
   navMenuItems,
   adminArticleRows,
   reviewSamples,
@@ -1159,7 +1160,7 @@ export const GROUPS: readonly CanvasGroup[] = [
             label: "件数なし",
             render: () => (
               <OpenedDisclosure height={220}>
-                <AdminNav layout="collapsed" items={adminNavItems.map(({ count: _count, ...item }) => item)} current="history" />
+                <AdminNav layout="collapsed" items={adminNavItemsWithoutCount} current="history" />
               </OpenedDisclosure>
             ),
           },

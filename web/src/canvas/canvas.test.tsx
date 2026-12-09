@@ -9,6 +9,7 @@ import {
   LOCAL_NOW,
   adminArticleRows,
   adminNavItems,
+  adminNavItemsWithoutCount,
   articleMenuItems,
   articles,
   attribution,
@@ -97,6 +98,11 @@ describe("sample data and demos", () => {
     expect(adminNavItems.map((i) => i.count)).toEqual([sampleArticles.length, reviewEntries.length, undefined]);
     const demoItems = new Set(reviewEntries.flatMap((e) => e.items));
     for (const key of ["same", "changed", "evidenceMissing", "requiredEmpty"] as const) expect(demoItems.has(reviewSamples[key]), key).toBe(true);
+  });
+
+  it("shows the no-count admin nav with the same items as the counted one, only without counts", () => {
+    expect(adminNavItemsWithoutCount).toEqual(adminNavItems.map((i) => ({ id: i.id, label: i.label, href: i.href })));
+    for (const item of adminNavItemsWithoutCount) expect("count" in item, item.id).toBe(false);
   });
 
   it("explains every omitted variant", () => {
