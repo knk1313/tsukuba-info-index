@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { EventCard, FilterPanel, Pagination, SortSelect, SourceAttribution, hiddenFieldsFrom } from "@/components";
+import { EventCard, FilterPanel, Pagination, SortSelect, hiddenFieldsFrom } from "@/components";
 import { eventFilterGroups } from "../../_site/filters";
 import { toEventSummary } from "@/lib/search/mappers";
 import { EVENT_SORTS, pageHref, parseEventQuery, toSearchParams, type RawParams } from "@/lib/search/params";
@@ -77,14 +77,6 @@ async function EventResults({ searchParams }: { searchParams: Promise<RawParams>
                 event={toEventSummary(row)}
                 now={now.toISOString()}
                 headingLevel={2}
-                footer={
-                  <SourceAttribution
-                    variant="inline"
-                    sources={(row.source_names ?? []).map((name) => ({ name }))}
-                    checkedAt={row.last_verified_at}
-                    now={now.toISOString()}
-                  />
-                }
               />
             ))}
           </div>

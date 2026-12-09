@@ -43,7 +43,6 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
   await connection();
   const params = await searchParams;
   const query = parsePlaceQuery(params);
-  const now = new Date().toISOString();
   const [result, cities, categories] = await Promise.all([
     searchPlaces(config.kind, query),
     listCities(),
@@ -83,14 +82,6 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
                 key={row.public_id}
                 place={toPlaceSummary(row, config.kind)}
                 headingLevel={2}
-                footer={
-                  <SourceAttribution
-                    variant="inline"
-                    sources={(row.source_names ?? []).map((name) => ({ name }))}
-                    checkedAt={row.last_verified_at}
-                    now={now}
-                  />
-                }
               />
             ))}
           </div>
