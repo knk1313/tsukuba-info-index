@@ -26,3 +26,6 @@ __pycache__/
 
 # AIの抽出をオフラインで行うときの作業ファイル
 pipeline/offline-ai/
+
+# Vercel のリンク
+.vercel

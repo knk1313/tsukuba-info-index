@@ -42,5 +42,5 @@ where email = '<管理者のメールアドレス>';
 | --- | --- |
 | サイト | `https://tsukuba-info-index.vercel.app`（Vercelのチーム`knk1313s-projects`のプロジェクト`tsukuba-info-index`）。公開前のため、Basic認証をかけている |
 | DB | Supabaseのプロジェクト`svkfhpaakryxydamvcxh`（リージョンは`ap-southeast-2`） |
-| デプロイ | `web/`で`vercel deploy --prod`を実行する。GitHubとの自動デプロイは、まだつないでいない |
+| デプロイ | `main`にpushすると本番に、ほかのブランチにpushするとプレビューにデプロイされる。手で出すときは、ルートで`vercel deploy --prod`を実行する（Vercelのプロジェクトのルートは`web`） |
 | マイグレーション | ルートで`supabase db push --remote`を実行する |
