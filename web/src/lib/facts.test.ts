@@ -25,3 +25,35 @@ describe("fact rows on detail pages", () => {
     expect(presentFacts([{ term: "休み", value: null }])).toEqual([]);
   });
 });
+
+describe("event fact rows", () => {
+  it("drops the date, place and fee rows when they are unknown, as other rows are, instead of saying 不明", async () => {
+    const { eventFacts } = await import("./facts");
+    const rows = eventFacts({ schedules: [], extraCount: 0, place: "", fee: null, feeNote: null, audiences: [] });
+    expect(rows).toEqual([]);
+  });
+
+  it("keeps known rows in a fixed order and notes how many more dates there are", async () => {
+    const { eventFacts } = await import("./facts");
+    const rows = eventFacts({
+      schedules: ["2026/12/20(日)", "2026/12/27(日)"],
+      extraCount: 3,
+      place: "中央公民館",
+      fee: "無料",
+      feeNote: "無料",
+      audiences: ["子ども", "親子"],
+    });
+    expect(rows).toEqual([
+      { term: "日時", value: "2026/12/20(日)\n2026/12/27(日)", note: "ほか3回" },
+      { term: "場所", value: "中央公民館", note: null },
+      { term: "料金", value: "無料", note: null },
+      { term: "対象", value: "子ども、親子", note: null },
+    ]);
+  });
+
+  it("keeps the original fee text as a note only when it adds something to the fee label", async () => {
+    const { eventFacts } = await import("./facts");
+    const [fee] = eventFacts({ schedules: [], extraCount: 0, place: "", fee: "有料 ¥500", feeNote: "大人500円、子ども無料", audiences: [] });
+    expect(fee).toEqual({ term: "料金", value: "有料 ¥500", note: "大人500円、子ども無料" });
+  });
+});

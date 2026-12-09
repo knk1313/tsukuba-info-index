@@ -112,7 +112,7 @@ export function placeAmenities(amenities: Record<string, string> | null, isFree:
   const list: PlaceAmenity[] = [];
   for (const [name, value] of Object.entries(amenities ?? {})) {
     const key = AMENITY_KEYS[name];
-    if (key && (value === "yes" || value === "no" || value === "unknown")) list.push({ key, value });
+    if (key && (value === "yes" || value === "no")) list.push({ key, value });
   }
   if (isFree !== null) list.push({ key: "free", value: isFree ? "yes" : "no" });
   return list;

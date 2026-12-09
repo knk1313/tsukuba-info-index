@@ -9,7 +9,7 @@ import { eventFee, eventPath, eventSchedule, eventStatus, placePath, toEventSumm
 import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, title } from "@/lib/seo/metadata";
-import { presentFacts } from "@/lib/facts";
+import { eventFacts } from "@/lib/facts";
 import { tokyoToday } from "@/lib/search/dates";
 import { getEntity, searchEvents } from "@/lib/search/repository";
 
@@ -75,16 +75,15 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
     status: eventStatus(event.event_status),
   };
   const place = [event.venue_name, event.address].filter(Boolean).join("　");
-  const rows = presentFacts([
-    {
-      term: "日時",
-      value: schedules.length ? schedules.join("\n") : "日時不明",
-      note: occurrences.length > UPCOMING_LIMIT ? `ほか${occurrences.length - UPCOMING_LIMIT}回` : null,
-    },
-    { term: "場所", value: place || "場所不明", note: null },
-    { term: "料金", value: formatEventFee(eventFee(event.is_free, event.fee_text)), note: event.fee_text },
-    { term: "対象", value: event.audiences.length ? event.audiences.join("、") : null, note: null },
-  ]);
+  const fee = eventFee(event.is_free, event.fee_text);
+  const rows = eventFacts({
+    schedules,
+    extraCount: Math.max(0, occurrences.length - UPCOMING_LIMIT),
+    place,
+    fee: fee ? formatEventFee(fee) : null,
+    feeNote: event.fee_text,
+    audiences: event.audiences,
+  });
 
   const breadcrumbs = [
     { label: "ホーム", href: "/" },
@@ -139,7 +138,7 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
               <dt>{row.term}</dt>
               <dd>
                 {row.value}
-                {row.note && row.note !== row.value ? `（${row.note}）` : ""}
+                {row.note ? `（${row.note}）` : ""}
               </dd>
             </div>
           ))}
