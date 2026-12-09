@@ -23,3 +23,6 @@ node_modules/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# AIの抽出をオフラインで行うときの作業ファイル
+pipeline/offline-ai/

@@ -1,6 +1,7 @@
 import argparse
 import logging
 import sys
+from pathlib import Path
 
 import httpx
 
@@ -9,6 +10,7 @@ from tsukuba_pipeline.config import load_settings
 from tsukuba_pipeline.db import Repository, connect
 from tsukuba_pipeline.extract_ai import AIBudget, ClaudePageModel
 from tsukuba_pipeline.http import PoliteFetcher
+from tsukuba_pipeline.offline_ai import ExportPageModel, ReplayPageModel, prepare_offline_directory
 from tsukuba_pipeline.registry import ALL_SLUGS, RULE_ADAPTERS, build_adapters
 from tsukuba_pipeline.runner import Runner
 from tsukuba_pipeline.storage import SupabaseStore
@@ -24,6 +26,13 @@ def main(argv: list[str] | None = None) -> int:
     target.add_argument("--all", action="store_true")
     run.add_argument("--ai", action="store_true", help="AIで抽出する情報源も動かす（Claude APIを呼ぶ）")
     run.add_argument("--force", action="store_true", help="中身が前回と同じでも抽出し直す")
+    run.add_argument(
+        "--ai-offline",
+        choices=["export", "replay"],
+        help="Claude APIを呼ばずに、ページの本文を書き出す（export）か、書き出した本文への回答を読み込む（replay）",
+    )
+    run.add_argument("--ai-dir", default="offline-ai", help="--ai-offline で使うディレクトリ")
+    run.add_argument("--ai-label", default="claude-haiku-5-5 (Claude Code subagent)", help="replay で記録するモデル名")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -38,7 +47,17 @@ def main(argv: list[str] | None = None) -> int:
     settings = load_settings()
     needs_ai = args.ai or args.source in {a.spec.slug for a in AI_EVENT_ADAPTERS}
     model = budget = None
-    if needs_ai:
+    if needs_ai and args.ai_offline:
+        directory = Path(args.ai_dir)
+        if args.ai_offline == "export":
+            prepare_offline_directory(directory)
+        model = (
+            ExportPageModel(directory)
+            if args.ai_offline == "export"
+            else ReplayPageModel(directory, model=args.ai_label)
+        )
+        budget = AIBudget(limit=settings.ai_max_documents)
+    elif needs_ai:
         import anthropic
 
         model = ClaudePageModel(anthropic.Anthropic(), settings.ai_model)
@@ -63,6 +82,10 @@ def main(argv: list[str] | None = None) -> int:
             failed = failed or summary.status == "failed"
     if budget is not None:
         print(f"AI documents used: {budget.used}/{budget.limit}")
+    if isinstance(model, ExportPageModel):
+        print(f"exported pages: {model.exported} -> {Path(args.ai_dir) / 'pending'}")
+    if isinstance(model, ReplayPageModel):
+        print(f"pages without a response: {model.missing}")
     return 1 if failed else 0
 
 

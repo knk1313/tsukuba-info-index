@@ -48,6 +48,16 @@
 
 一覧と詳細の概要は、取り出した事実（名称、日時、場所、料金、対象者など）だけを入力にしてAIで作る。元のページの本文は入力にしない。本文の言い換えが転載に近くなるのを避けるためである。
 
+### APIを使わない抽出
+
+Claude APIの鍵を使わずに、Claude Codeのサブエージェントに抽出させることもできる。抽出の決まりと検証は、APIを使うときと同じである。
+
+1. `pipeline run --source <情報源のID> --ai-offline export`で、ページを取得し、本文を`pipeline/offline-ai/pending/`に書き出す
+2. サブエージェントに`pipeline/offline-ai/instructions.md`の手順で抽出させ、回答を`pipeline/offline-ai/responses/`に書かせる
+3. `pipeline run --source <情報源のID> --ai-offline replay --force`で回答を読み込む。回答はスキーマで検証し、根拠を元の本文と照合してから取り込む
+
+`pipeline/offline-ai/`は作業用のディレクトリで、Gitには入れない。手順書の元は`pipeline/src/tsukuba_pipeline/prompts/event-v1-offline.md`にあり、書き出しのときにスキーマと一緒に写す。手順書の決まりは、APIに渡すプロンプト（`event-v1.md`）とそろえる。
+
 ## 照合と重複
 
 - 同じ情報源の同じ項目は、情報源の中のID（ページのURLなど）で突き合わせる
