@@ -66,6 +66,7 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 | `SITE_URL` | web | サイトのURL。仮の値は`https://tsukuba-about.com` |
 | `NEXT_PUBLIC_SUPABASE_URL` | web | SupabaseのURL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | 公開用の鍵。RLSで読める範囲が決まる |
+| `BASIC_AUTH_USER`、`BASIC_AUTH_PASSWORD` | web | 両方を設定したときだけ、全ページにBasic認証をかける。公開前の確認用 |
 | `DATABASE_URL` | pipeline | PostgreSQLへの直接の接続先 |
 | `SUPABASE_URL` | pipeline | SupabaseのURL |
 | `SUPABASE_SERVICE_ROLE_KEY` | pipeline | RLSを越えて書き込む鍵。パイプラインとGitHub Actionsのシークレットだけに置き、webには置かない |

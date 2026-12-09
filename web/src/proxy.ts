@@ -1,8 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { basicAuthConfig, isAuthorized } from "@/lib/basic-auth";
 
 export async function proxy(request: NextRequest) {
+  const basic = basicAuthConfig(process.env);
+  if (basic && !isAuthorized(request.headers.get("authorization"), basic)) {
+    return new NextResponse("認証が必要です", {
+      status: 401,
+      headers: { "WWW-Authenticate": 'Basic realm="tsukuba-about", charset="UTF-8"' },
+    });
+  }
   let response = NextResponse.next({ request });
+  if (!request.nextUrl.pathname.startsWith("/admin")) return response;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return response;
@@ -21,5 +30,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
