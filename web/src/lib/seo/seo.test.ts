@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { absoluteUrl } from "./config";
-import { breadcrumbJsonLd, eventJsonLd, placeJsonLd, serializeJsonLd } from "./jsonld";
-import { detailMetadata, eventDescription, listMetadata, placeDescription } from "./metadata";
+import { breadcrumbJsonLd, eventJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd, websiteJsonLd } from "./jsonld";
+import { detailMetadata, eventDescription, listMetadata, placeDescription, regionMetadata } from "./metadata";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -121,19 +121,111 @@ describe("structured data", () => {
     expect(data).not.toHaveProperty("isAccessibleForFree");
   });
 
+  it("offers a free ticket only when the event is known to be free, since a paid fee is free text with no reliable price", () => {
+    vi.stubEnv("SITE_URL", "https://example.org");
+    const [free] = eventJsonLd({ ...eventBase, isFree: true, occurrences: [day("2026-12-20")] });
+    expect(free.offers).toEqual({ "@type": "Offer", price: 0, priceCurrency: "JPY", availability: "https://schema.org/InStock", url: "https://example.org/events/a" });
+    const [paid] = eventJsonLd({ ...eventBase, isFree: false, occurrences: [day("2026-12-20")] });
+    expect(paid).not.toHaveProperty("offers");
+    const [unknown] = eventJsonLd({ ...eventBase, isFree: null, occurrences: [day("2026-12-20")] });
+    expect(unknown).not.toHaveProperty("offers");
+  });
+
+  it("offers nothing for a cancelled event, so availability never contradicts the cancellation", () => {
+    const [cancelled] = eventJsonLd({ ...eventBase, isFree: true, eventStatus: "cancelled", occurrences: [day("2026-12-20")] });
+    expect(cancelled).not.toHaveProperty("offers");
+  });
+
+  it("does not invent an organizer or an image, because the data has neither", () => {
+    const [data] = eventJsonLd({ ...eventBase, occurrences: [day("2026-12-20")] });
+    expect(data).not.toHaveProperty("organizer");
+    expect(data).not.toHaveProperty("image");
+  });
+
+  const placeBase = {
+    name: "x", path: "/facilities/a", address: null, city: null, latitude: null, longitude: null, officialUrl: null,
+    description: null, isFree: null,
+  };
+
   it("chooses the schema type from the category and falls back to Place", () => {
-    const base = { name: "x", path: "/facilities/a", address: null, city: null, latitude: null, longitude: null, officialUrl: null };
-    expect(placeJsonLd({ ...base, categorySlug: "library" })["@type"]).toBe("Library");
-    expect(placeJsonLd({ ...base, categorySlug: "other" })["@type"]).toBe("Place");
-    expect(placeJsonLd({ ...base, categorySlug: "library" })).not.toHaveProperty("geo");
+    expect(placeJsonLd({ ...placeBase, categorySlug: "library" })["@type"]).toBe("Library");
+    expect(placeJsonLd({ ...placeBase, categorySlug: "other" })["@type"]).toBe("Place");
+    expect(placeJsonLd({ ...placeBase, categorySlug: "library" })).not.toHaveProperty("geo");
+  });
+
+  it("marks sightseeing and viewpoint spots as tourist attractions", () => {
+    expect(placeJsonLd({ ...placeBase, categorySlug: "tourist" })["@type"]).toBe("TouristAttraction");
+    expect(placeJsonLd({ ...placeBase, categorySlug: "viewpoint" })["@type"]).toBe("TouristAttraction");
+  });
+
+  it("carries the page description and whether entry is free, and leaves them out when unknown", () => {
+    const data = placeJsonLd({ ...placeBase, categorySlug: "park", description: "つくば市の公園「x」の情報。", isFree: true });
+    expect(data).toMatchObject({ description: "つくば市の公園「x」の情報。", isAccessibleForFree: true });
+    const bare = placeJsonLd({ ...placeBase, categorySlug: "park" });
+    expect(bare).not.toHaveProperty("description");
+    expect(bare).not.toHaveProperty("isAccessibleForFree");
+  });
+
+  it("does not emit openingHours, because hours are stored as free text that does not fit the schema's format", () => {
+    expect(placeJsonLd({ ...placeBase, categorySlug: "library", description: "利用時間：9時から17時" })).not.toHaveProperty("openingHours");
+  });
+
+  const pageBase = { path: "/events/a", name: "祭り（守谷市）", description: "説明", lastVerifiedAt: "2026-12-01T03:00:00Z" };
+
+  it("describes the page with its last verified time and the sources it is based on, so answers can cite and date it", () => {
+    vi.stubEnv("SITE_URL", "https://example.org");
+    const data = webPageJsonLd({
+      ...pageBase,
+      sources: [{ name: "守谷市", url: "https://www.city.moriya.ibaraki.jp/event/1.html" }],
+    });
+    expect(data).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      url: "https://example.org/events/a",
+      name: "祭り（守谷市）",
+      description: "説明",
+      inLanguage: "ja",
+      dateModified: "2026-12-01T03:00:00Z",
+      isPartOf: { "@type": "WebSite", name: "つくばについて", url: "https://example.org/" },
+      isBasedOn: [{ "@type": "CreativeWork", name: "守谷市", url: "https://www.city.moriya.ibaraki.jp/event/1.html" }],
+    });
+  });
+
+  it("leaves out sources without a URL, and the date when the page was never verified", () => {
+    const data = webPageJsonLd({ ...pageBase, lastVerifiedAt: null, sources: [{ name: "聞き取り", url: null }] });
+    expect(data).not.toHaveProperty("dateModified");
+    expect(data).not.toHaveProperty("isBasedOn");
+  });
+
+  it("names the site and its language on every page", () => {
+    vi.stubEnv("SITE_URL", "https://example.org");
+    expect(websiteJsonLd()).toEqual({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "つくばについて",
+      url: "https://example.org/",
+      inLanguage: "ja",
+    });
   });
 });
 
 describe("share previews", () => {
-  it("gives list and detail pages the site image and a large Twitter card", () => {
-    for (const meta of [listMetadata("/events", {}, "イベント", "説明"), detailMetadata("/events/a", "祭り", "説明", false)]) {
-      expect(meta.openGraph?.images).toEqual([{ url: "/og.png", width: 1200, height: 630, alt: "つくばについて" }]);
-      expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: ["/og.png"] });
-    }
+  it("gives list pages the site image and a large Twitter card", () => {
+    const meta = listMetadata("/events", {}, "イベント", "説明");
+    expect(meta.openGraph?.images).toEqual([{ url: "/og.png", width: 1200, height: 630, alt: "つくばについて" }]);
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: ["/og.png"] });
+  });
+
+  it("gives region pages the site image", () => {
+    const meta = regionMetadata("/areas/tsukuba", "つくば市", "説明", true);
+    expect(meta.openGraph?.images).toEqual([{ url: "/og.png", width: 1200, height: 630, alt: "つくばについて" }]);
+    expect(meta.twitter).toMatchObject({ images: ["/og.png"] });
+  });
+
+  it("leaves images unset on detail pages so each route's opengraph-image and twitter-image files apply", () => {
+    const meta = detailMetadata("/events/a", "祭り", "説明", false);
+    expect(meta.openGraph).not.toHaveProperty("images");
+    expect(meta.twitter).not.toHaveProperty("images");
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image" });
   });
 });

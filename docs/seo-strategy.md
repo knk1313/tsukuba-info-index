@@ -37,7 +37,7 @@ Next.jsの`generateMetadata`で、ページごとに次を出す。
 | title | 「{名称} - {市町村} \| つくばについて」。一覧は「{市町村}の{種類}一覧 \| つくばについて」 |
 | description | 事実から組み立てる。イベントは日時、場所、料金を入れる。AIの文は使わない |
 | canonical | `SITE_URL`を基にした絶対URL。クエリパラメーターを外す |
-| OGP（SNSで共有したときの表示） | title、description、URL、サイト名。画像は共通の1枚（`web/public/og.png`、1200×630）を使う（他サイトの画像は使わない）。Xでは大きな画像のカード（`summary_large_image`）で出す |
+| OGP（SNSで共有したときの表示） | title、description、URL、サイト名。Xでは大きな画像のカード（`summary_large_image`）で出す。イベント、施設、スポットの詳細は、名称、市町村、種類、サイト名を描いた1200×630の画像をページごとに作る（`opengraph-image.tsx`と`twitter-image.tsx`）。日本語のフォント（Noto Sans JP）はGoogle Fontsから取ってサーバーのキャッシュに置き、3秒で取れなければ共通の画像を返す。トップ、一覧、地域のページは共通の1枚（`web/public/og.png`）を使う。共通の1枚も詳細と同じ配置で描き、白地に左上のサイト名と中央の見出しだけのシンプルな形に揃える。他サイトの画像は使わない |
 
 ## 構造化データ
 
@@ -45,20 +45,32 @@ Schema.org（検索エンジンが共通で読む語彙）に沿った構造化�
 
 | ページ | 型 |
 | --- | --- |
-| イベントの詳細 | `Event`（`eventStatus`に中止と日程変更を反映する）。開催日が複数あるときは、これからの開催日を1日1件ずつ、10件まで出す。説明文はページの説明文と同じにする |
+| イベントの詳細 | `Event`（`eventStatus`に中止と日程変更を反映する）。開催日が複数あるときは、これからの開催日を1日1件ずつ、10件まで出す。説明文はページの説明文と同じにする。無料と分かっていて中止でないときだけ、0円の`offers`を出す（有料の料金は自由記述で、金額を決められないため） |
 | 図書館の詳細 | `Library` |
 | 公民館、体育館、文化施設などの詳細 | `CivicStructure`。体育館は`SportsActivityLocation` |
 | 公園の詳細 | `Park` |
 | 博物館・美術館の詳細 | `Museum` |
-| その他のスポットの詳細 | `TouristAttraction` |
+| 観光スポット、展望スポットの詳細 | `TouristAttraction` |
+| 上の表にないカテゴリの施設とスポットの詳細 | `Place` |
 | 作業場所の詳細 | `LocalBusiness` |
 | 全てのページ | `BreadcrumbList` |
+| 施設とスポットの詳細（上の型に共通） | ページの説明文（`description`）と、無料かどうか（`isAccessibleForFree`）。利用時間は自由記述で`openingHours`の書式に合わないため出さない |
+| 全ての詳細 | `WebPage`。`dateModified`に`last_verified_at`、`isBasedOn`に出典のURLを入れ、AIが日付と出典つきで引用できるようにする |
+| トップ | `WebSite`（`inLanguage`は`ja`） |
 
 ## サイトマップと`robots.txt`
 
 - `web/src/app/sitemap.ts`で、インデックスするページだけをDBから出す。`lastmod`には`last_verified_at`を使う
 - 件数が増えたら、種類ごとにサイトマップを分ける
-- `web/src/app/robots.ts`で、`/admin`と`/canvas`を禁じ、サイトマップの場所を書く
+- `web/src/app/robots.ts`で、`/admin`、`/canvas`、`/search`を禁じ、サイトマップの場所を書く
+
+## AIの検索と回答（LLMO）
+
+AIの回答で出典として引かれることを狙う。
+
+- AIのクローラーも、検索エンジンと同じ条件で許可する。学習用と検索用を分けて禁じることはしない
+- JavaScriptを動かさないクローラーには、title、description、canonicalを`<head>`の中で返す。Next.jsは既定ではメタデータを後から流し込むため、AIのクローラーの名前を`web/src/lib/seo/bots.ts`に足し、`next.config.ts`の`htmlLimitedBots`に渡す。この設定はNext.jsの既定の一覧を置き換えるため、既定の一覧もつないで渡す
+- `/llms.txt`で、サイトの概要と主な一覧ページ、サイトマップの場所をMarkdownで返す。個々の地域やページは載せず、サイトマップに任せる。主要なAIが`llms.txt`を読むかは確かでないため、置くだけにとどめる
 
 ## 存在しないページ
 

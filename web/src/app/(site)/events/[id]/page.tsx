@@ -7,7 +7,7 @@ import { EVENT_STATUS_BADGES, EntityHeader, EventCard, SourceAttribution, format
 import { formatEventSchedule } from "@/components/format";
 import { eventFee, eventPath, eventSchedule, eventStatus, placePath, toEventSummary, toSources } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
-import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
+import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, title } from "@/lib/seo/metadata";
 import { eventFacts } from "@/lib/facts";
 import { tokyoToday } from "@/lib/search/dates";
@@ -92,18 +92,26 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
     { label: entity.name },
   ];
   const path = eventPath(entity.public_id);
+  const description = eventDescription({
+    name: entity.name,
+    city: entity.city?.name ?? null,
+    venue: event.venue_name,
+    dateText: schedules[0] ?? null,
+    feeText: event.fee_text ?? (event.is_free ? "無料" : null),
+  });
   const structured = [
     breadcrumbJsonLd(breadcrumbs, path),
+    webPageJsonLd({
+      path,
+      name: `${entity.name}（${entity.city?.name ?? "つくば周辺"}）`,
+      description,
+      lastVerifiedAt: entity.last_verified_at,
+      sources: toSources(entity.sources),
+    }),
     ...eventJsonLd({
       name: entity.name,
       path,
-      description: eventDescription({
-        name: entity.name,
-        city: entity.city?.name ?? null,
-        venue: event.venue_name,
-        dateText: schedules[0] ?? null,
-        feeText: event.fee_text ?? (event.is_free ? "無料" : null),
-      }),
+      description,
       occurrences: shown,
       eventStatus: event.event_status,
       venueName: event.venue_name,
