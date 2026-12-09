@@ -87,7 +87,7 @@ export function eventJsonLd(input: EventLdInput): Json[] {
       eventStatus: EVENT_STATUS[input.eventStatus],
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       isAccessibleForFree: input.isFree ?? undefined,
-      offers: input.isFree
+      offers: input.isFree && input.eventStatus !== "cancelled"
         ? { "@type": "Offer", price: 0, priceCurrency: "JPY", availability: "https://schema.org/InStock", url: absoluteUrl(input.path) }
         : undefined,
       sameAs: input.officialUrl,

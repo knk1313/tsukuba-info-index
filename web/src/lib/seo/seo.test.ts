@@ -131,6 +131,11 @@ describe("structured data", () => {
     expect(unknown).not.toHaveProperty("offers");
   });
 
+  it("offers nothing for a cancelled event, so availability never contradicts the cancellation", () => {
+    const [cancelled] = eventJsonLd({ ...eventBase, isFree: true, eventStatus: "cancelled", occurrences: [day("2026-12-20")] });
+    expect(cancelled).not.toHaveProperty("offers");
+  });
+
   it("does not invent an organizer or an image, because the data has neither", () => {
     const [data] = eventJsonLd({ ...eventBase, occurrences: [day("2026-12-20")] });
     expect(data).not.toHaveProperty("organizer");

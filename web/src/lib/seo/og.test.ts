@@ -126,6 +126,22 @@ describe("loadFont", () => {
     expect(await loadFont("あ", fetchStub as typeof fetch)).toBeNull();
   });
 
+  it("gives up on a request that does not answer in time, so crawlers still get the shared image before they time out", async () => {
+    const hanging = ((_input: string | URL | Request, init?: RequestInit) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      })) as typeof fetch;
+    expect(await loadFont("あ", hanging, 10)).toBeNull();
+  });
+
+  it("asks Next.js to keep both the css and the font in its server cache, since the same characters always give the same font", async () => {
+    const fetchStub = vi.fn<(input: string | URL | Request, init?: RequestInit) => Promise<Response>>(async (input) =>
+      String(input).includes("googleapis") ? new Response(CSS) : new Response(new Uint8Array([1]).buffer),
+    );
+    await loadFont("あ", fetchStub as typeof fetch);
+    for (const call of fetchStub.mock.calls) expect(call[1]).toMatchObject({ cache: "force-cache" });
+  });
+
   it("returns null for an empty font file", async () => {
     const fetchStub = async (input: string | URL | Request) =>
       String(input).includes("googleapis") ? new Response(CSS) : new Response(new ArrayBuffer(0));

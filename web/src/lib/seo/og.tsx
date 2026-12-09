@@ -40,13 +40,20 @@ export function extractFontUrl(css: string): string | null {
   return FONT_SOURCE.exec(css)?.[1] ?? null;
 }
 
-export async function loadFont(text: string, fetchImpl: typeof fetch = fetch): Promise<ArrayBuffer | null> {
+export const FONT_TIMEOUT_MS = 3000;
+
+export async function loadFont(
+  text: string,
+  fetchImpl: typeof fetch = fetch,
+  timeoutMs: number = FONT_TIMEOUT_MS,
+): Promise<ArrayBuffer | null> {
+  const init = (): RequestInit => ({ cache: "force-cache", signal: AbortSignal.timeout(timeoutMs) });
   try {
-    const cssRes = await fetchImpl(fontCssUrl(text));
+    const cssRes = await fetchImpl(fontCssUrl(text), init());
     if (!cssRes.ok) return null;
     const fontUrl = extractFontUrl(await cssRes.text());
     if (!fontUrl) return null;
-    const fontRes = await fetchImpl(fontUrl);
+    const fontRes = await fetchImpl(fontUrl, init());
     if (!fontRes.ok) return null;
     const data = await fontRes.arrayBuffer();
     return data.byteLength > 0 ? data : null;
