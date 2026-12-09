@@ -1,0 +1,70 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { SURFACE_ATTR } from "./controller";
+import { DialogDemo } from "./demos";
+import { articleMenuItems, articles, authors } from "./fixtures";
+import { GroupView } from "./GroupView";
+import { GROUP_WIDTH } from "./layout";
+import { OMITTED } from "./variants";
+
+const group = {
+  id: "sample",
+  title: "Sample",
+  comparisons: [
+    {
+      id: "row",
+      title: "行",
+      slots: [{ label: "a", render: () => <button className="preview">押す</button> }],
+    },
+  ],
+};
+
+describe("group layout", () => {
+  const markup = renderToStaticMarkup(<GroupView group={group} />);
+
+  it("marks the group shell as empty canvas space where a drag pans", () => {
+    for (const cls of ["cv-group", "cv-group__frame", "cv-cmp", "cv-slots", "cv-slot", "cv-slot__preview"]) {
+      expect(markup, cls).toMatch(new RegExp(`class="${cls}"[^>]*${SURFACE_ATTR}=""`));
+    }
+  });
+
+  it("never marks preview content, titles or labels as canvas space, so they keep clicks and text selection", () => {
+    expect(markup).toMatch(/<button class="preview">/);
+    expect(markup).not.toMatch(new RegExp(`class="(preview|cv-group__title|cv-cmp__title|cv-slot__label)"[^>]*${SURFACE_ATTR}`));
+  });
+
+  it("puts the title before the dashed frame and labels it as the group name", () => {
+    expect(markup).toMatch(/<h2 id="group-sample-title" class="cv-group__title">Sample<\/h2><div class="cv-group__frame"/);
+    expect(markup).toContain('id="group-sample"');
+    expect(markup).toContain('aria-labelledby="group-sample-title"');
+  });
+
+  it("gives every group the same fixed width", () => {
+    expect(markup).toContain(`width:${GROUP_WIDTH}px`);
+  });
+});
+
+describe("sample data and demos", () => {
+  it("uses only local sample images", () => {
+    const images = [...Object.values(articles).map((a) => a.thumbnail), ...Object.values(authors).map((a) => ("avatar" in a ? a.avatar : undefined))];
+    for (const src of images.filter(Boolean)) expect(src).toMatch(/^\/samples\//);
+  });
+
+  it("gives menu items no side effects; the only link is caught by the canvas link policy", () => {
+    const items = articleMenuItems({ link: null, bookmark: null, open: null, flag: null, trash: null });
+    expect(items.every((item) => item.onSelect === undefined)).toBe(true);
+    expect(items.filter((item) => item.href).map((item) => item.href)).toEqual(["/n/sample-1"]);
+  });
+
+  it("opens every dialog example from the same trigger", () => {
+    const triggers = [
+      <DialogDemo key="a" size="sm" title="a" />,
+      <DialogDemo key="b" title="b" description="d" withFooter />,
+    ].map((node) => renderToStaticMarkup(node));
+    expect(new Set(triggers).size).toBe(1);
+  });
+
+  it("explains every omitted variant", () => {
+    for (const entry of OMITTED) expect(entry.why.length, entry.what).toBeGreaterThan(0);
+  });
+});

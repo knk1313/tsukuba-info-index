@@ -1,0 +1,56 @@
+.bu-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bu-tag--sm {
+  height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.bu-tag--md {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.bu-tag__hash {
+  color: var(--color-text-muted);
+}
+.bu-tag--soft {
+  background: var(--color-surface-muted);
+}
+.bu-tag--outline {
+  background: transparent;
+  border-color: var(--color-border);
+}
+a.bu-tag,
+button.bu-tag {
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+a.bu-tag:hover,
+button.bu-tag:hover {
+  border-color: var(--color-text-muted);
+}
+a.bu-tag:focus-visible,
+button.bu-tag:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+button.bu-tag[aria-pressed="true"] {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
+}
+button.bu-tag[aria-pressed="true"] .bu-tag__hash {
+  color: inherit;
+  opacity: 0.7;
+}

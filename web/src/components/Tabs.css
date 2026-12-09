@@ -1,0 +1,68 @@
+.bu-tabs {
+  min-width: 0;
+}
+.bu-tabs__list {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.bu-tabs__tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+.bu-tabs__tab:hover {
+  color: var(--color-text);
+}
+.bu-tabs__tab:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.bu-tabs__count {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.bu-tabs--underline .bu-tabs__list {
+  border-bottom: 1px solid var(--color-border);
+}
+.bu-tabs--underline .bu-tabs__tab {
+  height: 44px;
+  padding: 0 12px;
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.bu-tabs--underline .bu-tabs__tab[aria-selected="true"] {
+  color: var(--color-text);
+  box-shadow: inset 0 -2px 0 var(--color-text);
+}
+
+.bu-tabs--pill .bu-tabs__tab {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-full);
+}
+.bu-tabs--pill .bu-tabs__tab[aria-selected="true"] {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.bu-tabs__panel {
+  padding-top: 16px;
+}
+.bu-tabs__panel:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

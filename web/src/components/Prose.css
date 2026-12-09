@@ -1,0 +1,103 @@
+.bu-prose {
+  width: 100%;
+  max-width: 720px;
+  color: var(--color-text);
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+.bu-prose--md {
+  font-size: 16px;
+}
+.bu-prose--lg {
+  font-size: 18px;
+}
+.bu-prose > :first-child {
+  margin-top: 0;
+}
+.bu-prose > :last-child {
+  margin-bottom: 0;
+}
+.bu-prose p {
+  margin: 0 0 1.4em;
+}
+.bu-prose h2 {
+  margin: 2.4em 0 0.9em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 1.4em;
+  line-height: 1.5;
+}
+.bu-prose h3 {
+  margin: 2em 0 0.7em;
+  font-size: 1.15em;
+  line-height: 1.5;
+}
+.bu-prose a {
+  color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+.bu-prose a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.bu-prose strong {
+  font-weight: 700;
+  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--color-accent) 22%, transparent) 62%);
+}
+.bu-prose ul,
+.bu-prose ol {
+  margin: 0 0 1.4em;
+  padding-left: 1.5em;
+}
+.bu-prose li + li {
+  margin-top: 0.3em;
+}
+.bu-prose blockquote {
+  margin: 0 0 1.4em;
+  padding: 0.2em 0 0.2em 1.1em;
+  border-left: 3px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+.bu-prose code {
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.88em;
+}
+.bu-prose hr {
+  margin: 2.4em 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+.bu-prose figure {
+  margin: 0 0 1.6em;
+}
+.bu-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+.bu-prose figcaption {
+  margin-top: 0.6em;
+  font-size: 0.8em;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+.bu-prose table {
+  width: 100%;
+  margin: 0 0 1.4em;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.bu-prose th,
+.bu-prose td {
+  padding: 0.5em 0.8em;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+.bu-prose th {
+  font-weight: 700;
+}
