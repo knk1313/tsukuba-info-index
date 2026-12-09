@@ -1,0 +1,51 @@
+name: pipeline
+
+on:
+  schedule:
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "1つの情報源だけを動かすときの情報源のID（空なら全部）"
+        required: false
+        default: ""
+      ai:
+        description: "AIで抽出する情報源も動かす"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    if: github.event_name == 'workflow_dispatch' || vars.PIPELINE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: pipeline
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      AI_MODEL: ${{ vars.AI_MODEL }}
+      AI_MAX_DOCUMENTS: ${{ vars.AI_MAX_DOCUMENTS }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Run one source
+        if: github.event_name == 'workflow_dispatch' && inputs.source != ''
+        run: uv run pipeline run --source "$SOURCE"
+        env:
+          SOURCE: ${{ inputs.source }}
+      - name: Run all sources
+        if: github.event_name != 'workflow_dispatch' || inputs.source == ''
+        run: uv run pipeline run --all ${{ (github.event_name != 'workflow_dispatch' || inputs.ai) && '--ai' || '' }}
