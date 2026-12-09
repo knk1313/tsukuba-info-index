@@ -69,7 +69,7 @@ Schema.org（検索エンジンが共通で読む語彙）に沿った構造化�
 AIの回答で出典として引かれることを狙う。
 
 - AIのクローラーも、検索エンジンと同じ条件で許可する。学習用と検索用を分けて禁じることはしない
-- JavaScriptを動かさないクローラーには、title、description、canonicalを`<head>`の中で返す。Next.jsは既定ではメタデータを後から流し込むため、AIのクローラーの名前を`web/src/lib/seo/bots.ts`に足し、`next.config.ts`の`htmlLimitedBots`に渡す。この設定はNext.jsの既定の一覧を置き換えるため、既定の一覧もつないで渡す
+- JavaScriptを動かさないクローラーには、title、description、canonicalを`<head>`の中で返す。Next.jsは既定では、メタデータを後から流し込む。そのため、AIのクローラーの名前を`web/src/lib/seo/bots.ts`に足し、`next.config.ts`の`htmlLimitedBots`に渡す。この設定はNext.jsの既定の一覧を置き換えるため、既定の一覧もつないで渡す
 - `/llms.txt`で、サイトの概要と主な一覧ページ、サイトマップの場所をMarkdownで返す。個々の地域やページは載せず、サイトマップに任せる。主要なAIが`llms.txt`を読むかは確かでないため、置くだけにとどめる
 
 ## 存在しないページ
