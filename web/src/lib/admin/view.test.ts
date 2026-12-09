@@ -29,6 +29,19 @@ describe("display values", () => {
   });
 });
 
+describe("labels for stored codes", () => {
+  it("shows city names, event status and several occurrences on one line", () => {
+    expect(displayValue("city_slug", "moriya", { city_slug: { moriya: "守谷市" } })).toBe("守谷市");
+    expect(displayValue("event_status", "unknown")).toBe("不明");
+    expect(
+      displayValue("occurrences", [
+        { starts_on: "2027-01-30", ends_on: "2027-01-30", start_time: null, end_time: null },
+        { starts_on: "2027-03-13", ends_on: "2027-03-13", start_time: null, end_time: null },
+      ]),
+    ).toBe("2027-01-30、2027-03-13");
+  });
+});
+
 describe("review items", () => {
   const base = {
     kind: "event" as const,

@@ -15,12 +15,23 @@ export function provenanceOf(by: unknown): Provenance {
 
 const AMENITY_VALUE: Record<string, string> = { yes: "あり", no: "なし", unknown: "不明" };
 
-export function displayValue(field: string, value: unknown): string | null {
+export type ValueLabels = Readonly<Record<string, Readonly<Record<string, string>>>>;
+
+const EVENT_STATUS_LABELS: Record<string, string> = {
+  scheduled: "開催予定",
+  cancelled: "中止",
+  postponed: "日程変更",
+  unknown: "不明",
+};
+
+export function displayValue(field: string, value: unknown, labels: ValueLabels = {}): string | null {
   if (value === null || value === undefined || value === "") return null;
   if (field === "occurrences") {
     const text = formatOccurrences(value as Occurrence[]);
-    return text || null;
+    return text ? text.split("\n").join("、") : null;
   }
+  if (field === "event_status") return EVENT_STATUS_LABELS[String(value)] ?? String(value);
+  if (labels[field]?.[String(value)]) return labels[field][String(value)];
   if (field === "amenities") {
     const entries = Object.entries(value as Record<string, string>);
     if (!entries.length) return null;
@@ -45,6 +56,7 @@ export interface ReviewSource {
   kind: EntityKind;
   snapshot: Readonly<Record<string, unknown>>;
   origins: Readonly<Record<string, { by?: string } | undefined>>;
+  labels?: ValueLabels;
   extraction: {
     method: string;
     output: Readonly<Record<string, unknown>>;
@@ -65,7 +77,7 @@ function evidenceFor(field: string, evidence: Readonly<Record<string, string>>):
 }
 
 export function buildReviewItems(source: ReviewSource): ReviewItem[] {
-  const { kind, snapshot, origins, extraction } = source;
+  const { kind, snapshot, origins, extraction, labels = {} } = source;
   const flags = new Set(((extraction?.output.flags as string[] | undefined) ?? []).map(String));
   const extractionOrigin: Provenance = extraction
     ? extraction.method === "ai"
@@ -75,9 +87,9 @@ export function buildReviewItems(source: ReviewSource): ReviewItem[] {
   const items: ReviewItem[] = [];
   for (const field of editableFields(kind)) {
     if (field.name === "latitude" || field.name === "longitude") continue;
-    const current = displayValue(field.name, snapshot[field.name]);
+    const current = displayValue(field.name, snapshot[field.name], labels);
     const incomingRaw = extraction ? extraction.output[field.name] : undefined;
-    const incoming = extraction ? displayValue(field.name, incomingRaw) : current;
+    const incoming = extraction ? displayValue(field.name, incomingRaw, labels) : current;
     const required = REQUIRED[kind].includes(field.name);
     if (current === null && incoming === null && !required) continue;
     const mismatch = [...flags].some((flag) => flag === `evidence_mismatch:${field.name}` || flag.startsWith(`evidence_mismatch:${field.name}[`));

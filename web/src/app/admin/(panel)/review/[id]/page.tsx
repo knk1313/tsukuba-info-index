@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Alert, Button, FormField, ReviewComparison, StatusBadge } from "@/components";
 import { approveReviewForm, rejectReviewForm } from "@/lib/admin/actions";
 import type { EntityKind } from "@/lib/admin/changes";
-import { getReview } from "@/lib/admin/queries";
+import { getReview, listOptions } from "@/lib/admin/queries";
 import { KIND_LABELS, REVIEW_REASON_LABELS, buildReviewItems } from "@/lib/admin/view";
 import { NoticeAlert } from "../../../NoticeAlert";
 
@@ -39,7 +39,7 @@ async function Review({
 }) {
   await connection();
   const { id } = await params;
-  const data = await getReview(id);
+  const [data, options] = await Promise.all([getReview(id), listOptions()]);
   if (!data) notFound();
   const { review, entity, snapshot } = data;
   const kind = entity.kind as EntityKind;
@@ -47,6 +47,10 @@ async function Review({
   const document = extraction ? one(extraction.document) : null;
   const items = buildReviewItems({
     kind,
+    labels: {
+      city_slug: Object.fromEntries(options.cities.map((c) => [c.slug, c.name])),
+      category_slug: Object.fromEntries(options.categories.filter((c) => c.kind === kind).map((c) => [c.slug, c.name])),
+    },
     snapshot,
     origins: (entity.field_origins ?? {}) as Record<string, { by?: string }>,
     extraction: extraction
