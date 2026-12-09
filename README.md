@@ -26,9 +26,9 @@ AIで抽出する情報源（`pipeline run --ai`）は、Claude APIの認証情�
 
 ## 管理画面の管理者を作る
 
-管理画面（`/admin`）は、Supabase Authのユーザーのうち、`app_metadata.role`が`admin`のユーザーだけが使える。`app_metadata`はユーザー自身では書き換えられない。
+管理画面（`/admin`）には、メールで届くログインのリンクで入る。パスワードは使わない。管理画面は、Supabase Authのユーザーのうち、`app_metadata.role`が`admin`のユーザーだけが使える。`app_metadata`はユーザー自身では書き換えられない。
 
-ローカルでは、Supabase Studioか次のSQLで管理者にする。メールアドレスは、先にSupabase Authで作ったユーザーのものにする。
+ローカルでは、Supabase Studioか次のSQLで管理者にする。メールアドレスは、先にSupabase Authで作ったユーザーのものにする。ローカルで送ったログインのリンクは、Mailpit（`http://127.0.0.1:54324`）で読める。
 
 ```sql
 update auth.users
