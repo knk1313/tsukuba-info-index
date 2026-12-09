@@ -70,7 +70,7 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 | `SUPABASE_URL` | pipeline | SupabaseのURL |
 | `SUPABASE_SERVICE_ROLE_KEY` | pipeline | RLSを越えて書き込む鍵。パイプラインとGitHub Actionsのシークレットだけに置き、webには置かない |
 | `ANTHROPIC_API_KEY` | pipeline | Claude APIの鍵。`ant auth login`でログインしていれば要らない |
-| `AI_MODEL`、`AI_MAX_DOCUMENTS` | pipeline | 抽出に使うモデル（初期値`claude-opus-5-5`）と、1回の実行でAIに渡す文書の上限（初期値200） |
+| `AI_MODEL`、`AI_MAX_DOCUMENTS` | pipeline | 抽出に使うモデル（初期値`claude-haiku-5-5`）と、1回の実行でAIに渡す文書の上限（初期値200） |
 | `PACKAGES_TOKEN` | 開発 | 既に`.env.local`にある。テンプレートの部品を取り込むときに使うかを確かめる |
 
 ## 地図と自然言語検索を後から足す形
@@ -83,4 +83,4 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 | 項目 | 推奨 | 決める人 |
 | --- | --- | --- |
 | 本番のSupabaseとVercelを作る時期 | P3（Webの一覧と詳細）が手元で動いてから | 運営者 |
-| AIのモデル | 初期値は`claude-opus-5-5`。費用を下げたいときは、実際の記事で`claude-sonnet-5-5`と精度を比べてから切り替える | 運営者 |
+| AIのモデル | 運営者の指定で初期値は`claude-haiku-5-5`。根拠の不一致が多いときは、実際の記事で`claude-sonnet-5-5`と精度を比べる | 運営者 |
