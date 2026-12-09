@@ -219,3 +219,23 @@
   width: 100%;
   box-sizing: border-box;
 }
+
+.app__page-title,
+.app__section-head h2,
+.app__detail h2,
+.app__hero h1 {
+  text-wrap: balance;
+}
+.app__hero p,
+.app__empty,
+.app__note {
+  text-wrap: pretty;
+}
+.app__events-bar,
+.app__links,
+.app__section-head h2 {
+  font-variant-numeric: tabular-nums;
+}
+.app__event-grid + .app__links {
+  margin-top: 20px;
+}

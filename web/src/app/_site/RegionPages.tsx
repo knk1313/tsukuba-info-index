@@ -152,7 +152,10 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
             {summary.total > 0 && <Link href={regionPath(slug, summary.kind.segment)}>すべて見る</Link>}
           </div>
           {cards.length === 0 ? (
-            <p className="app__empty">{region.name}の{summary.kind.label}は、まだ掲載していません。</p>
+            <p className="app__empty">
+              {region.name}の{summary.kind.label}は、まだ掲載していません。
+              <Link href={`/${summary.kind.segment}`}>ほかの地域の{summary.kind.label}</Link>から探せます。
+            </p>
           ) : (
             <div className="app__event-grid">{cards}</div>
           )}

@@ -54,7 +54,9 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
           {events.total > SECTION_SIZE && <Link href={`/events?q=${encoded}`}>すべて見る</Link>}
         </div>
         {events.items.length === 0 ? (
-          <p className="app__empty">合うイベントはありません。</p>
+          <p className="app__empty">
+            合うイベントはありません。<Link href="/events">イベントの一覧</Link>で条件を変えて探せます。
+          </p>
         ) : (
           <div className="app__event-grid">
             {events.items.map((row) => (
@@ -69,7 +71,9 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
           {places.total > SECTION_SIZE && <Link href={`/facilities?q=${encoded}`}>すべて見る</Link>}
         </div>
         {places.items.length === 0 ? (
-          <p className="app__empty">合う施設はありません。</p>
+          <p className="app__empty">
+            合う施設はありません。<Link href="/facilities">公共施設の一覧</Link>で条件を変えて探せます。
+          </p>
         ) : (
           <div className="app__event-grid">
             {places.items.map((row) => (
@@ -84,7 +88,9 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
           {spots.total > SECTION_SIZE && <Link href={`/spots?q=${encoded}`}>すべて見る</Link>}
         </div>
         {spots.items.length === 0 ? (
-          <p className="app__empty">合う公園・スポットはありません。</p>
+          <p className="app__empty">
+            合う公園・スポットはありません。<Link href="/spots">公園・スポットの一覧</Link>で条件を変えて探せます。
+          </p>
         ) : (
           <div className="app__event-grid">
             {spots.items.map((row) => (

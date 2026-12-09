@@ -1,5 +1,6 @@
 .admin {
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--color-bg);
   color: var(--color-text);
 }
@@ -130,4 +131,11 @@
   .admin__section {
     padding: 16px;
   }
+}
+
+.admin__title {
+  text-wrap: balance;
+}
+.admin__note {
+  text-wrap: pretty;
 }
