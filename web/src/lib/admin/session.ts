@@ -4,10 +4,8 @@ import { adminClient } from "./server-client";
 
 export const LOGIN_PATH = "/admin/login";
 
-export function isAdminClaims(claims: Record<string, unknown> | null | undefined): boolean {
-  const metadata = claims?.app_metadata as Record<string, unknown> | undefined;
-  return metadata?.role === "admin";
-}
+export { isAdminClaims } from "./claims";
+import { isAdminClaims } from "./claims";
 
 export async function currentAdmin(): Promise<{ id: string; email: string | null } | null> {
   const supabase = await adminClient();

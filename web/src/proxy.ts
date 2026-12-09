@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isAdminClaims } from "@/lib/admin/claims";
 import { basicAuthConfig, isAuthorized } from "@/lib/basic-auth";
 
 export async function proxy(request: NextRequest) {
@@ -25,7 +26,17 @@ export async function proxy(request: NextRequest) {
       },
     },
   });
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const path = request.nextUrl.pathname;
+  const open = path.startsWith("/admin/login") || path.startsWith("/admin/auth");
+  if (!open && !isAdminClaims(data?.claims as Record<string, unknown> | undefined)) {
+    const login = request.nextUrl.clone();
+    login.pathname = "/admin/login";
+    login.search = "";
+    const redirect = NextResponse.redirect(login);
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
+  }
   return response;
 }
 

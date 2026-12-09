@@ -7,7 +7,13 @@ import { AdminNavCurrent } from "../AdminNavCurrent";
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<p className="admin__note">読み込んでいます</p>}>
+    <Suspense
+      fallback={
+        <div className="admin__single">
+          <p className="admin__note">読み込んでいます</p>
+        </div>
+      }
+    >
       <Panel>{children}</Panel>
     </Suspense>
   );
