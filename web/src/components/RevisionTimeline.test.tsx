@@ -4,6 +4,11 @@ import { RevisionTimeline, sortRevisions, type Revision } from ".";
 import css from "./RevisionTimeline.css?raw";
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
+const rule = (selector: string) => {
+  const start = css.indexOf(`${selector} {`);
+  return start < 0 ? "" : css.slice(start, css.indexOf("}", start));
+};
+const px = (block: string, property: string) => Number(new RegExp(`\\b${property}: (-?\\d+)(px)?;`).exec(block)?.[1]);
 const entries = (markup: string) => markup.split('<li class="bu-timeline__item').slice(1).map((part) => `<li class="bu-timeline__item${part}`);
 
 const revisions: Revision[] = [
@@ -78,6 +83,28 @@ describe("RevisionTimeline", () => {
     for (const actor of ["ai", "auto", "opendata", "human", "system"]) {
       expect(css, actor).toMatch(new RegExp(`\\.bu-timeline__item\\.is-${actor} \\.bu-timeline__marker \\{`));
     }
+  });
+
+  it("never fills a marker with a surface color, so every marker stands out from the white ring around it on a white page", () => {
+    for (const actor of ["ai", "auto", "opendata", "human", "system"]) {
+      const marker = rule(`.bu-timeline__item.is-${actor} .bu-timeline__marker`);
+      expect(marker, actor).toMatch(/background: var\(--color-[\w-]+\)/);
+      expect(marker, actor).not.toMatch(/--color-(surface|bg)/);
+    }
+  });
+
+  it("runs the line from the center of one marker to the center of the next, so no gap opens above the following marker", () => {
+    const marker = rule(".bu-timeline__marker");
+    const line = rule(".bu-timeline__item::before");
+    const center = px(marker, "top") + px(marker, "height") / 2;
+    expect(px(line, "top")).toBe(center);
+    expect(px(line, "bottom")).toBe(-center);
+  });
+
+  it("centers the line on the markers horizontally", () => {
+    const marker = rule(".bu-timeline__marker");
+    const line = rule(".bu-timeline__item::before");
+    expect(px(line, "left") + px(line, "width") / 2).toBe(px(marker, "left") + px(marker, "width") / 2);
   });
 
   it("shows the reason, and each field with its value before and after", () => {

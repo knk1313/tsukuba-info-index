@@ -12,9 +12,8 @@
 }
 .app__logo {
   white-space: nowrap;
-  font-family: var(--font-serif);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
   color: var(--color-text);
   text-decoration: none;
 }
@@ -36,7 +35,7 @@
 }
 .app__note {
   margin-top: 48px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 .app__note a {
@@ -53,7 +52,7 @@
 }
 .app__missing {
   margin: 48px 0 8px;
-  font-size: 24px;
+  font-size: var(--text-2xl);
 }
 .app__section {
   margin-top: 48px;
@@ -68,10 +67,10 @@
 .app__section-head h2,
 .app__detail h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: var(--text-lg);
 }
 .app__section-head a {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-accent);
 }
 .app__event-grid {
@@ -81,8 +80,7 @@
 }
 .app__page-title {
   margin: 16px 0 24px;
-  font-family: var(--font-serif);
-  font-size: 26px;
+  font-size: var(--text-2xl);
 }
 .app__events {
   display: grid;
@@ -102,7 +100,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 .app__empty {
@@ -110,7 +108,7 @@
   padding: 32px 16px;
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
-  font-size: 14px;
+  font-size: var(--text-sm);
   text-align: center;
   color: var(--color-text-muted);
 }
@@ -126,8 +124,8 @@
   display: grid;
   gap: 8px;
   margin: 0;
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
 }
 .app__facts > div {
   display: grid;
@@ -135,7 +133,7 @@
   gap: 12px;
 }
 .app__facts dt {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   color: var(--color-text-muted);
 }
 .app__facts dd {
@@ -171,8 +169,8 @@
   margin: 0 auto;
   padding: 24px 24px 48px;
   border-top: 1px solid var(--color-border);
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
   color: var(--color-text-muted);
 }
 .app__notice {
@@ -180,8 +178,8 @@
   padding: 12px 16px;
   border-radius: var(--radius-md);
   background: var(--color-surface-muted);
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
 }
 .app__links {
   display: flex;
@@ -190,7 +188,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .app__links a {
   color: var(--color-accent);
@@ -204,7 +202,7 @@
 .app__hero p {
   margin: 0;
   color: var(--color-text-muted);
-  line-height: 1.7;
+  line-height: var(--leading-relaxed);
 }
 .app {
   display: flex;

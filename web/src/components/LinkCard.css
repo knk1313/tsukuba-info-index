@@ -30,17 +30,17 @@
 .bu-linkcard__title {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 1.5;
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-normal);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 .bu-linkcard__description {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
   color: var(--color-text-muted);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
@@ -48,7 +48,7 @@
 .bu-linkcard__domain {
   margin-top: auto;
   overflow: hidden;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;

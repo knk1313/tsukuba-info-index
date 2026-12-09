@@ -8,13 +8,13 @@
 }
 .bu-timeline__title {
   margin: 0;
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
 }
 .bu-timeline__empty {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .bu-timeline__list {
   margin: 0;
@@ -27,14 +27,14 @@
   flex-direction: column;
   gap: 6px;
   padding: 0 0 20px 24px;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .bu-timeline__item::before {
   content: "";
   position: absolute;
-  top: 14px;
-  bottom: 0;
+  top: 11px;
+  bottom: -11px;
   left: 5px;
   width: 2px;
   background: var(--color-border);
@@ -68,7 +68,7 @@
   background: var(--color-text);
 }
 .bu-timeline__item.is-system .bu-timeline__marker {
-  background: var(--color-surface-muted);
+  background: var(--color-text-muted);
 }
 .bu-timeline__head {
   display: flex;
@@ -76,11 +76,11 @@
   align-items: center;
   gap: 4px 8px;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .bu-timeline__actor {
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
 }
 .bu-timeline__reason {
   margin: 0;
@@ -88,7 +88,7 @@
 .bu-timeline__nochange {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .bu-timeline__changes {
   display: flex;
@@ -99,7 +99,7 @@
   border-radius: var(--radius-sm);
   background: var(--color-surface-muted);
   list-style: none;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .bu-timeline__changes li {
   display: flex;
@@ -111,18 +111,18 @@
 .bu-timeline__field {
   min-width: 5em;
   color: var(--color-text-muted);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 .bu-timeline__changes del {
   color: var(--color-text-muted);
   text-decoration-thickness: 1px;
 }
 .bu-timeline__changes ins {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   text-decoration: none;
 }
 .bu-timeline__changes .is-empty {
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
   text-decoration: none;
 }
 .bu-timeline__sr {

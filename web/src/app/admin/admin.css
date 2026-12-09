@@ -14,8 +14,8 @@
 }
 .admin__brand {
   color: var(--color-text);
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -24,13 +24,13 @@
   border: 1px dashed var(--color-text-muted);
   border-radius: var(--radius-full);
   color: var(--color-text-muted);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
 }
 .admin__site {
   margin-left: auto;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 .admin__body {
@@ -50,13 +50,13 @@
 }
 .admin__title {
   margin: 0;
-  font-size: 24px;
-  line-height: 1.4;
+  font-size: var(--text-2xl);
+  line-height: var(--leading-normal);
 }
 .admin__crumb {
   margin: 0 0 -16px;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .admin__crumb a,
 .admin__main > p a {
@@ -88,7 +88,7 @@
 }
 .admin__section h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--text-base);
 }
 .admin__row {
   display: grid;
@@ -98,7 +98,7 @@
 .admin__note {
   margin: -8px 0 0;
   color: var(--color-text-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .admin__amenities {
   display: grid;
@@ -113,7 +113,7 @@
 }
 .admin__cancel {
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 @media (max-width: 640px) {
   .admin__header {

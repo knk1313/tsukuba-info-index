@@ -7,8 +7,8 @@
 }
 .bu-toc__title {
   margin: 0 0 12px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
   color: var(--color-text);
 }
 .bu-toc__list {
@@ -25,8 +25,8 @@
   padding: 4px 6px;
   border-radius: var(--radius-sm);
   color: var(--color-text);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
   text-decoration: none;
 }
 .bu-toc__item a:hover {
@@ -38,7 +38,7 @@
 }
 .bu-toc__item--h3 a {
   padding-left: 26px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 .bu-toc__number {
@@ -55,8 +55,8 @@
   background: transparent;
   color: var(--color-accent);
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
   cursor: pointer;
 }
 .bu-toc__toggle:hover {

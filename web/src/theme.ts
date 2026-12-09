@@ -11,6 +11,5 @@ export function setTheme(theme: Theme): void {
 
 export function initTheme(): void {
   if (document.documentElement.dataset.theme) return;
-  const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
-  setTheme(dark ? "dark" : "light");
+  setTheme("light");
 }

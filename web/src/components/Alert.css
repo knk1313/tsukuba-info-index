@@ -6,8 +6,8 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   color: var(--color-text);
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
 }
 .bu-alert--success {
   border-color: var(--color-success);
@@ -54,12 +54,12 @@
 }
 .bu-alert__title {
   margin: 0;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
 }
 .bu-alert__kind {
   margin-right: 8px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .bu-alert__body {
   overflow-wrap: anywhere;
@@ -74,7 +74,7 @@
   align-self: flex-start;
   margin-top: 2px;
   color: inherit;
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
   text-underline-offset: 3px;
 }
 .bu-alert__action:focus-visible {

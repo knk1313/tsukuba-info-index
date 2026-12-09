@@ -7,7 +7,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .bu-pagination__page,
 .bu-pagination__step {
@@ -28,7 +28,7 @@
 .bu-pagination__step {
   gap: 2px;
   padding: 0 12px;
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
 }
 a.bu-pagination__page:hover,
 a.bu-pagination__step:hover {
@@ -42,7 +42,7 @@ a.bu-pagination__step:focus-visible {
 .bu-pagination__page[aria-current="page"] {
   background: var(--color-text);
   color: var(--color-bg);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 .bu-pagination__page[aria-current="page"]:hover {
   background: var(--color-text);

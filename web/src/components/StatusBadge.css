@@ -6,9 +6,9 @@
   border: 1px solid transparent;
   border-radius: var(--radius-full);
   font-family: var(--font-sans);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-none);
   white-space: nowrap;
 }
 .bu-status--neutral {
@@ -19,7 +19,7 @@
   background: transparent;
   border-color: var(--color-border);
   color: var(--color-text-muted);
-  font-weight: 500;
+  font-weight: var(--font-weight-normal);
 }
 .bu-status--info {
   background: var(--color-info-soft);
@@ -39,5 +39,5 @@
 }
 .bu-status.is-emphasized {
   border-color: currentColor;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }

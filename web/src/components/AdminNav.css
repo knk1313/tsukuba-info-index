@@ -20,8 +20,8 @@
   padding: 0 12px;
   border-radius: var(--radius-sm);
   color: var(--color-text-muted);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
   text-decoration: none;
   white-space: nowrap;
   transition: background-color 0.15s, color 0.15s;
@@ -37,7 +37,7 @@
 .bu-adminnav__link[aria-current="page"] {
   background: var(--color-surface-muted);
   color: var(--color-text);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 .bu-adminnav__count {
   display: inline-grid;
@@ -48,8 +48,8 @@
   border-radius: var(--radius-full);
   background: var(--color-accent);
   color: var(--color-on-accent);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
 }
 .bu-adminnav__sr {
@@ -93,8 +93,8 @@
   align-items: center;
   gap: 6px;
   color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
 }
 .bu-adminnav__collapsed .bu-adminnav__list {
   min-width: 200px;

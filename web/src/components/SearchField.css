@@ -13,12 +13,12 @@
 .bu-search--sm {
   height: 34px;
   padding: 0 6px 0 12px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .bu-search--md {
   height: 42px;
   padding: 0 8px 0 14px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .bu-search:hover:not(.is-disabled) {
   border-color: var(--color-text-muted);

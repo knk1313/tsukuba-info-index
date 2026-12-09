@@ -6,8 +6,8 @@
   border-radius: 50%;
   background: var(--color-accent-soft);
   color: var(--color-accent);
-  font-weight: 600;
-  line-height: 1;
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-none);
 }
 .bu-avatar img {
   width: 100%;
@@ -17,20 +17,20 @@
 .bu-avatar--xs {
   width: 24px;
   height: 24px;
-  font-size: 11px;
+  font-size: var(--text-xs);
 }
 .bu-avatar--sm {
   width: 32px;
   height: 32px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .bu-avatar--md {
   width: 40px;
   height: 40px;
-  font-size: 16px;
+  font-size: var(--text-base);
 }
 .bu-avatar--lg {
   width: 64px;
   height: 64px;
-  font-size: 24px;
+  font-size: var(--text-2xl);
 }

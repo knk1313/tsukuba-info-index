@@ -2,14 +2,15 @@
   width: 100%;
   max-width: 720px;
   color: var(--color-text);
-  line-height: 1.95;
   overflow-wrap: anywhere;
 }
 .bu-prose--md {
-  font-size: 16px;
+  font-size: var(--text-base);
+  line-height: var(--leading-loose);
 }
 .bu-prose--lg {
-  font-size: 18px;
+  font-size: var(--text-lg);
+  line-height: var(--leading-relaxed);
 }
 .bu-prose > :first-child {
   margin-top: 0;
@@ -19,18 +20,34 @@
 }
 .bu-prose p {
   margin: 0 0 1.4em;
+  text-wrap: pretty;
+}
+.bu-prose h2,
+.bu-prose h3 {
+  line-height: var(--leading-normal);
+  letter-spacing: 0.04em;
+  font-feature-settings: "palt" 1;
+  text-wrap: balance;
 }
 .bu-prose h2 {
   margin: 2.4em 0 0.9em;
   padding-bottom: 0.4em;
   border-bottom: 1px solid var(--color-border);
-  font-size: 1.4em;
-  line-height: 1.5;
 }
 .bu-prose h3 {
   margin: 2em 0 0.7em;
-  font-size: 1.15em;
-  line-height: 1.5;
+}
+.bu-prose--md h2 {
+  font-size: var(--text-xl);
+}
+.bu-prose--md h3 {
+  font-size: var(--text-lg);
+}
+.bu-prose--lg h2 {
+  font-size: var(--text-2xl);
+}
+.bu-prose--lg h3 {
+  font-size: var(--text-xl);
 }
 .bu-prose a {
   color: var(--color-accent);
@@ -42,8 +59,7 @@
   border-radius: 2px;
 }
 .bu-prose strong {
-  font-weight: 700;
-  background: linear-gradient(transparent 62%, color-mix(in srgb, var(--color-accent) 22%, transparent) 62%);
+  font-weight: var(--font-weight-bold);
 }
 .bu-prose ul,
 .bu-prose ol {
@@ -63,8 +79,11 @@
   padding: 0.15em 0.4em;
   border-radius: var(--radius-sm);
   background: var(--color-surface-muted);
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 0.88em;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+.bu-prose--lg code {
+  font-size: var(--text-base);
 }
 .bu-prose hr {
   margin: 2.4em 0;
@@ -82,7 +101,7 @@
 }
 .bu-prose figcaption {
   margin-top: 0.6em;
-  font-size: 0.8em;
+  font-size: var(--text-sm);
   text-align: center;
   color: var(--color-text-muted);
 }
@@ -90,7 +109,10 @@
   width: 100%;
   margin: 0 0 1.4em;
   border-collapse: collapse;
-  font-size: 0.9em;
+  font-size: var(--text-sm);
+}
+.bu-prose--lg table {
+  font-size: var(--text-base);
 }
 .bu-prose th,
 .bu-prose td {
@@ -99,5 +121,5 @@
   text-align: left;
 }
 .bu-prose th {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }

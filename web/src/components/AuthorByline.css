@@ -5,11 +5,11 @@
 }
 .bu-byline--sm {
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .bu-byline--md {
   gap: 10px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .bu-byline__text {
   display: flex;
@@ -29,7 +29,7 @@
 .bu-byline__name {
   min-width: 3em;
   overflow: hidden;
-  font-weight: 600;
+  font-weight: var(--font-weight-bold);
   color: var(--color-text);
   text-decoration: none;
   text-overflow: ellipsis;
@@ -49,7 +49,7 @@ a.bu-byline__name:focus-visible {
   white-space: nowrap;
 }
 .bu-byline--md .bu-byline__date {
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .bu-byline__action {
   margin-left: auto;

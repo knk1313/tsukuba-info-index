@@ -20,10 +20,12 @@
 }
 .bu-article-header__title {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.45;
+  font-size: clamp(var(--text-xl), 5vw, var(--text-title));
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-normal);
+  letter-spacing: 0.04em;
+  font-feature-settings: "palt" 1;
+  text-wrap: balance;
   color: var(--color-text);
   overflow-wrap: anywhere;
 }
@@ -31,7 +33,7 @@
   margin: 0;
   padding-left: 16px;
   border-left: 3px solid var(--color-border);
-  font-size: 15px;
-  line-height: 1.9;
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
   color: var(--color-text-muted);
 }

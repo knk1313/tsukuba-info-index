@@ -14,11 +14,11 @@
 }
 .bu-like--sm {
   height: 28px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 .bu-like--md {
   height: 36px;
-  font-size: 14px;
+  font-size: var(--text-sm);
 }
 .bu-like:hover:not(:disabled) {
   background: var(--color-surface-muted);
@@ -32,7 +32,7 @@
   cursor: not-allowed;
 }
 .bu-like[aria-pressed="true"] {
-  color: var(--color-accent);
+  color: var(--color-like);
 }
 .bu-like[aria-pressed="true"] .bu-like__icon {
   animation: bu-like-pop 0.25s ease-out;
