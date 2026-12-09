@@ -1,7 +1,8 @@
 import { Suspense } from "react";
-import { Button, FormField } from "@/components";
+import { FormField } from "@/components";
 import { requestSignInLink } from "@/lib/admin/actions";
 import { AdminHeader } from "../AdminHeader";
+import { PendingButton } from "../PendingButton";
 import { NoticeAlert } from "../NoticeAlert";
 
 export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
@@ -23,7 +24,7 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
               description="管理者として登録したメールアドレスに、ログインのリンクを送ります。"
             />
             <div className="admin__buttons">
-              <Button type="submit">ログインのリンクを送る</Button>
+              <PendingButton pendingLabel="送っています…">ログインのリンクを送る</PendingButton>
             </div>
           </form>
         </main>

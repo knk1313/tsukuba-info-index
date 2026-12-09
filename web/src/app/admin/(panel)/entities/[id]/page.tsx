@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Button, DataTable, FormField, RevisionTimeline, StatusBadge, type DataTableColumn } from "@/components";
+import { DataTable, FormField, RevisionTimeline, StatusBadge, type DataTableColumn } from "@/components";
 import { formatDateTime } from "@/components/format";
 import { setStatusForm, updateEntityForm } from "@/lib/admin/actions";
 import type { EntityKind } from "@/lib/admin/changes";
@@ -10,6 +10,7 @@ import { getAdminEntity, listOptions } from "@/lib/admin/queries";
 import { KIND_LABELS, STATUS_LABELS, toRevision, type RevisionRow } from "@/lib/admin/view";
 import { eventPath, placePath } from "@/lib/search/mappers";
 import { EntityFields } from "../../../EntityForm";
+import { PendingButton } from "../../../PendingButton";
 import { NoticeAlert } from "../../../NoticeAlert";
 
 type Params = Record<string, string | string[] | undefined>;
@@ -63,7 +64,7 @@ async function Entity({ params, searchParams }: { params: Promise<{ id: string }
           options={options}
         />
         <div className="admin__buttons">
-          <Button type="submit">保存する</Button>
+          <PendingButton>保存する</PendingButton>
           <Link className="admin__cancel" href={returnTo}>
             戻る
           </Link>
@@ -75,19 +76,19 @@ async function Entity({ params, searchParams }: { params: Promise<{ id: string }
         <FormField type="textarea" name="note" label="公開状態を変える理由" rows={2} />
         <div className="admin__buttons">
           {entity.status !== "published" && (
-            <Button type="submit" name="status" value="published">
+            <PendingButton name="status" value="published">
               公開する
-            </Button>
+            </PendingButton>
           )}
           {entity.status !== "archived" && (
-            <Button type="submit" variant="danger" name="status" value="archived">
+            <PendingButton variant="danger" name="status" value="archived">
               公開を終える
-            </Button>
+            </PendingButton>
           )}
           {entity.status !== "pending_review" && (
-            <Button type="submit" variant="secondary" name="status" value="pending_review">
+            <PendingButton variant="secondary" name="status" value="pending_review">
               確認待ちに戻す
-            </Button>
+            </PendingButton>
           )}
         </div>
       </form>

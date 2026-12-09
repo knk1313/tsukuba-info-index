@@ -7,6 +7,7 @@ import { approveReviewsForm } from "@/lib/admin/actions";
 import type { EntityKind } from "@/lib/admin/changes";
 import { listReviewSources, listReviews, type ReviewRow } from "@/lib/admin/queries";
 import { KIND_LABELS, REVIEW_REASON_LABELS, bulkApprovable } from "@/lib/admin/view";
+import { PendingButton } from "../PendingButton";
 import { NoticeAlert } from "../NoticeAlert";
 
 const PAGE_SIZE = 50;
@@ -109,7 +110,7 @@ async function Reviews({ searchParams }: { searchParams: Promise<Params> }) {
             絞り込んだ{all.total}件のうち、{approvable.length}件をまとめて承認できます。重複の疑い、重要な変更、根拠の不一致、必須の項目が空のものは、1件ずつ確かめるため含めません。
           </p>
           <div className="admin__buttons">
-            <Button type="submit">{approvable.length}件をまとめて承認する</Button>
+            <PendingButton>{approvable.length}件をまとめて承認する</PendingButton>
           </div>
         </form>
       )}

@@ -2,11 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Alert, Button, FormField, ReviewComparison, StatusBadge } from "@/components";
+import { Alert, FormField, ReviewComparison, StatusBadge } from "@/components";
 import { approveReviewForm, rejectReviewForm } from "@/lib/admin/actions";
 import type { EntityKind } from "@/lib/admin/changes";
 import { getReview, listOptions } from "@/lib/admin/queries";
 import { KIND_LABELS, REVIEW_REASON_LABELS, buildReviewItems } from "@/lib/admin/view";
+import { PendingButton } from "../../../PendingButton";
 import { NoticeAlert } from "../../../NoticeAlert";
 
 export default function ReviewPage({ params, searchParams }: PageProps<"/admin/review/[id]">) {
@@ -95,10 +96,12 @@ async function Review({
             <input type="hidden" name="return_to" value="/admin" />
             <FormField type="textarea" name="note" label="メモ" description="確かめたページや、却下の理由を書きます。" rows={3} />
             <div className="admin__buttons">
-              <Button type="submit">承認して公開する</Button>
-              <Button type="submit" variant="secondary" formAction={rejectReviewForm}>
+              <PendingButton name="intent" value="approve">
+                承認して公開する
+              </PendingButton>
+              <PendingButton variant="secondary" name="intent" value="reject" formAction={rejectReviewForm}>
                 却下する
-              </Button>
+              </PendingButton>
             </div>
           </form>
         </>

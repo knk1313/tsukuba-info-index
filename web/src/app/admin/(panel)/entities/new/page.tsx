@@ -7,6 +7,7 @@ import type { EntityKind } from "@/lib/admin/changes";
 import { listOptions } from "@/lib/admin/queries";
 import { KIND_LABELS } from "@/lib/admin/view";
 import { EntityFields } from "../../../EntityForm";
+import { PendingButton } from "../../../PendingButton";
 import { NoticeAlert } from "../../../NoticeAlert";
 
 const KINDS = Object.keys(KIND_LABELS) as EntityKind[];
@@ -51,7 +52,7 @@ async function NewEntity({ searchParams }: { searchParams: Promise<Record<string
         <input type="hidden" name="return_to" value={`/admin/entities/new?kind=${kind}`} />
         <EntityFields kind={kind} snapshot={{}} origins={{}} options={options} />
         <div className="admin__buttons">
-          <Button type="submit">登録する</Button>
+          <PendingButton>登録する</PendingButton>
         </div>
       </form>
     </>

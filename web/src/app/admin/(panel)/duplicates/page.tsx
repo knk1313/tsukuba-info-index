@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Button, DataTable, type DataTableColumn } from "@/components";
+import { DataTable, type DataTableColumn } from "@/components";
 import { decideDuplicateForm } from "@/lib/admin/actions";
 import type { EntityKind } from "@/lib/admin/changes";
 import { listDuplicates } from "@/lib/admin/queries";
 import { KIND_LABELS } from "@/lib/admin/view";
+import { PendingButton } from "../../PendingButton";
 import { NoticeAlert } from "../../NoticeAlert";
 
 type Row = Awaited<ReturnType<typeof listDuplicates>>[number];
@@ -42,15 +43,15 @@ async function Duplicates({ searchParams }: { searchParams: Promise<Record<strin
       cell: (r) => (
         <form action={decideDuplicateForm} className="admin__buttons">
           <input type="hidden" name="candidate_id" value={r.id} />
-          <Button type="submit" size="sm" name="keep" value={side(r.a).id} formAction={decideSame}>
+          <PendingButton size="sm" name="keep" value={side(r.a).id} formAction={decideSame}>
             Aを残す
-          </Button>
-          <Button type="submit" size="sm" name="keep" value={side(r.b).id} formAction={decideSame}>
+          </PendingButton>
+          <PendingButton size="sm" name="keep" value={side(r.b).id} formAction={decideSame}>
             Bを残す
-          </Button>
-          <Button type="submit" size="sm" variant="secondary" name="decision" value="different">
+          </PendingButton>
+          <PendingButton size="sm" variant="secondary" name="decision" value="different">
             別のもの
-          </Button>
+          </PendingButton>
         </form>
       ),
     },

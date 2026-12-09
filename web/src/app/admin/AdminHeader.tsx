@@ -1,5 +1,6 @@
+import { PendingButton } from "./PendingButton";
 import Link from "next/link";
-import { Button } from "@/components";
+
 import { signOut } from "@/lib/admin/actions";
 
 export function AdminHeader({ email }: { email?: string | null }) {
@@ -13,9 +14,9 @@ export function AdminHeader({ email }: { email?: string | null }) {
       </Link>
       {email && (
         <form action={signOut} title={email}>
-          <Button type="submit" variant="secondary" size="sm">
+          <PendingButton variant="secondary" size="sm" pendingLabel="ログアウトしています…">
             ログアウト
-          </Button>
+          </PendingButton>
         </form>
       )}
     </header>
