@@ -336,7 +336,8 @@ class Repository:
         origins = {
             name: {"by": origin, "extraction_id": extraction_id}
             for name, value in record.model_dump(mode="json").items()
-            if value not in (None, [], {}) and name not in ("external_key", "source_url", "evidence", "kind")
+            if value not in (None, [], {})
+            and name not in ("external_key", "source_url", "evidence", "kind", "flags", "organizer_name")
         }
         row = self._one(
             """

@@ -1,12 +1,15 @@
 import argparse
+import logging
 import sys
 
 import httpx
 
+from tsukuba_pipeline.adapters.ai_events import AI_EVENT_ADAPTERS
 from tsukuba_pipeline.config import load_settings
 from tsukuba_pipeline.db import Repository, connect
+from tsukuba_pipeline.extract_ai import AIBudget, ClaudePageModel
 from tsukuba_pipeline.http import PoliteFetcher
-from tsukuba_pipeline.registry import ADAPTERS
+from tsukuba_pipeline.registry import ALL_SLUGS, RULE_ADAPTERS, build_adapters
 from tsukuba_pipeline.runner import Runner
 from tsukuba_pipeline.storage import SupabaseStore
 
@@ -17,18 +20,30 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("sources", help="登録済みのアダプターを一覧する")
     run = sub.add_parser("run", help="情報源を取得して取り込む")
     target = run.add_mutually_exclusive_group(required=True)
-    target.add_argument("--source", choices=sorted(ADAPTERS))
+    target.add_argument("--source", choices=ALL_SLUGS)
     target.add_argument("--all", action="store_true")
+    run.add_argument("--ai", action="store_true", help="AIで抽出する情報源も動かす（Claude APIを呼ぶ）")
     run.add_argument("--force", action="store_true", help="中身が前回と同じでも抽出し直す")
     args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
     if args.command == "sources":
-        for slug, adapter in sorted(ADAPTERS.items()):
-            print(f"{slug}\t{adapter.spec.fetch_method}\t{adapter.spec.name}")
+        for slug, adapter in sorted(RULE_ADAPTERS.items()):
+            print(f"{slug}\trule\t{adapter.spec.name}")
+        for adapter in AI_EVENT_ADAPTERS:
+            print(f"{adapter.spec.slug}\tai\t{adapter.spec.name}")
         return 0
 
     settings = load_settings()
-    adapters = list(ADAPTERS.values()) if args.all else [ADAPTERS[args.source]]
+    needs_ai = args.ai or args.source in {a.spec.slug for a in AI_EVENT_ADAPTERS}
+    model = budget = None
+    if needs_ai:
+        import anthropic
+
+        model = ClaudePageModel(anthropic.Anthropic(), settings.ai_model)
+        budget = AIBudget(limit=settings.ai_max_documents)
+    adapters = build_adapters(model, budget)
+    selected = list(adapters.values()) if args.all else [adapters[args.source]]
     with httpx.Client(timeout=60) as client, connect(settings.database_url) as conn:
         runner = Runner(
             repo=Repository(conn),
@@ -37,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
             force=args.force,
         )
         failed = False
-        for adapter in adapters:
+        for adapter in selected:
             summary = runner.run(adapter)
             print(
                 f"{summary.source}: {summary.status} fetched={summary.fetched} changed={summary.changed} "
@@ -45,6 +60,8 @@ def main(argv: list[str] | None = None) -> int:
                 f"unchanged={summary.unchanged} errors={summary.errors}"
             )
             failed = failed or summary.status == "failed"
+    if budget is not None:
+        print(f"AI documents used: {budget.used}/{budget.limit}")
     return 1 if failed else 0
 
 

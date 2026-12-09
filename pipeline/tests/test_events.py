@@ -34,7 +34,9 @@ def test_parses_a_time_range_and_leaves_unparseable_text_null():
 
 
 def moriya_js(events: list[dict]) -> bytes:
-    return ("var event_data = {\nevents: " + json.dumps(events, ensure_ascii=False) + ',\nholiday: ["2026/01/01"]\n};').encode()
+    return (
+        "var event_data = {\nevents: " + json.dumps(events, ensure_ascii=False) + ',\nholiday: ["2026/01/01"]\n};'
+    ).encode()
 
 
 def test_moriya_keeps_only_future_dates_and_uses_facts_only():
@@ -86,7 +88,14 @@ def test_moriya_skips_events_that_are_entirely_past():
 
 def test_moriya_does_not_guess_times_when_several_time_texts_are_given():
     body = moriya_js(
-        [{"eventtitle": "二部制", "url": "/c.html", "opendays": ["2026/12/20"], "times": ["午前10時00分から正午まで", "午後1時00分から午後3時00分まで"]}]
+        [
+            {
+                "eventtitle": "二部制",
+                "url": "/c.html",
+                "opendays": ["2026/12/20"],
+                "times": ["午前10時00分から正午まで", "午後1時00分から午後3時00分まで"],
+            }
+        ]
     )
     [record] = parse_moriya_events(body, "https://www.city.moriya.ibaraki.jp/", TODAY)
     assert record.occurrences[0].start_time is None
@@ -95,12 +104,24 @@ def test_moriya_does_not_guess_times_when_several_time_texts_are_given():
 def test_tsukuba_calendar_maps_date_ranges_and_page_numbers():
     body = json.dumps(
         [
-            {"page_no": 1, "page_name": "生き物フェスタ", "url": "https://www.city.tsukuba.lg.jp/a.html",
-             "date_list": [["2026-12-19", "2026-12-19"], ["2025-01-01", "2025-01-02"]]},
-            {"page_no": 2, "page_name": "昔の講演会", "url": "https://www.city.tsukuba.lg.jp/b.html",
-             "date_list": [["2024-03-16", "2024-03-16"]]},
-            {"page_no": 3, "page_name": "壊れた日付", "url": "https://www.city.tsukuba.lg.jp/c.html",
-             "date_list": [["2026-13-40", "2026-12-20"]]},
+            {
+                "page_no": 1,
+                "page_name": "生き物フェスタ",
+                "url": "https://www.city.tsukuba.lg.jp/a.html",
+                "date_list": [["2026-12-19", "2026-12-19"], ["2025-01-01", "2025-01-02"]],
+            },
+            {
+                "page_no": 2,
+                "page_name": "昔の講演会",
+                "url": "https://www.city.tsukuba.lg.jp/b.html",
+                "date_list": [["2024-03-16", "2024-03-16"]],
+            },
+            {
+                "page_no": 3,
+                "page_name": "壊れた日付",
+                "url": "https://www.city.tsukuba.lg.jp/c.html",
+                "date_list": [["2026-13-40", "2026-12-20"]],
+            },
         ],
         ensure_ascii=False,
     ).encode()

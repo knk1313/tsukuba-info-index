@@ -31,6 +31,6 @@ def load_settings() -> Settings:
         service_role_key=_require("SUPABASE_SERVICE_ROLE_KEY"),
         site_url=os.environ.get("SITE_URL", "https://tsukuba-about.com").rstrip("/"),
         anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY") or None,
-        ai_model=os.environ.get("AI_MODEL", "claude-sonnet-5-5"),
+        ai_model=os.environ.get("AI_MODEL", "claude-opus-5-5"),
         ai_max_documents=int(os.environ.get("AI_MAX_DOCUMENTS", "200")),
     )

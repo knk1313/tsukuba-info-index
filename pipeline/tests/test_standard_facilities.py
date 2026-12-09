@@ -80,9 +80,7 @@ def test_falls_back_to_name_keys_when_dataset_ids_collide():
 
 
 def test_reads_shift_jis_files():
-    records = parse_standard_facilities(
-        csv_bytes("A1,中央公民館,茨城県土浦市1,,,,,,,,,", encoding="cp932"), OPTIONS
-    )
+    records = parse_standard_facilities(csv_bytes("A1,中央公民館,茨城県土浦市1,,,,,,,,,", encoding="cp932"), OPTIONS)
     assert records[0].name == "中央公民館"
 
 

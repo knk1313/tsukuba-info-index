@@ -1,8 +1,10 @@
+from tsukuba_pipeline.adapters.ai_events import AI_EVENT_ADAPTERS
 from tsukuba_pipeline.adapters.base import Adapter
 from tsukuba_pipeline.adapters.events import MORIYA_EVENTS, TSUKUBA_CALENDAR
 from tsukuba_pipeline.adapters.facilities import AMI_FACILITIES, JOSO_FACILITIES, TSUCHIURA_FACILITIES
+from tsukuba_pipeline.extract_ai import AIBudget, PageModel
 
-ADAPTERS: dict[str, Adapter] = {
+RULE_ADAPTERS: dict[str, Adapter] = {
     adapter.spec.slug: adapter
     for adapter in (
         TSUCHIURA_FACILITIES,
@@ -12,3 +14,14 @@ ADAPTERS: dict[str, Adapter] = {
         TSUKUBA_CALENDAR,
     )
 }
+
+AI_ADAPTER_SLUGS = tuple(adapter.spec.slug for adapter in AI_EVENT_ADAPTERS)
+ALL_SLUGS = tuple(sorted([*RULE_ADAPTERS, *AI_ADAPTER_SLUGS]))
+
+
+def build_adapters(model: PageModel | None, budget: AIBudget | None) -> dict[str, Adapter]:
+    adapters: dict[str, Adapter] = dict(RULE_ADAPTERS)
+    if model is not None and budget is not None:
+        for adapter in AI_EVENT_ADAPTERS:
+            adapters[adapter.spec.slug] = adapter.bind(model, budget)
+    return adapters

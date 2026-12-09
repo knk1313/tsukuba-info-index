@@ -122,7 +122,17 @@ class Runner:
             summary.records += 1
             try:
                 with self.repo.conn.transaction():
-                    self.apply_record(record, source_id, document_id, job_id, spec.open_data, "rule", summary)
+                    self.apply_record(
+                        record,
+                        source_id,
+                        document_id,
+                        job_id,
+                        spec.open_data,
+                        getattr(adapter, "method", "rule"),
+                        summary,
+                        model=getattr(adapter, "model_name", None),
+                        prompt_version=getattr(adapter, "prompt_version", None),
+                    )
             except Exception as error:
                 summary.errors += 1
                 self.repo.record_error(

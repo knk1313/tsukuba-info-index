@@ -89,6 +89,8 @@ def review_reasons_for_new(record: Record, open_data: bool) -> list[str]:
     reasons: list[str] = []
     if record.missing_required():
         reasons.append("missing_required")
+    if any(flag.startswith("evidence_mismatch:") for flag in record.flags):
+        reasons.append("evidence_mismatch")
     if not open_data:
         reasons.append("new")
     return reasons

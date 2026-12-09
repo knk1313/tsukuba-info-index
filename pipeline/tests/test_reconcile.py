@@ -9,7 +9,9 @@ def test_unchanged_values_produce_no_changes():
 
 
 def test_source_changes_overwrite_machine_values():
-    plan = plan_update({"hours_text": "9:00〜17:00"}, {"hours_text": "9:00〜18:00"}, {"hours_text": {"by": "open_data"}})
+    plan = plan_update(
+        {"hours_text": "9:00〜17:00"}, {"hours_text": "9:00〜18:00"}, {"hours_text": {"by": "open_data"}}
+    )
     assert plan.updates == {"hours_text": "9:00〜18:00"}
     assert not plan.important
 
@@ -22,7 +24,9 @@ def test_human_values_are_never_overwritten_and_become_conflicts():
 
 
 def test_date_and_place_changes_are_important():
-    plan = plan_update({"occurrences": [{"starts_on": "2026-12-20"}]}, {"occurrences": [{"starts_on": "2026-12-27"}]}, {})
+    plan = plan_update(
+        {"occurrences": [{"starts_on": "2026-12-20"}]}, {"occurrences": [{"starts_on": "2026-12-27"}]}, {}
+    )
     assert plan.important
 
 

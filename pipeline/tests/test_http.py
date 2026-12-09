@@ -24,7 +24,9 @@ def fetcher(client: httpx.Client, clock: FakeClock) -> PoliteFetcher:
 
 @respx.mock
 def test_refuses_paths_disallowed_by_robots_txt():
-    respx.get("https://a.example/robots.txt").respond(200, text="User-agent: *\nDisallow: /private/", headers={"content-type": "text/plain"})
+    respx.get("https://a.example/robots.txt").respond(
+        200, text="User-agent: *\nDisallow: /private/", headers={"content-type": "text/plain"}
+    )
     respx.get("https://a.example/open").respond(200, text="ok")
     clock = FakeClock()
     with httpx.Client() as client:

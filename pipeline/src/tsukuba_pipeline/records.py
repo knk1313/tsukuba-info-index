@@ -42,6 +42,7 @@ class _Common(BaseModel):
     fee_text: str | None = None
     official_url: str | None = None
     evidence: dict[str, str] = Field(default_factory=dict)
+    flags: list[str] = Field(default_factory=list)
 
     @field_validator("name", "summary", "address", "fee_text", "official_url", mode="before")
     @classmethod

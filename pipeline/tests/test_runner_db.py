@@ -134,7 +134,9 @@ def test_open_data_record_is_published_with_its_source_and_history(repo):
     assert e["verification"] == "open_data"
     assert e["field_origins"]["hours_text"]["by"] == "open_data"
     assert open_reviews(repo, e["id"]) == []
-    revision = row(repo, "select reason, actor::text as actor from public.entity_revisions where entity_id = %s", e["id"])
+    revision = row(
+        repo, "select reason, actor::text as actor from public.entity_revisions where entity_id = %s", e["id"]
+    )
     assert (revision["reason"], revision["actor"]) == ("created", "open_data")
 
 
@@ -172,7 +174,11 @@ def test_running_the_same_content_twice_does_not_duplicate_or_reextract(repo):
     r.run(adapter)
     r.run(adapter)
     assert adapter.calls == ["v1"]
-    count = row(repo, "select count(*) as n from public.entity_sources s join public.sources src on src.id = s.source_id where src.slug = 't-twice'")
+    count = row(
+        repo,
+        "select count(*) as n from public.entity_sources s"
+        " join public.sources src on src.id = s.source_id where src.slug = 't-twice'",
+    )
     assert count["n"] == 1
 
 
@@ -184,7 +190,11 @@ def test_minor_source_changes_update_quietly_but_address_changes_need_review(rep
     hours = row(repo, "select hours_text from public.places where entity_id = %s", e["id"])
     assert hours["hours_text"] == "9:00〜18:00"
     assert open_reviews(repo, e["id"]) == []
-    r.run(FakeAdapter(spec("t-change", True), [library(hours_text="9:00〜18:00", address="茨城県土浦市別の場所1")], body=b"v3"))
+    r.run(
+        FakeAdapter(
+            spec("t-change", True), [library(hours_text="9:00〜18:00", address="茨城県土浦市別の場所1")], body=b"v3"
+        )
+    )
     assert open_reviews(repo, e["id"]) == ["important_change"]
 
 
@@ -195,8 +205,8 @@ def test_values_confirmed_by_a_human_are_not_overwritten_by_the_source(repo):
     with repo.conn.cursor() as cur:
         cur.execute("update public.places set hours_text = '人が確かめた時間' where entity_id = %s", (e["id"],))
         cur.execute(
-            "update public.entities set field_origins = field_origins || '{\"hours_text\": {\"by\": \"human\"}}' where id = %s",
-            (e["id"],),
+            "update public.entities set field_origins = field_origins || %s::jsonb where id = %s",
+            ('{"hours_text": {"by": "human"}}', e["id"]),
         )
     r.run(FakeAdapter(spec("t-human", True), [library(hours_text="9:00〜20:00")], body=b"v2"))
     hours = row(repo, "select hours_text from public.places where entity_id = %s", e["id"])
@@ -234,3 +244,47 @@ def test_an_invalid_record_is_logged_and_does_not_stop_the_others(repo):
     second = entity(repo, "t-broken", "lib-2")
     assert second["city_id"] is None
     assert open_reviews(repo, second["id"]) == []
+
+
+def test_ai_extracted_events_wait_for_review_and_record_model_and_mismatches(repo):
+    from tests.test_extract_ai import PAGE, EvidencedText, event_page
+    from tsukuba_pipeline.adapters.ai_events import AIEventAdapter
+    from tsukuba_pipeline.extract_ai import AIBudget
+
+    class FakeModel:
+        model = "fake-model"
+
+        def extract(self, text, url):
+            return event_page(fee_text=EvidencedText(value="500円", evidence="参加費 500円"))
+
+    class FakeFetcher:
+        def get(self, url):
+            if url.endswith("rss.xml"):
+                body = b"<rss><channel><item><link>https://a.example/e/1.html</link></item></channel></rss>"
+            else:
+                body = ("<html><body><main>" + PAGE.replace("\n", "<br>") + "</main></body></html>").encode()
+            return FetchResult(url=url, status=200, content_type="text/html", body=body)
+
+    adapter = AIEventAdapter(
+        spec=spec("t-ai", False, fetch_method="rss"),
+        city_slug="ushiku",
+        listing_url="https://a.example/rss.xml",
+        listing_kind="rss",
+    ).bind(FakeModel(), AIBudget(limit=5))
+    r = Runner(repo=repo, fetcher=FakeFetcher(), store=MemoryStore(), today=lambda: date(2026, 12, 9), now=Clock())
+    summary = r.run(adapter)
+    assert (summary.status, summary.created) == ("succeeded", 1)
+    e = entity(repo, "t-ai", "https://a.example/e/1.html")
+    assert e["status_text"] == "pending_review"
+    assert e["verification"] == "ai_extracted"
+    assert open_reviews(repo, e["id"]) == ["evidence_mismatch", "new"]
+    extraction = row(
+        repo,
+        "select method::text as method, model, prompt_version, evidence"
+        " from public.extractions where external_key = %s",
+        "https://a.example/e/1.html",
+    )
+    assert (extraction["method"], extraction["model"], extraction["prompt_version"]) == ("ai", "fake-model", "event-v1")
+    assert extraction["evidence"]["venue_name"] == "会場 牛久市立中央図書館"
+    event = row(repo, "select fee_text, is_free from public.events where entity_id = %s", e["id"])
+    assert (event["fee_text"], event["is_free"]) == (None, True)
