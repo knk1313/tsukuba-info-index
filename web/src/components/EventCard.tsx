@@ -80,7 +80,7 @@ const yen = new Intl.NumberFormat("ja-JP", { style: "currency", currency: "JPY" 
 export function formatEventFee(fee: EventFee | null): string {
   if (!fee) return "料金不明";
   if (fee.kind === "free") return "無料";
-  const amount = fee.amount === null ? "有料（金額不明）" : `有料 ${yen.format(fee.amount)}`;
+  const amount = fee.amount === null ? "有料" : `有料 ${yen.format(fee.amount)}`;
   return fee.note ? `${amount}（${fee.note}）` : amount;
 }
 

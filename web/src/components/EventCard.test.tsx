@@ -199,11 +199,29 @@ describe("EventCard", () => {
     expect(markup).not.toContain("bu-event__audiences");
   });
 
-  it("shows a paid fee in yen with its note, and says the amount is unknown rather than guessing it", () => {
+  it("shows a paid fee in yen with its note", () => {
     expect(html(<EventCard event={{ ...event, fee: { kind: "paid", amount: 1500, note: "高校生以下無料" } }} now={NOW} />)).toContain(
       ">有料 ￥1,500（高校生以下無料）<",
     );
-    expect(html(<EventCard event={{ ...event, fee: { kind: "paid", amount: null } }} now={NOW} />)).toContain(">有料（金額不明）<");
+    expect(formatEventFee({ kind: "paid", amount: 500 })).toBe("有料 ￥500");
+  });
+
+  it("says 有料 with the source note when the amount is not a number, without 金額不明", () => {
+    expect(formatEventFee({ kind: "paid", amount: null, note: "各回 500円" })).toBe("有料（各回 500円）");
+    expect(html(<EventCard event={{ ...event, fee: { kind: "paid", amount: null, note: "各回 500円" } }} now={NOW} />)).toContain(
+      ">有料（各回 500円）<",
+    );
+  });
+
+  it("says only 有料 when neither the amount nor a note is known, without guessing an amount or saying 金額不明", () => {
+    expect(formatEventFee({ kind: "paid", amount: null })).toBe("有料");
+    const markup = html(<EventCard event={{ ...event, fee: { kind: "paid", amount: null } }} now={NOW} />);
+    expect(markup).toContain(">有料<");
+    expect(markup).not.toContain("金額不明");
+  });
+
+  it("keeps saying 無料 for a free event", () => {
+    expect(formatEventFee({ kind: "free" })).toBe("無料");
   });
 
   it("renders a footer slot for a small source line", () => {

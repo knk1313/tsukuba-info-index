@@ -194,6 +194,7 @@ export const events = {
   period: { ...baseEvent, schedule: { kind: "period", start: "2026-12-26", end: "2027-01-05" } },
   free: { ...baseEvent, fee: { kind: "free" } },
   paidUnknown: { ...baseEvent, fee: { kind: "paid", amount: null } },
+  paidUnknownWithNote: { ...baseEvent, fee: { kind: "paid", amount: null, note: "各回 500円" } },
   feeUnknown: { ...baseEvent, fee: null },
   sparse: {
     ...baseEvent,

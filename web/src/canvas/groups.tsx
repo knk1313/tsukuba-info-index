@@ -803,7 +803,8 @@ export const GROUPS: readonly CanvasGroup[] = [
         [
           { label: "無料", render: () => <EventCard event={events.free} now={LOCAL_NOW} /> },
           { label: "有料と金額", render: () => <EventCard event={events.base} now={LOCAL_NOW} /> },
-          { label: "有料（金額不明）", render: () => <EventCard event={events.paidUnknown} now={LOCAL_NOW} /> },
+          { label: "有料（金額が数字でない）", render: () => <EventCard event={events.paidUnknown} now={LOCAL_NOW} /> },
+          { label: "有料（金額が数字でない、注記あり）", render: () => <EventCard event={events.paidUnknownWithNote} now={LOCAL_NOW} /> },
           { label: "不明", render: () => <EventCard event={events.feeUnknown} now={LOCAL_NOW} /> },
         ],
         200,
