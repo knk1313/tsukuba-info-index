@@ -38,12 +38,12 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 | `public_id` | URLに使う短いID（例：`e8k2f1`）。一度決めたら変えない |
 | `kind` | `event`、`facility`、`spot`、`workspace` |
 | `status` | 公開状態。`discovered`、`extracted`、`pending_review`、`published`、`stale`、`archived` |
-| `verification` | 行全体の確認の状態。`ai_extracted`（AIの抽出のまま）、`human_verified`（人が確かめた）、`open_data`（オープンデータの値のまま）。項目ごとの出どころは`field_origins`に持ち、`verification`はその要約として扱う |
+| `verification` | 行全体の確認の状態。`ai_extracted`（AIの抽出のまま）、`rule_extracted`（公式サイトの構造化データを決まった変換で取り込んだまま）、`human_verified`（人が確かめた）、`open_data`（オープンデータの値のまま）。項目ごとの出どころは`field_origins`に持ち、`verification`はその要約として扱う |
 | `name`、`summary` | 名称と概要。概要は事実からAIで作った文か、人が書いた文 |
 | `city_id`、`category_id` | 市町村とカテゴリ |
 | `first_seen_at`、`last_fetched_at`、`last_verified_at` | 初回取得、最終取得、最終確認の日時 |
 | `published_at` | 公開した日時 |
-| `field_origins` | 項目ごとの出どころ。`by`は`ai`、`human`、`open_data`のどれか。例：`{"fee": {"by": "ai", "extraction_id": "..."}, "hours": {"by": "open_data", "extraction_id": "..."}}` |
+| `field_origins` | 項目ごとの出どころ。`by`は`ai`、`rule`、`human`、`open_data`のどれか。例：`{"fee": {"by": "ai", "extraction_id": "..."}, "hours": {"by": "open_data", "extraction_id": "..."}}` |
 | `search_text` | 名称、概要、住所などをつないだ検索用の文。PGroongaの索引を張る |
 
 `events`はイベントだけの列を持つ。
@@ -51,7 +51,7 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 | 列 | 中身 |
 | --- | --- |
 | `entity_id` | `entities.id` |
-| `starts_at`、`ends_at`、`all_day` | 開催日時。期間のイベントは`starts_at`と`ends_at`で表す |
+| `starts_at`、`ends_at`、`all_day` | 最初の開催の開始と、最後の開催の終了。並び替えと表示に使う。日ごとの開催は`event_occurrences`に持つ |
 | `event_status` | `scheduled`、`ongoing`、`ended`、`cancelled`、`postponed`、`unknown` |
 | `place_id` | 開催場所の`places.entity_id`。結び付けられないときは空 |
 | `venue_name`、`address`、`location` | 開催場所の名前、住所、位置。`place_id`がないときに使う |
@@ -59,6 +59,14 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 | `audiences` | 対象者の配列（例：`children`、`adults`） |
 | `organization_id` | 主催者 |
 | `official_url`、`application_url` | 公式ページ、申込ページ |
+
+`event_occurrences`は、イベントの開催日を1回ずつ持つ。毎月の催しのように、1つのイベントに開催日が何回もあるためである。「今週末」などの日付の絞り込みは、このテーブルで行う。
+
+| 列 | 中身 |
+| --- | --- |
+| `event_id` | `events.entity_id` |
+| `starts_on`、`ends_on` | 開催の初日と最終日（日本時間の日付） |
+| `start_time`、`end_time` | 開始と終了の時刻。書かれていなければ空 |
 
 `places`は施設、スポット、作業場所の列を持つ。
 
@@ -96,12 +104,12 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 | --- | --- |
 | `sources` | 情報源。名前、URL、取得方法（`csv`、`xlsx`、`json`、`rss`、`html`、`pdf`、`manual`）、ライセンス、出典の表示文、`commercial_use`（商用可否）、`permission_required`（許諾の要否）、取得の間隔、`enabled`（取得するかどうか） |
 | `ingestion_jobs` | 取得ジョブ。情報源、開始と終了の日時、状態、件数、エラー |
-| `source_documents` | 取得した文書。URL、取得日時、中身のハッシュ、Storageのパス、前回からの変化の有無 |
+| `source_documents` | 取得した文書。URL、取得日時、中身のハッシュ、Storageのパス、前回からの変化の有無。中身はStorageの非公開のバケット`raw-documents`に置く |
 | `extractions` | 抽出の結果。文書、抽出の方法（`rule`か`ai`）、モデル名、プロンプトの版、出力のJSON、項目ごとの根拠、検証の結果 |
 | `entity_sources` | 公開データと文書の対応。初回と最後に見た日時、その文書で見つからなくなった日時 |
 | `review_queue` | 確認待ち。対象の`entity_id`と、きっかけの`extraction_id`、理由（`new`：新規、`important_change`：重要な変更、`evidence_mismatch`：根拠の不一致、`missing_required`：必須の項目が空、`duplicate`：重複の疑い、`stale`：古い）、状態、担当、決めた内容 |
 | `duplicate_candidates` | 重複の候補。2つの`entities.id`、似ている度合い、根拠、判定 |
-| `entity_revisions` | 変更履歴。変更前と後の差分、変えた主体（`ai`、`human`、`open_data`）、理由、日時 |
+| `entity_revisions` | 変更履歴。変更前と後の差分、変えた主体（`ai`、`rule`、`human`、`open_data`、`system`）、理由、日時 |
 | `job_errors` | 取得と抽出のエラー。ジョブ、文書、段階、内容 |
 
 `sources`のライセンスと商用可否は、情報源を登録するときに必ず埋める。許諾が要る、または商用可否が分からない情報源は、`enabled`を真にできない。DBの制約（CHECK制約）で止める。

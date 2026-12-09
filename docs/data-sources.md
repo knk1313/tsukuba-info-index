@@ -57,7 +57,7 @@ OpenStreetMapは、次の条件で使う。
 | 下妻市 | `rss.php?mode=news&type=1`、`/cal.php` | RSSとHTML | 15件 |
 | 土浦市 | `rss.php?mode=news&type=7` | RSSと記事のHTML | 9件 |
 | 龍ケ崎市 | `/event/calendar/list_calendar.html` | HTML | 7件 |
-| 常総市 | `/cal.php` | HTML | 2件 |
+| 常総市 | `/cal.php` | HTML | 2件。件数が少なく、ページの作りが他と違うため、まだ取り込んでいない |
 | 阿見町 | `/category/4-1-5-0-0-0-0-0-0-0.html`（観光・イベントの記事一覧）、`/rss/rss.xml` | RSSとHTML | イベントに限らない記事から拾う |
 
 RSSと一覧の日付は掲載日であり、開催日ではない。開催日は記事の本文から取り出す。

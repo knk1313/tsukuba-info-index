@@ -11,7 +11,24 @@ See `README.md` (tech stack, directory layout).
 
 ## Commands
 
-TODO: 技術スタックが決まったら、install、test、lint、build、run のコマンドを表で書く。
+どのコマンドも、表の「場所」のディレクトリで実行する。ローカルのDBはDockerの上で動く。
+
+| 作業 | 場所 | コマンド |
+| --- | --- | --- |
+| DBの起動 | ルート | `supabase start` |
+| DBの作り直し（マイグレーションと初期データ） | ルート | `supabase db reset` |
+| DBのテスト | ルート | `supabase test db` |
+| webの依存の導入 | `web/` | `npm install` |
+| webのテスト | `web/` | `npm test` |
+| webのlint | `web/` | `npm run lint` |
+| webの型チェック | `web/` | `npm run typecheck` |
+| webのビルド（型チェックを含む） | `web/` | `npm run build` |
+| webの開発サーバー | `web/` | `npm run dev` |
+| pipelineの依存の導入 | `pipeline/` | `uv sync` |
+| pipelineのテスト（DBを使うテストは`supabase start`が要る） | `pipeline/` | `uv run pytest` |
+| pipelineのlint | `pipeline/` | `uv run ruff check src tests` |
+| pipelineの実行（1つの情報源） | `pipeline/` | `uv run --env-file .env.local pipeline run --source <情報源のID>` |
+| pipelineの実行（AIを使わない全ての情報源） | `pipeline/` | `uv run --env-file .env.local pipeline run --all` |
 
 ## Verify before finishing
 
