@@ -40,7 +40,7 @@ where email = '<管理者のメールアドレス>';
 
 | 項目 | 内容 |
 | --- | --- |
-| サイト | `https://tsukuba-info-index.vercel.app`（Vercelのチーム`knk1313s-projects`のプロジェクト`tsukuba-info-index`）。2026-12-09に公開した。Basic認証は使っていない（`BASIC_AUTH_USER`と`BASIC_AUTH_PASSWORD`を設定すると、全ページにかけられる） |
+| サイト | `https://tsukuba-info-index.vercel.app`（Vercelのチーム`knk1313s-projects`のプロジェクト`tsukuba-info-index`）。2026-12-09に公開した。プレビューのデプロイにだけBasic認証をかけている |
 | DB | Supabaseのプロジェクト`svkfhpaakryxydamvcxh`（リージョンは`ap-southeast-2`） |
 | デプロイ | `main`にpushすると本番に、ほかのブランチにpushするとプレビューにデプロイされる。手で出すときは、ルートで`vercel deploy --prod`を実行する（Vercelのプロジェクトのルートは`web`） |
 | マイグレーション | ルートで`supabase db push --remote`を実行する |
