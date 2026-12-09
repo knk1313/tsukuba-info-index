@@ -16,21 +16,20 @@ function side(value: unknown): Side {
   return (Array.isArray(value) ? value[0] : value) as Side;
 }
 
-export default function DuplicatesPage({ searchParams }: PageProps<"/admin/duplicates">) {
+export default function DuplicatesPage() {
   return (
     <>
       <h1 className="admin__title">重複の候補</h1>
       <p className="admin__note">名前と場所、または名前と日付が近いデータの組です。同じものなら残す方を選ぶと、もう一方は非公開になります。</p>
       <Suspense fallback={<p className="admin__note">読み込んでいます</p>}>
-        <Duplicates searchParams={searchParams} />
+        <Duplicates />
       </Suspense>
     </>
   );
 }
 
-async function Duplicates({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+async function Duplicates() {
   await connection();
-  const params = await searchParams;
   const rows = await listDuplicates();
   const columns: DataTableColumn<Row>[] = [
     { key: "a", header: "データA", cell: (r) => <Link href={`/admin/entities/${side(r.a).public_id}`}>{side(r.a).name}</Link> },
@@ -58,7 +57,7 @@ async function Duplicates({ searchParams }: { searchParams: Promise<Record<strin
   ];
   return (
     <>
-      <NoticeAlert params={params} />
+      <NoticeAlert />
       <DataTable caption="重複の候補" columns={columns} rows={rows} rowKey={(r) => r.id} empty="判定待ちの重複の候補はありません。" />
     </>
   );

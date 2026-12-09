@@ -43,7 +43,7 @@ async function NewEntity({ searchParams }: { searchParams: Promise<Record<string
   const options = await listOptions();
   return (
     <>
-      <NoticeAlert params={params} />
+      <NoticeAlert />
       <p className="admin__note">
         公式サイトで確かめた事実だけを入れます。登録したデータは、確認待ちの画面で承認すると公開されます。
       </p>

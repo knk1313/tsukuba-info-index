@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { changesFromForm, type EntityKind } from "./changes";
-import { notice } from "./notice";
+import { flash } from "./flash";
+import { trustedOrigin } from "./notice";
 import { adminClient } from "./server-client";
 import { LOGIN_PATH, isAdminClaims, requireAdmin } from "./session";
 
@@ -38,14 +39,18 @@ function refresh() {
 
 export async function requestSignInLink(form: FormData): Promise<void> {
   const email = field(form, "email");
-  if (!/^[^@\s]+@[^@\s]+$/.test(email)) redirect(`${LOGIN_PATH}?${notice("error", "メールアドレスを入れてください。")}`);
-  const origin = (await headers()).get("origin") ?? process.env.SITE_URL ?? "";
+  if (!/^[^@\s]+@[^@\s]+$/.test(email)) {
+    await flash("error", "メールアドレスを入れてください。");
+    redirect(LOGIN_PATH);
+  }
+  const origin = trustedOrigin((await headers()).get("origin"), process.env.SITE_URL);
   const supabase = await adminClient();
   await supabase.auth.signInWithOtp({
     email,
     options: { shouldCreateUser: false, emailRedirectTo: `${origin}/admin/auth/confirm` },
   });
-  redirect(`${LOGIN_PATH}?${notice("info", "管理者のメールアドレスなら、ログインのリンクを送りました。メールを確かめてください。")}`);
+  await flash("info", "管理者のメールアドレスなら、ログインのリンクを送りました。メールを確かめてください。");
+  redirect(LOGIN_PATH);
 }
 
 export async function confirmedIsAdmin(): Promise<boolean> {
@@ -154,8 +159,9 @@ export async function createEntity(_: ActionState, form: FormData): Promise<Acti
 }
 
 
-function back(path: string, state: ActionState): never {
-  redirect(`${path}${path.includes("?") ? "&" : "?"}${notice(state.ok ? "success" : "error", state.message ?? "", state.errors)}`);
+async function back(path: string, state: ActionState): Promise<never> {
+  await flash(state.ok ? "success" : "error", state.message ?? "", state.errors);
+  redirect(path);
 }
 
 const INITIAL: ActionState = { ok: true, message: null, errors: [] };
@@ -166,28 +172,28 @@ function returnPath(form: FormData, fallback: string): string {
 }
 
 export async function approveReviewForm(form: FormData): Promise<void> {
-  back(returnPath(form, "/admin"), await approveReview(INITIAL, form));
+  await back(returnPath(form, "/admin"), await approveReview(INITIAL, form));
 }
 
 export async function rejectReviewForm(form: FormData): Promise<void> {
-  back(returnPath(form, "/admin"), await rejectReview(INITIAL, form));
+  await back(returnPath(form, "/admin"), await rejectReview(INITIAL, form));
 }
 
 export async function updateEntityForm(form: FormData): Promise<void> {
-  back(returnPath(form, "/admin/entities"), await updateEntity(INITIAL, form));
+  await back(returnPath(form, "/admin/entities"), await updateEntity(INITIAL, form));
 }
 
 export async function setStatusForm(form: FormData): Promise<void> {
-  back(returnPath(form, "/admin/entities"), await setStatus(INITIAL, form));
+  await back(returnPath(form, "/admin/entities"), await setStatus(INITIAL, form));
 }
 
 export async function decideDuplicateForm(form: FormData): Promise<void> {
-  back(returnPath(form, "/admin/duplicates"), await decideDuplicate(INITIAL, form));
+  await back(returnPath(form, "/admin/duplicates"), await decideDuplicate(INITIAL, form));
 }
 
 export async function createEntityForm(form: FormData): Promise<void> {
   const state = await createEntity(INITIAL, form);
-  back(returnPath(form, "/admin/entities/new"), state);
+  await back(returnPath(form, "/admin/entities/new"), state);
 }
 
 export async function approveReviewsForm(form: FormData): Promise<void> {
@@ -196,12 +202,12 @@ export async function approveReviewsForm(form: FormData): Promise<void> {
     .getAll("review_id")
     .filter((v): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/.test(v));
   const path = returnPath(form, "/admin");
-  if (!ids.length) back(path, failure("承認するものがありません。"));
+  if (!ids.length) await back(path, failure("承認するものがありません。"));
   const supabase = await adminClient();
   const { data, error } = await supabase.rpc("admin_approve_reviews", { p_review_ids: ids, p_note: "bulk approved" });
-  if (error) back(path, failure(`まとめて承認できませんでした：${error.message}。`));
+  if (error) await back(path, failure(`まとめて承認できませんでした：${error.message}。`));
   const row = (Array.isArray(data) ? data[0] : data) as { approved: number; skipped: number } | null;
   refresh();
   const skipped = row?.skipped ? `${row.skipped}件は個別の確認が要るため残しました。` : "";
-  back(path, { ok: true, message: `${row?.approved ?? 0}件を承認して公開しました。${skipped}`, errors: [] });
+  await back(path, { ok: true, message: `${row?.approved ?? 0}件を承認して公開しました。${skipped}`, errors: [] });
 }

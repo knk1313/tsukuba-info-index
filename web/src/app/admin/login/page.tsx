@@ -5,7 +5,7 @@ import { AdminHeader } from "../AdminHeader";
 import { PendingButton } from "../PendingButton";
 import { NoticeAlert } from "../NoticeAlert";
 
-export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
+export default function LoginPage() {
   return (
     <>
       <AdminHeader />
@@ -13,7 +13,7 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
         <main className="admin__main">
           <h1 className="admin__title">管理画面にログインする</h1>
           <Suspense fallback={null}>
-            <LoginNotice searchParams={searchParams} />
+            <NoticeAlert />
           </Suspense>
           <form className="admin__form" action={requestSignInLink}>
             <FormField
@@ -31,8 +31,4 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
       </div>
     </>
   );
-}
-
-async function LoginNotice({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  return <NoticeAlert params={await searchParams} />;
 }

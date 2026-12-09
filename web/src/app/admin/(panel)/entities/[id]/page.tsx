@@ -52,7 +52,7 @@ async function Entity({ params, searchParams }: { params: Promise<{ id: string }
         最終確認：{entity.last_verified_at ? formatDateTime(entity.last_verified_at) : "未確認"}　
         {(entity.status === "published" || entity.status === "stale") && <Link href={publicPath}>公開ページを見る</Link>}
       </p>
-      <NoticeAlert params={query} />
+      <NoticeAlert />
       <form className="admin__form" action={updateEntityForm}>
         <input type="hidden" name="entity_id" value={entity.id} />
         <input type="hidden" name="kind" value={kind} />

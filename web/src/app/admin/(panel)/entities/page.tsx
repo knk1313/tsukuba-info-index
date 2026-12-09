@@ -60,7 +60,7 @@ async function Entities({ searchParams }: { searchParams: Promise<Params> }) {
   const query = new URLSearchParams(Object.entries(filter).filter(([, v]) => v));
   return (
     <>
-      <NoticeAlert params={params} />
+      <NoticeAlert />
       <form className="admin__form" method="get" action="/admin/entities">
         <div className="admin__row">
           <FormField type="select" name="kind" label="種類" options={KIND_OPTIONS} defaultValue={filter.kind} />

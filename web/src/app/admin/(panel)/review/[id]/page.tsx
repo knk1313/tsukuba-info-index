@@ -10,10 +10,10 @@ import { KIND_LABELS, REVIEW_REASON_LABELS, buildReviewItems } from "@/lib/admin
 import { PendingButton } from "../../../PendingButton";
 import { NoticeAlert } from "../../../NoticeAlert";
 
-export default function ReviewPage({ params, searchParams }: PageProps<"/admin/review/[id]">) {
+export default function ReviewPage({ params }: PageProps<"/admin/review/[id]">) {
   return (
     <Suspense fallback={<p className="admin__note">読み込んでいます</p>}>
-      <Review params={params} searchParams={searchParams} />
+      <Review params={params} />
     </Suspense>
   );
 }
@@ -31,13 +31,7 @@ function one<T>(value: T | T[] | null | undefined): T | null {
   return Array.isArray(value) ? (value[0] ?? null) : (value ?? null);
 }
 
-async function Review({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+async function Review({ params }: { params: Promise<{ id: string }> }) {
   await connection();
   const { id } = await params;
   const [data, options] = await Promise.all([getReview(id), listOptions()]);
@@ -75,7 +69,7 @@ async function Review({
         <StatusBadge label={REVIEW_REASON_LABELS[review.reason] ?? review.reason} tone="info" />{" "}
         {extraction?.method === "ai" && `AIで抽出（${extraction.model}、${extraction.prompt_version}）`}
       </p>
-      <NoticeAlert params={await searchParams} />
+      <NoticeAlert />
       {!open && <Alert tone="info" title="この確認は済んでいます">{review.state === "approved" ? "承認済み" : "却下済み"}です。</Alert>}
       {review.reason === "duplicate" && (
         <Alert tone="warning" title="重複の疑いがあります" action={{ label: "重複の候補を見る", href: "/admin/duplicates" }}>

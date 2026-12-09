@@ -61,7 +61,7 @@ async function Reviews({ searchParams }: { searchParams: Promise<Params> }) {
   ];
   return (
     <>
-      <NoticeAlert params={params} />
+      <NoticeAlert />
       <form className="admin__form" method="get" action="/admin">
         <div className="admin__row">
           <FormField
