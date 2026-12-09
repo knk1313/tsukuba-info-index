@@ -53,18 +53,38 @@ describe("place amenities", () => {
 });
 
 describe("sources", () => {
-  it("shows the attribution text required by the license and links CC BY", () => {
-    expect(
-      toSources([{ name: "土浦市", url: "https://example.com", retrieved_at: "2026-12-09T00:00:00Z", license: "CC BY 4.0", attribution: "土浦市「公共施設一覧」（CC BY 4.0）を加工して作成" }]),
-    ).toEqual([
+  const row = (name: string, license: string | null, attribution: string | null) => ({
+    name, url: "https://example.com", retrieved_at: "2026-12-09T00:00:00Z", license, attribution,
+  });
+
+  it("names open data by its dataset and states CC BY and the modification in one license link, as CC BY 4.0 requires", () => {
+    expect(toSources([row("土浦市", "CC BY 4.0", "土浦市「公共施設一覧」（CC BY 4.0）を加工して作成")])).toEqual([
       {
-        name: "土浦市「公共施設一覧」（CC BY 4.0）を加工して作成",
+        name: "土浦市「公共施設一覧」",
         url: "https://example.com",
-        retrievedAt: "2026-12-09T00:00:00Z",
-        license: "CC BY 4.0",
+        retrievedAt: null,
+        license: "CC BY 4.0を加工",
         licenseUrl: "https://creativecommons.org/licenses/by/4.0/deed.ja",
       },
     ]);
+  });
+
+  it("drops the license note from the dataset name however it is written", () => {
+    const names = toSources([
+      row("阿見町", "CC BY 4.0", "阿見町「公共施設一覧」（茨城オープンデータポータル、CC BY 4.0）を加工して作成"),
+      row("守谷市", "CC BY 4.0", "守谷市「公園一覧」（CC BY）を加工して作成"),
+    ]).map((source) => source.name);
+    expect(names).toEqual(["阿見町「公共施設一覧」", "守谷市「公園一覧」"]);
+  });
+
+  it("shows official sites by name only, keeping the internal usage policy off the page", () => {
+    expect(toSources([row("守谷市", "公式サイト（事実とリンクだけを使う）", "守谷市ホームページ「イベントカレンダー」")])).toEqual([
+      { name: "守谷市ホームページ「イベントカレンダー」", url: "https://example.com", retrievedAt: null, license: null, licenseUrl: null },
+    ]);
+  });
+
+  it("leaves out the retrieval time, since the page already shows when it was last checked", () => {
+    expect(toSources([row("土浦市", null, null)])[0].retrievedAt).toBeNull();
   });
 });
 

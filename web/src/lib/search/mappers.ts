@@ -145,12 +145,19 @@ const LICENSE_URLS: Record<string, string> = {
   "CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/deed.ja",
 };
 
+function datasetName(text: string): string {
+  return text.replace(/（[^（）]*CC BY[^（）]*）/g, "").replace(/を加工して作成$/, "").trim();
+}
+
 export function toSources(rows: readonly EntitySourceRow[]): Source[] {
-  return rows.map((row) => ({
-    name: row.attribution || row.name,
-    url: row.url,
-    retrievedAt: row.retrieved_at,
-    license: row.license,
-    licenseUrl: row.license ? (LICENSE_URLS[row.license] ?? null) : null,
-  }));
+  return rows.map((row) => {
+    const licenseUrl = row.license ? (LICENSE_URLS[row.license] ?? null) : null;
+    return {
+      name: datasetName(row.attribution || row.name),
+      url: row.url,
+      retrievedAt: null,
+      license: licenseUrl ? `${row.license}を加工` : null,
+      licenseUrl,
+    };
+  });
 }
