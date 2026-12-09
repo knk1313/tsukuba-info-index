@@ -1,0 +1,158 @@
+import io
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import timedelta
+
+import openpyxl
+
+from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.facilities import PORTAL, StandardFacilityAdapter
+from tsukuba_pipeline.adapters.standard_facilities import StandardFacilityOptions, classify_spot
+from tsukuba_pipeline.http import FetchResult, PoliteFetcher
+from tsukuba_pipeline.records import PlaceRecord, Record
+
+TSUKUBA_PARKS_URL = "https://www.city.tsukuba.lg.jp/material/files/group/131/kouen-ichiran.xlsx"
+TSUKUBA_PARKS_PAGE = "https://www.city.tsukuba.lg.jp/kankobunka/kouen/1001694.html"
+TSUKUBA_PARK_TYPES = ("総合", "運動", "地区", "近隣")
+
+MORIYA_PARKS_URL = "https://www.city.moriya.ibaraki.jp/_res/projects/default_project/_page_/001/005/521/kouen.xlsx"
+MORIYA_DATASET_PAGE = "https://www.city.moriya.ibaraki.jp/shisei/toukei/1005521.html"
+
+
+def _text(value: object) -> str | None:
+    if value is None:
+        return None
+    text = " ".join(str(value).split())
+    return text or None
+
+
+def _rows(body: bytes) -> list[tuple]:
+    sheet = openpyxl.load_workbook(io.BytesIO(body), read_only=True, data_only=True).worksheets[0]
+    return list(sheet.iter_rows(values_only=True))
+
+
+def parse_tsukuba_parks(body: bytes) -> list[PlaceRecord]:
+    rows = _rows(body)
+    header_index = next(i for i, row in enumerate(rows) if row and row[0] == "公園種別")
+    records: list[PlaceRecord] = []
+    for row in rows[header_index + 1 :]:
+        park_type, number, name = _text(row[0]), _text(row[1]), _text(row[2])
+        if park_type not in TSUKUBA_PARK_TYPES or not name or not number:
+            continue
+        town, lot = _text(row[7]), _text(row[8])
+        address = "茨城県つくば市" + "".join(part for part in (town, lot) if part) if town else None
+        records.append(
+            PlaceRecord(
+                kind="spot",
+                external_key=f"{park_type}:{number}",
+                source_url=TSUKUBA_PARKS_PAGE,
+                name=name.replace("　", " "),
+                city_slug="tsukuba",
+                category_slug="park",
+                address=address,
+            )
+        )
+    return records
+
+
+def parse_moriya_parks(body: bytes) -> list[PlaceRecord]:
+    rows = _rows(body)
+    header = [_text(cell) or "" for cell in rows[0]]
+    records: list[PlaceRecord] = []
+    for row in rows[1:]:
+        values = {name: _text(cell) for name, cell in zip(header, row, strict=False) if name}
+        name, note = values.get("名称"), values.get("備考")
+        if not name or not note or "緑地" in name:
+            continue
+        address = values.get("住所")
+        if address and not address.startswith("茨城県"):
+            address = "茨城県" + address if address.startswith("守谷市") else "茨城県守谷市" + address
+        records.append(
+            PlaceRecord(
+                kind="spot",
+                external_key=f"name:{name}",
+                source_url=MORIYA_DATASET_PAGE,
+                name=name,
+                city_slug="moriya",
+                category_slug="park",
+                summary=note,
+                address=address,
+            )
+        )
+    return records
+
+
+@dataclass(frozen=True)
+class WorkbookParkAdapter:
+    spec: SourceSpec
+    url: str
+    city: str
+
+    def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
+        return [fetcher.get(self.url)]
+
+    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
+        return parse_tsukuba_parks(document.body) if self.city == "tsukuba" else parse_moriya_parks(document.body)
+
+
+def _spec(slug: str, name: str, url: str, attribution: str, fetch_method: str, notes: str) -> SourceSpec:
+    return SourceSpec(
+        slug=slug,
+        name=name,
+        url=url,
+        fetch_method=fetch_method,
+        license="CC BY 4.0",
+        attribution=attribution,
+        commercial_use="allowed",
+        permission_required=False,
+        fetch_interval=timedelta(days=7),
+        open_data=True,
+        notes=notes,
+    )
+
+
+TSUKUBA_PARKS = WorkbookParkAdapter(
+    spec=_spec(
+        "tsukuba-parks",
+        "つくば市 都市公園一覧（オープンデータ）",
+        TSUKUBA_PARKS_PAGE,
+        "つくば市「公園・緑地一覧」（CC BY 4.0）を加工して作成",
+        "xlsx",
+        "総合、運動、地区、近隣の公園だけを取り込む。街区公園と都市緑地は情報が名前と住所だけで、ページが薄くなるため除く",
+    ),
+    url=TSUKUBA_PARKS_URL,
+    city="tsukuba",
+)
+
+MORIYA_PARKS = WorkbookParkAdapter(
+    spec=_spec(
+        "moriya-parks",
+        "守谷市 公園一覧（オープンデータ）",
+        MORIYA_DATASET_PAGE,
+        "守谷市「公園一覧」（CC BY）を加工して作成",
+        "xlsx",
+        "遊具などの備考がある公園だけを取り込む。緑地と備考のない公園は、ページが薄くなるため除く",
+    ),
+    url=MORIYA_PARKS_URL,
+    city="moriya",
+)
+
+AMI_SPOTS = StandardFacilityAdapter(
+    spec=_spec(
+        "ami-spots",
+        "阿見町 観光施設一覧（茨城オープンデータポータル）",
+        f"{PORTAL}/",
+        "阿見町「観光施設一覧」（茨城オープンデータポータル、CC BY 4.0）を加工して作成",
+        "csv",
+        "2026年2月公開",
+    ),
+    download_url=f"{PORTAL}/opendata_download.php?code=15288",
+    options=StandardFacilityOptions(
+        city_slug="ami",
+        city_name="阿見町",
+        prefecture_city_prefix="茨城県稲敷郡阿見町",
+        dataset_url=f"{PORTAL}/",
+        kind="spot",
+        classifier=classify_spot,
+    ),
+)

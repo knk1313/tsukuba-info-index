@@ -3,6 +3,7 @@ from tsukuba_pipeline.adapters.base import Adapter
 from tsukuba_pipeline.adapters.events import MORIYA_EVENTS, TSUKUBA_CALENDAR
 from tsukuba_pipeline.adapters.facilities import AMI_FACILITIES, JOSO_FACILITIES, TSUCHIURA_FACILITIES
 from tsukuba_pipeline.adapters.moriya_facilities import MORIYA_FACILITIES
+from tsukuba_pipeline.adapters.parks import AMI_SPOTS, MORIYA_PARKS, TSUKUBA_PARKS
 from tsukuba_pipeline.extract_ai import AIBudget, PageModel
 
 RULE_ADAPTERS: dict[str, Adapter] = {
@@ -12,6 +13,9 @@ RULE_ADAPTERS: dict[str, Adapter] = {
         AMI_FACILITIES,
         JOSO_FACILITIES,
         MORIYA_FACILITIES,
+        TSUKUBA_PARKS,
+        MORIYA_PARKS,
+        AMI_SPOTS,
         MORIYA_EVENTS,
         TSUKUBA_CALENDAR,
     )

@@ -2,8 +2,9 @@ import csv
 import io
 import re
 from collections import Counter
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Literal
 
 from tsukuba_pipeline.records import PlaceRecord
 
@@ -62,6 +63,10 @@ ALIASES: Mapping[str, tuple[str, ...]] = {
     "description": ("説明",),
     "url": ("URL",),
     "food": ("飲食可否",),
+    "parking": ("駐車場情報",),
+    "access": ("アクセス方法",),
+    "fee_basic": ("料金(基本)", "料金（基本）"),
+    "fee_detail": ("料金(詳細)", "料金（詳細）"),
 }
 
 
@@ -72,6 +77,8 @@ class StandardFacilityOptions:
     prefecture_city_prefix: str
     dataset_url: str
     encoding_candidates: tuple[str, ...] = ("utf-8-sig", "cp932")
+    kind: Literal["facility", "spot"] = "facility"
+    classifier: Callable[[str], str | None] = field(default=lambda name: classify_facility(name))
 
 
 def classify_facility(name: str) -> str | None:
@@ -155,6 +162,35 @@ def _food(row: Mapping[str, str]) -> str | None:
     return None
 
 
+def classify_spot(name: str) -> str | None:
+    if any(word in name for word in ("博物館", "美術館", "資料館", "記念館", "郷土館", "科学館")):
+        return "museum"
+    if "公園" in name:
+        return "park"
+    return "tourist"
+
+
+def _parking(row: Mapping[str, str]) -> str | None:
+    value = _pick(row, "parking")
+    if value is None:
+        return None
+    if value in ("なし", "無", "無し", "不可"):
+        return "no"
+    return "yes"
+
+
+def _is_free(row: Mapping[str, str]) -> bool | None:
+    basic = _pick(row, "fee_basic")
+    if basic is None:
+        return None
+    if basic in ("0", "無料"):
+        return True
+    try:
+        return False if float(basic) > 0 else None
+    except ValueError:
+        return None
+
+
 def parse_standard_facilities(body: bytes, options: StandardFacilityOptions) -> list[PlaceRecord]:
     rows = decode_csv(body, options.encoding_candidates)
     key_counts = Counter(_pick(row, "id") for row in rows)
@@ -166,7 +202,7 @@ def parse_standard_facilities(body: bytes, options: StandardFacilityOptions) -> 
             continue
         if not key or key_counts[key] > 1:
             key = f"name:{name}"
-        category = classify_facility(name)
+        category = options.classifier(name)
         if category is None:
             continue
         latitude, longitude = _location(row)
@@ -174,10 +210,13 @@ def parse_standard_facilities(body: bytes, options: StandardFacilityOptions) -> 
         food = _food(row)
         if food:
             amenities["food_allowed"] = food
+        parking = _parking(row)
+        if parking:
+            amenities["parking"] = parking
         url = _pick(row, "url")
         records.append(
             PlaceRecord(
-                kind="facility",
+                kind=options.kind,
                 external_key=key,
                 source_url=url or options.dataset_url,
                 name=name,
@@ -188,6 +227,9 @@ def parse_standard_facilities(body: bytes, options: StandardFacilityOptions) -> 
                 latitude=latitude,
                 longitude=longitude,
                 hours_text=_hours_text(row),
+                access_text=_pick(row, "access"),
+                fee_text=_pick(row, "fee_detail"),
+                is_free=_is_free(row),
                 official_url=url if url and re.match(r"^https?://", url) else None,
                 amenities=amenities,
             )
