@@ -1,1 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#08131a"/><text x="32" y="44" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif" font-size="36" font-weight="700" text-anchor="middle" fill="#ffffff">つ</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#08131a"/><path d="M6 46 C14 44 18 30 23 22 C25 19 27 19 29 23 L31 26 L33 22 C35 18 37 17 39 21 C44 30 50 44 58 46 Z" fill="#ffffff"/></svg>
