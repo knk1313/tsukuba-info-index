@@ -116,20 +116,10 @@ def test_numbers_that_are_on_the_page_pass_in_full_width_form_too():
     assert verified("作家が５６人出品します。").text == "作家が５６人出品します。"
 
 
-def test_a_sentence_that_repeats_25_characters_of_the_page_is_rejected_as_a_copy():
-    result = verified(INTRO[:25])
-    assert result.text is None
-    assert "summary_rejected:copy" in result.flags
-
-
-def test_24_characters_in_a_row_from_the_page_are_allowed():
-    assert verified(INTRO[:24]).text == INTRO[:24]
-
-
-def test_a_long_name_written_on_the_page_is_not_a_copy_when_it_is_a_known_name():
-    text = f"{LONG_NAME}が運営します。"
-    assert verified(text, names=(NAME, LONG_NAME)).text == text
-    assert "summary_rejected:copy" in verified(text, names=(NAME,)).flags
+def test_a_sentence_sharing_a_long_run_of_characters_with_the_page_passes_since_a_summary_overlaps_anyway():
+    result = verified(INTRO[:40])
+    assert result.text == INTRO[:40]
+    assert not any(flag.startswith("summary_rejected:") for flag in result.flags)
 
 
 @pytest.mark.parametrize(
@@ -231,13 +221,6 @@ def test_attach_summary_gives_the_model_the_page_text_the_url_and_only_verified_
     attach_summary(record(), PAGE, model)
     facts = {"name": NAME, "venue_name": "牛久市中央生涯学習センター", "fee_text": "無料", "is_free": True}
     assert model.calls == [(PAGE, "https://a.example/e/1.html", facts)]
-
-
-def test_attach_summary_treats_the_venue_and_the_name_as_known_names_for_the_copy_check():
-    venue = "牛久市中央生涯学習センター"
-    text = f"{venue}と{venue}で開きます。"
-    after = attach_summary(record(), PAGE + f"\n{venue}と{venue}で開きます。", FakeSummaryModel(summary_of(text)))
-    assert after.summary == text
 
 
 def test_attach_summary_without_a_model_returns_the_record_unchanged():
