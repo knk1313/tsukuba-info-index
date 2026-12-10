@@ -7,7 +7,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | サイト | `https://tsukuba-about.com`（Vercelのチーム`knk1313s-projects`のプロジェクト`tsukuba-info-index`）。2026-12-09に公開した |
-| ドメイン | `tsukuba-about.com`はVercelで取得し、DNSもVercelにある。更新は毎年12月。`www`付きと`tsukuba-info-index.vercel.app`へのリクエストは、本番では`tsukuba-about.com`へ転送する |
+| ドメイン | `tsukuba-about.com`はVercelで取得し、DNSもVercelにある。期限は2027-12-09で、更新しないと決めた（2026-12-10）。続けるときは`vercel domains renew tsukuba-about.com`を実行する。`www`付きと`tsukuba-info-index.vercel.app`へのリクエストは、本番では`tsukuba-about.com`へ転送する |
 | DB | Supabaseのプロジェクト`jnwtbiefuajilqmxjcqi`（リージョンは`ap-northeast-1`、東京）。2026-12-10にシドニーの`svkfhpaakryxydamvcxh`から移した |
 | 関数の地域 | Vercelの関数は、DBと同じ東京（`hnd1`）で動かす。ルートの`vercel.json`で決める。DBと離れた地域で動かすと、DBへの往復のたびに時間がかかる |
 | Basic認証 | プレビューのデプロイにだけかける。本番にはかけない |
