@@ -6,9 +6,8 @@ from pydantic import ValidationError
 from tests.test_extract_ai import event_page
 from tsukuba_pipeline.offline_ai import (
     ExportPageModel,
-    ExportSummaryModel,
+    OfflineSummaryModel,
     ReplayPageModel,
-    ReplaySummaryModel,
     page_key,
     prepare_offline_directory,
 )
@@ -53,8 +52,8 @@ def test_preparing_the_directory_writes_the_schema_and_the_same_rules_as_the_api
     assert (tmp_path / "pending").is_dir() and (tmp_path / "responses").is_dir()
 
 
-def test_summary_export_writes_the_page_text_the_url_and_the_facts_and_yields_no_summary(tmp_path):
-    model = ExportSummaryModel(tmp_path)
+def test_offline_summary_writes_the_page_text_the_url_and_the_facts_when_there_is_no_response_yet(tmp_path):
+    model = OfflineSummaryModel(tmp_path)
     result = model.summarize("本文", "https://a.example/e/1.html", {"name": "冬のおはなし会"})
     assert result.sentences == [] and result.audiences == []
     saved = json.loads((tmp_path / "pending-summary" / f"{page_key('https://a.example/e/1.html')}.json").read_text())
@@ -62,26 +61,23 @@ def test_summary_export_writes_the_page_text_the_url_and_the_facts_and_yields_no
     assert model.exported == 1
 
 
-def test_summary_replay_reads_the_response_written_for_that_url(tmp_path):
+def test_offline_summary_reads_the_response_written_for_that_url_and_exports_nothing(tmp_path):
     (tmp_path / "responses-summary").mkdir()
     url = "https://a.example/e/1.html"
     response = EventSummary(sentences=[SummarySentence(text="講座です。", evidence="冬のおはなし会")], audiences=[])
     (tmp_path / "responses-summary" / f"{page_key(url)}.json").write_text(response.model_dump_json())
-    assert ReplaySummaryModel(tmp_path).summarize("本文", url, {}).sentences[0].text == "講座です。"
+    model = OfflineSummaryModel(tmp_path)
+    assert model.summarize("本文", url, {}).sentences[0].text == "講座です。"
+    assert model.exported == 0
+    assert not (tmp_path / "pending-summary").exists()
 
 
-def test_summary_replay_yields_no_summary_for_pages_without_a_response_and_counts_them(tmp_path):
-    model = ReplaySummaryModel(tmp_path)
-    assert model.summarize("本文", "https://a.example/none.html", {}).sentences == []
-    assert model.missing == 1
-
-
-def test_summary_replay_rejects_a_response_that_breaks_the_schema(tmp_path):
+def test_offline_summary_rejects_a_response_that_breaks_the_schema(tmp_path):
     (tmp_path / "responses-summary").mkdir()
     url = "https://a.example/e/2.html"
     (tmp_path / "responses-summary" / f"{page_key(url)}.json").write_text('{"sentences": "概要"}')
     with pytest.raises(ValidationError):
-        ReplaySummaryModel(tmp_path).summarize("本文", url, {})
+        OfflineSummaryModel(tmp_path).summarize("本文", url, {})
 
 
 def test_preparing_the_directory_writes_the_summary_schema_and_the_same_rules_as_the_api_prompt(tmp_path):

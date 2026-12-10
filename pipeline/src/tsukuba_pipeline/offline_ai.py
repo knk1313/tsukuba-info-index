@@ -60,32 +60,22 @@ class ReplayPageModel:
 
 
 @dataclass
-class ExportSummaryModel:
+class OfflineSummaryModel:
     directory: Path
-    model: str = "export"
+    model: str = "offline"
     exported: int = 0
 
     def summarize(self, page_text: str, page_url: str, facts: dict) -> EventSummary:
+        key = page_key(page_url)
+        response = self.directory / "responses-summary" / f"{key}.json"
+        if response.exists():
+            return EventSummary.model_validate_json(response.read_text(encoding="utf-8"))
         pending = self.directory / "pending-summary"
         pending.mkdir(parents=True, exist_ok=True)
         payload = {"url": page_url, "text": page_text, "facts": facts}
-        (pending / f"{page_key(page_url)}.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        (pending / f"{key}.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         self.exported += 1
         return EventSummary(sentences=[], audiences=[])
-
-
-@dataclass
-class ReplaySummaryModel:
-    directory: Path
-    model: str = "replay"
-    missing: int = 0
-
-    def summarize(self, page_text: str, page_url: str, facts: dict) -> EventSummary:
-        path = self.directory / "responses-summary" / f"{page_key(page_url)}.json"
-        if not path.exists():
-            self.missing += 1
-            return EventSummary(sentences=[], audiences=[])
-        return EventSummary.model_validate_json(path.read_text(encoding="utf-8"))
 
 
 def prepare_offline_directory(directory: Path) -> None:

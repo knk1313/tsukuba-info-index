@@ -12,9 +12,8 @@ from tsukuba_pipeline.extract_ai import AIBudget, ClaudePageModel
 from tsukuba_pipeline.http import PoliteFetcher
 from tsukuba_pipeline.offline_ai import (
     ExportPageModel,
-    ExportSummaryModel,
+    OfflineSummaryModel,
     ReplayPageModel,
-    ReplaySummaryModel,
     prepare_offline_directory,
 )
 from tsukuba_pipeline.registry import ALL_SLUGS, RULE_ADAPTERS, build_adapters
@@ -87,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
             prepare_offline_directory(directory)
         exporting = args.ai_offline == "export"
         model = ExportPageModel(directory) if exporting else ReplayPageModel(directory, model=args.ai_label)
-        summary_model = ExportSummaryModel(directory) if exporting else ReplaySummaryModel(directory)
+        summary_model = OfflineSummaryModel(directory)
         budget = AIBudget(limit=settings.ai_max_documents)
     elif needs_ai:
         import anthropic
@@ -118,12 +117,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"AI documents used: {budget.used}/{budget.limit}")
     if isinstance(model, ExportPageModel):
         print(f"exported pages: {model.exported} -> {Path(args.ai_dir) / 'pending'}")
-    if isinstance(summary_model, ExportSummaryModel):
+    if isinstance(summary_model, OfflineSummaryModel):
         print(f"exported summary pages: {summary_model.exported} -> {Path(args.ai_dir) / 'pending-summary'}")
     if isinstance(model, ReplayPageModel):
         print(f"pages without a response: {model.missing}")
-    if isinstance(summary_model, ReplaySummaryModel):
-        print(f"summary pages without a response: {summary_model.missing}")
     return 1 if failed else 0
 
 
