@@ -440,19 +440,21 @@ def test_a_rejected_summary_waits_in_review_and_never_replaces_a_published_summa
     assert entity(repo, "t-ai-hold", "https://a.example/e/1.html")["summary"] == text
 
 
-def test_the_same_place_from_two_sources_becomes_one_duplicate_candidate(repo):
+def test_the_same_place_from_two_sources_is_recorded_once_as_decided_different_without_a_review(repo):
     r = runner(repo)
     r.run(FakeAdapter(spec("t-dup-a", True), [library(name="土浦市立図書館")]))
     r.run(FakeAdapter(spec("t-dup-b", True), [library(name="土浦市立 図書館", latitude=36.0801)]))
     r.run(FakeAdapter(spec("t-dup-b", True), [library(name="土浦市立 図書館", latitude=36.0801)], body=b"v2"))
-    second = entity(repo, "t-dup-b", "lib-1")
-    count = row(
+    first, second = entity(repo, "t-dup-a", "lib-1"), entity(repo, "t-dup-b", "lib-1")
+    candidate = row(
         repo,
-        "select count(*) as n from public.duplicate_candidates where %s in (entity_a, entity_b)",
+        "select count(*) as n, min(decision::text) as decision, bool_and(decided_at is not null) as decided"
+        " from public.duplicate_candidates where %s in (entity_a, entity_b)",
         second["id"],
     )
-    assert count["n"] == 1
-    assert open_reviews(repo, second["id"]) == ["duplicate"]
+    assert (candidate["n"], candidate["decision"], candidate["decided"]) == (1, "different", True)
+    assert "duplicate" not in open_reviews(repo, second["id"])
+    assert entity(repo, "t-dup-a", "lib-1")["status_text"] == first["status_text"]
 
 
 def test_far_apart_places_with_the_same_name_are_not_candidates(repo):
