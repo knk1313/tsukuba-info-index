@@ -47,4 +47,8 @@ describe("admin layout on a narrow screen", () => {
     const scoped = template.replace(/\.bu-table--auto/g, ".admin__main .bu-table--auto");
     expect(normalize(narrow)).toContain(scoped);
   });
+
+  it("does not tint the inside of a card when the row is hovered or tapped, matching the template's cards layout", () => {
+    expect(narrow).toMatch(/\.admin__main \.bu-table--auto tbody tr:hover td \{\s*background: transparent;\s*\}/);
+  });
 });
