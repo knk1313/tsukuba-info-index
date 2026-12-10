@@ -21,9 +21,6 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 
 `extractions`は抽出の結果、`review_queue`は確認待ち、`entities`、`events`、`places`は公開するデータのテーブルである。照合の段階で`entities`の行を作り、確認で承認すると状態が`published`に変わる（[data-pipeline.md](data-pipeline.md)）。
 
-```text
-```
-
 - パイプラインは、GitHub Actionsの定期実行（cron）で動かす。手元からも同じコマンドで動かせる
 - 管理画面での確認と公開は、`web`の`/admin`が行う
 - 生データは公開しない。抽出のための情報の解析にだけ使う
@@ -49,6 +46,8 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 - 一覧の検索条件はURLのクエリパラメーターから読む。絞り込みのフォームはJavaScriptがなくても送信できるようにする
 - 管理画面は`/admin`の下に置き、Supabase Authでログインした管理者だけが使える。書き込みはサーバー側の処理（Server Actions）で行い、RLSで管理者に限る
 - 部品はテンプレートから複製して`web/src/components`に置く。テンプレートと同じく、部品の種類を並べて見る画面`/canvas`を持つ
+- 全てのリクエストは、ページを作る前に`web/src/proxy.ts`を通る。プレビューのBasic認証、本番の正規のホストへの転送、形の合わないURLの`404`、管理画面のログインの確認をここで行う
+- セキュリティ用のHTTPヘッダー（CSP、`X-Frame-Options`など）は、`web/src/lib/security-headers.ts`で決める。`next.config.ts`で全てのページに付ける。書体（Noto Sans JP）は外部から読まず、自分のサイトから配る
 
 ## パイプライン（`pipeline/`）
 
@@ -63,17 +62,17 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 
 | 環境変数 | 使う所 | 中身 |
 | --- | --- | --- |
-| `SITE_URL` | web | サイトの正規のURL（本番は`https://tsukuba-about.com`）。正規のURL、サイトマップ、共有の画像の絶対URLに使う。本番では、これと違うホストへのリクエストを、このURLへ転送する |
+| `SITE_URL` | web、pipeline | サイトの正規のURL（本番は`https://tsukuba-about.com`）。webでは正規のURL、サイトマップ、共有の画像の絶対URLに使う。本番では、これと違うホストへのリクエストをこのURLへ転送する。pipelineではUser-Agentの連絡先に使う |
 | `NEXT_PUBLIC_SUPABASE_URL` | web | SupabaseのURL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | 公開用の鍵。RLSで読める範囲が決まる |
 | `GOOGLE_SITE_VERIFICATION` | web | Google Search Consoleの所有権の確認に使う値。設定したときだけメタタグを出す |
-| `BASIC_AUTH_USER`、`BASIC_AUTH_PASSWORD` | web | 両方を設定したときだけ、全ページにBasic認証をかける。公開前の確認用 |
+| `BASIC_AUTH_USER`、`BASIC_AUTH_PASSWORD` | web | 両方を設定したときだけ、全ページにBasic認証をかける。Vercelではプレビューにだけ設定している |
 | `DATABASE_URL` | pipeline | PostgreSQLへの直接の接続先 |
 | `SUPABASE_URL` | pipeline | SupabaseのURL |
 | `SUPABASE_SERVICE_ROLE_KEY` | pipeline | RLSを越えて書き込む鍵。パイプラインとGitHub Actionsのシークレットだけに置き、webには置かない |
 | `ANTHROPIC_API_KEY` | pipeline | Claude APIの鍵。`ant auth login`でログインしていれば要らない |
 | `AI_MODEL`、`AI_MAX_DOCUMENTS` | pipeline | 抽出に使うモデル（初期値`claude-haiku-5-5`）と、1回の実行でAIに渡す文書の上限（初期値200） |
-| `PACKAGES_TOKEN` | 開発 | 既に`.env.local`にある。テンプレートの部品を取り込むときに使うかを確かめる |
+| `PACKAGES_TOKEN` | 開発 | 今は使っていない。テンプレートは公開のリポジトリなので、取り込みに鍵は要らない |
 
 ## 地図と自然言語検索を後から足す形
 

@@ -35,11 +35,11 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 | 列 | 中身 |
 | --- | --- |
 | `id` | UUID |
-| `public_id` | URLに使う短いID（例：`e8k2f1`）。一度決めたら変えない |
+| `public_id` | URLに使う短いID。16進数10文字（例：`a272fb76a7`）。一度決めたら変えない |
 | `kind` | `event`、`facility`、`spot`、`workspace` |
 | `status` | 公開状態。`discovered`、`extracted`、`pending_review`、`published`、`stale`、`archived` |
 | `verification` | 行全体の確認の状態。`ai_extracted`（AIの抽出のまま）、`rule_extracted`（公式サイトの構造化データを決まった変換で取り込んだまま）、`human_verified`（人が確かめた）、`open_data`（オープンデータの値のまま）。項目ごとの出どころは`field_origins`に持ち、`verification`はその要約として扱う |
-| `name`、`summary` | 名称と概要。概要は事実からAIで作った文か、人が書いた文 |
+| `name`、`summary` | 名称と概要。概要は、オープンデータの説明や備考の列の値か、人が書いた文（AIで作る仕組みはまだない） |
 | `city_id`、`category_id` | 市町村とカテゴリ |
 | `first_seen_at`、`last_fetched_at`、`last_verified_at` | 初回取得、最終取得、最終確認の日時 |
 | `published_at` | 公開した日時 |
@@ -119,6 +119,7 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 - 公開用の鍵（anon）は、`status`が`published`か`stale`の行と、それにひもづく地域、カテゴリ、出典だけを読める
 - 管理者（`app_metadata.role = 'admin'`のユーザー）は全ての行を読み書きできる
 - パイプラインはservice roleの鍵で書き込む
+- 公開してよい行かを決める関数（`is_public_entity`）は、RLSから使うが、APIからは呼べない`private`スキーマに置く
 
 ## 関数
 
@@ -127,9 +128,12 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 | 関数 | 使う人 | 中身 |
 | --- | --- | --- |
 | `search_events`、`search_places`、`get_entity` | 誰でも | 公開済みのデータの検索と詳細 |
+| `list_regions`、`region_counts` | 誰でも | 地域（市町村とエリア）の一覧と、種類やカテゴリごとの件数 |
 | `admin_snapshot` | 管理者 | データの今の値を、項目名をキーにした1つのJSONで返す |
 | `admin_update_entity` | 管理者 | 値を直し、項目の出どころを`human`にし、変更前と後を履歴に残す |
+| `admin_list_reviews`、`admin_review_sources` | 管理者 | 確認待ちの一覧と、絞り込みに使う情報源の一覧 |
 | `admin_approve_review`、`admin_reject_review` | 管理者 | 確認待ちを承認して公開する、または却下する。却下した新規のデータは削除せず`archived`にする |
+| `admin_approve_reviews` | 管理者 | 確認待ちをまとめて承認する。重複の疑い、重要な変更、根拠の不一致、必須の項目が空のものは飛ばす。1回に500件まで |
 | `admin_set_status` | 管理者 | 公開、確認待ち、`archived`を手で切り替える |
 | `admin_decide_duplicate` | 管理者 | 重複の候補を判定する。同じものなら片方を`archived`にする |
 | `admin_create_entity` | 管理者 | 手で新しいデータを入れる。出典は「運営者が確かめた情報」になる |
@@ -146,4 +150,4 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 
 | 項目 | 推奨 | 決める人 |
 | --- | --- | --- |
-| 市町村の境界の出典 | 国土数値情報の行政区域データ。使用許諾条件が商用可かはP0で確かめる。使えなければ境界を持たず、住所の市町村名で決める | P0の実装時に確かめ、運営者に報告する |
+| 市町村の境界の出典 | 国土数値情報の行政区域データ。使用許諾条件が商用可かを確かめる。今は境界を持たず、住所の市町村名で決めている | 運営者 |

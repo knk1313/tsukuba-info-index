@@ -24,7 +24,7 @@ SEO（検索エンジンでの見つけやすさ）の方針を決める。検�
 | 土浦 イベント | `/areas/tsuchiura/events` |
 | つくば 図書館 | `/areas/tsukuba/facilities/library` |
 | つくば 公園 駐車場 | `/areas/tsukuba/spots`。駐車場の有無を一覧に出す |
-| つくば 勉強できる場所、つくば コワーキングスペース | `/areas/tsukuba/workspaces` |
+| つくば 勉強できる場所、つくば コワーキングスペース | `/areas/tsukuba/workspaces`（作業場所のページを作ってから） |
 | つくば 無料 遊び場、守谷 子供 遊び場 | `/areas/tsukuba`と`/areas/moriya`で、無料と子供向けの一覧への導線を出す |
 | 筑波大学 周辺 施設 | `/areas/tsukuba-univ`（エリアのまとめ。[implementation-plan.md](implementation-plan.md)のP6で作る） |
 
@@ -34,7 +34,7 @@ Next.jsの`generateMetadata`で、ページごとに次を出す。
 
 | 項目 | 決めたこと |
 | --- | --- |
-| title | 「{名称} - {市町村} \| つくばについて」。一覧は「{市町村}の{種類}一覧 \| つくばについて」 |
+| title | 詳細は「{名称}（{市町村}） \| つくばについて」。一覧は「つくば周辺の{種類}を探す \| つくばについて」。トップは「つくばについて｜つくば周辺のイベント・公共施設・公園を探す」 |
 | description | 事実から組み立てる。イベントは日時、場所、料金を入れる。AIの文は使わない |
 | canonical | `SITE_URL`を基にした絶対URL。クエリパラメーターを外す |
 | OGP（SNSで共有したときの表示） | title、description、URL、サイト名。Xでは大きな画像のカード（`summary_large_image`）で出す。イベント、施設、スポットの詳細は、名称、市町村、種類、サイト名を描いた1200×630の画像をページごとに作る（`opengraph-image.tsx`と`twitter-image.tsx`）。日本語のフォント（Noto Sans JP）はGoogle Fontsから取ってサーバーのキャッシュに置き、3秒で取れなければ共通の画像を返す。トップ、一覧、地域のページは共通の1枚（`web/public/og.png`）を使う。共通の1枚も詳細と同じ配置で描き、白地に左上のサイト名と中央の見出しだけのシンプルな形に揃える。他サイトの画像は使わない |
@@ -80,12 +80,14 @@ AIの回答で出典として引かれることを狙う。
 
 ## 検索エンジンへの登録
 
-Google Search Consoleで所有権を確かめるときは、HTMLタグの`content`の値を環境変数`GOOGLE_SITE_VERIFICATION`に入れる。サイトマップは`/sitemap.xml`を登録する。サイトマップは1,000件ずつ読んで、全件を出す。
+2026-12-10に、Google Search Consoleに`tsukuba-about.com`を「ドメイン」のプロパティとして登録した。所有権は、VercelのDNSに足したTXTレコードで確かめた。サイトマップは`https://tsukuba-about.com/sitemap.xml`を送信した。Bing Webmaster Toolsには、Search Consoleから取り込んで登録した。
+
+HTMLタグで所有権を確かめる方法に切り替えるときは、`content`の値を環境変数`GOOGLE_SITE_VERIFICATION`に入れる。サイトマップは、DBから1,000件ずつ読んで全件を出す。
 
 ## 内部リンク
 
 - 全てのページにパンくずを出す（トップ → 市町村 → 種類 → 詳細）
-- 詳細から、同じ市町村の同じ種類、近くの施設、同じ会場のイベントへリンクする
+- 施設とスポットの詳細に、そこで開かれるイベントを出す。距離で近くの施設を出すリンクは、まだ作っていない
 - イベントの詳細から、開催場所の施設の詳細へリンクする
 - 施設、スポットの詳細に、同じ市町村の同じカテゴリの場所を6件まで出し、地域別のカテゴリ別の一覧へリンクする
 - イベントの詳細に、同じ市町村のほかのイベントを6件まで出し、地域別のイベントの一覧へリンクする

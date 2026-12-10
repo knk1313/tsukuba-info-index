@@ -1,6 +1,6 @@
 # 運用
 
-本番の環境、デプロイ、管理者の作り方をまとめる。開発のコマンドは[AGENTS.md](../AGENTS.md)にある。
+本番の環境、デプロイ、管理者の作り方、情報源の定期実行をまとめる。開発のコマンドは[AGENTS.md](../AGENTS.md)にある。
 
 ## 本番の環境
 
@@ -14,8 +14,9 @@
 
 ## デプロイ
 
-- `main`にpushすると本番に、ほかのブランチにpushするとプレビューにデプロイされる
+- VercelのプロジェクトをGitHubのリポジトリにつないである（2026-12-10）。`main`にpushすると本番に、ほかのブランチにpushするとプレビューにデプロイされる
 - 手で出すときは、ルートで`vercel deploy --prod`を実行する。Vercelのプロジェクトのルートは`web`にしてある
+- リポジトリは公開している。pushとPRのたびに、GitHub ActionsのCI（`.github/workflows/ci.yml`）がテスト、lint、型チェックを動かす
 - 環境変数は[architecture.md](architecture.md)の「環境と設定」にある。Vercelでは、本番とプレビューの両方に入れる
 
 ## マイグレーション
@@ -36,7 +37,7 @@ where email = '<管理者のメールアドレス>';
 
 ## 情報源の定期実行
 
-GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、毎日20:00（UTC）に全ての情報源を取り込み、AIでの抽出も動かす。動かすのに使う設定は次のとおり。
+GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、毎日20:00（UTC、日本時間の5時）に全ての情報源を取り込み、AIでの抽出も動かす。動かすのに使う設定は次のとおり。
 
 - シークレット：`DATABASE_URL`、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`ANTHROPIC_API_KEY`
 - 変数：`PIPELINE_ENABLED`（`true`）、`AI_MODEL`、`AI_MAX_DOCUMENTS`、`SITE_URL`
