@@ -398,3 +398,26 @@ def test_a_summary_skipped_for_cost_leaves_the_event_with_a_summary_failed_flag(
 
     after = attach_summary(record(), PAGE, OverBudget())
     assert after.flags == ["summary_failed"] and after.summary is None
+
+
+def long_document(characters: int) -> FetchResult:
+    body = ("<html><body><main>" + "あ" * characters + "</main></body></html>").encode()
+    return FetchResult(url="https://a.example/e/long.html", status=200, content_type="text/html", body=body)
+
+
+def test_a_page_over_40000_characters_is_refused_before_any_call_so_input_stays_under_the_100k_token_price_step():
+    from tsukuba_pipeline.adapters.ai_events import PageTooLong
+
+    budget = AIBudget(limit=5)
+    summary_model = FakeSummaryModel(summary_of("作家が出品します。"))
+    with pytest.raises(PageTooLong):
+        make_adapter(summary_model, budget).extract(long_document(40_001), ExtractContext(today=date(2026, 12, 9)))
+    assert budget.used == 0
+    assert summary_model.calls == []
+
+
+def test_a_page_of_exactly_40000_characters_is_still_sent():
+    from tsukuba_pipeline.extract_ai import too_long
+
+    assert not too_long("あ" * 40_000)
+    assert too_long("あ" * 40_001)
