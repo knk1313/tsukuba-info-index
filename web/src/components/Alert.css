@@ -28,7 +28,8 @@
 .bu-alert__icon {
   display: flex;
   flex: none;
-  padding-top: 1px;
+  align-items: center;
+  height: calc(1em * var(--leading-normal));
 }
 .bu-alert--success .bu-alert__icon,
 .bu-alert--success .bu-alert__kind {

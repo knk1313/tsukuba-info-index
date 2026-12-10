@@ -23,7 +23,7 @@
 .bu-source a svg {
   display: inline;
   margin-left: 3px;
-  vertical-align: -2px;
+  vertical-align: calc(var(--glyph-middle) * 1em - 6.5px);
   color: var(--color-text-muted);
 }
 

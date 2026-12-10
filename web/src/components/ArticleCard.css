@@ -80,7 +80,7 @@
 }
 .bu-card__title > .bu-card__badge {
   margin-right: 8px;
-  vertical-align: 2px;
+  vertical-align: calc(var(--glyph-middle) * (var(--bu-card-title-size) - 1em));
 }
 .bu-card__sr {
   position: absolute;
@@ -105,9 +105,11 @@
 .bu-card--horizontal .bu-card__title {
   min-height: calc(1em * var(--leading-normal) * var(--bu-card-title-lines));
   font-size: var(--text-lg);
+  --bu-card-title-size: var(--text-lg);
 }
 .bu-card--compact .bu-card__title {
   font-size: var(--text-base);
+  --bu-card-title-size: var(--text-base);
   -webkit-line-clamp: 2;
 }
 .bu-card__title a {

@@ -91,7 +91,8 @@
 .bu-event__row dt {
   display: flex;
   flex: none;
-  padding-top: 3px;
+  align-items: center;
+  height: calc(1em * var(--leading-normal));
   color: var(--color-text-muted);
 }
 .bu-event__row dd {
