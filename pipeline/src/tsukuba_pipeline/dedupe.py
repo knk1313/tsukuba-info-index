@@ -34,6 +34,54 @@ def is_duplicate_candidate(a: str, b: str) -> bool:
     return name_similarity(a, b) >= SIMILARITY_THRESHOLD
 
 
+KANJI_DIGITS = {"〇": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+
+
+def _kanji_number(text: str) -> str:
+    if "十" not in text:
+        return "".join(str(KANJI_DIGITS[c]) for c in text)
+    tens, _, ones = text.partition("十")
+    return str((KANJI_DIGITS[tens] if tens else 1) * 10 + (KANJI_DIGITS[ones] if ones else 0))
+
+
+def normalize_address(address: str) -> str:
+    text = re.sub(r"\s", "", unicodedata.normalize("NFKC", address))
+    text = re.sub(r"^茨城県", "", text)
+    text = re.sub(r"^[^市町村]*?郡", "", text)
+    text = text.replace("大字", "")
+    text = re.sub(r"[〇一二三四五六七八九十]+", lambda m: _kanji_number(m.group()), text)
+    text = re.sub(r"(\d)(丁目|番地の|番地|番|号)", r"\1-", text)
+    text = re.sub(r"(\d)の(\d)", r"\1-\2", text)
+    text = re.sub(r"[‐－ー―−]", "-", text)
+    return re.sub(r"-+", "-", text).strip("-")
+
+
+PART_SUFFIX = re.compile(
+    r"^(野球場|球場|町民球場|テニスコート|テニス練習場|陸上競技場|競技場|プール|体育館|武道館|弓道場|管理棟|"
+    r"グラウンド|グランド|運動場|多目的広場|広場|駐車場|相撲場|ゲートボール場)$"
+)
+
+
+def is_part_of(a: str, b: str) -> bool:
+    left, right = normalize_name(a), normalize_name(b)
+    shorter, longer = sorted((left, right), key=len)
+    if shorter == longer or not longer.startswith(shorter):
+        return False
+    rest = re.sub(r"[()（）\[\]［］]", "", longer[len(shorter) :])
+    return bool(PART_SUFFIX.match(rest))
+
+
+def place_duplicate(a: str, b: str, distance: float | None, addresses: tuple[str | None, str | None]) -> bool:
+    if is_part_of(a, b) or name_similarity(a, b) < SIMILARITY_THRESHOLD:
+        return False
+    if distance is not None:
+        return distance <= PLACE_DISTANCE_METERS
+    first, second = addresses
+    if not first or not second:
+        return False
+    return normalize_address(first) == normalize_address(second)
+
+
 VENUE_MIN_LENGTH = 4
 
 

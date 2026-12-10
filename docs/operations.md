@@ -42,4 +42,6 @@ GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、�
 - シークレット：`DATABASE_URL`、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`ANTHROPIC_API_KEY`
 - 変数：`PIPELINE_ENABLED`（`true`）、`AI_MODEL`、`AI_MAX_DOCUMENTS`、`SITE_URL`
 
+取り込みの後に、`pipeline dedupe`で保存済みのデータ全体から重複の候補を探す。
+
 茨城オープンデータポータルの3つ（`ami-facilities`、`ami-spots`、`joso-facilities`）は、ワークフローでは`--exclude`で外す。GitHubのサーバーからは`robots.txt`がエラーになり、取れないためである。月に1回ほど、`pipeline/`で`uv run --env-file .env.production.local pipeline run --source <情報源のID>`を手元から実行する。

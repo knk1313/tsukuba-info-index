@@ -10,7 +10,7 @@ from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.db import Repository, connect
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
-from tsukuba_pipeline.runner import Runner
+from tsukuba_pipeline.runner import Runner, scan_duplicates
 from tsukuba_pipeline.storage import MemoryStore
 
 pytestmark = pytest.mark.db
@@ -323,6 +323,64 @@ def test_far_apart_places_with_the_same_name_are_not_candidates(repo):
     r.run(FakeAdapter(spec("t-far-b", True), [library(name="中央公民館", latitude=36.20)]))
     second = entity(repo, "t-far-b", "lib-1")
     assert open_reviews(repo, second["id"]) == []
+
+
+def candidate_count(repo: Repository, entity_id) -> int:
+    return row(
+        repo, "select count(*) as n from public.duplicate_candidates where %s in (entity_a, entity_b)", entity_id
+    )["n"]
+
+
+def park(**overrides) -> PlaceRecord:
+    data = dict(
+        kind="spot",
+        external_key="park-1",
+        source_url="https://example.com/park",
+        name="テスト運動公園",
+        city_slug="moriya",
+        category_slug="park",
+        address="茨城県守谷市野木崎4700番地",
+        latitude=None,
+        longitude=None,
+    )
+    data.update(overrides)
+    return PlaceRecord(**data)
+
+
+def test_places_without_a_location_at_the_same_address_become_a_candidate(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-noloc-a", True), [park()]))
+    r.run(
+        FakeAdapter(
+            spec("t-noloc-b", True), [park(kind="facility", category_slug=None, address="茨城県守谷市野木崎4700")]
+        )
+    )
+    assert candidate_count(repo, entity(repo, "t-noloc-b", "park-1")["id"]) == 1
+
+
+def test_a_facility_inside_a_park_at_the_same_address_is_not_a_candidate(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-part-a", True), [park()]))
+    r.run(FakeAdapter(spec("t-part-b", True), [park(name="テスト運動公園野球場")]))
+    assert candidate_count(repo, entity(repo, "t-part-b", "park-1")["id"]) == 0
+
+
+def test_scanning_finds_pairs_saved_before_the_rule_once_and_keeps_decisions(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-scan-a", True), [park()]))
+    r.run(FakeAdapter(spec("t-scan-b", True), [park()]))
+    first, second = entity(repo, "t-scan-a", "park-1")["id"], entity(repo, "t-scan-b", "park-1")["id"]
+    with repo.conn.cursor() as cur:
+        cur.execute("delete from public.duplicate_candidates where %s in (entity_a, entity_b)", (second,))
+        cur.execute("delete from public.review_queue where entity_id = %s and reason = 'duplicate'", (second,))
+    assert scan_duplicates(repo, ids=[first, second]) == 1
+    assert scan_duplicates(repo, ids=[first, second]) == 0
+    assert candidate_count(repo, second) == 1
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "update public.duplicate_candidates set decision = 'different' where %s in (entity_a, entity_b)", (second,)
+        )
+    assert scan_duplicates(repo, ids=[first, second]) == 0
 
 
 def test_an_event_is_linked_to_the_place_named_in_its_venue_and_inherits_its_area(repo):

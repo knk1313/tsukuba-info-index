@@ -532,13 +532,33 @@ class Repository:
             )
         return self._all(
             """
-            select e.id, e.name from public.places mine
+            select e.id, e.name, theirs.address,
+              case when mine.location is not null and theirs.location is not null
+                then extensions.st_distance(theirs.location, mine.location) end as distance
+            from public.places mine
+            join public.entities me on me.id = mine.entity_id
             join public.places theirs on theirs.entity_id <> mine.entity_id
-              and extensions.st_dwithin(theirs.location, mine.location, %s)
             join public.entities e on e.id = theirs.entity_id
-            where mine.entity_id = %s and mine.location is not null and e.status <> 'archived'
+            where mine.entity_id = %s and e.status <> 'archived'
+              and (
+                (mine.location is not null and theirs.location is not null
+                  and extensions.st_dwithin(theirs.location, mine.location, %s))
+                or ((mine.location is null or theirs.location is null) and e.city_id is not distinct from me.city_id)
+              )
             """,
-            (meters, entity_id),
+            (entity_id, meters),
+        )
+
+    def dedupe_targets(self, ids: list[str] | None = None) -> list[dict[str, Any]]:
+        return self._all(
+            """
+            select e.id, e.kind::text as kind, e.name, p.address
+            from public.entities e
+            left join public.places p on p.entity_id = e.id
+            where e.status <> 'archived' and (%s::uuid[] is null or e.id = any(%s::uuid[]))
+            order by e.created_at, e.id
+            """,
+            (ids, ids),
         )
 
     def add_duplicate_candidate(self, a: str, b: str, score: float, evidence: dict[str, Any]) -> bool:

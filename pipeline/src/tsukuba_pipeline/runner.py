@@ -6,10 +6,16 @@ from pydantic import ValidationError
 
 from tsukuba_pipeline.adapters.base import Adapter, ExtractContext
 from tsukuba_pipeline.db import Repository, utcnow
-from tsukuba_pipeline.dedupe import PLACE_DISTANCE_METERS, SIMILARITY_THRESHOLD, match_venue, name_similarity
+from tsukuba_pipeline.dedupe import (
+    PLACE_DISTANCE_METERS,
+    SIMILARITY_THRESHOLD,
+    match_venue,
+    name_similarity,
+    place_duplicate,
+)
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.reconcile import Change, origin_label, plan_update, review_reasons_for_new, snapshot
-from tsukuba_pipeline.records import EventRecord, Record
+from tsukuba_pipeline.records import EventRecord, PlaceRecord, Record
 from tsukuba_pipeline.storage import RawStore, content_hash, storage_path
 
 STALE_AFTER_MISSES = 2
@@ -226,15 +232,8 @@ class Runner:
         return existing.id
 
     def _find_duplicates(self, entity_id: str, record: Record, extraction_id: str) -> None:
-        for other in self.repo.duplicate_neighbours(entity_id, record.kind, PLACE_DISTANCE_METERS):
-            score = name_similarity(record.name, other["name"])
-            if score < SIMILARITY_THRESHOLD:
-                continue
-            added = self.repo.add_duplicate_candidate(
-                entity_id, str(other["id"]), score, {"names": [record.name, other["name"]], "kind": record.kind}
-            )
-            if added:
-                self.repo.open_review(entity_id, "duplicate", extraction_id, {"other": str(other["id"])})
+        address = record.address if isinstance(record, PlaceRecord) else None
+        check_duplicates(self.repo, entity_id, record.kind, record.name, address, extraction_id)
 
     def _link_venue(self, entity_id: str, record: Record) -> None:
         if not isinstance(record, EventRecord):
@@ -256,3 +255,33 @@ def _change(name: str, before: object, after: object) -> Change:
 
 def run_all(runner: Runner, adapters: Sequence[Adapter]) -> list[RunSummary]:
     return [runner.run(adapter) for adapter in adapters]
+
+
+def check_duplicates(
+    repo: Repository, entity_id: str, kind: str, name: str, address: str | None, extraction_id: str | None
+) -> int:
+    added_count = 0
+    for other in repo.duplicate_neighbours(entity_id, kind, PLACE_DISTANCE_METERS):
+        score = name_similarity(name, other["name"])
+        if kind == "event":
+            matched = score >= SIMILARITY_THRESHOLD
+        else:
+            distance = other.get("distance")
+            matched = place_duplicate(
+                name, other["name"], float(distance) if distance is not None else None, (address, other.get("address"))
+            )
+        if not matched:
+            continue
+        evidence = {"names": [name, other["name"]], "kind": kind}
+        if repo.add_duplicate_candidate(entity_id, str(other["id"]), score, evidence):
+            repo.open_review(entity_id, "duplicate", extraction_id, {"other": str(other["id"])})
+            added_count += 1
+    return added_count
+
+
+def scan_duplicates(repo: Repository, ids: list[str] | None = None) -> int:
+    added = 0
+    for target in repo.dedupe_targets(ids):
+        added += check_duplicates(repo, str(target["id"]), target["kind"], target["name"], target["address"], None)
+    repo.commit()
+    return added

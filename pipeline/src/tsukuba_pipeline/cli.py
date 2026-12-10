@@ -12,7 +12,7 @@ from tsukuba_pipeline.extract_ai import AIBudget, ClaudePageModel
 from tsukuba_pipeline.http import PoliteFetcher
 from tsukuba_pipeline.offline_ai import ExportPageModel, ReplayPageModel, prepare_offline_directory
 from tsukuba_pipeline.registry import ALL_SLUGS, RULE_ADAPTERS, build_adapters
-from tsukuba_pipeline.runner import Runner
+from tsukuba_pipeline.runner import Runner, scan_duplicates
 from tsukuba_pipeline.storage import SupabaseStore
 
 
@@ -29,6 +29,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pipeline", description="つくばについて: 情報源の取得と取り込み")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("sources", help="登録済みのアダプターを一覧する")
+    sub.add_parser(
+        "dedupe",
+        help="保存済みのデータ全体を見直し、重複の候補を足す",
+        description="保存済みのデータ全体を見直し、重複の候補を足す",
+    )
     run = sub.add_parser("run", help="情報源を取得して取り込む")
     target = run.add_mutually_exclusive_group(required=True)
     target.add_argument("--source", choices=ALL_SLUGS)
@@ -61,6 +66,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     settings = load_settings()
+    if args.command == "dedupe":
+        with connect(settings.database_url) as conn:
+            added = scan_duplicates(Repository(conn))
+        print(f"重複の候補を{added}件足した")
+        return 0
+
     needs_ai = args.ai or args.source in {a.spec.slug for a in AI_EVENT_ADAPTERS}
     model = budget = None
     if needs_ai and args.ai_offline:

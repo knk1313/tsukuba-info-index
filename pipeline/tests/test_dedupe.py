@@ -1,6 +1,13 @@
 import pytest
 
-from tsukuba_pipeline.dedupe import is_duplicate_candidate, name_similarity, normalize_name
+from tsukuba_pipeline.dedupe import (
+    is_duplicate_candidate,
+    is_part_of,
+    name_similarity,
+    normalize_address,
+    normalize_name,
+    place_duplicate,
+)
 
 
 def test_normalization_ignores_width_and_spaces():
@@ -64,3 +71,63 @@ def test_ignores_short_names_that_would_match_by_chance():
 
 def test_does_not_link_without_a_venue():
     assert match_venue(None, PLACES) is None
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        ("茨城県守谷市松ケ丘4丁目4番地", "茨城県守谷市松ケ丘四丁目4番地"),
+        ("茨城県稲敷郡阿見町廻戸5-1", "茨城県稲敷郡阿見町大字廻戸5番地1"),
+        ("茨城県つくば市竹園１丁目８番地１", "つくば市竹園一丁目8-1"),
+        ("茨城県守谷市本町２９７番５", "茨城県守谷市本町297-5"),
+    ],
+)
+def test_addresses_written_differently_normalize_to_the_same_text(a, b):
+    assert normalize_address(a) == normalize_address(b)
+
+
+def test_different_addresses_stay_different():
+    assert normalize_address("茨城県つくば市吾妻二丁目7番地5") != normalize_address("茨城県つくば市みどりの中央13番地")
+
+
+@pytest.mark.parametrize(
+    ("whole", "part"),
+    [
+        ("板戸井公園", "板戸井公園野球場"),
+        ("松ケ丘公園", "松ケ丘公園テニスコート"),
+        ("大利根運動公園", "大利根運動公園 野球場"),
+    ],
+)
+def test_a_facility_inside_a_park_is_part_of_it_not_a_duplicate(whole, part):
+    assert is_part_of(whole, part)
+    assert is_part_of(part, whole)
+
+
+def test_a_longer_name_that_is_not_a_facility_type_is_not_treated_as_a_part():
+    assert not is_part_of("中央公園", "みどりの中央公園")
+    assert not is_part_of("常総運動公園", "常総運動公園")
+
+
+def test_places_with_locations_are_duplicates_only_when_close():
+    assert place_duplicate("予科練平和記念館", "阿見町予科練平和記念館", distance=28, addresses=(None, None))
+    assert not place_duplicate("土浦市立図書館", "土浦市立図書館　都和分館", distance=4290, addresses=(None, None))
+
+
+def test_places_without_a_location_are_duplicates_when_names_match_and_addresses_are_the_same():
+    same = ("茨城県守谷市野木崎4700番地", "茨城県守谷市野木崎4700番地")
+    assert place_duplicate("常総運動公園", "常総運動公園", distance=None, addresses=same)
+    assert not place_duplicate(
+        "中央公園",
+        "みどりの中央公園",
+        distance=None,
+        addresses=("つくば市吾妻二丁目7番地5", "つくば市みどりの中央13番地"),
+    )
+
+
+def test_places_without_a_location_and_without_an_address_are_never_flagged_on_the_name_alone():
+    assert not place_duplicate("常総運動公園", "常総運動公園", distance=None, addresses=(None, "茨城県守谷市野木崎"))
+
+
+def test_a_facility_inside_a_park_at_the_same_address_is_not_a_duplicate():
+    same = ("茨城県守谷市薬師台四丁目3番地", "茨城県守谷市薬師台四丁目3番地")
+    assert not place_duplicate("板戸井公園", "板戸井公園野球場", distance=None, addresses=same)
