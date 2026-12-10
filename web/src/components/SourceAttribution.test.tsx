@@ -149,6 +149,12 @@ describe("SourceAttribution inline", () => {
     expect(inline()).not.toContain("<a ");
   });
 
+  it("styles only the freshness words it can show, fresh and stale, since unknown is never rendered", () => {
+    expect(css).toContain(".bu-source__fresh.is-fresh {");
+    expect(css).toContain(".bu-source__fresh.is-stale {");
+    expect(css).not.toContain("is-unknown");
+  });
+
   it("shows the freshness as words alone, without a dot in front", () => {
     expect(inline()).toContain('<span class="bu-source__fresh is-fresh">確認済み</span>');
   });

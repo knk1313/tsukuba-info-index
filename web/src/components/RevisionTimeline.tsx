@@ -1,5 +1,6 @@
 import { cx } from "./cx";
 import { formatDateTime, parseInstant } from "./format";
+import { ChevronDownIcon } from "./icons";
 import { ProvenanceBadge, type Provenance } from "./ProvenanceBadge";
 import "./RevisionTimeline.css";
 
@@ -62,30 +63,35 @@ export function RevisionTimeline({ revisions, title = "変更の履歴", heading
           {sortRevisions(revisions).map((revision) => (
             <li key={revision.id} className={cx("bu-timeline__item", `is-${revision.actor}`)}>
               <span className="bu-timeline__marker" aria-hidden="true"></span>
-              <div className="bu-timeline__head">
-                {parseInstant(revision.at) ? (
-                  <time dateTime={revision.at}>{formatDateTime(revision.at)}</time>
+              <details className="bu-timeline__details">
+                <summary className="bu-timeline__summary">
+                  <span className="bu-timeline__head">
+                    <ProvenanceBadge source={revision.actor} describe />
+                    {parseInstant(revision.at) ? (
+                      <time dateTime={revision.at}>{formatDateTime(revision.at)}</time>
+                    ) : (
+                      <span className="bu-timeline__time">日時不明</span>
+                    )}
+                    {revision.actorName && <span className="bu-timeline__actor">{revision.actorName}</span>}
+                    <ChevronDownIcon size={16} className="bu-timeline__chevron" />
+                  </span>
+                  {revision.reason && <span className="bu-timeline__reason">{revision.reason}</span>}
+                </summary>
+                {revision.changes.length === 0 ? (
+                  <p className="bu-timeline__nochange">項目の変更はありません</p>
                 ) : (
-                  <span className="bu-timeline__time">日時不明</span>
+                  <ul className="bu-timeline__changes">
+                    {revision.changes.map((change, i) => (
+                      <li key={`${i}-${change.field}`}>
+                        <span className="bu-timeline__field">{change.field}</span>
+                        <Before value={change.before} />
+                        <span aria-hidden="true">→</span>
+                        <After value={change.after} />
+                      </li>
+                    ))}
+                  </ul>
                 )}
-                <ProvenanceBadge source={revision.actor} describe />
-                {revision.actorName && <span className="bu-timeline__actor">{revision.actorName}</span>}
-              </div>
-              {revision.reason && <p className="bu-timeline__reason">{revision.reason}</p>}
-              {revision.changes.length === 0 ? (
-                <p className="bu-timeline__nochange">項目の変更はありません</p>
-              ) : (
-                <ul className="bu-timeline__changes">
-                  {revision.changes.map((change, i) => (
-                    <li key={`${i}-${change.field}`}>
-                      <span className="bu-timeline__field">{change.field}</span>
-                      <Before value={change.before} />
-                      <span aria-hidden="true">→</span>
-                      <After value={change.after} />
-                    </li>
-                  ))}
-                </ul>
-              )}
+              </details>
             </li>
           ))}
         </ol>

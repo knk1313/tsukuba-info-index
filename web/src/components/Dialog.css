@@ -6,7 +6,6 @@
   place-items: center;
   padding: 24px;
   background: var(--color-overlay);
-  font-family: var(--font-sans);
 }
 .bu-dialog {
   display: flex;

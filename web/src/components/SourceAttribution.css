@@ -112,9 +112,6 @@
 .bu-source__fresh.is-stale {
   color: var(--color-warning);
 }
-.bu-source__fresh.is-unknown {
-  color: var(--color-text-muted);
-}
 
 .bu-source__sr {
   position: absolute;

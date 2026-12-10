@@ -1,17 +1,9 @@
-@font-face {
-  font-family: "BU Yu Gothic";
-  src: local("Yu Gothic Medium"), local("YuGothic-Medium");
-  font-weight: 400;
-}
-@font-face {
-  font-family: "BU Yu Gothic";
-  src: local("Yu Gothic Bold"), local("YuGothic-Bold");
-  font-weight: 700;
-}
+@import "@fontsource/noto-sans-jp/400.css";
+@import "@fontsource/noto-sans-jp/700.css";
 
 :root {
   color-scheme: light;
-  --font-sans: "BU Yu Gothic", YuGothic, "Yu Gothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+  --font-sans: "Noto Sans JP", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
   --text-xs: 0.75rem;

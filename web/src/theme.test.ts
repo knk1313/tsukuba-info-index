@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import tokens from "./styles/tokens.css?raw";
-import { getTheme, initTheme, setTheme } from "./theme";
+import * as theme from "./theme";
+import { getTheme, setTheme } from "./theme";
 
 function stubPage(theme: string | undefined, prefersDark: boolean) {
   const dataset: Record<string, string> = theme ? { theme } : {};
@@ -27,16 +28,12 @@ describe("theme", () => {
     expect(getTheme()).toBe("dark");
   });
 
-  it("starts every page in light even when the system prefers dark, so the home, events and admin pages look as white as the article page, leaving dark to setTheme", () => {
+  it("starts every page in light without a script even when the system prefers dark, since :root holds the light colors and nothing reads the system preference, leaving dark to setTheme", () => {
     const dataset = stubPage(undefined, true);
-    initTheme();
-    expect(dataset.theme).toBe("light");
-  });
-
-  it("keeps a theme that is already set", () => {
-    const dataset = stubPage("light", true);
-    initTheme();
-    expect(dataset.theme).toBe("light");
+    expect(getTheme()).toBe("light");
+    expect(dataset.theme).toBeUndefined();
+    expect(tokens).not.toContain("prefers-color-scheme");
+    expect(Object.keys(theme).sort()).toEqual(["THEMES", "getTheme", "setTheme"]);
   });
 });
 

@@ -70,6 +70,27 @@
 .bu-timeline__item.is-system .bu-timeline__marker {
   background: var(--color-text-muted);
 }
+.bu-timeline__details {
+  min-width: 0;
+}
+.bu-timeline__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: var(--radius-sm);
+  list-style: none;
+  cursor: pointer;
+}
+.bu-timeline__summary::-webkit-details-marker {
+  display: none;
+}
+.bu-timeline__summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.bu-timeline__details > :not(summary) {
+  margin-top: 6px;
+}
 .bu-timeline__head {
   display: flex;
   flex-wrap: wrap;
@@ -77,6 +98,19 @@
   gap: 4px 8px;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+.bu-timeline__head .bu-prov {
+  flex: none;
+  justify-content: center;
+  width: calc(7em + 16px);
+}
+.bu-timeline__chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+.bu-timeline__details[open] .bu-timeline__chevron {
+  transform: rotate(180deg);
 }
 .bu-timeline__actor {
   color: var(--color-text);

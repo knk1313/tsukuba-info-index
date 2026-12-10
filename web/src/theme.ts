@@ -8,8 +8,3 @@ export function getTheme(): Theme {
 export function setTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme;
 }
-
-export function initTheme(): void {
-  if (document.documentElement.dataset.theme) return;
-  setTheme("light");
-}

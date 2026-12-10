@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import pkg from "../../package.json";
 import tokens from "./tokens.css?raw";
 
 const all = import.meta.glob<string>("../**/*.css", { query: "?raw", import: "default", eager: true });
@@ -31,28 +32,20 @@ function rule(css: string, selector: string): string {
 const sheet = (name: string) => all[`../components/${name}.css`] ?? "";
 
 describe("typography follows the rules of note.com", () => {
-  it("sets every text, Latin included, in Yu Gothic on Windows and in Chrome on macOS, falling back to Hiragino Sans and Noto Sans JP elsewhere", () => {
-    expect(rootValue("--font-sans")).toBe(
-      '"BU Yu Gothic", YuGothic, "Yu Gothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif',
-    );
+  it("sets every text, Latin included, in Noto Sans JP, served with the page so every device and browser shows the same face", () => {
+    expect(rootValue("--font-sans")).toBe('"Noto Sans JP", sans-serif');
   });
 
-  it("also names Yu Gothic by its family names after the local() alias, since macOS keeps it as a downloadable font that Chrome finds by family name but not by local(), while Safari and every iOS browser refuse downloadable fonts and show Hiragino Sans, accepted instead of paying for a Yu Gothic web font", () => {
-    const stack = rootValue("--font-sans").split(", ");
-    expect(stack.slice(0, 3)).toEqual(['"BU Yu Gothic"', "YuGothic", '"Yu Gothic"']);
+  it("loads Noto Sans JP from the @fontsource package in the two weights the type scale uses, 400 and 700, before any other rule", () => {
+    expect(tokens.startsWith('@import "@fontsource/noto-sans-jp/400.css";\n@import "@fontsource/noto-sans-jp/700.css";\n')).toBe(true);
+    expect(tokens.match(/@import/g)).toHaveLength(2);
+    expect(pkg.dependencies["@fontsource/noto-sans-jp"]).toBeDefined();
   });
 
-  it("maps the normal weight to Yu Gothic Medium and the bold weight to Yu Gothic Bold, so Windows never shows its thin Regular face", () => {
-    const faces = tokens.match(/@font-face \{[^}]*\}/g) ?? [];
-    const face = (weight: string) => faces.find((f) => f.includes(`font-weight: ${weight};`)) ?? "";
-    expect(faces).toHaveLength(2);
-    for (const f of faces) expect(f).toContain('font-family: "BU Yu Gothic";');
-    expect(face("400")).toContain('src: local("Yu Gothic Medium"), local("YuGothic-Medium");');
-    expect(face("700")).toContain('src: local("Yu Gothic Bold"), local("YuGothic-Bold");');
-  });
-
-  it("only uses the Yu Gothic already installed on the device and never downloads a font, since Yu Gothic is a licensed typeface this template cannot ship", () => {
-    expect(tokens).not.toMatch(/url\(/);
+  it("names no typeface other than Noto Sans JP and the monospace stack for code, dropping Yu Gothic, Hiragino and Meiryo", () => {
+    expect(tokens).not.toContain("@font-face");
+    expect(tokens).not.toMatch(/Yu ?Gothic|Hiragino|Meiryo|Helvetica|Arial/);
+    expect(rootValue("--font-mono")).toBe('ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace');
   });
 
   it("drops the Mincho stack, where note.com offers Mincho as a per-article option this template does not have", () => {
@@ -108,10 +101,10 @@ describe("every style sheet takes its type from the tokens", () => {
     expect(sheets.length).toBeGreaterThan(30);
   });
 
-  it("names a family only through --font-sans or --font-mono, so titles, the article body and every control share one sans face and only code differs", () => {
+  it("sets the sans face once on body and lets every component inherit it, dialogs and menus in body included, so a sheet names a face only for code", () => {
     for (const [file, css] of sheets) {
       for (const { selector, value } of declarations(css, "font-family")) {
-        expect(value, `${file} ${selector}`).toMatch(/^var\(--font-(sans|mono)\)$/);
+        expect(value, `${file} ${selector}`).toBe("var(--font-mono)");
       }
     }
   });
