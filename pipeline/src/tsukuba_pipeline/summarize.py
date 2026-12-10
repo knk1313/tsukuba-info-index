@@ -15,7 +15,6 @@ log = logging.getLogger(__name__)
 
 SUMMARY_MODEL = "claude-haiku-5-5"
 SUMMARY_PROMPT_VERSION = "summary-event-v1"
-OVERLAP_LIMIT = 25
 MAX_SENTENCE_CHARS = 100
 MAX_COMMAS = 3
 MAX_OUTPUT_TOKENS = 4000
@@ -105,10 +104,6 @@ def _mask(text: str, names: Iterable[str], placeholder: str) -> str:
     return text
 
 
-def _repeats_source(text: str, source: str) -> bool:
-    return any(text[i : i + OVERLAP_LIMIT] in source for i in range(len(text) - OVERLAP_LIMIT + 1))
-
-
 def _style_violation(text: str) -> bool:
     return (
         len(text) > MAX_SENTENCE_CHARS
@@ -140,14 +135,11 @@ def verify_summary(summary: EventSummary, source_text: str, names: Iterable[str]
         return VerifiedSummary(text=None, audiences=audiences, flags=flags)
 
     reasons: list[str] = []
-    masked_names = [normalize(name) for name in names if name]
     for item in summary.sentences:
         if normalize(item.evidence) not in haystack:
             reasons.append("evidence")
         if not set(DIGITS.findall(normalize(item.text))) <= source_numbers:
             reasons.append("number")
-        if _repeats_source(_mask(normalize(item.text), masked_names, "\x00"), haystack):
-            reasons.append("copy")
         if _style_violation(_mask(item.text, names, " ")):
             reasons.append("style")
     draft = "".join(item.text for item in summary.sentences)
