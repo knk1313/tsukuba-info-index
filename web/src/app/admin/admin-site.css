@@ -60,3 +60,17 @@
   align-items: center;
   gap: 8px;
 }
+.admin__external svg {
+  display: inline;
+  margin-left: 3px;
+  vertical-align: calc(var(--glyph-middle) * 1em - 6.5px);
+  color: var(--color-text-muted);
+}
+.admin__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
