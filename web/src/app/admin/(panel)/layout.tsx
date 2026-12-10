@@ -26,7 +26,6 @@ async function Panel({ children }: { children: React.ReactNode }) {
   const items = [
     { id: "review", label: "確認待ち", href: "/admin", count: counts.openReviews },
     { id: "entities", label: "データ", href: "/admin/entities" },
-    { id: "duplicates", label: "重複の候補", href: "/admin/duplicates", count: counts.pendingDuplicates },
     { id: "sources", label: "情報源", href: "/admin/sources" },
     { id: "jobs", label: "取得ジョブ", href: "/admin/jobs" },
     { id: "errors", label: "エラー（7日）", href: "/admin/errors", count: counts.recentErrors },

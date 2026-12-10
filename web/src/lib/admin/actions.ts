@@ -130,21 +130,6 @@ export async function setStatus(_: ActionState, form: FormData): Promise<ActionS
   return { ok: true, message: "状態を変えました。", errors: [] };
 }
 
-export async function decideDuplicate(_: ActionState, form: FormData): Promise<ActionState> {
-  await requireAdmin();
-  const decision = field(form, "decision");
-  if (decision !== "same" && decision !== "different") return failure("判定が分かりません。");
-  const supabase = await adminClient();
-  const { error } = await supabase.rpc("admin_decide_duplicate", {
-    p_candidate_id: field(form, "candidate_id"),
-    p_decision: decision,
-    p_keep: decision === "same" ? field(form, "keep") || null : null,
-  });
-  if (error) return failure(`判定を保存できませんでした：${error.message}。`);
-  refresh();
-  return { ok: true, message: decision === "same" ? "同じものとしてまとめました。" : "別のものとして記録しました。", errors: [] };
-}
-
 export async function createEntity(_: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin();
   const kind = field(form, "kind") as EntityKind;
@@ -189,27 +174,7 @@ export async function setStatusForm(form: FormData): Promise<void> {
   await back(returnPath(form, "/admin/entities"), await setStatus(INITIAL, form));
 }
 
-export async function decideDuplicateForm(form: FormData): Promise<void> {
-  await back(returnPath(form, "/admin/duplicates"), await decideDuplicate(INITIAL, form));
-}
-
 export async function createEntityForm(form: FormData): Promise<void> {
   const state = await createEntity(INITIAL, form);
   await back(returnPath(form, "/admin/entities/new"), state);
-}
-
-export async function approveReviewsForm(form: FormData): Promise<void> {
-  await requireAdmin();
-  const ids = form
-    .getAll("review_id")
-    .filter((v): v is string => typeof v === "string" && /^[0-9a-f-]{36}$/.test(v));
-  const path = returnPath(form, "/admin");
-  if (!ids.length) await back(path, failure("承認するものがありません。"));
-  const supabase = await adminClient();
-  const { data, error } = await supabase.rpc("admin_approve_reviews", { p_review_ids: ids, p_note: "bulk approved" });
-  if (error) await back(path, failure(`まとめて承認できませんでした：${error.message}。`));
-  const row = (Array.isArray(data) ? data[0] : data) as { approved: number; skipped: number } | null;
-  refresh();
-  const skipped = row?.skipped ? `${row.skipped}件は個別の確認が要るため残しました。` : "";
-  await back(path, { ok: true, message: `${row?.approved ?? 0}件を承認して公開しました。${skipped}`, errors: [] });
 }

@@ -7,21 +7,18 @@ function fail(what: string, error: { message: string }): never {
 
 export interface Counts {
   openReviews: number;
-  pendingDuplicates: number;
   recentErrors: number;
 }
 
 export async function dashboardCounts(): Promise<Counts> {
   const supabase = await adminClient();
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-  const [reviews, duplicates, errors] = await Promise.all([
+  const [reviews, errors] = await Promise.all([
     supabase.from("review_queue").select("id", { count: "exact", head: true }).eq("state", "open"),
-    supabase.from("duplicate_candidates").select("id", { count: "exact", head: true }).eq("decision", "pending"),
     supabase.from("job_errors").select("id", { count: "exact", head: true }).gte("created_at", since),
   ]);
   return {
     openReviews: reviews.count ?? 0,
-    pendingDuplicates: duplicates.count ?? 0,
     recentErrors: errors.count ?? 0,
   };
 }
@@ -114,19 +111,6 @@ export async function listEntities(filter: EntityFilter, limit = 50, offset = 0)
   const { data, error, count } = await query;
   if (error) fail("entities", error);
   return { items: data ?? [], total: count ?? 0 };
-}
-
-export async function listDuplicates() {
-  const supabase = await adminClient();
-  const { data, error } = await supabase
-    .from("duplicate_candidates")
-    .select(
-      "id, score, evidence, created_at, a:entities!duplicate_candidates_entity_a_fkey(id, public_id, name, kind), b:entities!duplicate_candidates_entity_b_fkey(id, public_id, name, kind)",
-    )
-    .eq("decision", "pending")
-    .order("score", { ascending: false });
-  if (error) fail("duplicate_candidates", error);
-  return data ?? [];
 }
 
 export async function listSources() {
