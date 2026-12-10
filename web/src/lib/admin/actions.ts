@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+import { PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { changesFromForm, type EntityKind } from "./changes";
@@ -34,6 +35,7 @@ async function snapshot(entityId: string) {
 }
 
 function refresh() {
+  updateTag(PUBLIC_DATA_TAG);
   revalidatePath("/", "layout");
 }
 

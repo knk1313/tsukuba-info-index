@@ -1,6 +1,7 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 import { publicClient } from "../supabase";
-import { resolveDatePreset } from "./dates";
+import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, eventSearchArgs, type EventSearchArgs } from "./cache";
 import { PAGE_SIZE, type EventQuery, type PlaceQuery } from "./params";
 import type { EntitySourceRow, EventRow, PlaceRow } from "./mappers";
 
@@ -21,26 +22,26 @@ function fail(what: string, error: { message: string }): never {
   throw new Error(`${what}: ${error.message}`);
 }
 
+function publicCache() {
+  cacheLife(PUBLIC_CACHE_LIFE);
+  cacheTag(PUBLIC_DATA_TAG);
+}
+
 export async function searchEvents(query: EventQuery, now: Date, limit = PAGE_SIZE): Promise<Page<EventRow>> {
-  const range = query.date ? resolveDatePreset(query.date, now) : null;
-  const { data, error } = await publicClient().rpc("search_events", {
-    p_q: query.q,
-    p_cities: query.cities,
-    p_areas: query.areas ?? [],
-    p_place: query.place ?? null,
-    p_categories: query.categories,
-    p_from: range?.from ?? null,
-    p_to: range?.to ?? null,
-    p_free: query.fee === null ? null : query.fee === "free",
-    p_sort: query.sort,
-    p_limit: limit,
-    p_offset: (query.page - 1) * limit,
-  });
+  return loadEvents(eventSearchArgs(query, now, limit), query.page);
+}
+
+async function loadEvents(args: EventSearchArgs, page: number): Promise<Page<EventRow>> {
+  "use cache: remote";
+  publicCache();
+  const { data, error } = await publicClient().rpc("search_events", args.params);
   if (error) fail("search_events", error);
-  return paged(data as EventRow[], query.page);
+  return paged(data as EventRow[], page);
 }
 
 export async function searchPlaces(kind: string, query: PlaceQuery, limit = PAGE_SIZE): Promise<Page<PlaceRow>> {
+  "use cache: remote";
+  publicCache();
   const { data, error } = await publicClient().rpc("search_places", {
     p_kind: kind,
     p_q: query.q,
@@ -99,6 +100,8 @@ export interface EntityDetail {
 }
 
 async function loadGetEntity(publicId: string): Promise<EntityDetail | null> {
+  "use cache: remote";
+  publicCache();
   const { data, error } = await publicClient().rpc("get_entity", { p_public_id: publicId });
   if (error) fail("get_entity", error);
   return (data as EntityDetail | null) ?? null;
@@ -110,12 +113,16 @@ export interface Option {
 }
 
 async function loadListCities(): Promise<Option[]> {
+  "use cache: remote";
+  publicCache();
   const { data, error } = await publicClient().from("cities").select("slug, name").order("sort_order");
   if (error) fail("cities", error);
   return data ?? [];
 }
 
 async function loadListCategories(kind: string): Promise<Option[]> {
+  "use cache: remote";
+  publicCache();
   const { data, error } = await publicClient()
     .from("categories")
     .select("slug, name")
@@ -134,6 +141,8 @@ export interface IndexableEntity {
 const SITEMAP_KINDS = ["event", "facility", "spot"];
 
 export async function listIndexableEntities(pageSize = 1000): Promise<IndexableEntity[]> {
+  "use cache: remote";
+  publicCache();
   const all: IndexableEntity[] = [];
   for (let from = 0; ; from += pageSize) {
     const { data, error } = await publicClient()
@@ -158,6 +167,8 @@ export interface Region {
 }
 
 async function loadListRegions(): Promise<Region[]> {
+  "use cache: remote";
+  publicCache();
   const { data, error } = await publicClient().rpc("list_regions");
   if (error) fail("list_regions", error);
   return (data ?? []) as Region[];
@@ -171,6 +182,8 @@ export interface RegionCount {
 }
 
 async function loadRegionCounts(slug: string): Promise<RegionCount[]> {
+  "use cache: remote";
+  publicCache();
   const { data, error } = await publicClient().rpc("region_counts", { p_slug: slug });
   if (error) fail("region_counts", error);
   return (data ?? []) as RegionCount[];
