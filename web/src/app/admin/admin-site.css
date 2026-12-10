@@ -34,7 +34,7 @@
   max-width: 1080px;
   grid-template-columns: 200px minmax(0, 1fr);
 }
-@media (max-width: 640px) {
+@media (max-width: 960px) {
   .admin__header {
     flex-wrap: wrap;
     gap: 8px 12px;
@@ -49,6 +49,78 @@
   }
   .admin__body {
     grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .admin .bu-adminnav--auto > .bu-adminnav__list {
+    display: none;
+  }
+  .admin .bu-adminnav--auto .bu-adminnav__collapsed {
+    display: block;
+  }
+
+  .admin__main .bu-table--auto {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+  .admin__main .bu-table--auto table,
+  .admin__main .bu-table--auto thead,
+  .admin__main .bu-table--auto tbody,
+  .admin__main .bu-table--auto tr,
+  .admin__main .bu-table--auto td {
+    display: block;
+  }
+  .admin__main .bu-table--auto thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .admin__main .bu-table--auto th {
+    padding: 4px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+  }
+  .admin__main .bu-table--auto th.is-static {
+    display: none;
+  }
+  .admin__main .bu-table--auto tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .admin__main .bu-table--auto tbody tr {
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+  .admin__main .bu-table--auto td,
+  .admin__main .bu-table--auto td.is-end {
+    display: grid;
+    grid-template-columns: 6em minmax(0, 1fr);
+    gap: 8px;
+    padding: 4px 0;
+    border: 0;
+    text-align: start;
+    justify-items: start;
+    align-items: baseline;
+    overflow-wrap: anywhere;
+  }
+  .admin__main .bu-table--auto td::before {
+    content: attr(data-label);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-bold);
+  }
+  .admin__main .bu-table--auto td.bu-table__empty {
+    display: block;
+  }
+  .admin__main .bu-table--auto td.bu-table__empty::before {
+    content: none;
   }
 }
 .admin__nowrap {
