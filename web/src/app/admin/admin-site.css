@@ -30,22 +30,26 @@
   max-width: 640px;
   margin: 0 auto;
 }
+.admin__body {
+  max-width: 1080px;
+  grid-template-columns: 200px minmax(0, 1fr);
+}
 @media (max-width: 640px) {
   .admin__header {
-    flex-wrap: nowrap;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 8px 12px;
     padding: 12px 16px 0;
   }
   .admin__brand {
+    flex-basis: 100%;
     font-size: var(--text-lg);
   }
   .admin__header .admin__site {
     margin-left: auto;
   }
-}
-.admin__body {
-  max-width: 1080px;
-  grid-template-columns: 200px minmax(0, 1fr);
+  .admin__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .admin__nowrap {
   white-space: nowrap;
