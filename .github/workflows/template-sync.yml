@@ -1,0 +1,79 @@
+name: template-sync
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: template-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Fetch the template
+        run: git clone --quiet https://github.com/knk1313/blog-ui-template.git "$RUNNER_TEMP/template"
+      - name: Apply the template changes
+        run: node web/scripts/template-sync.mts apply "$RUNNER_TEMP/template" "$RUNNER_TEMP/summary.json"
+      - name: Read the result
+        id: result
+        run: |
+          echo "changed=$(node -p "require(process.argv[1]).changed" "$RUNNER_TEMP/summary.json")" >> "$GITHUB_OUTPUT"
+          echo "to=$(node -p "require(process.argv[1]).to.slice(0, 7)" "$RUNNER_TEMP/summary.json")" >> "$GITHUB_OUTPUT"
+      - name: Skip when this version already has a pull request
+        id: existing
+        if: steps.result.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git ls-remote --exit-code --heads origin "template-sync/${{ steps.result.outputs.to }}" > /dev/null; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check the result
+        if: steps.result.outputs.changed == 'true' && steps.existing.outputs.skip == 'false'
+        working-directory: web
+        run: |
+          npm ci
+          npm run fonts
+          checks="["
+          for name in "npm test" "npm run lint" "npm run typecheck"; do
+            if $name > /dev/null 2>&1; then ok=true; else ok=false; fi
+            checks="$checks{\"name\":\"$name\",\"ok\":$ok},"
+          done
+          echo "${checks%,}]" > "$RUNNER_TEMP/checks.json"
+          node scripts/template-sync.mts body "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/checks.json" "$RUNNER_TEMP/body.md"
+      - name: Open a pull request
+        if: steps.result.outputs.changed == 'true' && steps.existing.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: template-sync/${{ steps.result.outputs.to }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add web
+          git commit -m "feat: テンプレートの更新を取り込む（${{ steps.result.outputs.to }}まで）"
+          git push origin "$BRANCH"
+          gh label create template-sync --color 0e8a16 --description "テンプレートの自動取り込み" --force
+          for number in $(gh pr list --label template-sync --state open --json number --jq '.[].number'); do
+            gh pr close "$number" --comment "新しい取り込みの PR に置き換えた。" --delete-branch
+          done
+          gh pr create --base main --head "$BRANCH" --label template-sync \
+            --title "feat: テンプレートの更新を取り込む（${{ steps.result.outputs.to }}まで）" \
+            --body-file "$RUNNER_TEMP/body.md"
