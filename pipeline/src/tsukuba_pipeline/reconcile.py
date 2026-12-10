@@ -74,7 +74,7 @@ def plan_update(current: Mapping[str, Any], incoming: Mapping[str, Any], origins
     plan = Plan()
     for name, after in incoming.items():
         before = current.get(name)
-        if before == after:
+        if before == after or (name == "summary" and after is None) or (name == "audiences" and after == []):
             continue
         change = Change(field=name, before=before, after=after)
         if (origins.get(name) or {}).get("by") == "human":

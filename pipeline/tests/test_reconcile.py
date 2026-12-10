@@ -46,3 +46,32 @@ def test_origin_labels_distinguish_open_data_site_rules_and_ai():
     assert origin_label("rule", open_data=True) == "open_data"
     assert origin_label("rule", open_data=False) == "rule"
     assert origin_label("ai", open_data=True) == "ai"
+
+
+def test_an_incoming_empty_summary_never_erases_an_existing_summary():
+    plan = plan_update({"summary": "作家56人が出品する美術展です。"}, {"summary": None}, {})
+    assert plan.unchanged
+    assert plan.updates == {}
+
+
+def test_a_changed_summary_updates_the_entity_without_being_an_important_change():
+    plan = plan_update({"summary": "古い概要"}, {"summary": "新しい概要"}, {})
+    assert plan.updates == {"summary": "新しい概要"}
+    assert not plan.important
+
+
+def test_a_summary_written_by_a_human_is_kept_and_reported_as_a_conflict():
+    plan = plan_update({"summary": "手で直した概要"}, {"summary": "AIの概要"}, {"summary": {"by": "human"}})
+    assert plan.updates == {}
+    assert [c.field for c in plan.human_conflicts] == ["summary"]
+
+
+def test_an_incoming_empty_audience_list_never_erases_existing_audiences():
+    plan = plan_update({"audiences": ["牛久市民"]}, {"audiences": []}, {})
+    assert plan.unchanged
+    assert plan.updates == {}
+
+
+def test_new_audiences_replace_the_existing_ones():
+    plan = plan_update({"audiences": ["牛久市民"]}, {"audiences": ["小学生"]}, {})
+    assert plan.updates == {"audiences": ["小学生"]}
