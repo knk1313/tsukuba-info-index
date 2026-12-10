@@ -24,13 +24,17 @@ def _require(name: str) -> str:
     return value
 
 
+def _optional(name: str, default: str) -> str:
+    return os.environ.get(name) or default
+
+
 def load_settings() -> Settings:
     return Settings(
         database_url=_require("DATABASE_URL"),
         supabase_url=_require("SUPABASE_URL").rstrip("/"),
         service_role_key=_require("SUPABASE_SERVICE_ROLE_KEY"),
-        site_url=os.environ.get("SITE_URL", "https://tsukuba-about.com").rstrip("/"),
+        site_url=_optional("SITE_URL", "https://tsukuba-about.com").rstrip("/"),
         anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY") or None,
-        ai_model=os.environ.get("AI_MODEL", "claude-haiku-5-5"),
-        ai_max_documents=int(os.environ.get("AI_MAX_DOCUMENTS", "200")),
+        ai_model=_optional("AI_MODEL", "claude-haiku-5-5"),
+        ai_max_documents=int(_optional("AI_MAX_DOCUMENTS", "200")),
     )
