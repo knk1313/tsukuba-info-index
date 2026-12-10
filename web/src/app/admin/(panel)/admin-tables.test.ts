@@ -59,3 +59,13 @@ describe("data list filters", () => {
     expect(queries).toContain('query.not("summary", "is", null)');
   });
 });
+
+describe("data edit form", () => {
+  it("shows no helper texts under the fields or above the amenities", async () => {
+    const form = (await import("../EntityForm.tsx?raw")).default;
+    for (const text of ["事実だけを書きます", "例：36.0826", "例：140.1112", "分からないときは「不明」を選びます", "1行に1回分"]) {
+      expect(form).not.toContain(text);
+    }
+    expect(form).not.toContain("description=");
+  });
+});
