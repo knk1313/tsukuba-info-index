@@ -6,14 +6,10 @@
   display: inline;
   color: var(--color-link);
   text-decoration: underline;
-  text-decoration-color: var(--color-border);
   text-underline-offset: 3px;
 }
 .bu-source a:visited {
   color: var(--color-link-visited);
-}
-.bu-source a:hover {
-  text-decoration-color: currentColor;
 }
 .bu-source a:focus-visible {
   outline: 2px solid var(--color-focus);

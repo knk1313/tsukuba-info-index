@@ -98,3 +98,12 @@ body {
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
 }
+
+:where(a) {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:where(a:visited) {
+  color: var(--color-link-visited);
+}

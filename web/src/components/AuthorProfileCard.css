@@ -28,12 +28,16 @@
   font-size: var(--text-base);
   font-weight: var(--font-weight-bold);
   color: inherit;
-  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-a.bu-profile__name:hover {
+a.bu-profile__name {
+  color: var(--color-link);
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a.bu-profile__name:visited {
+  color: var(--color-link-visited);
 }
 a.bu-profile__name:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -67,12 +71,12 @@ a.bu-profile__name:focus-visible {
   align-items: center;
   gap: 6px;
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
-  text-decoration: none;
-}
-.bu-profile__links a:hover {
-  color: var(--color-text);
+  color: var(--color-link);
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bu-profile__links a:visited {
+  color: var(--color-link-visited);
 }
 .bu-profile__links a:focus-visible {
   outline: 2px solid var(--color-focus);

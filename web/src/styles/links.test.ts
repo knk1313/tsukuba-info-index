@@ -29,20 +29,43 @@ function contrast(a: string, b: string): number {
 const textLinks: [string, string][] = [
   ["../components/Prose.css", ".bu-prose a"],
   ["../components/SourceAttribution.css", ".bu-source a"],
-  ["../app/site.css", ".app__section-head a"],
-  ["../app/site.css", ".app__empty a"],
-  ["../app/admin/admin.css", ".admin__main > p a"],
-];
-
-const navigationLinks: [string, string][] = [
-  ["../components/Breadcrumb.css", ".bu-breadcrumb a"],
-  ["../components/TableOfContents.css", ".bu-toc__item a"],
   ["../components/ArticleCard.css", ".bu-card__title a"],
   ["../components/EventCard.css", ".bu-event__title a"],
   ["../components/PlaceCard.css", ".bu-place__title a"],
+  ["../components/Breadcrumb.css", ".bu-breadcrumb a"],
+  ["../components/AuthorByline.css", "a.bu-byline__name"],
+  ["../components/AuthorProfileCard.css", "a.bu-profile__name"],
   ["../components/AuthorProfileCard.css", ".bu-profile__links a"],
+  ["../components/DataTable.css", ".bu-table__rowlink"],
+  ["../components/FilterPanel.css", ".bu-filter__clear"],
+  ["../components/ReviewComparison.css", ".bu-review__source"],
+  ["../components/Alert.css", ".bu-alert__action"],
+  ["../app/site.css", ".app__section-head a"],
+  ["../app/site.css", ".app__empty a"],
+  ["../app/site.css", ".app__note a"],
+  ["../app/site.css", ".app__links a"],
+  ["../app/admin/admin.css", ".admin__main > p a"],
   ["../app/admin/admin.css", ".admin__crumb a"],
+  ["../app/admin/admin.css", ".admin__site"],
+  ["../app/admin/admin.css", ".admin__cancel"],
+  ["../app/admin/admin-site.css", ".admin__main .bu-table td a:not([class])"],
 ];
+
+const controls: [string, string][] = [
+  ["../components/NavMenu.css", ".bu-navmenu__link"],
+  ["../components/AdminNav.css", ".bu-adminnav__link"],
+  ["../components/Tag.css", ".bu-tag"],
+  ["../components/Pagination.css", ".bu-pagination__"],
+  ["../components/Menu.css", ".bu-menu__item"],
+  ["../components/LinkCard.css", ".bu-linkcard"],
+  ["../components/DataTable.css", ".bu-table__sort"],
+  ["../app/site.css", ".app__logo"],
+  ["../app/admin/admin.css", ".admin__brand"],
+];
+
+function escape(selector: string): string {
+  return selector.replace(/[.*+?^${}()|[\]\\>]/g, "\\$&");
+}
 
 describe("link colors", () => {
   it("takes a blue for links and a purple for visited links from the note.com palette, distinct from the purple that marks AI", () => {
@@ -54,10 +77,11 @@ describe("link colors", () => {
     expect(color("dark", "--color-link-visited")).not.toBe(color("dark", "--color-ai"));
   });
 
-  it("keeps both link colors at 4.5:1 or more against the page and the muted surface in both themes", () => {
+  it("keeps both link colors at 4.5:1 or more against every ground a text link sits on, the tinted alert and review panels included, in both themes", () => {
+    const grounds = ["--color-bg", "--color-surface-muted", "--color-info-soft", "--color-success-soft", "--color-warning-soft", "--color-danger-soft"];
     for (const theme of ["light", "dark"] as const) {
       for (const link of ["--color-link", "--color-link-visited"]) {
-        for (const ground of ["--color-bg", "--color-surface-muted"]) {
+        for (const ground of grounds) {
           const ratio = contrast(color(theme, link), color(theme, ground));
           expect(ratio, `${theme} ${link} on ${ground}`).toBeGreaterThanOrEqual(4.5);
         }
@@ -65,19 +89,55 @@ describe("link colors", () => {
     }
   });
 
-  it("colors links inside sentences blue and turns them purple once visited, so readers see where a link is and where they have been", () => {
+  it("gives a bare link with no class the link colors and an underline, without outranking any class that styles a control", () => {
+    expect(block(tokens, ":where(a)")).toContain("color: var(--color-link)");
+    expect(block(tokens, ":where(a)")).toContain("text-decoration: underline");
+    expect(block(tokens, ":where(a:visited)")).toContain("color: var(--color-link-visited)");
+  });
+
+  it("draws every text link that moves to another page or place, card titles, breadcrumbs and the table of contents included, in blue with an underline in the link color, and purple once visited", () => {
     for (const [file, selector] of textLinks) {
       const css = all[file] ?? "";
-      expect(block(css, selector), `${file} ${selector}`).toContain("color: var(--color-link)");
+      const rule = block(css, selector);
+      expect(rule, `${file} ${selector}`).toContain("color: var(--color-link)");
+      expect(rule, `${file} ${selector}`).toContain("text-decoration: underline");
+      expect(rule, `${file} ${selector}`).not.toContain("text-decoration-color");
       expect(block(css, `${selector}:visited`), `${file} ${selector}:visited`).toContain("color: var(--color-link-visited)");
     }
   });
 
-  it("leaves navigation, card titles and breadcrumbs in the text color, so a list of cards does not turn purple as it is read", () => {
-    for (const [file, selector] of navigationLinks) {
+  it("underlines only the heading text of a table of contents entry, not its muted number, while the whole entry takes the link colors", () => {
+    const css = all["../components/TableOfContents.css"] ?? "";
+    expect(block(css, ".bu-toc__item a")).toContain("color: var(--color-link)");
+    expect(block(css, ".bu-toc__item a")).toContain("text-decoration: none");
+    expect(block(css, ".bu-toc__item a:visited")).toContain("color: var(--color-link-visited)");
+    expect(block(css, ".bu-toc__label")).toContain("text-decoration: underline");
+    expect(block(css, ".bu-toc__number")).not.toContain("text-decoration: underline");
+  });
+
+  it("keeps the title of an ended event in the muted color, visited or not, and still underlined so it reads as a link to a past event", () => {
+    const css = all["../components/EventCard.css"] ?? "";
+    const rule = block(css, ".bu-event.is-ended .bu-event__title a,\n.bu-event.is-ended .bu-event__title a:visited");
+    expect(rule).toContain("color: var(--color-text-muted)");
+    expect(rule).not.toContain("text-decoration");
+  });
+
+  it("never hides the underline or the link color of a text link on hover or by a later rule for the same selector", () => {
+    for (const [file, selector] of textLinks) {
       const css = all[file] ?? "";
-      expect(css, file).toContain(`${selector}`);
-      expect(css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\>]/g, "\\$&")}[^{]*\\{[^}]*--color-link`)), `${file} ${selector}`).toBeNull();
+      const rules = css.match(new RegExp(`(^|[},\\s])${escape(selector)}(:hover)?\\s*\\{[^}]*\\}`, "g")) ?? [];
+      for (const rule of rules) {
+        expect(rule, `${file} ${selector}`).not.toMatch(/text-decoration:\s*none/);
+        expect(rule, `${file} ${selector}`).not.toMatch(/(^|[^-])color:\s*(inherit|var\(--color-text(-muted)?\))/);
+      }
+    }
+  });
+
+  it("leaves controls drawn as buttons, tabs, tags, menus, whole-card links and the site logo out of the link colors, since their shape already says they can be pressed", () => {
+    for (const [file, selector] of controls) {
+      const css = all[file] ?? "";
+      expect(css, file).toContain(selector);
+      expect(css.match(new RegExp(`${escape(selector)}[^{]*\\{[^}]*--color-link`)), `${file} ${selector}`).toBeNull();
     }
   });
 });

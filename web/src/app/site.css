@@ -40,6 +40,8 @@
 }
 .app__note a {
   color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .app__note a:visited {
   color: var(--color-link-visited);
@@ -75,6 +77,8 @@
 .app__section-head a {
   font-size: var(--text-sm);
   color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .app__section-head a:visited {
   color: var(--color-link-visited);
@@ -120,6 +124,8 @@
 }
 .app__empty a {
   color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .app__empty a:visited {
   color: var(--color-link-visited);
@@ -200,7 +206,12 @@
   font-size: var(--text-sm);
 }
 .app__links a {
-  color: var(--color-accent);
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.app__links a:visited {
+  color: var(--color-link-visited);
 }
 .app__home-title {
   padding-top: 32px;

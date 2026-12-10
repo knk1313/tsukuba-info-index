@@ -151,11 +151,12 @@
 }
 .bu-filter__clear {
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
+  color: var(--color-link);
+  text-decoration: underline;
   text-underline-offset: 3px;
 }
-.bu-filter__clear:hover {
-  color: var(--color-text);
+.bu-filter__clear:visited {
+  color: var(--color-link-visited);
 }
 .bu-filter__clear:focus-visible {
   outline: 2px solid var(--color-focus);

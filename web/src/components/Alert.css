@@ -74,9 +74,13 @@
 .bu-alert__action {
   align-self: flex-start;
   margin-top: 2px;
-  color: inherit;
   font-weight: var(--font-weight-bold);
+  color: var(--color-link);
+  text-decoration: underline;
   text-underline-offset: 3px;
+}
+.bu-alert__action:visited {
+  color: var(--color-link-visited);
 }
 .bu-alert__action:focus-visible {
   outline: 2px solid var(--color-focus);

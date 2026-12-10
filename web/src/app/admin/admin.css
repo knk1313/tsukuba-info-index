@@ -30,9 +30,14 @@
 }
 .admin__site {
   margin-left: auto;
-  color: var(--color-text-muted);
   font-size: var(--text-sm);
   white-space: nowrap;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin__site:visited {
+  color: var(--color-link-visited);
 }
 .admin__body {
   display: grid;
@@ -60,10 +65,17 @@
   font-size: var(--text-sm);
 }
 .admin__crumb a {
-  color: inherit;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin__crumb a:visited {
+  color: var(--color-link-visited);
 }
 .admin__main > p a {
   color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .admin__main > p a:visited {
   color: var(--color-link-visited);
@@ -118,8 +130,13 @@
   gap: 12px;
 }
 .admin__cancel {
-  color: var(--color-text-muted);
   font-size: var(--text-sm);
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin__cancel:visited {
+  color: var(--color-link-visited);
 }
 @media (max-width: 640px) {
   .admin__header {

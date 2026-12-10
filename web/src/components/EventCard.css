@@ -49,19 +49,21 @@
   font-size: var(--text-base);
 }
 .bu-event__title a {
-  color: inherit;
-  text-decoration: none;
-}
-.bu-event__title a:hover {
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.bu-event__title a:visited {
+  color: var(--color-link-visited);
 }
 .bu-event__title a:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
   border-radius: 2px;
 }
-.bu-event.is-ended .bu-event__title {
+.bu-event.is-ended .bu-event__title,
+.bu-event.is-ended .bu-event__title a,
+.bu-event.is-ended .bu-event__title a:visited {
   color: var(--color-text-muted);
 }
 
