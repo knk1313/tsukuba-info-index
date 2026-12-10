@@ -40,7 +40,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git ls-remote --exit-code --heads origin "template-sync/${{ steps.result.outputs.to }}" > /dev/null; then
+          open=$(gh pr list --label template-sync --state open --json title --jq '[.[] | select(.title | contains("${{ steps.result.outputs.to }}"))] | length')
+          if [ "$open" != "0" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
@@ -62,7 +63,7 @@ jobs:
         if: steps.result.outputs.changed == 'true' && steps.existing.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: template-sync/${{ steps.result.outputs.to }}
+          BRANCH: template-sync/${{ steps.result.outputs.to }}-${{ github.run_id }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
