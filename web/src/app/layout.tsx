@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/styles/noto-sans-jp.css";
 import "@/styles/tokens.css";
 import { OG_IMAGE, SITE_NAME, siteUrl } from "@/lib/seo/config";
 

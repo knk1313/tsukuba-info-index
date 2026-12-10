@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import pkg from "../../package.json";
+import layout from "../app/layout.tsx?raw";
 import tokens from "./tokens.css?raw";
 
 const all = import.meta.glob<string>("../**/*.css", { query: "?raw", import: "default", eager: true });
-const sheets = Object.entries(all).filter(([file]) => !file.endsWith("/tokens.css"));
+const sheets = Object.entries(all).filter(([file]) => !file.endsWith("/tokens.css") && !file.endsWith("/noto-sans-jp.css"));
 
 function declarations(css: string, property: string): { selector: string; value: string }[] {
   const found: { selector: string; value: string }[] = [];
@@ -36,9 +37,9 @@ describe("typography follows the rules of note.com", () => {
     expect(rootValue("--font-sans")).toBe('"Noto Sans JP", sans-serif');
   });
 
-  it("loads Noto Sans JP from the @fontsource package in the two weights the type scale uses, 400 and 700, before any other rule", () => {
-    expect(tokens.startsWith('@import "@fontsource/noto-sans-jp/400.css";\n@import "@fontsource/noto-sans-jp/700.css";\n')).toBe(true);
-    expect(tokens.match(/@import/g)).toHaveLength(2);
+  it("loads Noto Sans JP from the @fontsource package in the two weights the type scale uses, 400 and 700, imported from the root layout just before tokens.css, through the stylesheet generated with the centering overrides", () => {
+    expect(layout).toContain('import "@/styles/noto-sans-jp.css";\nimport "@/styles/tokens.css";\n');
+    expect(tokens).not.toContain("@import");
     expect(pkg.dependencies["@fontsource/noto-sans-jp"]).toBeDefined();
   });
 

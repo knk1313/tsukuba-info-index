@@ -48,6 +48,7 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 - 部品はテンプレートから複製して`web/src/components`に置く。テンプレートと同じく、部品の種類を並べて見る画面`/canvas`を持つ
 - 全てのリクエストは、ページを作る前に`web/src/proxy.ts`を通る。プレビューのBasic認証、本番の正規のホストへの転送、形の合わないURLの`404`、管理画面のログインの確認をここで行う
 - セキュリティ用のHTTPヘッダー（CSP、`X-Frame-Options`など）は、`web/src/lib/security-headers.ts`で決める。`next.config.ts`で全てのページに付ける。書体（Noto Sans JP）は外部から読まず、自分のサイトから配る
+- 書体の定義は、かなと漢字を行の縦の中央に置く補正を足した`web/src/styles/noto-sans-jp.css`を使う。`@fontsource/noto-sans-jp`を更新したら、`web/`で`npm run fonts`を実行して作り直す。テンプレートはViteのプラグインで同じ補正を足すが、Next.jsではプラグインを使えないためである
 
 ## パイプライン（`pipeline/`）
 
