@@ -1,3 +1,4 @@
+import { BreakpointStyle, breakpointClass, resolveBreakpoint, type Breakpoint } from "./breakpoint";
 import { cx } from "./cx";
 import { NavDisclosure } from "./NavDisclosure";
 import "./AdminNav.css";
@@ -18,10 +19,13 @@ export interface AdminNavProps {
   label?: string;
   layout?: AdminNavLayout;
   totalLabel?: string;
+  breakpoint?: Breakpoint;
   className?: string;
 }
 
 const number = new Intl.NumberFormat("ja-JP");
+
+const narrowRules = (s: string) => `${s}>.bu-adminnav__list{display:none}${s} .bu-adminnav__collapsed{display:block}`;
 
 export function AdminNav({
   items,
@@ -29,8 +33,10 @@ export function AdminNav({
   label = "管理メニュー",
   layout = "auto",
   totalLabel = "要対応",
+  breakpoint,
   className,
 }: AdminNavProps) {
+  const px = layout === "auto" ? resolveBreakpoint(breakpoint) : undefined;
   const list = (
     <ul className="bu-adminnav__list">
       {items.map((item) => (
@@ -51,7 +57,8 @@ export function AdminNav({
   const total = items.reduce((sum, item) => sum + (item.count !== undefined && item.count > 0 ? item.count : 0), 0);
 
   return (
-    <nav className={cx("bu-adminnav", `bu-adminnav--${layout}`, className)} aria-label={label}>
+    <nav className={cx("bu-adminnav", `bu-adminnav--${layout}`, px !== undefined && breakpointClass("bu-adminnav", px), className)} aria-label={label}>
+      {px !== undefined && <BreakpointStyle name="bu-adminnav" px={px} rules={narrowRules} />}
       {layout !== "collapsed" && list}
       {(layout === "collapsed" || layout === "auto") && (
         <NavDisclosure

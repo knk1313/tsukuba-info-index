@@ -5,6 +5,7 @@ import { DataTable, StatusBadge, type DataTableColumn } from "@/components";
 import { formatDateTime } from "@/components/format";
 import { listJobs } from "@/lib/admin/queries";
 import { JOB_STATUS } from "./status";
+import { ADMIN_BREAKPOINT } from "../../breakpoint";
 
 type Row = Awaited<ReturnType<typeof listJobs>>[number];
 
@@ -31,5 +32,5 @@ async function Jobs() {
     { key: "records", header: "件数", cell: (r) => String(r.records_extracted), align: "end", width: "5em" },
     { key: "errors", header: "エラー", cell: (r) => String(r.error_count), align: "end", width: "5em" },
   ];
-  return <DataTable caption="最近の取得ジョブ" columns={columns} rows={rows} rowKey={(r) => r.id} empty="まだ取得していません。" />;
+  return <DataTable breakpoint={ADMIN_BREAKPOINT} caption="最近の取得ジョブ" columns={columns} rows={rows} rowKey={(r) => r.id} empty="まだ取得していません。" />;
 }

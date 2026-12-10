@@ -9,6 +9,7 @@ import { listReviewSources, listReviews, type ReviewRow } from "@/lib/admin/quer
 import { KIND_LABELS, REVIEW_REASON_LABELS, bulkApprovable } from "@/lib/admin/view";
 import { PendingButton } from "../PendingButton";
 import { NoticeAlert } from "../NoticeAlert";
+import { ADMIN_BREAKPOINT } from "../breakpoint";
 
 const PAGE_SIZE = 50;
 type Params = Record<string, string | string[] | undefined>;
@@ -115,7 +116,7 @@ async function Reviews({ searchParams }: { searchParams: Promise<Params> }) {
         </form>
       )}
       <p className="admin__note">{total}件</p>
-      <DataTable
+      <DataTable breakpoint={ADMIN_BREAKPOINT}
         caption="確認待ちの一覧"
         columns={columns}
         rows={items}

@@ -80,10 +80,10 @@
   display: none;
 }
 @media (max-width: 640px) {
-  .bu-adminnav--auto > .bu-adminnav__list {
+  .bu-adminnav.bu-adminnav--bp-640 > .bu-adminnav__list {
     display: none;
   }
-  .bu-adminnav--auto .bu-adminnav__collapsed {
+  .bu-adminnav.bu-adminnav--bp-640 .bu-adminnav__collapsed {
     display: block;
   }
 }

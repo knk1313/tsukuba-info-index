@@ -46,6 +46,7 @@ async function EventResults({ searchParams }: { searchParams: Promise<RawParams>
   return (
     <div className="app__events">
       <FilterPanel
+        breakpoint={960}
         groups={eventFilterGroups(cities, categories)}
         values={params}
         action={LIST_PATH}

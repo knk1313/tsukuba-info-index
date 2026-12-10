@@ -143,8 +143,8 @@ describe("PlaceCard keeps the same size whatever the content", () => {
     expect(rule(".bu-place__amenities")).toContain("flex-wrap: nowrap");
   });
 
-  it("reserves two lines for the name and clamps longer names to two", () => {
-    expect(rule(".bu-place__title")).toContain("min-height: calc(1em * var(--leading-normal) * 2)");
+  it("reserves two lines for the name, plus the 8px of padding that keeps its focus ring whole, and clamps longer names to two", () => {
+    expect(rule(".bu-place__title")).toContain("min-height: calc(1em * var(--leading-normal) * 2 + 8px)");
     expect(rule(".bu-place__title")).toContain("-webkit-line-clamp: 2");
   });
 

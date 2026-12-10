@@ -4,6 +4,7 @@ import { DataTable, StatusBadge, type DataTableColumn } from "@/components";
 import { listSources } from "@/lib/admin/queries";
 import { AdminExternalLink } from "../../AdminExternalLink";
 import { intervalLabel, licenseLabel } from "@/lib/admin/view";
+import { ADMIN_BREAKPOINT } from "../../breakpoint";
 
 type Row = Awaited<ReturnType<typeof listSources>>[number];
 
@@ -36,5 +37,5 @@ async function Sources() {
     },
     { key: "interval", header: "間隔", cell: (r) => intervalLabel(String(r.fetch_interval)) },
   ];
-  return <DataTable caption="情報源の一覧" columns={columns} rows={rows} rowKey={(r) => r.id} empty="情報源はまだありません。" />;
+  return <DataTable breakpoint={ADMIN_BREAKPOINT} caption="情報源の一覧" columns={columns} rows={rows} rowKey={(r) => r.id} empty="情報源はまだありません。" />;
 }

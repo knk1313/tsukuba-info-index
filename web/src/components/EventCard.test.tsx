@@ -257,8 +257,8 @@ describe("EventCard keeps the same size whatever the content", () => {
     expect(rule(".bu-event__audiences")).toContain("flex-wrap: nowrap");
   });
 
-  it("reserves two lines for the title and clamps longer titles to two", () => {
-    expect(rule(".bu-event__title")).toContain("min-height: calc(1em * var(--leading-normal) * 2)");
+  it("reserves two lines for the title, plus the 8px of padding that keeps its focus ring whole, and clamps longer titles to two", () => {
+    expect(rule(".bu-event__title")).toContain("min-height: calc(1em * var(--leading-normal) * 2 + 8px)");
     expect(rule(".bu-event__title")).toContain("-webkit-line-clamp: 2");
   });
 

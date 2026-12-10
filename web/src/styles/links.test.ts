@@ -27,7 +27,7 @@ function contrast(a: string, b: string): number {
 }
 
 const textLinks: [string, string][] = [
-  ["../components/Prose.css", ".bu-prose a"],
+  ["../components/Prose.css", ".bu-prose a:where(:not([class]))"],
   ["../components/SourceAttribution.css", ".bu-source a"],
   ["../components/ArticleCard.css", ".bu-card__title a"],
   ["../components/EventCard.css", ".bu-event__title a"],
@@ -104,6 +104,13 @@ describe("link colors", () => {
       expect(rule, `${file} ${selector}`).not.toContain("text-decoration-color");
       expect(block(css, `${selector}:visited`), `${file} ${selector}:visited`).toContain("color: var(--color-link-visited)");
     }
+  });
+
+  it("styles only the bare links of body text inside Prose, so a link card, tag or button set in an article keeps its own color and no underline", () => {
+    const css = all["../components/Prose.css"] ?? "";
+    const selectors = [...css.matchAll(/^([^{}@]*\ba\b[^{}]*)\{/gm)].map((m) => m[1].trim());
+    expect(selectors.length).toBeGreaterThan(0);
+    for (const selector of selectors) expect(selector).toMatch(/^\.bu-prose a:where\(:not\(\[class\]\)\)(:visited|:focus-visible)?$/);
   });
 
   it("underlines only the heading text of a table of contents entry, not its muted number, while the whole entry takes the link colors", () => {

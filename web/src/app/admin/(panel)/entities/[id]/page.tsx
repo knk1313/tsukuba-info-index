@@ -13,6 +13,7 @@ import { eventPath, placePath } from "@/lib/search/mappers";
 import { EntityFields } from "../../../EntityForm";
 import { PendingButton } from "../../../PendingButton";
 import { NoticeAlert } from "../../../NoticeAlert";
+import { ADMIN_BREAKPOINT } from "../../../breakpoint";
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -111,7 +112,7 @@ async function Entity({ params, searchParams }: { params: Promise<{ id: string }
       </form>
       <section className="admin__section">
         <h2>情報源</h2>
-        <DataTable caption="このデータの情報源" columns={sourceColumns} rows={sources} rowKey={(s) => s.source_url} empty="情報源はありません。" />
+        <DataTable breakpoint={ADMIN_BREAKPOINT} caption="このデータの情報源" columns={sourceColumns} rows={sources} rowKey={(s) => s.source_url} empty="情報源はありません。" />
       </section>
       <RevisionTimeline revisions={(revisions as RevisionRow[]).map((r) => toRevision(r))} />
     </>

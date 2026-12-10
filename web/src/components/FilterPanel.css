@@ -13,10 +13,10 @@
   display: none;
 }
 @media (max-width: 640px) {
-  .bu-filter--auto.is-enhanced .bu-filter__open {
+  .bu-filter.bu-filter--bp-640.is-enhanced .bu-filter__open {
     display: inline-flex;
   }
-  .bu-filter--auto.is-enhanced .bu-filter__panel {
+  .bu-filter.bu-filter--bp-640.is-enhanced .bu-filter__panel {
     display: none;
   }
 }

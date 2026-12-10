@@ -55,6 +55,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
   return (
     <div className="app__events">
       <FilterPanel
+        breakpoint={960}
         groups={placeFilterGroups(cities, categories, config)}
         values={params}
         action={config.path}

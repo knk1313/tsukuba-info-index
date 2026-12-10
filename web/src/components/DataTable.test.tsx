@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DATA_TABLE_LAYOUTS, DataTable, type DataTableColumn } from ".";
 import css from "./DataTable.css?raw";
 import source from "./DataTable.tsx?raw";
+import { mediaBlock, minifyCss, sameRulesAt, styleTags } from "./mediaBlock.testing";
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
 
@@ -102,7 +103,7 @@ describe("DataTable", () => {
   });
 
   it("stacks rows as cards on screens 640px wide or less in the auto layout, keeping the sort links", () => {
-    expect(css).toMatch(/@media \(max-width: 640px\) \{[^@]*\.bu-table--auto tbody tr \{/);
+    expect(css).toMatch(/@media \(max-width: 640px\) \{[^@]*\.bu-table\.bu-table--bp-640 tbody tr \{/);
     expect(css).toMatch(/\.bu-table--cards td::before \{\s*content: attr\(data-label\);/);
     expect(css).toMatch(/\.bu-table--cards thead tr \{\s*display: flex;/);
   });
@@ -116,7 +117,7 @@ describe("DataTable", () => {
     };
     for (const [selectors, from] of [
       [".bu-table--cards td,\n.bu-table--cards td.is-end", 0],
-      [".bu-table--auto td,\n  .bu-table--auto td.is-end", media],
+      [".bu-table.bu-table--bp-640 td,\n  .bu-table.bu-table--bp-640 td.is-end", media],
     ] as const) {
       const body = rule(selectors, from);
       expect(body).toContain("display: grid;");
@@ -128,5 +129,49 @@ describe("DataTable", () => {
 
   it("is a server component, because it takes functions that cannot cross into a client component", () => {
     expect(source).not.toContain('"use client"');
+  });
+});
+
+describe("DataTable breakpoint", () => {
+  it("turns into cards at 640px when no breakpoint is given, from the style sheet alone, with no inline style", () => {
+    const markup = table();
+    expect(markup).toMatch(/^<div class="bu-table bu-table--auto bu-table--bp-640">/);
+    expect(markup).not.toContain("<style");
+    expect(css.match(/@media/g)).toHaveLength(1);
+  });
+
+  it("drops the row hover tint in the auto card form, so touching a card paints no gray box inside its rounded corners, while the wide table keeps it", () => {
+    expect(mediaBlock(css, 640)).toMatch(/\.bu-table\.bu-table--bp-640 tbody tr:hover td \{\s*background: transparent;/);
+    expect(css).toMatch(/\.bu-table tbody tr:hover td \{\s*background: color-mix\(in srgb, var\(--color-surface-muted\) 50%, transparent\);/);
+    expect(css).toMatch(/\.bu-table--cards tbody tr:hover td \{\s*background: transparent;/);
+  });
+
+  it("with 960 turns into cards by the same rules as at 640, hover tint removal included, under @media (max-width: 960px), written once however many tables share the width", () => {
+    const markup = table({ breakpoint: 960 });
+    expect(markup).toMatch(/^<style data-precedence="default" data-href="bu-table-bp-960">[^<]*<\/style><div class="bu-table bu-table--auto bu-table--bp-960">/);
+    const [style] = styleTags(markup);
+    expect(minifyCss(style)).toBe(sameRulesAt(css, 960));
+    expect(minifyCss(style)).toContain(".bu-table.bu-table--bp-960 tbody tr:hover td{background:transparent}");
+    const twice = html(
+      <>
+        <DataTable caption="a" columns={columns} rows={rows} rowKey={(r) => r.id} breakpoint={960} />
+        <DataTable caption="b" columns={columns} rows={rows} rowKey={(r) => r.id} breakpoint={960} />
+      </>,
+    );
+    expect(styleTags(twice)).toHaveLength(1);
+  });
+
+  it("falls back to 640 for a width outside the offered list", () => {
+    const markup = table({ breakpoint: 700 as never });
+    expect(markup).toContain("bu-table--bp-640");
+    expect(markup).not.toContain("<style");
+  });
+
+  it("ignores the breakpoint in the table and cards layouts, which never switch by width", () => {
+    for (const layout of ["table", "cards"] as const) {
+      const markup = table({ layout, breakpoint: 960 });
+      expect(markup, layout).not.toContain("bu-table--bp-");
+      expect(markup, layout).not.toContain("<style");
+    }
   });
 });
