@@ -27,3 +27,21 @@ begin
   return query select v_approved, v_skipped;
 end;
 $$;
+
+with closed as (
+  update public.review_queue set state = 'approved', resolved_at = now(),
+    resolution = jsonb_build_object('auto', true)
+  where state = 'open' and reason in ('new', 'stale', 'evidence_mismatch', 'important_change')
+  returning entity_id
+),
+published as (
+  update public.entities e set status = 'published', published_at = coalesce(e.published_at, now()),
+    last_verified_at = coalesce(e.last_verified_at, now())
+  where e.id in (select entity_id from closed) and e.status = 'pending_review'
+    and not exists (select 1 from public.review_queue q where q.entity_id = e.id and q.state = 'open'
+      and q.reason not in ('new', 'stale', 'evidence_mismatch', 'important_change'))
+  returning e.id
+)
+insert into public.entity_revisions (entity_id, actor, reason, changes)
+select id, 'system', 'auto approved', jsonb_build_object('status', jsonb_build_object('after', 'published'))
+from published;

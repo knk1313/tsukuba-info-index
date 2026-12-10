@@ -126,6 +126,16 @@ def open_reviews(repo: Repository, entity_id) -> list[str]:
         return [r["reason"] for r in cur.fetchall()]
 
 
+def auto_approved(repo: Repository, entity_id) -> list[str]:
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "select distinct reason::text as reason from public.review_queue where entity_id = %s"
+            " and state = 'approved' and resolution ->> 'auto' = 'true' and resolved_at is not null order by 1",
+            (entity_id,),
+        )
+        return [r["reason"] for r in cur.fetchall()]
+
+
 def test_open_data_record_is_published_with_its_source_and_history(repo):
     summary = runner(repo).run(FakeAdapter(spec("t-od", True), [library()]))
     assert (summary.status, summary.created) == ("succeeded", 1)
@@ -163,7 +173,7 @@ def test_place_without_a_location_joins_the_area_of_its_address_town(repo):
     assert linked["slug"] == "tsukuba-station"
 
 
-def test_site_records_wait_for_review(repo):
+def test_site_records_are_published_at_once_and_their_new_review_is_approved_automatically(repo):
     event = EventRecord(
         external_key="ev-1",
         source_url="https://example.com/ev",
@@ -173,9 +183,11 @@ def test_site_records_wait_for_review(repo):
     )
     runner(repo).run(FakeAdapter(spec("t-site", False, fetch_method="json"), [event]))
     e = entity(repo, "t-site", "ev-1")
-    assert e["status_text"] == "pending_review"
+    assert e["status_text"] == "published"
+    assert e["published_at"] is not None
     assert e["verification"] == "rule_extracted"
-    assert open_reviews(repo, e["id"]) == ["new"]
+    assert open_reviews(repo, e["id"]) == []
+    assert auto_approved(repo, e["id"]) == ["new"]
     occurrences = row(repo, "select count(*) as n from public.event_occurrences where event_id = %s", e["id"])
     assert occurrences["n"] == 1
 
@@ -194,7 +206,7 @@ def test_running_the_same_content_twice_does_not_duplicate_or_reextract(repo):
     assert count["n"] == 1
 
 
-def test_minor_source_changes_update_quietly_but_address_changes_need_review(repo):
+def test_minor_source_changes_update_quietly_and_address_changes_are_recorded_as_auto_approved(repo):
     r = runner(repo)
     r.run(FakeAdapter(spec("t-change", True), [library()]))
     r.run(FakeAdapter(spec("t-change", True), [library(hours_text="9:00〜18:00")], body=b"v2"))
@@ -207,7 +219,9 @@ def test_minor_source_changes_update_quietly_but_address_changes_need_review(rep
             spec("t-change", True), [library(hours_text="9:00〜18:00", address="茨城県土浦市別の場所1")], body=b"v3"
         )
     )
-    assert open_reviews(repo, e["id"]) == ["important_change"]
+    assert open_reviews(repo, e["id"]) == []
+    assert auto_approved(repo, e["id"]) == ["important_change"]
+    assert entity(repo, "t-change", "lib-1")["status_text"] == "published"
 
 
 def test_values_confirmed_by_a_human_are_not_overwritten_by_the_source(repo):
@@ -223,7 +237,8 @@ def test_values_confirmed_by_a_human_are_not_overwritten_by_the_source(repo):
     r.run(FakeAdapter(spec("t-human", True), [library(hours_text="9:00〜20:00")], body=b"v2"))
     hours = row(repo, "select hours_text from public.places where entity_id = %s", e["id"])
     assert hours["hours_text"] == "人が確かめた時間"
-    assert open_reviews(repo, e["id"]) == ["important_change"]
+    assert open_reviews(repo, e["id"]) == []
+    assert auto_approved(repo, e["id"]) == ["important_change"]
 
 
 def test_records_missing_from_the_source_twice_become_stale_but_are_not_deleted(repo):
@@ -234,7 +249,8 @@ def test_records_missing_from_the_source_twice_become_stale_but_are_not_deleted(
     r.run(FakeAdapter(spec("t-missing", True), [], body=b"v3"))
     e = entity(repo, "t-missing", "lib-1")
     assert e["status_text"] == "stale"
-    assert open_reviews(repo, e["id"]) == ["stale"]
+    assert open_reviews(repo, e["id"]) == []
+    assert auto_approved(repo, e["id"]) == ["stale"]
 
 
 def test_sources_that_need_permission_are_registered_but_never_fetched(repo):
@@ -258,7 +274,7 @@ def test_an_invalid_record_is_logged_and_does_not_stop_the_others(repo):
     assert open_reviews(repo, second["id"]) == []
 
 
-def test_ai_extracted_events_wait_for_review_and_record_model_and_mismatches(repo):
+def test_ai_extracted_events_are_published_at_once_and_record_model_and_mismatches(repo):
     from tests.test_extract_ai import PAGE, EvidencedText, event_page
     from tsukuba_pipeline.adapters.ai_events import AIEventAdapter
     from tsukuba_pipeline.extract_ai import AIBudget
@@ -287,9 +303,10 @@ def test_ai_extracted_events_wait_for_review_and_record_model_and_mismatches(rep
     summary = r.run(adapter)
     assert (summary.status, summary.created) == ("succeeded", 1)
     e = entity(repo, "t-ai", "https://a.example/e/1.html")
-    assert e["status_text"] == "pending_review"
+    assert e["status_text"] == "published"
     assert e["verification"] == "ai_extracted"
-    assert open_reviews(repo, e["id"]) == ["evidence_mismatch", "new"]
+    assert open_reviews(repo, e["id"]) == []
+    assert auto_approved(repo, e["id"]) == ["evidence_mismatch", "new"]
     extraction = row(
         repo,
         "select method::text as method, model, prompt_version, evidence"
@@ -367,7 +384,7 @@ def test_the_ai_summary_is_stored_with_the_event_and_an_empty_one_later_does_not
     assert audiences == ["牛久市民"]
 
 
-def test_a_rejected_summary_waits_in_review_and_never_replaces_a_published_summary(repo):
+def test_a_rejected_summary_is_published_with_a_new_event_but_never_replaces_a_published_summary(repo):
     from tests.test_extract_ai import PAGE, event_page
     from tsukuba_pipeline.adapters.ai_events import AIEventAdapter
     from tsukuba_pipeline.extract_ai import AIBudget
@@ -417,8 +434,8 @@ def test_a_rejected_summary_waits_in_review_and_never_replaces_a_published_summa
     r.run(adapter(bad))
     e = entity(repo, "t-ai-hold", "https://a.example/e/1.html")
     assert e["summary"] == "ぜひ足を運んでください。"
-    assert e["status_text"] == "pending_review"
-    assert "evidence_mismatch" in open_reviews(repo, e["id"])
+    assert e["status_text"] == "published"
+    assert "evidence_mismatch" in auto_approved(repo, e["id"])
     detail = row(
         repo,
         "select detail from public.review_queue where entity_id = %s and reason = 'evidence_mismatch'",
@@ -435,7 +452,7 @@ def test_a_rejected_summary_waits_in_review_and_never_replaces_a_published_summa
     r.run(adapter(bad))
     kept = entity(repo, "t-ai-hold", "https://a.example/e/1.html")
     assert kept["summary"] == "公開中の概要"
-    assert "evidence_mismatch" in open_reviews(repo, kept["id"])
+    assert open_reviews(repo, kept["id"]) == []
     r.run(adapter(good))
     assert entity(repo, "t-ai-hold", "https://a.example/e/1.html")["summary"] == text
 
@@ -503,6 +520,17 @@ def test_a_facility_inside_a_park_at_the_same_address_is_not_a_candidate(repo):
     r.run(FakeAdapter(spec("t-part-a", True), [park()]))
     r.run(FakeAdapter(spec("t-part-b", True), [park(name="テスト運動公園野球場")]))
     assert candidate_count(repo, entity(repo, "t-part-b", "park-1")["id"]) == 0
+
+
+def test_a_record_missing_a_required_value_still_waits_for_a_human(repo):
+    event = EventRecord(
+        external_key="ev-blank", source_url="https://example.com/ev", name="日程のない催し", city_slug="moriya"
+    )
+    runner(repo).run(FakeAdapter(spec("t-blank", False, fetch_method="json"), [event]))
+    e = entity(repo, "t-blank", "ev-blank")
+    assert e["status_text"] == "pending_review"
+    assert open_reviews(repo, e["id"]) == ["missing_required"]
+    assert auto_approved(repo, e["id"]) == ["new"]
 
 
 def test_scanning_finds_pairs_saved_before_the_rule_once_and_keeps_decisions(repo):
