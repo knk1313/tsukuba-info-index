@@ -157,3 +157,78 @@ def test_select_links_keeps_same_host_html_pages_once_and_applies_filters():
         "https://a.example/news/3.html",
     ]
     assert select_links(links, "a.example", r"/event/", r"list_calendar", 10) == ["https://a.example/event/1.html"]
+
+
+def usage(input_tokens: int, output_tokens: int):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(input_tokens=input_tokens, output_tokens=output_tokens)
+
+
+def test_charging_usage_adds_the_haiku_price_to_the_spent_amount():
+    budget = AIBudget(limit=10, cost_limit_usd=1.0)
+    budget.charge("claude-haiku-5-5", usage(1_000_000, 1_000_000))
+    assert budget.spent_usd == pytest.approx(0.60)
+
+
+def test_an_unknown_model_is_charged_at_the_highest_known_price():
+    budget = AIBudget(limit=10, cost_limit_usd=100.0)
+    budget.charge("some-future-model", usage(1_000_000, 0))
+    assert budget.spent_usd == pytest.approx(2.0)
+
+
+def test_no_new_document_starts_once_the_spent_amount_reaches_the_cost_limit():
+    budget = AIBudget(limit=10, cost_limit_usd=0.01)
+    budget.take()
+    budget.charge("claude-haiku-5-5", usage(100_000, 0))
+    with pytest.raises(BudgetExceeded, match="cost"):
+        budget.take()
+
+
+def test_a_call_that_ends_over_the_cost_limit_is_the_last_one_so_the_overshoot_is_at_most_one_call():
+    budget = AIBudget(limit=10, cost_limit_usd=0.001)
+    budget.check_cost()
+    budget.charge("claude-haiku-5-5", usage(60_000, 16_000))
+    with pytest.raises(BudgetExceeded):
+        budget.check_cost()
+
+
+def test_without_a_cost_limit_only_the_document_limit_applies():
+    budget = AIBudget(limit=2)
+    budget.charge("claude-haiku-5-5", usage(10_000_000, 10_000_000))
+    budget.take()
+    budget.check_cost()
+
+
+def claude_client(parsed):
+    from types import SimpleNamespace
+
+    seen: dict = {}
+
+    def parse(**kwargs):
+        seen.update(kwargs)
+        return SimpleNamespace(
+            stop_reason="end_turn", stop_details=None, parsed_output=parsed, usage=usage(1000, 500)
+        )
+
+    return SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(parse=parse))), seen
+
+
+def test_the_extraction_call_has_no_server_side_fallback_and_charges_its_usage_to_the_budget():
+    from tsukuba_pipeline.extract_ai import ClaudePageModel
+
+    client, seen = claude_client(event_page())
+    budget = AIBudget(limit=5, cost_limit_usd=1.0)
+    ClaudePageModel(client, "claude-haiku-5-5", budget=budget).extract(PAGE, "u")
+    assert "fallbacks" not in seen and "betas" not in seen
+    assert budget.spent_usd == pytest.approx(1000 * 0.10 / 1e6 + 500 * 0.50 / 1e6)
+
+
+def test_the_extraction_call_is_not_made_when_the_cost_limit_is_already_reached():
+    from tsukuba_pipeline.extract_ai import ClaudePageModel
+
+    client, seen = claude_client(event_page())
+    budget = AIBudget(limit=5, cost_limit_usd=0.0)
+    with pytest.raises(BudgetExceeded):
+        ClaudePageModel(client, "claude-haiku-5-5", budget=budget).extract(PAGE, "u")
+    assert seen == {}

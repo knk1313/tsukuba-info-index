@@ -302,6 +302,144 @@ def test_ai_extracted_events_wait_for_review_and_record_model_and_mismatches(rep
     assert (event["fee_text"], event["is_free"]) == (None, True)
 
 
+def test_the_ai_summary_is_stored_with_the_event_and_an_empty_one_later_does_not_erase_it(repo):
+    from tests.test_extract_ai import PAGE, EvidencedText, event_page
+    from tsukuba_pipeline.adapters.ai_events import AIEventAdapter
+    from tsukuba_pipeline.extract_ai import AIBudget
+    from tsukuba_pipeline.summarize import EventSummary, SummarySentence
+
+    class FakeModel:
+        model = "fake-model"
+
+        def extract(self, text, url):
+            return event_page()
+
+    class FakeSummary:
+        model = "fake-summary"
+
+        def __init__(self, result):
+            self.result = result
+
+        def summarize(self, text, url, facts):
+            return self.result
+
+    class FakeFetcher:
+        suffix = ""
+
+        def get(self, url):
+            if url.endswith("rss.xml"):
+                body = b"<rss><channel><item><link>https://a.example/e/1.html</link></item></channel></rss>"
+            else:
+                html = "<html><body><main>" + (PAGE + self.suffix).replace("\n", "<br>") + "</main></body></html>"
+                body = html.encode()
+            return FetchResult(url=url, status=200, content_type="text/html", body=body)
+
+    sentence = SummarySentence(text="図書館の2階で開く、冬のおはなし会です。", evidence="会場 牛久市立中央図書館 2階")
+    audience = EvidencedText(value="牛久市民", evidence="牛久市教育委員会")
+    written = EventSummary(sentences=[sentence], audiences=[audience])
+
+    def adapter(result):
+        return AIEventAdapter(
+            spec=spec("t-ai-summary", False, fetch_method="rss"),
+            city_slug="ushiku",
+            listing_url="https://a.example/rss.xml",
+            listing_kind="rss",
+        ).bind(FakeModel(), AIBudget(limit=5), FakeSummary(result))
+
+    fetcher = FakeFetcher()
+    r = Runner(repo=repo, fetcher=fetcher, store=MemoryStore(), today=lambda: date(2026, 12, 9), now=Clock())
+    r.run(adapter(written))
+    e = entity(repo, "t-ai-summary", "https://a.example/e/1.html")
+    assert e["summary"] == "図書館の2階で開く、冬のおはなし会です。"
+    assert row(repo, "select audiences from public.events where entity_id = %s", e["id"])["audiences"] == ["牛久市民"]
+    extraction = row(
+        repo,
+        "select prompt_version, evidence from public.extractions where external_key = %s",
+        "https://a.example/e/1.html",
+    )
+    assert extraction["prompt_version"] == "event-v1+summary-event-v1"
+    assert extraction["evidence"]["summary"] == "会場 牛久市立中央図書館 2階"
+    fetcher.suffix = "\n追記"
+    r.run(adapter(EventSummary(sentences=[], audiences=[])))
+    kept = entity(repo, "t-ai-summary", "https://a.example/e/1.html")
+    assert kept["summary"] == "図書館の2階で開く、冬のおはなし会です。"
+    audiences = row(repo, "select audiences from public.events where entity_id = %s", kept["id"])["audiences"]
+    assert audiences == ["牛久市民"]
+
+
+def test_a_rejected_summary_waits_in_review_and_never_replaces_a_published_summary(repo):
+    from tests.test_extract_ai import PAGE, event_page
+    from tsukuba_pipeline.adapters.ai_events import AIEventAdapter
+    from tsukuba_pipeline.extract_ai import AIBudget
+    from tsukuba_pipeline.summarize import EventSummary, SummarySentence
+
+    class FakeModel:
+        model = "fake-model"
+
+        def extract(self, text, url):
+            return event_page()
+
+    class FakeSummary:
+        model = "fake-summary"
+
+        def __init__(self, result):
+            self.result = result
+
+        def summarize(self, text, url, facts):
+            return self.result
+
+    class FakeFetcher:
+        suffix = ""
+
+        def get(self, url):
+            if url.endswith("rss.xml"):
+                body = b"<rss><channel><item><link>https://a.example/e/1.html</link></item></channel></rss>"
+            else:
+                html = "<html><body><main>" + (PAGE + self.suffix).replace("\n", "<br>") + "</main></body></html>"
+                body = html.encode()
+            return FetchResult(url=url, status=200, content_type="text/html", body=body)
+
+    evidence = "会場 牛久市立中央図書館 2階"
+    bad = EventSummary(sentences=[SummarySentence(text="ぜひ足を運んでください。", evidence=evidence)], audiences=[])
+    text = "図書館の2階で開く、冬のおはなし会です。"
+    good = EventSummary(sentences=[SummarySentence(text=text, evidence=evidence)], audiences=[])
+
+    def adapter(result):
+        return AIEventAdapter(
+            spec=spec("t-ai-hold", False, fetch_method="rss"),
+            city_slug="ushiku",
+            listing_url="https://a.example/rss.xml",
+            listing_kind="rss",
+        ).bind(FakeModel(), AIBudget(limit=5), FakeSummary(result))
+
+    fetcher = FakeFetcher()
+    r = Runner(repo=repo, fetcher=fetcher, store=MemoryStore(), today=lambda: date(2026, 12, 9), now=Clock())
+    r.run(adapter(bad))
+    e = entity(repo, "t-ai-hold", "https://a.example/e/1.html")
+    assert e["summary"] == "ぜひ足を運んでください。"
+    assert e["status_text"] == "pending_review"
+    assert "evidence_mismatch" in open_reviews(repo, e["id"])
+    detail = row(
+        repo,
+        "select detail from public.review_queue where entity_id = %s and reason = 'evidence_mismatch'",
+        e["id"],
+    )["detail"]
+    assert detail["summary_rejected"] == ["style"]
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "update public.entities set status = 'published', published_at = now(), summary = %s where id = %s",
+            ("公開中の概要", e["id"]),
+        )
+        cur.execute("update public.review_queue set state = 'approved' where entity_id = %s", (e["id"],))
+    fetcher.suffix = "\n追記"
+    r.run(adapter(bad))
+    kept = entity(repo, "t-ai-hold", "https://a.example/e/1.html")
+    assert kept["summary"] == "公開中の概要"
+    assert "evidence_mismatch" in open_reviews(repo, kept["id"])
+    r.run(adapter(good))
+    assert entity(repo, "t-ai-hold", "https://a.example/e/1.html")["summary"] == text
+
+
 def test_the_same_place_from_two_sources_becomes_one_duplicate_candidate(repo):
     r = runner(repo)
     r.run(FakeAdapter(spec("t-dup-a", True), [library(name="土浦市立図書館")]))

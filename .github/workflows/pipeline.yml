@@ -37,6 +37,7 @@ jobs:
       SITE_URL: ${{ vars.SITE_URL }}
       AI_MODEL: ${{ vars.AI_MODEL }}
       AI_MAX_DOCUMENTS: ${{ vars.AI_MAX_DOCUMENTS }}
+      AI_MAX_COST_USD: ${{ vars.AI_MAX_COST_USD }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

@@ -21,6 +21,7 @@ from tsukuba_pipeline.extract_ai import (
 )
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import Record
+from tsukuba_pipeline.summarize import SUMMARY_PROMPT_VERSION, SummaryModel, attach_summary
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
@@ -83,11 +84,13 @@ class AIEventAdapter:
     max_pages: int = 40
     model: PageModel | None = None
     budget: AIBudget | None = None
+    summary_model: SummaryModel | None = None
     method: str = "ai"
     prompt_version: str = PROMPT_VERSION
 
-    def bind(self, model: PageModel, budget: AIBudget) -> "AIEventAdapter":
-        return replace(self, model=model, budget=budget)
+    def bind(self, model: PageModel, budget: AIBudget, summary_model: SummaryModel | None = None) -> "AIEventAdapter":
+        prompt_version = self.prompt_version if summary_model is None else f"{PROMPT_VERSION}+{SUMMARY_PROMPT_VERSION}"
+        return replace(self, model=model, budget=budget, summary_model=summary_model, prompt_version=prompt_version)
 
     @property
     def model_name(self) -> str | None:
@@ -119,7 +122,7 @@ class AIEventAdapter:
         if verified.record is None:
             log.info("skip %s: %s", document.url, verified.skipped_reason)
             return []
-        return [verified.record]
+        return [attach_summary(verified.record, text, self.summary_model)]
 
 
 def _spec(slug: str, name: str, url: str, attribution: str, method: Literal["rss", "html"], notes: str) -> SourceSpec:

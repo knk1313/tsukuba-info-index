@@ -26,7 +26,7 @@ SEO（検索エンジンでの見つけやすさ）の方針を決める。検�
 | つくば 公園 駐車場 | `/areas/tsukuba/spots`。駐車場の有無を一覧に出す |
 | つくば 勉強できる場所、つくば コワーキングスペース | `/areas/tsukuba/workspaces`（作業場所のページを作ってから） |
 | つくば 無料 遊び場、守谷 子供 遊び場 | `/areas/tsukuba`と`/areas/moriya`で、無料と子供向けの一覧への導線を出す |
-| 筑波大学 周辺 施設 | `/areas/tsukuba-univ`（エリアのまとめ。[implementation-plan.md](implementation-plan.md)のP6で作る） |
+| 筑波大学 周辺 施設 | `/areas/tsukuba-univ`（エリアのまとめ） |
 
 ## ページごとのメタデータ
 

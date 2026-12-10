@@ -4,7 +4,14 @@ import pytest
 from pydantic import ValidationError
 
 from tests.test_extract_ai import event_page
-from tsukuba_pipeline.offline_ai import ExportPageModel, ReplayPageModel, page_key, prepare_offline_directory
+from tsukuba_pipeline.offline_ai import (
+    ExportPageModel,
+    OfflineSummaryModel,
+    ReplayPageModel,
+    page_key,
+    prepare_offline_directory,
+)
+from tsukuba_pipeline.summarize import EventSummary, SummarySentence
 
 
 def test_export_writes_the_page_text_and_yields_no_record(tmp_path):
@@ -43,3 +50,41 @@ def test_preparing_the_directory_writes_the_schema_and_the_same_rules_as_the_api
     guide = (tmp_path / "instructions.md").read_text()
     assert "書かれていない値は null にする" in guide
     assert (tmp_path / "pending").is_dir() and (tmp_path / "responses").is_dir()
+
+
+def test_offline_summary_writes_the_page_text_the_url_and_the_facts_when_there_is_no_response_yet(tmp_path):
+    model = OfflineSummaryModel(tmp_path)
+    result = model.summarize("本文", "https://a.example/e/1.html", {"name": "冬のおはなし会"})
+    assert result.sentences == [] and result.audiences == []
+    saved = json.loads((tmp_path / "pending-summary" / f"{page_key('https://a.example/e/1.html')}.json").read_text())
+    assert saved == {"url": "https://a.example/e/1.html", "text": "本文", "facts": {"name": "冬のおはなし会"}}
+    assert model.exported == 1
+
+
+def test_offline_summary_reads_the_response_written_for_that_url_and_exports_nothing(tmp_path):
+    (tmp_path / "responses-summary").mkdir()
+    url = "https://a.example/e/1.html"
+    response = EventSummary(sentences=[SummarySentence(text="講座です。", evidence="冬のおはなし会")], audiences=[])
+    (tmp_path / "responses-summary" / f"{page_key(url)}.json").write_text(response.model_dump_json())
+    model = OfflineSummaryModel(tmp_path)
+    assert model.summarize("本文", url, {}).sentences[0].text == "講座です。"
+    assert model.exported == 0
+    assert not (tmp_path / "pending-summary").exists()
+
+
+def test_offline_summary_rejects_a_response_that_breaks_the_schema(tmp_path):
+    (tmp_path / "responses-summary").mkdir()
+    url = "https://a.example/e/2.html"
+    (tmp_path / "responses-summary" / f"{page_key(url)}.json").write_text('{"sentences": "概要"}')
+    with pytest.raises(ValidationError):
+        OfflineSummaryModel(tmp_path).summarize("本文", url, {})
+
+
+def test_preparing_the_directory_writes_the_summary_schema_and_the_same_rules_as_the_api_prompt(tmp_path):
+    prepare_offline_directory(tmp_path)
+    schema = json.loads((tmp_path / "summary-schema.json").read_text())
+    assert "sentences" in schema["properties"]
+    guide = (tmp_path / "summary-instructions.md").read_text()
+    assert "日本語の決まり" in guide
+    assert "一字一句そのまま" in guide
+    assert (tmp_path / "pending-summary").is_dir() and (tmp_path / "responses-summary").is_dir()

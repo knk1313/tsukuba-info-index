@@ -1,4 +1,4 @@
-from tsukuba_pipeline.reconcile import origin_label, plan_update, review_reasons_for_new
+from tsukuba_pipeline.reconcile import origin_label, plan_update, review_reasons_for_new, withhold_rejected_summary
 from tsukuba_pipeline.records import EventRecord, PlaceRecord
 
 
@@ -46,3 +46,55 @@ def test_origin_labels_distinguish_open_data_site_rules_and_ai():
     assert origin_label("rule", open_data=True) == "open_data"
     assert origin_label("rule", open_data=False) == "rule"
     assert origin_label("ai", open_data=True) == "ai"
+
+
+def test_an_incoming_empty_summary_never_erases_an_existing_summary():
+    plan = plan_update({"summary": "作家56人が出品する美術展です。"}, {"summary": None}, {})
+    assert plan.unchanged
+    assert plan.updates == {}
+
+
+def test_a_changed_summary_updates_the_entity_without_being_an_important_change():
+    plan = plan_update({"summary": "古い概要"}, {"summary": "新しい概要"}, {})
+    assert plan.updates == {"summary": "新しい概要"}
+    assert not plan.important
+
+
+def test_a_summary_written_by_a_human_is_kept_and_reported_as_a_conflict():
+    plan = plan_update({"summary": "手で直した概要"}, {"summary": "AIの概要"}, {"summary": {"by": "human"}})
+    assert plan.updates == {}
+    assert [c.field for c in plan.human_conflicts] == ["summary"]
+
+
+def test_an_incoming_empty_audience_list_never_erases_existing_audiences():
+    plan = plan_update({"audiences": ["牛久市民"]}, {"audiences": []}, {})
+    assert plan.unchanged
+    assert plan.updates == {}
+
+
+def test_new_audiences_replace_the_existing_ones():
+    plan = plan_update({"audiences": ["牛久市民"]}, {"audiences": ["小学生"]}, {})
+    assert plan.updates == {"audiences": ["小学生"]}
+
+
+def test_a_rejected_summary_is_withheld_from_the_update_so_the_published_summary_stays():
+    plan = plan_update({"summary": "公開中の概要", "fee_text": "無料"}, {"summary": "下書き", "fee_text": "500円"}, {})
+    flags = ["summary_rejected:copy", "summary_rejected:number", "evidence_mismatch:summary"]
+    reasons = withhold_rejected_summary(plan, flags)
+    assert reasons == ["copy", "number"]
+    assert plan.updates == {"fee_text": "500円"}
+    assert [change.field for change in plan.changes] == ["fee_text"]
+
+
+def test_a_summary_without_a_rejection_flag_is_not_withheld():
+    plan = plan_update({"summary": "古い"}, {"summary": "新しい"}, {})
+    assert withhold_rejected_summary(plan, ["summary_failed"]) == []
+    assert plan.updates == {"summary": "新しい"}
+
+
+def test_a_new_event_with_a_rejected_summary_goes_to_review_as_an_evidence_mismatch():
+    event = EventRecord(
+        external_key="k", source_url="u", city_slug="ushiku", name="n",
+        summary="下書き", flags=["summary_rejected:style", "evidence_mismatch:summary"],
+    )
+    assert "evidence_mismatch" in review_reasons_for_new(event, False)
