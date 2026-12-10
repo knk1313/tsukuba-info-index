@@ -38,13 +38,16 @@ insert into public.categories (kind, slug, name, sort_order) values
   ('workspace', 'rental-space', 'レンタルスペース', 40),
   ('workspace', 'other', 'その他の作業場所', 99);
 
-insert into public.areas (slug, name, description, boundary) values
-  ('kenkyu-gakuen', '研究学園', '研究学園駅から半径1.2km',
-    extensions.st_buffer(extensions.st_setsrid(extensions.st_makepoint(140.0828, 36.0816), 4326)::extensions.geography, 1200)),
-  ('tsukuba-station', 'つくば駅周辺', 'つくば駅から半径1km',
-    extensions.st_buffer(extensions.st_setsrid(extensions.st_makepoint(140.1112, 36.0826), 4326)::extensions.geography, 1000)),
-  ('tsukuba-univ', '筑波大学周辺', '筑波大学の筑波キャンパスとその周り',
-    extensions.st_makeenvelope(140.0900, 36.0920, 140.1180, 36.1280, 4326)::extensions.geography);
+insert into public.areas (slug, name, description, boundary, towns) values
+  ('kenkyu-gakuen', '研究学園', '研究学園、学園南、学園の森と、研究学園駅から半径1.2km',
+    extensions.st_buffer(extensions.st_setsrid(extensions.st_makepoint(140.0828, 36.0816), 4326)::extensions.geography, 1200),
+    array['研究学園', '学園南', '学園の森']),
+  ('tsukuba-station', 'つくば駅周辺', '吾妻、竹園、東新井、千現と、つくば駅から半径1km',
+    extensions.st_buffer(extensions.st_setsrid(extensions.st_makepoint(140.1112, 36.0826), 4326)::extensions.geography, 1000),
+    array['吾妻', '竹園', '東新井', '千現']),
+  ('tsukuba-univ', '筑波大学周辺', '天王台、天久保、春日、一の矢と、筑波大学の筑波キャンパスとその周り',
+    extensions.st_makeenvelope(140.0900, 36.0920, 140.1180, 36.1280, 4326)::extensions.geography,
+    array['天王台', '天久保', '春日', '一の矢']);
 
 insert into public.area_cities (area_id, city_id)
 select a.id, c.id from public.areas a cross join public.cities c where c.slug = 'tsukuba';

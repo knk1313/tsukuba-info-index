@@ -514,16 +514,6 @@ class Repository:
             """,
             (event_id, place_id),
         )
-        self._exec("delete from public.entity_areas where entity_id = %s", (event_id,))
-        self._exec(
-            """
-            insert into public.entity_areas (entity_id, area_id)
-            select ev.entity_id, a.id from public.events ev join public.areas a
-              on ev.location is not null and extensions.st_covers(a.boundary, ev.location)
-            where ev.entity_id = %s
-            """,
-            (event_id,),
-        )
         return True
 
     def duplicate_neighbours(self, entity_id: str, kind: str, meters: int) -> list[dict[str, Any]]:
@@ -624,15 +614,6 @@ class Repository:
                         """,
                         (entity_id, o.starts_on, o.ends_on, o.start_time, o.end_time),
                     )
-        self._exec("delete from public.entity_areas where entity_id = %s", (entity_id,))
-        if record.latitude is not None and record.longitude is not None:
-            self._exec(
-                f"""
-                insert into public.entity_areas (entity_id, area_id)
-                select %s, id from public.areas where extensions.st_covers(boundary, {POINT})
-                """,
-                (entity_id, record.longitude, record.latitude),
-            )
 
     def _location_params(self, record: Record) -> tuple[Any, Any]:
         return record.longitude, record.latitude

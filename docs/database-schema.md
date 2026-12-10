@@ -22,11 +22,11 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 | テーブル | 主な列 | 補足 |
 | --- | --- | --- |
 | `cities` | `id`、`slug`（例：`tsukuba`）、`name`、`pref_code`、`city_code`（全国地方公共団体コード）、`boundary`（ポリゴン） | 都道府県を足すときは`pref_code`で見分ける |
-| `areas` | `id`、`slug`、`name`、`boundary`（ポリゴン）、`description` | 研究学園、つくば駅周辺などを手で描く |
+| `areas` | `id`、`slug`、`name`、`boundary`（ポリゴン）、`towns`（町名の一覧）、`description` | 研究学園、つくば駅周辺など。町名の一覧と範囲で決める |
 | `area_cities` | `area_id`、`city_id` | エリアが市町村をまたぐときに複数の行を持つ |
 | `entity_areas` | `entity_id`、`area_id` | 場所がどのエリアに入るか |
 
-位置を持つデータを保存するとき、`areas.boundary`に位置が含まれるかを計算し、`entity_areas`に書く。市町村は`cities.boundary`ではなく、住所の市町村名で決める。
+場所とイベントを保存すると、トリガーがエリアを決め直し、`entity_areas`に書く。住所が市町村名の後にエリアの町名で始まるか、位置が`areas.boundary`の中にあれば入れる。会場の場所に結び付いたイベントは、その場所のエリアにも入る。エリアの町名や範囲を変えたときは、全ての場所とイベントを決め直す。市町村は`cities.boundary`ではなく、住所の市町村名で決める。
 
 ### 公開するデータ
 

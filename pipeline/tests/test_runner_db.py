@@ -151,6 +151,18 @@ def test_place_inside_an_area_is_linked_to_it(repo):
     assert linked["slug"] == "tsukuba-station"
 
 
+def test_place_without_a_location_joins_the_area_of_its_address_town(repo):
+    record = library(city_slug="tsukuba", address="茨城県つくば市竹園一丁目8番地1", latitude=None, longitude=None)
+    runner(repo).run(FakeAdapter(spec("t-town", True), [record]))
+    e = entity(repo, "t-town", "lib-1")
+    linked = row(
+        repo,
+        "select a.slug from public.entity_areas ea join public.areas a on a.id = ea.area_id where ea.entity_id = %s",
+        e["id"],
+    )
+    assert linked["slug"] == "tsukuba-station"
+
+
 def test_site_records_wait_for_review(repo):
     event = EventRecord(
         external_key="ev-1",
