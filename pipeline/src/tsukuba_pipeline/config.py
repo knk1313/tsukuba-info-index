@@ -12,6 +12,7 @@ class Settings:
     ai_model: str
     ai_max_documents: int
     ai_max_cost_usd: float
+    ai_max_daily_cost_usd: float
 
     @property
     def user_agent(self) -> str:
@@ -39,4 +40,5 @@ def load_settings() -> Settings:
         ai_model=_optional("AI_MODEL", "claude-haiku-5-5"),
         ai_max_documents=int(_optional("AI_MAX_DOCUMENTS", "200")),
         ai_max_cost_usd=float(_optional("AI_MAX_COST_USD", "0.5")),
+        ai_max_daily_cost_usd=float(_optional("AI_MAX_DAILY_COST_USD", "1.7")),
     )
