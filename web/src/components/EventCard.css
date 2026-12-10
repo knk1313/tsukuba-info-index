@@ -61,7 +61,9 @@
   outline-offset: 2px;
   border-radius: 2px;
 }
-.bu-event.is-ended .bu-event__title {
+.bu-event.is-ended .bu-event__title,
+.bu-event.is-ended .bu-event__title a,
+.bu-event.is-ended .bu-event__title a:visited {
   color: var(--color-text-muted);
 }
 

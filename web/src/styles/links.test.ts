@@ -33,7 +33,6 @@ const textLinks: [string, string][] = [
   ["../components/EventCard.css", ".bu-event__title a"],
   ["../components/PlaceCard.css", ".bu-place__title a"],
   ["../components/Breadcrumb.css", ".bu-breadcrumb a"],
-  ["../components/TableOfContents.css", ".bu-toc__item a"],
   ["../components/AuthorByline.css", "a.bu-byline__name"],
   ["../components/AuthorProfileCard.css", "a.bu-profile__name"],
   ["../components/AuthorProfileCard.css", ".bu-profile__links a"],
@@ -105,6 +104,22 @@ describe("link colors", () => {
       expect(rule, `${file} ${selector}`).not.toContain("text-decoration-color");
       expect(block(css, `${selector}:visited`), `${file} ${selector}:visited`).toContain("color: var(--color-link-visited)");
     }
+  });
+
+  it("underlines only the heading text of a table of contents entry, not its muted number, while the whole entry takes the link colors", () => {
+    const css = all["../components/TableOfContents.css"] ?? "";
+    expect(block(css, ".bu-toc__item a")).toContain("color: var(--color-link)");
+    expect(block(css, ".bu-toc__item a")).toContain("text-decoration: none");
+    expect(block(css, ".bu-toc__item a:visited")).toContain("color: var(--color-link-visited)");
+    expect(block(css, ".bu-toc__label")).toContain("text-decoration: underline");
+    expect(block(css, ".bu-toc__number")).not.toContain("text-decoration: underline");
+  });
+
+  it("keeps the title of an ended event in the muted color, visited or not, and still underlined so it reads as a link to a past event", () => {
+    const css = all["../components/EventCard.css"] ?? "";
+    const rule = block(css, ".bu-event.is-ended .bu-event__title a,\n.bu-event.is-ended .bu-event__title a:visited");
+    expect(rule).toContain("color: var(--color-text-muted)");
+    expect(rule).not.toContain("text-decoration");
   });
 
   it("never hides the underline or the link color of a text link on hover or by a later rule for the same selector", () => {

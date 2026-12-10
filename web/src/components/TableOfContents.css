@@ -27,8 +27,7 @@
   color: var(--color-link);
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 .bu-toc__item a:visited {
   color: var(--color-link-visited);
@@ -43,6 +42,10 @@
 .bu-toc__item--h3 a {
   padding-left: 26px;
   font-size: var(--text-sm);
+}
+.bu-toc__label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .bu-toc__number {
   flex: none;

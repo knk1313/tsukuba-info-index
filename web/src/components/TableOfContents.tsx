@@ -59,7 +59,7 @@ export function TableOfContents({
           <li key={item.id} className={`bu-toc__item bu-toc__item--h${item.level}`}>
             <a href={`#${item.id}`}>
               {numbered && <span className="bu-toc__number">{item.number}</span>}
-              <span>{item.label}</span>
+              <span className="bu-toc__label">{item.label}</span>
             </a>
           </li>
         ))}
