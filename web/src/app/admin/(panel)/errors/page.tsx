@@ -25,16 +25,8 @@ async function Errors() {
   const columns: DataTableColumn<Row>[] = [
     { key: "at", header: "日時", cell: (r) => formatDateTime(r.created_at) },
     { key: "source", header: "情報源", cell: (r) => (r.source as unknown as { name: string } | null)?.name ?? "" },
-    { key: "stage", header: "段階", cell: (r) => STAGES[r.stage] ?? r.stage },
-    { key: "message", header: "内容", cell: (r) => r.message, width: "40%" },
-    {
-      key: "document",
-      header: "文書",
-      cell: (r) => {
-        const url = (r.document as unknown as { url: string } | null)?.url;
-        return url ? <a href={url}>開く</a> : "";
-      },
-    },
+    { key: "stage", header: "段階", cell: (r) => STAGES[r.stage] ?? r.stage, width: "6em" },
+    { key: "message", header: "内容", cell: (r) => r.message, width: "45%" },
   ];
   return <DataTable caption="最近のエラー" columns={columns} rows={rows} rowKey={(r) => r.id} empty="エラーはありません。" />;
 }

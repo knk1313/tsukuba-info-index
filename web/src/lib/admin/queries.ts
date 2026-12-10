@@ -156,7 +156,7 @@ export async function listErrors(limit = 100) {
   const supabase = await adminClient();
   const { data, error } = await supabase
     .from("job_errors")
-    .select("id, stage, message, detail, created_at, job_id, source:sources(slug, name), document:source_documents(url)")
+    .select("id, stage, message, detail, created_at, job_id, source:sources(slug, name)")
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) fail("job_errors", error);
