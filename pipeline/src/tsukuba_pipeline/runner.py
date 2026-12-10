@@ -14,7 +14,15 @@ from tsukuba_pipeline.dedupe import (
     place_duplicate,
 )
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
-from tsukuba_pipeline.reconcile import Change, origin_label, plan_update, review_reasons_for_new, snapshot
+from tsukuba_pipeline.reconcile import (
+    Change,
+    origin_label,
+    plan_update,
+    rejected_summary_reasons,
+    review_reasons_for_new,
+    snapshot,
+    withhold_rejected_summary,
+)
 from tsukuba_pipeline.records import EventRecord, PlaceRecord, Record
 from tsukuba_pipeline.storage import RawStore, content_hash, storage_path
 
@@ -192,12 +200,15 @@ class Runner:
             )
             for reason in reasons:
                 detail = {"missing": record.missing_required()} if reason == "missing_required" else {}
+                if reason == "evidence_mismatch" and rejected_summary_reasons(record.flags):
+                    detail = {"fields": ["summary"], "summary_rejected": rejected_summary_reasons(record.flags)}
                 self.repo.open_review(entity_id, reason, extraction_id, detail)
             self._find_duplicates(entity_id, record, extraction_id)
             self._link_venue(entity_id, record)
             summary.created += 1
             return entity_id
         plan = plan_update(existing.snapshot, snapshot(record), existing.field_origins)
+        rejected = withhold_rejected_summary(plan, record.flags)
         public = existing.status in ("published", "stale")
         if plan.unchanged:
             self.repo.touch_fetched(existing.id, verified=public, now=now)
@@ -226,6 +237,10 @@ class Runner:
                     },
                 )
             summary.updated += 1
+        if rejected:
+            self.repo.open_review(
+                existing.id, "evidence_mismatch", extraction_id, {"fields": ["summary"], "summary_rejected": rejected}
+            )
         if isinstance(record, EventRecord):
             self._link_venue(existing.id, record)
         self.repo.mark_seen(source_id, record.external_key, document_id, now)

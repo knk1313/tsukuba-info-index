@@ -1,4 +1,4 @@
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -83,6 +83,22 @@ def plan_update(current: Mapping[str, Any], incoming: Mapping[str, Any], origins
         plan.updates[name] = after
         plan.changes.append(change)
     return plan
+
+
+SUMMARY_REJECTED_PREFIX = "summary_rejected:"
+
+
+def rejected_summary_reasons(flags: Sequence[str]) -> list[str]:
+    return [flag.removeprefix(SUMMARY_REJECTED_PREFIX) for flag in flags if flag.startswith(SUMMARY_REJECTED_PREFIX)]
+
+
+def withhold_rejected_summary(plan: Plan, flags: Sequence[str]) -> list[str]:
+    reasons = rejected_summary_reasons(flags)
+    if reasons:
+        plan.updates.pop("summary", None)
+        plan.changes = [change for change in plan.changes if change.field != "summary"]
+        plan.human_conflicts = [change for change in plan.human_conflicts if change.field != "summary"]
+    return reasons
 
 
 def review_reasons_for_new(record: Record, open_data: bool) -> list[str]:

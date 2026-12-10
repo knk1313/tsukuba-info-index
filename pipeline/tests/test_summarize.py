@@ -257,10 +257,16 @@ def test_a_failing_summary_call_keeps_the_event_and_flags_the_failure(error):
     assert after.name == NAME
 
 
-def test_a_rejected_summary_leaves_the_summary_empty_and_flags_the_reason():
+def test_a_rejected_summary_keeps_its_draft_for_the_review_page_and_flags_the_reason_and_the_field():
     after = attach_summary(record(), PAGE, FakeSummaryModel(summary_of("ぜひ足を運んでください。")))
-    assert after.summary is None
-    assert after.flags == ["summary_rejected:style"]
+    assert after.summary == "ぜひ足を運んでください。"
+    assert after.flags == ["summary_rejected:style", "evidence_mismatch:summary"]
+    assert after.evidence["summary"] == GOOD_EVIDENCE
+
+
+def test_a_rejected_summary_with_no_sentences_leaves_the_summary_empty_and_raises_no_flag():
+    after = attach_summary(record(), PAGE, FakeSummaryModel(EventSummary(sentences=[], audiences=[])))
+    assert after.summary is None and after.flags == []
 
 
 def test_the_summary_model_is_always_haiku_whatever_the_extraction_model_is():

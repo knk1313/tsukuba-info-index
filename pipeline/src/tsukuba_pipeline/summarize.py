@@ -96,6 +96,7 @@ class VerifiedSummary:
     audiences: list[str] = field(default_factory=list)
     flags: list[str] = field(default_factory=list)
     evidence: str | None = None
+    draft: str | None = None
 
 
 def _mask(text: str, names: Iterable[str], placeholder: str) -> str:
@@ -149,15 +150,13 @@ def verify_summary(summary: EventSummary, source_text: str, names: Iterable[str]
             reasons.append("copy")
         if _style_violation(_mask(item.text, names, " ")):
             reasons.append("style")
+    draft = "".join(item.text for item in summary.sentences)
+    evidence = " / ".join(item.evidence for item in summary.sentences)
     if reasons:
         flags += [f"summary_rejected:{reason}" for reason in dict.fromkeys(reasons)]
-        return VerifiedSummary(text=None, audiences=audiences, flags=flags)
-    return VerifiedSummary(
-        text="".join(item.text for item in summary.sentences),
-        audiences=audiences,
-        flags=flags,
-        evidence=" / ".join(item.evidence for item in summary.sentences),
-    )
+        flags.append("evidence_mismatch:summary")
+        return VerifiedSummary(text=None, audiences=audiences, flags=flags, evidence=evidence, draft=draft)
+    return VerifiedSummary(text=draft, audiences=audiences, flags=flags, evidence=evidence)
 
 
 def attach_summary(record: EventRecord, page_text: str, model: SummaryModel | None) -> EventRecord:
@@ -184,7 +183,7 @@ def attach_summary(record: EventRecord, page_text: str, model: SummaryModel | No
         )
     return record.model_copy(
         update={
-            "summary": result.text,
+            "summary": result.text or result.draft,
             "audiences": result.audiences,
             "evidence": evidence,
             "flags": [*record.flags, *result.flags],
