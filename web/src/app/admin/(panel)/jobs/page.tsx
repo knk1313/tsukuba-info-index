@@ -1,17 +1,12 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { DataTable, StatusBadge, type DataTableColumn } from "@/components";
 import { formatDateTime } from "@/components/format";
 import { listJobs } from "@/lib/admin/queries";
+import { JOB_STATUS } from "./status";
 
 type Row = Awaited<ReturnType<typeof listJobs>>[number];
-
-const STATUS: Record<string, { label: string; tone: "success" | "warning" | "danger" | "info" }> = {
-  succeeded: { label: "成功", tone: "success" },
-  partial: { label: "一部失敗", tone: "warning" },
-  failed: { label: "失敗", tone: "danger" },
-  running: { label: "実行中", tone: "info" },
-};
 
 export default function JobsPage() {
   return (
@@ -29,8 +24,8 @@ async function Jobs() {
   const rows = await listJobs();
   const columns: DataTableColumn<Row>[] = [
     { key: "source", header: "情報源", cell: (r) => (r.source as unknown as { name: string } | null)?.name ?? "", width: "30%" },
-    { key: "status", header: "結果", cell: (r) => <StatusBadge {...(STATUS[r.status] ?? { label: r.status, tone: "info" })} /> },
-    { key: "started", header: "開始", cell: (r) => formatDateTime(r.started_at) },
+    { key: "status", header: "結果", cell: (r) => <StatusBadge {...(JOB_STATUS[r.status] ?? { label: r.status, tone: "info" })} /> },
+    { key: "started", header: "開始", cell: (r) => <Link href={`/admin/jobs/${r.id}`}>{formatDateTime(r.started_at)}</Link> },
     { key: "fetched", header: "取得", cell: (r) => String(r.documents_fetched), align: "end" },
     { key: "changed", header: "変化", cell: (r) => String(r.documents_changed), align: "end" },
     { key: "records", header: "件数", cell: (r) => String(r.records_extracted), align: "end" },

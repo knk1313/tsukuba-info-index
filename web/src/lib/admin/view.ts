@@ -202,3 +202,40 @@ export const BULK_SKIPPED_REASONS: readonly string[] = ["duplicate", "important_
 export function bulkApprovable(reason: string): boolean {
   return !BULK_SKIPPED_REASONS.includes(reason);
 }
+
+export interface JobRevisionRow extends RevisionRow {
+  entity: { public_id: string; kind: string; name: string; status: string } | null;
+}
+
+export interface JobCreatedItem {
+  id: string;
+  name: string;
+  href: string;
+  kind: string;
+  status: string;
+}
+
+export interface JobChangedItem {
+  target: string;
+  href: string;
+  revision: Revision;
+}
+
+export function summarizeJobChanges(rows: readonly JobRevisionRow[]): { created: JobCreatedItem[]; changed: JobChangedItem[] } {
+  const newestFirst = [...rows].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const href = (row: JobRevisionRow) => `/admin/entities/${row.entity?.public_id ?? ""}`;
+  return {
+    created: newestFirst
+      .filter((row) => row.reason === "created" && row.entity)
+      .map((row) => ({
+        id: row.id,
+        name: row.entity!.name,
+        href: href(row),
+        kind: KIND_LABELS[row.entity!.kind as EntityKind] ?? row.entity!.kind,
+        status: STATUS_LABELS[row.entity!.status] ?? row.entity!.status,
+      })),
+    changed: newestFirst
+      .filter((row) => row.reason === "source changed" && row.entity)
+      .map((row) => ({ target: row.entity!.name, href: href(row), revision: toRevision(row, row.entity!.name) })),
+  };
+}

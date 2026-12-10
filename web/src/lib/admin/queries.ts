@@ -163,6 +163,33 @@ export async function listErrors(limit = 100) {
   return data ?? [];
 }
 
+export async function getJob(jobId: string) {
+  const supabase = await adminClient();
+  const { data, error } = await supabase
+    .from("ingestion_jobs")
+    .select(
+      "id, status, started_at, finished_at, documents_fetched, documents_changed, records_extracted, error_count, message, source:sources(slug, name)",
+    )
+    .eq("id", jobId)
+    .maybeSingle();
+  if (error) fail("ingestion_jobs", error);
+  return data;
+}
+
+export async function listJobChanges(jobId: string, limit = 1000) {
+  const supabase = await adminClient();
+  const { data, error } = await supabase
+    .from("entity_revisions")
+    .select(
+      "id, actor, reason, changes, created_at, entity:entities(public_id, kind, name, status), extraction:extractions!inner(job_id)",
+    )
+    .eq("extraction.job_id", jobId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) fail("entity_revisions", error);
+  return data ?? [];
+}
+
 export async function listRecentRevisions(limit = 100) {
   const supabase = await adminClient();
   const { data, error } = await supabase

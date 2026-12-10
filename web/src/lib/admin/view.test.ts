@@ -141,3 +141,37 @@ describe("bulk approval", () => {
     ]);
   });
 });
+
+describe("changes made by one ingestion job", () => {
+  const revision = (id: string, reason: string, at: string, name = "公園", changes = {}) => ({
+    id, actor: "open_data", reason, created_at: at, changes, entity: { public_id: `p${id}`, kind: "spot", name, status: "published" },
+  });
+
+  it("splits a job's revisions into entities it created and entities whose source values changed", async () => {
+    const { summarizeJobChanges } = await import("./view");
+    const result = summarizeJobChanges([
+      revision("1", "created", "2026-12-10T00:00:01Z", "新しい公園"),
+      revision("2", "source changed", "2026-12-10T00:00:02Z", "変わった公園", { hours_text: { before: "9時", after: "10時" } }),
+    ]);
+    expect(result.created.map((r) => r.name)).toEqual(["新しい公園"]);
+    expect(result.changed.map((r) => r.target)).toEqual(["変わった公園"]);
+    expect(result.changed[0].revision.changes).toEqual([{ field: "利用時間", before: "9時", after: "10時" }]);
+  });
+
+  it("links each entity to its admin page and keeps its kind and status for the list", async () => {
+    const { summarizeJobChanges } = await import("./view");
+    const [created] = summarizeJobChanges([revision("1", "created", "2026-12-10T00:00:01Z")]).created;
+    expect(created).toMatchObject({ href: "/admin/entities/p1", kind: "公園・スポット", status: "公開" });
+  });
+
+  it("lists changes newest first and ignores revisions that are neither, such as human edits", async () => {
+    const { summarizeJobChanges } = await import("./view");
+    const result = summarizeJobChanges([
+      revision("1", "source changed", "2026-12-10T00:00:01Z", "前"),
+      revision("2", "source changed", "2026-12-10T00:00:03Z", "後"),
+      revision("3", "edited by admin", "2026-12-10T00:00:02Z", "手"),
+    ]);
+    expect(result.changed.map((r) => r.target)).toEqual(["後", "前"]);
+    expect(result.created).toEqual([]);
+  });
+});
