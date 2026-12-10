@@ -15,9 +15,13 @@ describe("home page top", () => {
     expect(source).not.toContain("app__sr-only");
   });
 
-  it("gives the home title the space the page title had above the first section", () => {
+  it("keeps the same size and spacing as the h1 of other pages, adding nothing but the wrap rule", () => {
     const rule = css.match(/\.app__home-title\s*\{([^}]*)\}/)?.[1] ?? "";
-    expect(rule).toContain("padding-top: 32px");
+    expect(rule).not.toMatch(/padding|margin|font-size/);
+  });
+
+  it("starts the first section right after the title's own bottom margin, as the content of other pages does", () => {
+    expect(css).toMatch(/\.app__page-title \+ \.app__section\s*\{\s*margin-top: 0;\s*\}/);
   });
 
   it("wraps the home title only after つくば周辺の on narrow screens, never inside a word", () => {
