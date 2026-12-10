@@ -113,12 +113,12 @@
   -webkit-line-clamp: 2;
 }
 .bu-card__title a {
-  color: inherit;
-  text-decoration: none;
-}
-.bu-card__title a:hover {
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.bu-card__title a:visited {
+  color: var(--color-link-visited);
 }
 .bu-card__title a:focus-visible {
   outline: 2px solid var(--color-focus);

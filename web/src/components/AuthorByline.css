@@ -31,12 +31,16 @@
   overflow: hidden;
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
-  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-a.bu-byline__name:hover {
+a.bu-byline__name {
+  color: var(--color-link);
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a.bu-byline__name:visited {
+  color: var(--color-link-visited);
 }
 a.bu-byline__name:focus-visible {
   outline: 2px solid var(--color-focus);

@@ -24,10 +24,14 @@
   gap: 8px;
   padding: 4px 6px;
   border-radius: var(--radius-sm);
-  color: var(--color-text);
+  color: var(--color-link);
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bu-toc__item a:visited {
+  color: var(--color-link-visited);
 }
 .bu-toc__item a:hover {
   background: color-mix(in srgb, var(--color-text) 6%, transparent);
@@ -39,7 +43,6 @@
 .bu-toc__item--h3 a {
   padding-left: 26px;
   font-size: var(--text-sm);
-  color: var(--color-text-muted);
 }
 .bu-toc__number {
   flex: none;

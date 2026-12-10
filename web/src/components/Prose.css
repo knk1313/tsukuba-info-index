@@ -51,6 +51,7 @@
 }
 .bu-prose a {
   color: var(--color-link);
+  text-decoration: underline;
   text-underline-offset: 3px;
 }
 .bu-prose a:visited {

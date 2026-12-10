@@ -52,12 +52,12 @@
   font-size: var(--text-base);
 }
 .bu-place__title a {
-  color: inherit;
-  text-decoration: none;
-}
-.bu-place__title a:hover {
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.bu-place__title a:visited {
+  color: var(--color-link-visited);
 }
 .bu-place__title a:focus-visible {
   outline: 2px solid var(--color-focus);

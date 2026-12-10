@@ -132,9 +132,13 @@
 }
 .bu-review__source {
   display: inline;
-  color: inherit;
   font-weight: var(--font-weight-bold);
+  color: var(--color-link);
+  text-decoration: underline;
   text-underline-offset: 3px;
+}
+.bu-review__source:visited {
+  color: var(--color-link-visited);
 }
 .bu-review__source svg {
   display: inline;

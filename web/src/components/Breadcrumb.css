@@ -18,12 +18,12 @@
   opacity: 0.6;
 }
 .bu-breadcrumb a {
-  color: inherit;
-  text-decoration: none;
-}
-.bu-breadcrumb a:hover {
-  color: var(--color-text);
+  color: var(--color-link);
   text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bu-breadcrumb a:visited {
+  color: var(--color-link-visited);
 }
 .bu-breadcrumb a:focus-visible {
   outline: 2px solid var(--color-focus);

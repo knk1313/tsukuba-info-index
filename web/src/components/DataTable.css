@@ -72,14 +72,13 @@
   color: var(--color-text);
 }
 .bu-table__rowlink {
-  color: inherit;
   font-weight: var(--font-weight-bold);
+  color: var(--color-link);
   text-decoration: underline;
-  text-decoration-color: var(--color-border);
   text-underline-offset: 3px;
 }
-.bu-table__rowlink:hover {
-  text-decoration-color: currentColor;
+.bu-table__rowlink:visited {
+  color: var(--color-link-visited);
 }
 .bu-table__empty {
   padding: 32px 16px;
