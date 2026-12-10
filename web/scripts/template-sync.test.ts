@@ -51,3 +51,13 @@ describe("pull request body", () => {
     expect(text).not.toContain("当たらなかった差分");
   });
 });
+
+describe("files that already match the template", () => {
+  it("compares files without the use client markers, imports and blank lines this app changes when copying", async () => {
+    const { sameAfterCopy } = await import("./template-sync.mts");
+    const template = 'import { A } from "./A";\n\nexport function B() {\n  return <A />;\n}\n';
+    const copy = '"use client";\n\nimport { A } from "@/components/A";\nexport function B() {\n  return <A />;\n}\n';
+    expect(sameAfterCopy(template, copy)).toBe(true);
+    expect(sameAfterCopy(template, copy.replace("<A />", "<A x />"))).toBe(false);
+  });
+});
