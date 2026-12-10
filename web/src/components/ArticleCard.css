@@ -93,7 +93,8 @@
 
 .bu-card__title {
   --bu-card-title-lines: 2;
-  margin: 0;
+  margin: -4px;
+  padding: 4px;
   font-weight: var(--font-weight-bold);
   line-height: var(--leading-normal);
   display: -webkit-box;
@@ -103,7 +104,7 @@
 }
 .bu-card--vertical .bu-card__title,
 .bu-card--horizontal .bu-card__title {
-  min-height: calc(1em * var(--leading-normal) * var(--bu-card-title-lines));
+  min-height: calc(1em * var(--leading-normal) * var(--bu-card-title-lines) + 8px);
   font-size: var(--text-lg);
   --bu-card-title-size: var(--text-lg);
 }

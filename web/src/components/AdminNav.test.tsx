@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ADMIN_NAV_LAYOUTS, AdminNav, type AdminNavItem } from ".";
 import css from "./AdminNav.css?raw";
+import { mediaBlock, minifyCss, sameRulesAt, styleTags } from "./mediaBlock.testing";
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
 
@@ -83,12 +84,12 @@ describe("AdminNav", () => {
 
   it("in the auto layout renders both the vertical list and the collapsed disclosure, and the style sheet shows exactly one of them at any width", () => {
     const markup = html(<AdminNav items={items} current="events" />);
-    expect(markup).toMatch(/^<nav class="bu-adminnav bu-adminnav--auto" aria-label="管理メニュー"><ul class="bu-adminnav__list">/);
+    expect(markup).toMatch(/^<nav class="bu-adminnav bu-adminnav--auto bu-adminnav--bp-640" aria-label="管理メニュー"><ul class="bu-adminnav__list">/);
     expect(markup).toContain('<details class="bu-navdisclosure bu-navdisclosure--start bu-adminnav__collapsed">');
     expect(markup.match(/aria-current="page"/g)).toHaveLength(2);
     expect(css).toMatch(/\.bu-adminnav--auto \.bu-adminnav__collapsed \{\s*display: none;/);
     expect(css).toMatch(
-      /@media \(max-width: 640px\) \{\s*\.bu-adminnav--auto > \.bu-adminnav__list \{\s*display: none;\s*\}\s*\.bu-adminnav--auto \.bu-adminnav__collapsed \{\s*display: block;/,
+      /@media \(max-width: 640px\) \{\s*\.bu-adminnav\.bu-adminnav--bp-640 > \.bu-adminnav__list \{\s*display: none;\s*\}\s*\.bu-adminnav\.bu-adminnav--bp-640 \.bu-adminnav__collapsed \{\s*display: block;/,
     );
   });
 
@@ -96,5 +97,45 @@ describe("AdminNav", () => {
     const media = css.slice(css.indexOf("@media (max-width: 640px)"));
     expect(media).not.toContain("overflow-x");
     expect(css).toMatch(/\.bu-adminnav--horizontal \.bu-adminnav__list \{[^}]*overflow-x: auto;/);
+  });
+});
+
+describe("AdminNav breakpoint", () => {
+  it("collapses at 640px when no breakpoint is given, from the style sheet alone, with no inline style", () => {
+    const markup = html(<AdminNav items={items} />);
+    expect(markup).toContain('class="bu-adminnav bu-adminnav--auto bu-adminnav--bp-640"');
+    expect(markup).not.toContain("<style");
+    expect(css.match(/@media/g)).toHaveLength(1);
+  });
+
+  it("with 960 collapses the menu by the same rules as at 640, under @media (max-width: 960px), written once however many menus share the width", () => {
+    const markup = html(<AdminNav items={items} breakpoint={960} />);
+    expect(markup).toContain('class="bu-adminnav bu-adminnav--auto bu-adminnav--bp-960"');
+    expect(markup).not.toContain("bu-adminnav--bp-640");
+    const [style] = styleTags(markup);
+    expect(markup).toMatch(/^<style data-precedence="default" data-href="bu-adminnav-bp-960">/);
+    expect(minifyCss(style)).toBe(sameRulesAt(css, 960));
+    expect(minifyCss(mediaBlock(css, 640))).toContain(".bu-adminnav.bu-adminnav--bp-640>.bu-adminnav__list{display:none}");
+    const twice = html(
+      <>
+        <AdminNav items={items} breakpoint={960} />
+        <AdminNav items={items} breakpoint={960} />
+      </>,
+    );
+    expect(styleTags(twice)).toHaveLength(1);
+  });
+
+  it("falls back to 640 for a width outside the offered list", () => {
+    const markup = html(<AdminNav items={items} breakpoint={700 as never} />);
+    expect(markup).toContain("bu-adminnav--bp-640");
+    expect(markup).not.toContain("<style");
+  });
+
+  it("ignores the breakpoint in the vertical, horizontal and collapsed layouts, which never switch by width", () => {
+    for (const layout of ["vertical", "horizontal", "collapsed"] as const) {
+      const markup = html(<AdminNav layout={layout} items={items} breakpoint={960} />);
+      expect(markup, layout).not.toContain("bu-adminnav--bp-");
+      expect(markup, layout).not.toContain("<style");
+    }
   });
 });

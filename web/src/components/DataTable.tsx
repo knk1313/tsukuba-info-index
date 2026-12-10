@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BreakpointStyle, breakpointClass, resolveBreakpoint, type Breakpoint } from "./breakpoint";
 import { cx } from "./cx";
 import { SortIcon } from "./icons";
 import "./DataTable.css";
@@ -32,8 +33,23 @@ export interface DataTableProps<Row> {
   sortHref?: (key: string, direction: SortDirection) => string;
   empty?: ReactNode;
   layout?: DataTableLayout;
+  breakpoint?: Breakpoint;
   className?: string;
 }
+
+const cardRules = (s: string) =>
+  `${s}{overflow:visible;border:0;background:transparent}` +
+  `${s} table,${s} thead,${s} tbody,${s} tr,${s} td{display:block}` +
+  `${s} thead tr{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}` +
+  `${s} th{padding:4px 10px;border:1px solid var(--color-border);border-radius:var(--radius-full);background:var(--color-surface)}` +
+  `${s} th.is-static{display:none}` +
+  `${s} tbody{display:flex;flex-direction:column;gap:12px}` +
+  `${s} tbody tr{padding:12px 14px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}` +
+  `${s} td,${s} td.is-end{display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px;padding:4px 0;border:0;text-align:start;justify-items:start;align-items:baseline;overflow-wrap:anywhere}` +
+  `${s} td::before{content:attr(data-label);color:var(--color-text-muted);font-size:var(--text-xs);font-weight:var(--font-weight-bold)}` +
+  `${s} td.bu-table__empty{display:block}` +
+  `${s} td.bu-table__empty::before{content:none}` +
+  `${s} tbody tr:hover td{background:transparent}`;
 
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
 const SORT_WORDS = { asc: "昇順", desc: "降順" } as const;
@@ -80,45 +96,50 @@ export function DataTable<Row>({
   sortHref,
   empty = "データがありません。",
   layout = "auto",
+  breakpoint,
   className,
 }: DataTableProps<Row>) {
+  const px = layout === "auto" ? resolveBreakpoint(breakpoint) : undefined;
   return (
-    <div className={cx("bu-table", `bu-table--${layout}`, className)}>
-      <table>
-        <caption className="bu-table__caption">{caption}</caption>
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <HeaderCell key={column.key} column={column} sort={sort} sortHref={sortHref} />
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.length === 0 ? (
+    <>
+      {px !== undefined && <BreakpointStyle name="bu-table" px={px} rules={cardRules} />}
+      <div className={cx("bu-table", `bu-table--${layout}`, px !== undefined && breakpointClass("bu-table", px), className)}>
+        <table>
+          <caption className="bu-table__caption">{caption}</caption>
+          <thead>
             <tr>
-              <td className="bu-table__empty" colSpan={columns.length}>
-                {empty}
-              </td>
+              {columns.map((column) => (
+                <HeaderCell key={column.key} column={column} sort={sort} sortHref={sortHref} />
+              ))}
             </tr>
-          ) : (
-            rows.map((row) => (
-              <tr key={rowKey(row)}>
-                {columns.map((column, i) => (
-                  <td key={column.key} data-label={column.header} className={column.align === "end" ? "is-end" : undefined}>
-                    {i === 0 && rowHref ? (
-                      <a className="bu-table__rowlink" href={rowHref(row)}>
-                        {column.cell(row)}
-                      </a>
-                    ) : (
-                      column.cell(row)
-                    )}
-                  </td>
-                ))}
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td className="bu-table__empty" colSpan={columns.length}>
+                  {empty}
+                </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-    </div>
+            ) : (
+              rows.map((row) => (
+                <tr key={rowKey(row)}>
+                  {columns.map((column, i) => (
+                    <td key={column.key} data-label={column.header} className={column.align === "end" ? "is-end" : undefined}>
+                      {i === 0 && rowHref ? (
+                        <a className="bu-table__rowlink" href={rowHref(row)}>
+                          {column.cell(row)}
+                        </a>
+                      ) : (
+                        column.cell(row)
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }

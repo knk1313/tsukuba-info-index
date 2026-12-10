@@ -33,13 +33,14 @@
 }
 
 .bu-event__title {
-  margin: 0;
+  margin: -4px;
+  padding: 4px;
   font-weight: var(--font-weight-bold);
   line-height: var(--leading-normal);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  min-height: calc(1em * var(--leading-normal) * 2);
+  min-height: calc(1em * var(--leading-normal) * 2 + 8px);
   overflow: hidden;
 }
 .bu-event--list .bu-event__title {

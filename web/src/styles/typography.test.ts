@@ -119,11 +119,11 @@ describe("every style sheet takes its type from the tokens", () => {
     }
   });
 
-  it("reserves room for clamped lines from the line height tokens, so a card with one line of text stays as tall as one with two", () => {
+  it("reserves room for clamped lines from the line height tokens, so a card with one line of text stays as tall as one with two, adding only the 8px of padding a clipping title box keeps for the focus ring", () => {
     for (const [file, css] of sheets) {
       for (const { selector, value } of declarations(css, "min-height")) {
         if (!/^calc\(.*em\b/.test(value)) continue;
-        expect(value, `${file} ${selector}`).toMatch(/^calc\(1em \* var\(--leading-(none|normal|relaxed|loose)\) \* (\d+|var\(--[\w-]+\))\)$/);
+        expect(value, `${file} ${selector}`).toMatch(/^calc\(1em \* var\(--leading-(none|normal|relaxed|loose)\) \* (\d+|var\(--[\w-]+\))( \+ 8px)?\)$/);
       }
     }
   });

@@ -7,6 +7,7 @@ export * from "./AuthorByline";
 export * from "./AuthorProfileCard";
 export * from "./Avatar";
 export * from "./Breadcrumb";
+export { BREAKPOINTS, DEFAULT_BREAKPOINT, type Breakpoint } from "./breakpoint";
 export * from "./Button";
 export * from "./CodeBlock";
 export * from "./DataTable";

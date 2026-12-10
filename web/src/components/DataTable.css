@@ -161,46 +161,46 @@
 }
 
 @media (max-width: 640px) {
-  .bu-table--auto {
+  .bu-table.bu-table--bp-640 {
     overflow: visible;
     border: 0;
     background: transparent;
   }
-  .bu-table--auto table,
-  .bu-table--auto thead,
-  .bu-table--auto tbody,
-  .bu-table--auto tr,
-  .bu-table--auto td {
+  .bu-table.bu-table--bp-640 table,
+  .bu-table.bu-table--bp-640 thead,
+  .bu-table.bu-table--bp-640 tbody,
+  .bu-table.bu-table--bp-640 tr,
+  .bu-table.bu-table--bp-640 td {
     display: block;
   }
-  .bu-table--auto thead tr {
+  .bu-table.bu-table--bp-640 thead tr {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 12px;
   }
-  .bu-table--auto th {
+  .bu-table.bu-table--bp-640 th {
     padding: 4px 10px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-full);
     background: var(--color-surface);
   }
-  .bu-table--auto th.is-static {
+  .bu-table.bu-table--bp-640 th.is-static {
     display: none;
   }
-  .bu-table--auto tbody {
+  .bu-table.bu-table--bp-640 tbody {
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
-  .bu-table--auto tbody tr {
+  .bu-table.bu-table--bp-640 tbody tr {
     padding: 12px 14px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background: var(--color-surface);
   }
-  .bu-table--auto td,
-  .bu-table--auto td.is-end {
+  .bu-table.bu-table--bp-640 td,
+  .bu-table.bu-table--bp-640 td.is-end {
     display: grid;
     grid-template-columns: 6em minmax(0, 1fr);
     gap: 8px;
@@ -211,16 +211,19 @@
     align-items: baseline;
     overflow-wrap: anywhere;
   }
-  .bu-table--auto td::before {
+  .bu-table.bu-table--bp-640 td::before {
     content: attr(data-label);
     color: var(--color-text-muted);
     font-size: var(--text-xs);
     font-weight: var(--font-weight-bold);
   }
-  .bu-table--auto td.bu-table__empty {
+  .bu-table.bu-table--bp-640 td.bu-table__empty {
     display: block;
   }
-  .bu-table--auto td.bu-table__empty::before {
+  .bu-table.bu-table--bp-640 td.bu-table__empty::before {
     content: none;
+  }
+  .bu-table.bu-table--bp-640 tbody tr:hover td {
+    background: transparent;
   }
 }

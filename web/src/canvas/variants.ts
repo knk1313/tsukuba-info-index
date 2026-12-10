@@ -126,8 +126,8 @@ export const OMITTED: ReadonlyArray<{ group: string; what: string; why: string }
   },
   {
     group: "filter-panel",
-    what: "layout=auto のスマートフォン幅での見た目",
-    why: "auto はブラウザの画面の幅（640px 以下）で切り替わり、キャンバスの拡大や縮小では変わらないため。画面の幅を狭めると確かめられる。同じ見た目は layout=sheet の例で常に見られる。",
+    what: "layout=auto のスマートフォン幅での見た目と、breakpoint のいろいろな値",
+    why: "auto はブラウザの画面の幅（既定は 640px 以下）で切り替わり、キャンバスの拡大や縮小では変わらないため。画面の幅を狭めると確かめられる。同じ見た目は layout=sheet の例で常に見られる。",
   },
   {
     group: "filter-panel",
@@ -146,8 +146,8 @@ export const OMITTED: ReadonlyArray<{ group: string; what: string; why: string }
   },
   {
     group: "admin-nav / data-table",
-    what: "layout=auto のスマートフォン幅での見た目",
-    why: "auto はブラウザの画面の幅（640px 以下）で切り替わり、キャンバスの拡大や縮小では変わらないため。同じ見た目は、AdminNav は layout=collapsed、DataTable は layout=cards の例で見られる。",
+    what: "layout=auto のスマートフォン幅での見た目と、breakpoint のいろいろな値",
+    why: "auto はブラウザの画面の幅（既定は 640px 以下）で切り替わり、キャンバスの拡大や縮小では変わらないため。同じ見た目は、AdminNav は layout=collapsed、DataTable は layout=cards の例で見られる。",
   },
   {
     group: "review-comparison",

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { BreakpointStyle, breakpointClass, resolveBreakpoint, type Breakpoint } from "./breakpoint";
 import { Button } from "./Button";
 import { cx } from "./cx";
 import { Dialog } from "./Dialog";
@@ -37,8 +38,11 @@ export interface FilterPanelProps {
   title?: string;
   submitLabel?: string;
   layout?: FilterPanelLayout;
+  breakpoint?: Breakpoint;
   className?: string;
 }
+
+const narrowRules = (s: string) => `${s}.is-enhanced .bu-filter__open{display:inline-flex}${s}.is-enhanced .bu-filter__panel{display:none}`;
 
 function chosen(group: FilterGroup, values: QueryValues): string[] {
   const offered = new Set(group.options.map((o) => o.value));
@@ -108,8 +112,10 @@ export function FilterPanel({
   title = "絞り込み",
   submitLabel = "この条件で探す",
   layout = "auto",
+  breakpoint,
   className,
 }: FilterPanelProps) {
+  const px = layout === "auto" ? resolveBreakpoint(breakpoint) : undefined;
   const [enhanced, setEnhanced] = useState(false);
   const [open, setOpen] = useState(false);
   const sheetFormId = useId();
@@ -126,7 +132,8 @@ export function FilterPanel({
   );
 
   return (
-    <div className={cx("bu-filter", `bu-filter--${layout}`, enhanced && "is-enhanced", className)}>
+    <div className={cx("bu-filter", `bu-filter--${layout}`, px !== undefined && breakpointClass("bu-filter", px), enhanced && "is-enhanced", className)}>
+      {px !== undefined && <BreakpointStyle name="bu-filter" px={px} rules={narrowRules} />}
       <form className="bu-filter__panel" method="get" action={action} aria-label={title}>
         <div className="bu-filter__head">
           <span className="bu-filter__title">{title}</span>
