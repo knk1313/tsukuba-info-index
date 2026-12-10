@@ -14,7 +14,7 @@ from tsukuba_pipeline.records import EventRecord, Occurrence
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
 PROMPT_VERSION = "event-v1"
-MAX_TEXT_CHARS = 60_000
+MAX_TEXT_CHARS = 40_000
 
 SYSTEM_PROMPT = (files("tsukuba_pipeline") / "prompts" / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
 
