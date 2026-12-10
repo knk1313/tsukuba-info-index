@@ -27,10 +27,11 @@ describe("fact rows on detail pages", () => {
 });
 
 describe("event fact rows", () => {
+  const base = { schedules: [], extraCount: 0, place: "", fee: null, feeText: null, audiences: [] };
+
   it("drops the date, place and fee rows when they are unknown, as other rows are, instead of saying 不明", async () => {
     const { eventFacts } = await import("./facts");
-    const rows = eventFacts({ schedules: [], extraCount: 0, place: "", fee: null, feeNote: null, audiences: [] });
-    expect(rows).toEqual([]);
+    expect(eventFacts(base)).toEqual([]);
   });
 
   it("keeps known rows in a fixed order and notes how many more dates there are", async () => {
@@ -40,20 +41,33 @@ describe("event fact rows", () => {
       extraCount: 3,
       place: "中央公民館",
       fee: "無料",
-      feeNote: "無料",
+      feeText: "無料",
       audiences: ["子ども", "親子"],
     });
     expect(rows).toEqual([
-      { term: "日時", value: "2026/12/20(日)\n2026/12/27(日)", note: "ほか3回" },
-      { term: "場所", value: "中央公民館", note: null },
-      { term: "料金", value: "無料", note: null },
-      { term: "対象", value: "子ども、親子", note: null },
+      { term: "日時", value: "2026/12/20(日)\n2026/12/27(日)", note: "ほか3回", detail: null },
+      { term: "場所", value: "中央公民館", note: null, detail: null },
+      { term: "料金", value: "無料", note: null, detail: null },
+      { term: "対象", value: "子ども、親子", note: null, detail: null },
     ]);
   });
 
-  it("keeps the original fee text as a note only when it adds something to the fee label", async () => {
+  it("shows the short fee label on the row and the source fee text once, below it", async () => {
     const { eventFacts } = await import("./facts");
-    const [fee] = eventFacts({ schedules: [], extraCount: 0, place: "", fee: "有料 ¥500", feeNote: "大人500円、子ども無料", audiences: [] });
-    expect(fee).toEqual({ term: "料金", value: "有料 ¥500", note: "大人500円、子ども無料" });
+    const [fee] = eventFacts({ ...base, fee: "有料", feeText: "1組600円（材料費、保険代、雑費含む）" });
+    expect(fee).toEqual({ term: "料金", value: "有料", note: null, detail: "1組600円（材料費、保険代、雑費含む）" });
+  });
+
+  it("does not repeat the label when the source fee text starts with it", async () => {
+    const { eventFacts } = await import("./facts");
+    const [fee] = eventFacts({ ...base, fee: "無料", feeText: "無料（全席自由席・予約不要）" });
+    expect(fee.detail).toBe("全席自由席・予約不要");
+  });
+
+  it("keeps the line breaks of a long fee text so each ticket type reads on its own line", async () => {
+    const { eventFacts } = await import("./facts");
+    const feeText = "【前売券】 大人　2,000円\n【当日券】 大人　2,500円";
+    const [fee] = eventFacts({ ...base, fee: "有料", feeText });
+    expect(fee.detail).toBe(feeText);
   });
 });

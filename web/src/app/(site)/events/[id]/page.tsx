@@ -80,8 +80,8 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
     schedules,
     extraCount: Math.max(0, occurrences.length - UPCOMING_LIMIT),
     place,
-    fee: fee ? formatEventFee(fee) : null,
-    feeNote: event.fee_text,
+    fee: fee ? formatEventFee(fee.kind === "paid" ? { ...fee, note: null } : fee) : null,
+    feeText: event.fee_text,
     audiences: event.audiences,
   });
 
@@ -147,6 +147,7 @@ async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
               <dd>
                 {row.value}
                 {row.note ? `（${row.note}）` : ""}
+                {row.detail && <span className="app__fact-detail">{row.detail}</span>}
               </dd>
             </div>
           ))}
