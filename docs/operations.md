@@ -36,4 +36,9 @@ where email = '<管理者のメールアドレス>';
 
 ## 情報源の定期実行
 
-GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が毎日動かす。シークレットを登録し、変数`PIPELINE_ENABLED`を`true`にすると動く。AIで抽出する情報源（`pipeline run --ai`）は、Claude APIの鍵（`ANTHROPIC_API_KEY`）が要る。
+GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、毎日20:00（UTC）に全ての情報源を取り込み、AIでの抽出も動かす。動かすのに使う設定は次のとおり。
+
+- シークレット：`DATABASE_URL`、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`ANTHROPIC_API_KEY`
+- 変数：`PIPELINE_ENABLED`（`true`）、`AI_MODEL`、`AI_MAX_DOCUMENTS`、`SITE_URL`
+
+茨城オープンデータポータルの3つ（`ami-facilities`、`ami-spots`、`joso-facilities`）は、ワークフローでは`--exclude`で外す。GitHubのサーバーからは`robots.txt`がエラーになり、取れないためである。月に1回ほど、`pipeline/`で`uv run --env-file .env.production.local pipeline run --source <情報源のID>`を手元から実行する。

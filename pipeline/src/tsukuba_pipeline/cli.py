@@ -16,6 +16,15 @@ from tsukuba_pipeline.runner import Runner
 from tsukuba_pipeline.storage import SupabaseStore
 
 
+def select_adapters(adapters: dict, run_all: bool, source: str | None, exclude: list[str]) -> list:
+    unknown = [slug for slug in exclude if slug not in adapters]
+    if unknown:
+        raise SystemExit(f"--exclude に知らない情報源があります: {', '.join(unknown)}")
+    if not run_all:
+        return [adapters[source]]
+    return [adapter for slug, adapter in adapters.items() if slug not in exclude]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pipeline", description="つくばについて: 情報源の取得と取り込み")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -26,6 +35,13 @@ def main(argv: list[str] | None = None) -> int:
     target.add_argument("--all", action="store_true")
     run.add_argument("--ai", action="store_true", help="AIで抽出する情報源も動かす（Claude APIを呼ぶ）")
     run.add_argument("--force", action="store_true", help="中身が前回と同じでも抽出し直す")
+    run.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="SOURCE",
+        help="--all のときに外す情報源（くり返して指定できる）",
+    )
     run.add_argument(
         "--ai-offline",
         choices=["export", "replay"],
@@ -63,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
         model = ClaudePageModel(anthropic.Anthropic(), settings.ai_model)
         budget = AIBudget(limit=settings.ai_max_documents)
     adapters = build_adapters(model, budget)
-    selected = list(adapters.values()) if args.all else [adapters[args.source]]
+    selected = select_adapters(adapters, args.all, args.source, args.exclude)
     with httpx.Client(timeout=60) as client, connect(settings.database_url) as conn:
         runner = Runner(
             repo=Repository(conn),

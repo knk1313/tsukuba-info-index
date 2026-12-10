@@ -8,22 +8,18 @@ MVPを7つの段階（P0〜P6）に分け、段階ごとにタスクを並べる
 
 ### 残りのタスク
 
-運営者の作業が先に要るものと、それに続く作業を並べる。上ほど先にやる。
+2026-12-10までに、守谷市の日程の修正、Google Search ConsoleとBingへの登録、GitHubからの自動デプロイ、毎日の取り込みとAIでの抽出を済ませた。
 
-| タスク | 運営者がやること | そのあとにやること |
-| --- | --- | --- |
-| 守谷市の日程を本番のデータで直す | `pipeline/.env.production.local`を作り、`DATABASE_URL`（SupabaseのConnectの「Session pooler」のURI）、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`を書く | `pipeline/`で`uv run --env-file .env.production.local pipeline run --source moriya-events --force`を実行する。公開済みのイベントは開催日の変更が「大事な変更」として確認待ちに入るので、管理画面で1件ずつ承認する（まとめて承認では飛ばされる） |
-| Google Search Consoleに登録する | 「ドメイン」で`tsukuba-about.com`を登録し、TXTレコードの値を受け取る | `vercel dns add tsukuba-about.com @ TXT <値>`で足し、Search Consoleで確認する。`sitemap.xml`を送る。Bing Webmaster Toolsは、Search Consoleから取り込む |
-| GitHubからの自動デプロイ | VercelのGitHub Appに、このリポジトリへのアクセスを許可する | ルートで`vercel git connect`を実行する。それまでは、ルートで`vercel deploy --prod`を手で実行する |
-| CIと毎日の取り込み | GitHub Actionsの支払いの問題を片付ける。今はジョブが始まらず、PRのCIも全て失敗になる | リポジトリのシークレットに`DATABASE_URL`、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`を入れ、変数`PIPELINE_ENABLED`を`true`にする（`.github/workflows/pipeline.yml`） |
-| AIでの抽出を毎日動かす（P2-1、P2-2） | Claude APIの鍵を取るかを決める | 鍵をシークレット`ANTHROPIC_API_KEY`に入れる。鍵がない間は、Claude Codeのサブエージェントで抽出する（[data-pipeline.md](data-pipeline.md)の「APIを使わない抽出」） |
-| ドメインの更新 | `tsukuba-about.com`は1年の契約で、期限は2027-12-09。続けるかを期限までに決める | 続けるなら`vercel domains renew tsukuba-about.com`を実行するか、自動更新を入れる |
+| タスク | 内容 |
+| --- | --- |
+| 茨城オープンデータポータルの3つ | 毎日の取り込みから外したので、月に1回ほど手元から取り込む（[operations.md](operations.md)の「情報源の定期実行」） |
+| ドメインの更新 | `tsukuba-about.com`は1年の契約で、期限は2027-12-09。今は更新しないと決めた（2026-12-10）。続けるときは`vercel domains renew tsukuba-about.com`を実行する |
 
 ### 作っていないもの
 
 | タスク | 残り |
 | --- | --- |
-| P1-4 | つくば市の2か月ごとのイベントのxlsxは、まだ取り込んでいない。最新が2026年8〜9月分で、今の予定に使えないため |
+| P1-4 | つくば市の2か月ごとのイベントのxlsxは、取り込まないと決めた（2026-12-10）。最新が2026年8〜9月分で、今の予定に使えないため |
 | P6 | 作業場所のデータ（管理画面の「新しく登録する」から、運営者が公式サイトで確かめて入れる。一覧と詳細のページは、データが入ってから足す）。エリア（つくば駅周辺など）のページ。つくば市と守谷市の公園は位置（緯度経度）なしのままとし（2026-12-09に決定）、運営者が管理画面で位置を入れた場所と、会場の結び付いたイベントから育てる |
 
 ## 段階と依存
