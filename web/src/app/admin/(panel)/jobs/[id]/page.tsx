@@ -8,6 +8,7 @@ import { isUuid } from "@/lib/admin/ids";
 import { getJob, listJobChanges } from "@/lib/admin/queries";
 import { summarizeJobChanges, type JobCreatedItem, type JobRevisionRow } from "@/lib/admin/view";
 import { JOB_STATUS } from "../status";
+import { ADMIN_BREAKPOINT } from "../../../breakpoint";
 
 export default function JobPage({ params }: PageProps<"/admin/jobs/[id]">) {
   return (
@@ -47,7 +48,7 @@ async function Job({ params }: { params: Promise<{ id: string }> }) {
       </section>
       <section className="admin__section">
         <h2>新しく取り込んだもの（{created.length}件）</h2>
-        <DataTable
+        <DataTable breakpoint={ADMIN_BREAKPOINT}
           caption="このジョブで新しく取り込んだもの"
           columns={columns}
           rows={created}

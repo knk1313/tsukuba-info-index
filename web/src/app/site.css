@@ -162,12 +162,6 @@
   .app__events {
     grid-template-columns: minmax(0, 1fr);
   }
-  .app__events .bu-filter--auto.is-enhanced .bu-filter__open {
-    display: inline-flex;
-  }
-  .app__events .bu-filter--auto.is-enhanced .bu-filter__panel {
-    display: none;
-  }
 }
 @media (max-width: 640px) {
   .app__header {

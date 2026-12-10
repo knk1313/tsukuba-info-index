@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { DataTable, type DataTableColumn } from "@/components";
 import { formatDateTime } from "@/components/format";
 import { listErrors } from "@/lib/admin/queries";
+import { ADMIN_BREAKPOINT } from "../../breakpoint";
 
 type Row = Awaited<ReturnType<typeof listErrors>>[number];
 
@@ -28,5 +29,5 @@ async function Errors() {
     { key: "stage", header: "段階", cell: (r) => STAGES[r.stage] ?? r.stage, width: "6em" },
     { key: "message", header: "内容", cell: (r) => r.message, width: "30%" },
   ];
-  return <DataTable caption="最近のエラー" columns={columns} rows={rows} rowKey={(r) => r.id} empty="エラーはありません。" />;
+  return <DataTable breakpoint={ADMIN_BREAKPOINT} caption="最近のエラー" columns={columns} rows={rows} rowKey={(r) => r.id} empty="エラーはありません。" />;
 }

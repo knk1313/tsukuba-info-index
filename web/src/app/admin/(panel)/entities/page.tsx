@@ -7,6 +7,7 @@ import type { EntityKind } from "@/lib/admin/changes";
 import { listEntities } from "@/lib/admin/queries";
 import { KIND_LABELS, STATUS_LABELS } from "@/lib/admin/view";
 import { NoticeAlert } from "../../NoticeAlert";
+import { ADMIN_BREAKPOINT } from "../../breakpoint";
 
 const PAGE_SIZE = 50;
 type Row = Awaited<ReturnType<typeof listEntities>>["items"][number];
@@ -75,7 +76,7 @@ async function Entities({ searchParams }: { searchParams: Promise<Params> }) {
         </div>
       </form>
       <p className="admin__note">{total}件</p>
-      <DataTable
+      <DataTable breakpoint={ADMIN_BREAKPOINT}
         caption="データの一覧"
         columns={columns}
         rows={items}

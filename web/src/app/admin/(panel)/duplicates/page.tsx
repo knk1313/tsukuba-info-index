@@ -8,6 +8,7 @@ import { listDuplicates } from "@/lib/admin/queries";
 import { KIND_LABELS } from "@/lib/admin/view";
 import { PendingButton } from "../../PendingButton";
 import { NoticeAlert } from "../../NoticeAlert";
+import { ADMIN_BREAKPOINT } from "../../breakpoint";
 
 type Row = Awaited<ReturnType<typeof listDuplicates>>[number];
 type Side = { id: string; public_id: string; name: string; kind: string };
@@ -57,7 +58,7 @@ async function Duplicates() {
   return (
     <>
       <NoticeAlert />
-      <DataTable caption="重複の候補" columns={columns} rows={rows} rowKey={(r) => r.id} empty="判定待ちの重複の候補はありません。" />
+      <DataTable breakpoint={ADMIN_BREAKPOINT} caption="重複の候補" columns={columns} rows={rows} rowKey={(r) => r.id} empty="判定待ちの重複の候補はありません。" />
     </>
   );
 }

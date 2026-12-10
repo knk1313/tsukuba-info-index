@@ -1,9 +1,11 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import adminNav from "@/components/AdminNav.css?raw";
-import dataTable from "@/components/DataTable.css?raw";
+import navCurrent from "./AdminNavCurrent.tsx?raw";
 import css from "./admin-site.css?raw";
+import { ADMIN_BREAKPOINT } from "./breakpoint";
 
-const ADMIN_NARROW = "@media (max-width: 960px)";
+const ADMIN_NARROW = `@media (max-width: ${ADMIN_BREAKPOINT}px)`;
 
 function block(source: string, header: string): string {
   const start = source.lastIndexOf(header);
@@ -16,11 +18,19 @@ function block(source: string, header: string): string {
   return "";
 }
 
-const normalize = (text: string) => text.replace(/\s+/g, " ").trim();
+function pages(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return pages(path);
+    return path.endsWith(".tsx") && !path.endsWith(".test.tsx") ? [path] : [];
+  });
+}
+
 const narrow = block(css, ADMIN_NARROW);
 
 describe("admin layout on a narrow screen", () => {
   it("switches to the narrow layout at 960px, earlier than the public site's 640px, because the admin is mostly wide tables", () => {
+    expect(ADMIN_BREAKPOINT).toBe(960);
     expect(narrow).not.toBe("");
     expect(css).not.toContain("@media (max-width: 640px)");
   });
@@ -36,19 +46,17 @@ describe("admin layout on a narrow screen", () => {
     expect(narrow).toMatch(/\.admin__body \{[^}]*grid-template-columns: minmax\(0, 1fr\);/);
   });
 
-  it("folds the menu into the menu button, as the template's AdminNav does at 640px", () => {
-    const template = normalize(block(adminNav, "@media (max-width: 640px)"));
-    const scoped = template.replace(/\.bu-adminnav--auto/g, ".admin .bu-adminnav--auto");
-    expect(normalize(narrow)).toContain(scoped);
+  it("folds the menu into the menu button at the same width, through the template's breakpoint option", () => {
+    expect(navCurrent).toContain("breakpoint={ADMIN_BREAKPOINT}");
   });
 
-  it("shows tables as cards with the same rules as the template's DataTable at 640px, so a template update shows up here as a failure", () => {
-    const template = normalize(block(dataTable, "@media (max-width: 640px)"));
-    const scoped = template.replace(/\.bu-table--auto/g, ".admin__main .bu-table--auto");
-    expect(normalize(narrow)).toContain(scoped);
-  });
-
-  it("does not tint the inside of a card when the row is hovered or tapped, matching the template's cards layout", () => {
-    expect(narrow).toMatch(/\.admin__main \.bu-table--auto tbody tr:hover td \{\s*background: transparent;\s*\}/);
+  it("turns every admin table into cards at the same width, through the template's breakpoint option, without copying its CSS", () => {
+    const tables = pages(join(__dirname, "(panel)"))
+      .map((path) => readFileSync(path, "utf8"))
+      .flatMap((source) => source.match(/<DataTable\b[\s\S]*?(?:\/>|>)/g) ?? []);
+    expect(tables.length).toBeGreaterThan(0);
+    for (const table of tables) expect(table).toContain("breakpoint={ADMIN_BREAKPOINT}");
+    expect(css).not.toContain(".bu-table--auto");
+    expect(css).not.toContain(".bu-adminnav--auto");
   });
 });
