@@ -427,7 +427,7 @@ def test_a_rejected_summary_waits_in_review_and_never_replaces_a_published_summa
     assert detail["summary_rejected"] == ["style"]
     with repo.conn.cursor() as cur:
         cur.execute(
-            "update public.entities set status = 'published', summary = %s where id = %s", ("公開中の概要", e["id"])
+            "update public.entities set status = 'published', published_at = now(), summary = %s where id = %s", ("公開中の概要", e["id"])
         )
         cur.execute("update public.review_queue set state = 'approved' where entity_id = %s", (e["id"],))
     fetcher.suffix = "\n追記"
