@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
+import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { EVENT_STATUS_BADGES, EntityHeader, EventCard, SourceAttribution, formatEventFee, getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
@@ -11,15 +11,26 @@ import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@
 import { detailMetadata, eventDescription, title } from "@/lib/seo/metadata";
 import { eventFacts } from "@/lib/facts";
 import { tokyoToday } from "@/lib/search/dates";
-import { getEntity, searchEvents } from "@/lib/search/repository";
+import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
+import { getEntity, listIndexableEntities, searchEvents } from "@/lib/search/repository";
+
+export async function generateStaticParams() {
+  return staticIds(await listIndexableEntities(), "event");
+}
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
   const { id } = await params;
+  return cachedEventMetadata(id);
+}
+
+async function cachedEventMetadata(id: string): Promise<Metadata> {
+  "use cache";
+  cacheLife(PUBLIC_CACHE_LIFE);
+  cacheTag(PUBLIC_DATA_TAG);
   const entity = await getEntity(id);
   if (!entity || entity.kind !== "event" || !entity.event) {
     return { title: title("イベントが見つかりません"), robots: { index: false } };
   }
-  await connection();
   const today = tokyoToday(new Date());
   const next = entity.event.occurrences.find((o) => o.ends_on >= today) ?? entity.event.occurrences[0];
   const dateText = next
@@ -52,8 +63,14 @@ export default function EventPage({ params }: PageProps<"/events/[id]">) {
 const UPCOMING_LIMIT = 10;
 
 async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
-  await connection();
   const { id } = await params;
+  return <CachedEventDetail id={id} />;
+}
+
+async function CachedEventDetail({ id }: { id: string }) {
+  "use cache";
+  cacheLife(PUBLIC_CACHE_LIFE);
+  cacheTag(PUBLIC_DATA_TAG);
   const entity = await getEntity(id);
   if (!entity || entity.kind !== "event" || !entity.event) notFound();
   const now = new Date().toISOString();

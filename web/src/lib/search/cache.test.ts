@@ -56,3 +56,20 @@ describe("public data cache", () => {
     expect(refresh).toContain("updateTag(PUBLIC_DATA_TAG)");
   });
 });
+
+describe("ids listed for prerendering", () => {
+  it("lists the published ids of the kind", async () => {
+    const { staticIds } = await import("./cache");
+    const rows = [
+      { public_id: "a1", kind: "event" },
+      { public_id: "b2", kind: "spot" },
+    ];
+    expect(staticIds(rows, "event")).toEqual([{ id: "a1" }]);
+  });
+
+  it("lists one id that no entity has when none is published, since Cache Components refuses an empty list", async () => {
+    const { staticIds, UNUSED_ID } = await import("./cache");
+    expect(staticIds([], "event")).toEqual([{ id: UNUSED_ID }]);
+    expect(UNUSED_ID).toMatch(/^[0-9a-f]{10}$/);
+  });
+});

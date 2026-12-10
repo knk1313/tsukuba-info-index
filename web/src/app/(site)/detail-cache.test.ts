@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import places from "../_site/PlacePages.tsx?raw";
+import event from "./events/[id]/page.tsx?raw";
+import facility from "./facilities/[id]/page.tsx?raw";
+import spot from "./spots/[id]/page.tsx?raw";
+
+function section(source: string, from: string, to: string): string {
+  const start = source.indexOf(from);
+  expect(start, from).toBeGreaterThan(-1);
+  return source.slice(start, source.indexOf(to, start + from.length));
+}
+
+describe("detail pages served whole from the cache", () => {
+  it("renders the detail and its metadata in cached scopes tagged as public data, so a finished page can be kept and sent as is", () => {
+    for (const [source, names] of [
+      [event, ["async function CachedEventDetail", "async function cachedEventMetadata"]],
+      [places, ["async function CachedPlaceDetail", "async function cachedPlaceMetadata"]],
+    ] as const) {
+      for (const name of names) {
+        const code = section(source, name, "\n}\n");
+        expect(code, name).toContain('"use cache";');
+        expect(code, name).toContain("cacheLife(PUBLIC_CACHE_LIFE);");
+        expect(code, name).toContain("cacheTag(PUBLIC_DATA_TAG);");
+      }
+    }
+  });
+
+  it("does not wait for the request to start, which would make every visit render again", () => {
+    expect(event).not.toContain("connection()");
+    expect(section(places, "export async function placeDetailMetadata", "export function PlaceListPage") + section(places, "export function PlaceDetailPage", "\n}\n")).not.toContain("connection()");
+    expect(section(places, "async function PlaceDetail(", "\n}\n")).not.toContain("connection()");
+  });
+
+  it("lists the published ids at build time, and renders ids published later on their first visit", () => {
+    for (const page of [event, facility, spot]) expect(page).toContain("export async function generateStaticParams()");
+  });
+});

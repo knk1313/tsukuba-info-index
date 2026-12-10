@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -15,10 +16,11 @@ import {
   hiddenFieldsFrom,
 } from "@/components";
 import { placeFilterGroups } from "./filters";
-import type { PlaceKindConfig } from "@/lib/places";
+import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
-import { getEntity, listCategories, listCities, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
+import { getEntity, listCategories, listCities, listIndexableEntities, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { presentFacts } from "@/lib/facts";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, listMetadata, placeDescription, title } from "@/lib/seo/metadata";
@@ -99,6 +101,18 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
 
 export async function placeDetailMetadata(config: PlaceKindConfig, params: Promise<{ id: string }>): Promise<Metadata> {
   const { id } = await params;
+  return cachedPlaceMetadata(config.kind, id);
+}
+
+export async function placeStaticParams(kind: string): Promise<{ id: string }[]> {
+  return staticIds(await listIndexableEntities(), kind);
+}
+
+async function cachedPlaceMetadata(kind: PlaceKindConfig["kind"], id: string): Promise<Metadata> {
+  "use cache";
+  cacheLife(PUBLIC_CACHE_LIFE);
+  cacheTag(PUBLIC_DATA_TAG);
+  const config = PLACE_KINDS[kind];
   const entity = await getEntity(id);
   if (!entity || entity.kind !== config.kind || !entity.place) {
     return { title: title(`${config.label}が見つかりません`), robots: { index: false } };
@@ -128,8 +142,15 @@ export function PlaceDetailPage({ config, params }: { config: PlaceKindConfig; p
 }
 
 async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params: Promise<{ id: string }> }) {
-  await connection();
   const { id } = await params;
+  return <CachedPlaceDetail kind={config.kind} id={id} />;
+}
+
+async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; id: string }) {
+  "use cache";
+  cacheLife(PUBLIC_CACHE_LIFE);
+  cacheTag(PUBLIC_DATA_TAG);
+  const config = PLACE_KINDS[kind];
   const entity = await getEntity(id);
   if (!entity || entity.kind !== config.kind || !entity.place) notFound();
   const now = new Date().toISOString();
