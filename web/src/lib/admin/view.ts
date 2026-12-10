@@ -255,3 +255,15 @@ export function linkLabel(text: string): string {
   const chars = Array.from(text);
   return chars.length > LINK_LABEL_LENGTH ? `${chars.slice(0, LINK_LABEL_LENGTH).join("")}…` : text;
 }
+
+export type SummaryFilter = "with" | "without";
+
+export const SUMMARY_FILTER_OPTIONS = [
+  { value: "", label: "すべて" },
+  { value: "with", label: "あり" },
+  { value: "without", label: "なし" },
+];
+
+export function parseSummaryFilter(value: string): SummaryFilter | undefined {
+  return value === "with" || value === "without" ? value : undefined;
+}

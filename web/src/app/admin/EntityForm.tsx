@@ -18,13 +18,6 @@ const TYPE: Record<string, FormFieldType> = {
   select: "select",
 };
 
-const DESCRIPTIONS: Record<string, string> = {
-  occurrences: "1行に1回分。例：2026-12-20 10:00-12:00、2027-01-05〜2027-01-07",
-  latitude: "例：36.0826。経度と一緒に入れます",
-  longitude: "例：140.1112",
-  summary: "事実だけを書きます。他のサイトの文章は写しません",
-};
-
 function valueOf(field: string, value: unknown): string | null {
   if (value === null || value === undefined) return null;
   if (field === "occurrences") return formatOccurrences(value as Occurrence[]);
@@ -80,7 +73,6 @@ export function EntityFields({
               required={f.name === "name"}
               defaultValue={valueOf(f.name, snapshot[f.name])}
               options={TYPE[f.type] === "select" ? selectOptions(f.name, f.options) : undefined}
-              description={DESCRIPTIONS[f.name]}
               error={errors[f.name] ?? null}
               source={sourceOf(f.name)}
               rows={f.type === "occurrences" ? 6 : undefined}
@@ -90,7 +82,6 @@ export function EntityFields({
       {kind !== "event" && (
         <section className="admin__section">
           <h2>設備</h2>
-          <p className="admin__note">分からないときは「不明」を選びます。選ばない項目は、今の値のままです。</p>
           <div className="admin__amenities">
             {AMENITY_FIELDS.map((a) => (
               <TriStateField

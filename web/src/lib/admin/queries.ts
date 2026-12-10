@@ -94,6 +94,7 @@ export interface EntityFilter {
   kind?: string;
   status?: string;
   q?: string;
+  summary?: "with" | "without";
 }
 
 export async function listEntities(filter: EntityFilter, limit = 50, offset = 0) {
@@ -108,6 +109,8 @@ export async function listEntities(filter: EntityFilter, limit = 50, offset = 0)
   if (filter.kind) query = query.eq("kind", filter.kind);
   if (filter.status) query = query.eq("status", filter.status);
   if (filter.q) query = query.ilike("name", `%${filter.q.replace(/[%_]/g, "")}%`);
+  if (filter.summary === "with") query = query.not("summary", "is", null);
+  if (filter.summary === "without") query = query.is("summary", null);
   const { data, error, count } = await query;
   if (error) fail("entities", error);
   return { items: data ?? [], total: count ?? 0 };

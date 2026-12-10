@@ -187,3 +187,22 @@ describe("labels in admin tables", () => {
     expect(linkLabel("ちょうど十文字の名前だ")).toBe("ちょうど十文字の名前…");
   });
 });
+
+describe("summary filter on the data list", () => {
+  it("reads with and without from the query string and ignores anything else", async () => {
+    const { parseSummaryFilter } = await import("./view");
+    expect(parseSummaryFilter("with")).toBe("with");
+    expect(parseSummaryFilter("without")).toBe("without");
+    expect(parseSummaryFilter("")).toBeUndefined();
+    expect(parseSummaryFilter("yes")).toBeUndefined();
+  });
+
+  it("offers all, with and without as choices in that order", async () => {
+    const { SUMMARY_FILTER_OPTIONS } = await import("./view");
+    expect(SUMMARY_FILTER_OPTIONS).toEqual([
+      { value: "", label: "すべて" },
+      { value: "with", label: "あり" },
+      { value: "without", label: "なし" },
+    ]);
+  });
+});

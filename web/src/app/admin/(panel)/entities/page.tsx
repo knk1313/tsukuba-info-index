@@ -5,7 +5,7 @@ import { Button, DataTable, FormField, Pagination, StatusBadge, type DataTableCo
 import { formatDateTime } from "@/components/format";
 import type { EntityKind } from "@/lib/admin/changes";
 import { listEntities } from "@/lib/admin/queries";
-import { KIND_LABELS, STATUS_LABELS } from "@/lib/admin/view";
+import { KIND_LABELS, STATUS_LABELS, SUMMARY_FILTER_OPTIONS, parseSummaryFilter } from "@/lib/admin/view";
 import { NoticeAlert } from "../../NoticeAlert";
 import { ADMIN_BREAKPOINT } from "../../breakpoint";
 
@@ -35,10 +35,21 @@ function text(params: Params, name: string): string {
 async function Entities({ searchParams }: { searchParams: Promise<Params> }) {
   await connection();
   const params = await searchParams;
-  const filter = { kind: text(params, "kind"), status: text(params, "status"), q: text(params, "q").slice(0, 100) };
+  const summary = parseSummaryFilter(text(params, "summary"));
+  const filter = {
+    kind: text(params, "kind"),
+    status: text(params, "status"),
+    summary: summary ?? "",
+    q: text(params, "q").slice(0, 100),
+  };
   const page = Math.max(1, Number(params.page) || 1);
   const { items, total } = await listEntities(
-    { kind: filter.kind || undefined, status: filter.status || undefined, q: filter.q || undefined },
+    {
+      kind: filter.kind || undefined,
+      status: filter.status || undefined,
+      summary,
+      q: filter.q || undefined,
+    },
     PAGE_SIZE,
     (page - 1) * PAGE_SIZE,
   );
@@ -66,6 +77,7 @@ async function Entities({ searchParams }: { searchParams: Promise<Params> }) {
         <div className="admin__row">
           <FormField type="select" name="kind" label="種類" options={KIND_OPTIONS} defaultValue={filter.kind} />
           <FormField type="select" name="status" label="状態" options={STATUS_OPTIONS} defaultValue={filter.status} />
+          <FormField type="select" name="summary" label="概要" options={SUMMARY_FILTER_OPTIONS} defaultValue={filter.summary} />
         </div>
         <FormField type="text" name="q" label="名称で探す" defaultValue={filter.q} />
         <div className="admin__buttons">
