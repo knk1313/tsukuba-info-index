@@ -108,7 +108,7 @@ async function Reviews({ searchParams }: { searchParams: Promise<Params> }) {
             <input key={r.id} type="hidden" name="review_id" value={r.id} />
           ))}
           <p className="admin__note">
-            絞り込んだ{all.total}件のうち、{approvable.length}件をまとめて承認できます。重複の疑い、重要な変更、根拠の不一致、必須の項目が空のものは、1件ずつ確かめるため含めません。
+            絞り込んだ{all.total}件のうち、{approvable.length}件をまとめて承認できます。重複の疑い、重要な変更、必須の項目が空のものは、1件ずつ確かめるため含めません。
           </p>
           <div className="admin__buttons">
             <PendingButton>{approvable.length}件をまとめて承認する</PendingButton>

@@ -130,15 +130,14 @@ describe("evidence checks only for values the AI quoted", () => {
 });
 
 describe("bulk approval", () => {
-  it("leaves duplicates, important changes, evidence mismatches and missing required values for one-by-one review", async () => {
+  it("approves new, stale and evidence-mismatch reviews as they are, since unmatched values are already dropped", async () => {
     const { bulkApprovable } = await import("./view");
-    expect(["new", "stale"].map(bulkApprovable)).toEqual([true, true]);
-    expect(["duplicate", "important_change", "evidence_mismatch", "missing_required"].map(bulkApprovable)).toEqual([
-      false,
-      false,
-      false,
-      false,
-    ]);
+    expect(["new", "stale", "evidence_mismatch"].map(bulkApprovable)).toEqual([true, true, true]);
+  });
+
+  it("leaves duplicates, important changes and missing required values for one-by-one review", async () => {
+    const { bulkApprovable } = await import("./view");
+    expect(["duplicate", "important_change", "missing_required"].map(bulkApprovable)).toEqual([false, false, false]);
   });
 });
 
