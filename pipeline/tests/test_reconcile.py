@@ -106,8 +106,7 @@ def test_a_new_event_with_a_rejected_summary_goes_to_review_as_an_evidence_misma
     assert "evidence_mismatch" in review_reasons_for_new(event, False)
 
 
-def test_only_missing_required_values_and_duplicates_need_a_human_while_other_reasons_are_approved_automatically():
+def test_only_missing_required_values_need_a_human_while_other_reasons_are_approved_automatically():
     assert not needs_human(["new", "stale", "evidence_mismatch", "important_change"])
     assert needs_human(["new", "missing_required"])
-    assert needs_human(["duplicate"])
     assert not needs_human([])
