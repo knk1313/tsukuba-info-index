@@ -32,10 +32,10 @@ async function Duplicates() {
   await connection();
   const rows = await listDuplicates();
   const columns: DataTableColumn<Row>[] = [
-    { key: "a", header: "データA", cell: (r) => <Link href={`/admin/entities/${side(r.a).public_id}`}>{side(r.a).name}</Link> },
-    { key: "b", header: "データB", cell: (r) => <Link href={`/admin/entities/${side(r.b).public_id}`}>{side(r.b).name}</Link> },
-    { key: "kind", header: "種類", cell: (r) => KIND_LABELS[side(r.a).kind as EntityKind] },
-    { key: "score", header: "似ている度合い", cell: (r) => Number(r.score).toFixed(2), align: "end" },
+    { key: "a", header: "データA", cell: (r) => <Link href={`/admin/entities/${side(r.a).public_id}`}>{side(r.a).name}</Link>, width: "20%" },
+    { key: "b", header: "データB", cell: (r) => <Link href={`/admin/entities/${side(r.b).public_id}`}>{side(r.b).name}</Link>, width: "20%" },
+    { key: "kind", header: "種類", cell: (r) => <span className="admin__nowrap">{KIND_LABELS[side(r.a).kind as EntityKind]}</span>, width: "8em" },
+    { key: "score", header: "類似度", cell: (r) => Number(r.score).toFixed(2), align: "end", width: "5em" },
     {
       key: "decide",
       header: "判定",

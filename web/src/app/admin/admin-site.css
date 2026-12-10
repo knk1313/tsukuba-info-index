@@ -47,3 +47,6 @@
   max-width: 1080px;
   grid-template-columns: 200px minmax(0, 1fr);
 }
+.admin__nowrap {
+  white-space: nowrap;
+}
