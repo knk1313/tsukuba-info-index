@@ -50,3 +50,9 @@
 .admin__nowrap {
   white-space: nowrap;
 }
+.admin__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}

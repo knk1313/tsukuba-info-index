@@ -7,7 +7,7 @@ import { formatDateTime } from "@/components/format";
 import { setStatusForm, updateEntityForm } from "@/lib/admin/actions";
 import type { EntityKind } from "@/lib/admin/changes";
 import { getAdminEntity, listOptions } from "@/lib/admin/queries";
-import { KIND_LABELS, STATUS_LABELS, toRevision, type RevisionRow } from "@/lib/admin/view";
+import { KIND_LABELS, STATUS_LABELS, linkLabel, toRevision, type RevisionRow } from "@/lib/admin/view";
 import { eventPath, placePath } from "@/lib/search/mappers";
 import { EntityFields } from "../../../EntityForm";
 import { PendingButton } from "../../../PendingButton";
@@ -36,8 +36,24 @@ async function Entity({ params, searchParams }: { params: Promise<{ id: string }
   const publicPath = kind === "event" ? eventPath(entity.public_id) : placePath(kind, entity.public_id);
   type SourceRow = (typeof sources)[number];
   const sourceColumns: DataTableColumn<SourceRow>[] = [
-    { key: "name", header: "情報源", cell: (s) => (s.source as unknown as { name: string } | null)?.name ?? "" },
-    { key: "url", header: "元のページ", cell: (s) => <a href={s.source_url}>{s.source_url}</a> },
+    {
+      key: "name",
+      header: "情報源",
+      cell: (s) => <span className="admin__nowrap">{(s.source as unknown as { name: string } | null)?.name ?? ""}</span>,
+    },
+    {
+      key: "url",
+      header: "元のページ",
+      cell: (s) => {
+        const source = s.source as unknown as { name: string; attribution: string | null } | null;
+        const label = source?.attribution || source?.name || s.source_url;
+        return (
+          <a href={s.source_url} title={label}>
+            {linkLabel(label)}
+          </a>
+        );
+      },
+    },
     { key: "seen", header: "最後に見た日時", cell: (s) => formatDateTime(s.last_seen_at), align: "end" },
     { key: "missing", header: "見つからない回数", cell: (s) => String(s.missed_count), align: "end" },
   ];

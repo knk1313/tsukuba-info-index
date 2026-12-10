@@ -27,9 +27,9 @@ async function Job({ params }: { params: Promise<{ id: string }> }) {
   const source = (job.source as unknown as { name: string } | null)?.name ?? "情報源";
   const status = JOB_STATUS[job.status] ?? { label: job.status, tone: "info" as const };
   const columns: DataTableColumn<JobCreatedItem>[] = [
-    { key: "name", header: "名称", cell: (r) => <Link href={r.href}>{r.name}</Link>, width: "50%" },
-    { key: "kind", header: "種類", cell: (r) => r.kind },
-    { key: "status", header: "状態", cell: (r) => r.status },
+    { key: "name", header: "名称", cell: (r) => <Link href={r.href}>{r.name}</Link>, width: "70%" },
+    { key: "kind", header: "種類", cell: (r) => r.kind, width: "15%" },
+    { key: "status", header: "状態", cell: (r) => r.status, width: "15%" },
   ];
 
   return (
@@ -38,7 +38,7 @@ async function Job({ params }: { params: Promise<{ id: string }> }) {
         <Link href="/admin/jobs">取得ジョブ</Link> / {source}
       </p>
       <h1 className="admin__title">{formatDateTime(job.started_at)}の取得</h1>
-      <p>
+      <p className="admin__summary">
         <StatusBadge {...status} /> 取得した文書 {job.documents_fetched}件、変化した文書 {job.documents_changed}件、取り出した件数{" "}
         {job.records_extracted}件、エラー {job.error_count}件
       </p>

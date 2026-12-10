@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import duplicates from "./duplicates/page.tsx?raw";
+import entity from "./entities/[id]/page.tsx?raw";
+import jobs from "./jobs/page.tsx?raw";
+import sources from "./sources/page.tsx?raw";
+
+describe("admin tables", () => {
+  it("drops the explanatory notes above the duplicate and source lists", () => {
+    expect(duplicates).not.toContain("名前と場所、または名前と日付が近いデータの組です");
+    expect(sources).not.toContain("情報源の追加と変更は");
+  });
+
+  it("shows intervals and licenses through the Japanese labels", () => {
+    expect(sources).toContain("intervalLabel(");
+    expect(sources).toContain("licenseLabel(");
+  });
+
+  it("titles the original page link with a shortened source name instead of the raw URL, keeping the full name on hover", () => {
+    expect(entity).toContain("linkLabel(");
+    expect(entity).not.toContain("{s.source_url}</a>");
+    expect(entity).toMatch(/title=\{/);
+  });
+
+  it("gives the four count columns of the job list the same width", () => {
+    const widths = ["fetched", "changed", "records", "errors"].map((key) => new RegExp(`key: "${key}"[^\\n]*width: "([^"]+)"`).exec(jobs)?.[1]);
+    expect(widths[0]).toBeDefined();
+    expect(new Set(widths).size).toBe(1);
+  });
+});
+
+describe("job summary line", () => {
+  it("centers the status badge and the counts on one line", async () => {
+    const detail = (await import("./jobs/[id]/page.tsx?raw")).default;
+    expect(detail).toContain('<p className="admin__summary">');
+  });
+});
+
+describe("column balance", () => {
+  const widthOf = (source: string, key: string) => new RegExp(`key: "${key}"[^\\n]*width: "([^"]+)"`).exec(source)?.[1];
+
+  it("splits the new items of a job 70:15:15 between name, kind and status", async () => {
+    const detail = (await import("./jobs/[id]/page.tsx?raw")).default;
+    expect([widthOf(detail, "name"), widthOf(detail, "kind"), widthOf(detail, "status")]).toEqual(["70%", "15%", "15%"]);
+  });
+
+  it("gives the error list's source and message columns equal room so neither wraps one character per line", async () => {
+    const errors = (await import("./errors/page.tsx?raw")).default;
+    expect(widthOf(errors, "source")).toBe("30%");
+    expect(widthOf(errors, "message")).toBe("30%");
+    expect(widthOf(errors, "at")).toBe("8em");
+  });
+});
