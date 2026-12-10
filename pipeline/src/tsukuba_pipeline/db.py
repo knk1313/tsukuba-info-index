@@ -9,7 +9,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from tsukuba_pipeline.adapters.base import SourceSpec
-from tsukuba_pipeline.reconcile import Change
+from tsukuba_pipeline.reconcile import AUTO_APPROVED_REASONS, Change
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
 
 JST = ZoneInfo("Asia/Tokyo")
@@ -603,6 +603,16 @@ class Repository:
         extraction_id: str | None,
         detail: dict[str, Any] | None = None,
     ) -> None:
+        if reason in AUTO_APPROVED_REASONS:
+            self._exec(
+                """
+                insert into public.review_queue
+                  (entity_id, extraction_id, reason, detail, state, resolved_at, resolution)
+                values (%s, %s, %s, %s, 'approved', now(), '{"auto": true}')
+                """,
+                (entity_id, extraction_id, reason, Jsonb(detail or {})),
+            )
+            return
         self._exec(
             """
             insert into public.review_queue (entity_id, extraction_id, reason, detail)

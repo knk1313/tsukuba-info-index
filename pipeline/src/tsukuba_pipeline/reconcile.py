@@ -101,6 +101,13 @@ def withhold_rejected_summary(plan: Plan, flags: Sequence[str]) -> list[str]:
     return reasons
 
 
+AUTO_APPROVED_REASONS = frozenset({"new", "stale", "evidence_mismatch", "important_change"})
+
+
+def needs_human(reasons: Sequence[str]) -> bool:
+    return any(reason not in AUTO_APPROVED_REASONS for reason in reasons)
+
+
 def review_reasons_for_new(record: Record, open_data: bool) -> list[str]:
     reasons: list[str] = []
     if record.missing_required():

@@ -16,6 +16,7 @@ from tsukuba_pipeline.dedupe import (
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.reconcile import (
     Change,
+    needs_human,
     origin_label,
     plan_update,
     rejected_summary_reasons,
@@ -185,7 +186,7 @@ class Runner:
             reasons = review_reasons_for_new(record, open_data or False)
             if method == "ai" and "new" not in reasons:
                 reasons.append("new")
-            status = "published" if not reasons else "pending_review"
+            status = "pending_review" if needs_human(reasons) else "published"
             verification = {"open_data": "open_data", "rule": "rule_extracted", "ai": "ai_extracted"}[origin]
             entity_id = self.repo.create_entity(
                 record, source_id, document_id, extraction_id, status, verification, origin, now
