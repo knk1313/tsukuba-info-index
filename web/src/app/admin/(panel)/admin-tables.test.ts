@@ -48,3 +48,14 @@ describe("column balance", () => {
     expect(widthOf(errors, "at")).toBe("8em");
   });
 });
+
+describe("data list filters", () => {
+  it("lets the admin narrow the data list by whether a summary is written", async () => {
+    const list = (await import("./entities/page.tsx?raw")).default;
+    expect(list).toContain('name="summary"');
+    expect(list).toContain('label="概要"');
+    const queries = (await import("../../../lib/admin/queries.ts?raw")).default;
+    expect(queries).toContain('query.is("summary", null)');
+    expect(queries).toContain('query.not("summary", "is", null)');
+  });
+});
