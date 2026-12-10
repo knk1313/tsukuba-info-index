@@ -46,3 +46,13 @@ GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、�
 取り込みの後に、`pipeline dedupe`で保存済みのデータ全体から重複の候補を探す。
 
 茨城オープンデータポータルの3つ（`ami-facilities`、`ami-spots`、`joso-facilities`）は、ワークフローでは`--exclude`で外す。GitHubのサーバーからは`robots.txt`がエラーになり、取れないためである。月に1回ほど、`pipeline/`で`uv run --env-file .env.production.local pipeline run --source <情報源のID>`を手元から実行する。
+
+## テンプレートの取り込み
+
+GitHub Actionsのワークフロー（`.github/workflows/template-sync.yml`）が、6時間ごとにテンプレートの`main`を見る。前回取り込んだコミット（`web/template-version`）から変わっていれば、取り込みのPRを作る。手で動かすこともできる。
+
+- 写すのは`src/components`、`src/canvas`、`src/styles`、`src/theme.ts`の差分だけで、`web/`の同じ場所に当てる。新しい部品がフックを呼ぶか、その場でイベントの処理を書いていれば、先頭に`"use client"`を足す
+- テスト、lint、型チェックの結果をPRの本文に書く。PRをマージすると、本番にデプロイされる
+- サイトのCSS（`App.css`、`AdminPage.css`）や依存（`package.json`）が変わったとき、差分が当たらなかったときは、本文に書く。これらは手で合わせる
+- 新しい取り込みのPRを作るときは、前の取り込みのPRを閉じる
+- PRを作るには、リポジトリの設定で「Allow GitHub Actions to create and approve pull requests」を有効にしておく
