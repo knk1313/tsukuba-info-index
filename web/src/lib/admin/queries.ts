@@ -79,7 +79,7 @@ export async function getAdminEntity(publicId: string) {
       .limit(100),
     supabase
       .from("entity_sources")
-      .select("source_url, first_seen_at, last_seen_at, missing_since, missed_count, source:sources(slug, name)")
+      .select("source_url, first_seen_at, last_seen_at, missing_since, missed_count, source:sources(slug, name, attribution)")
       .eq("entity_id", entity.id),
   ]);
   if (snapshot.error) fail("admin_snapshot", snapshot.error);

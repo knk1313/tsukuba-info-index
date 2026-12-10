@@ -239,3 +239,25 @@ export function summarizeJobChanges(rows: readonly JobRevisionRow[]): { created:
       .map((row) => ({ target: row.entity!.name, href: href(row), revision: toRevision(row, row.entity!.name) })),
   };
 }
+
+export function intervalLabel(interval: string): string {
+  const days = /(\d+)\s+days?/.exec(interval);
+  const clock = /(\d+):(\d+):(\d+)/.exec(interval);
+  const parts = [
+    days && Number(days[1]) ? `${Number(days[1])}日` : "",
+    clock && Number(clock[1]) ? `${Number(clock[1])}時間` : "",
+    clock && Number(clock[2]) ? `${Number(clock[2])}分` : "",
+  ].filter(Boolean);
+  return parts.length ? parts.join("") : interval;
+}
+
+export function licenseLabel(license: string): string {
+  return license.replace(/[（(][^）)]*[）)]\s*$/, "").trim();
+}
+
+const LINK_LABEL_LENGTH = 10;
+
+export function linkLabel(text: string): string {
+  const chars = Array.from(text);
+  return chars.length > LINK_LABEL_LENGTH ? `${chars.slice(0, LINK_LABEL_LENGTH).join("")}…` : text;
+}

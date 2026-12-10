@@ -175,3 +175,28 @@ describe("changes made by one ingestion job", () => {
     expect(result.created).toEqual([]);
   });
 });
+
+describe("labels in admin tables", () => {
+  it("writes fetch intervals in Japanese", async () => {
+    const { intervalLabel } = await import("./view");
+    expect(intervalLabel("7 days")).toBe("7日");
+    expect(intervalLabel("1 day")).toBe("1日");
+    expect(intervalLabel("12:00:00")).toBe("12時間");
+    expect(intervalLabel("00:30:00")).toBe("30分");
+    expect(intervalLabel("1 day 06:00:00")).toBe("1日6時間");
+  });
+
+  it("shows a license without the note in brackets", async () => {
+    const { licenseLabel } = await import("./view");
+    expect(licenseLabel("公式サイト（事実とリンクだけを使う）")).toBe("公式サイト");
+    expect(licenseLabel("CC BY 4.0")).toBe("CC BY 4.0");
+  });
+
+  it("shortens a link title to ten characters and marks the cut with an ellipsis", async () => {
+    const { linkLabel } = await import("./view");
+    expect(linkLabel("守谷市ホームページ「イベントカレンダー」")).toBe("守谷市ホームページ「…");
+    expect(linkLabel("土浦市「公共施設一覧」")).toBe("土浦市「公共施設一覧」".slice(0, 10) + "…");
+    expect(linkLabel("短い名前")).toBe("短い名前");
+    expect(linkLabel("ちょうど十文字の名前だ")).toBe("ちょうど十文字の名前…");
+  });
+});

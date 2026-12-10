@@ -23,10 +23,10 @@ async function Errors() {
   await connection();
   const rows = await listErrors();
   const columns: DataTableColumn<Row>[] = [
-    { key: "at", header: "日時", cell: (r) => formatDateTime(r.created_at) },
-    { key: "source", header: "情報源", cell: (r) => (r.source as unknown as { name: string } | null)?.name ?? "" },
+    { key: "at", header: "日時", cell: (r) => formatDateTime(r.created_at), width: "8em" },
+    { key: "source", header: "情報源", cell: (r) => (r.source as unknown as { name: string } | null)?.name ?? "", width: "30%" },
     { key: "stage", header: "段階", cell: (r) => STAGES[r.stage] ?? r.stage, width: "6em" },
-    { key: "message", header: "内容", cell: (r) => r.message, width: "45%" },
+    { key: "message", header: "内容", cell: (r) => r.message, width: "30%" },
   ];
   return <DataTable caption="最近のエラー" columns={columns} rows={rows} rowKey={(r) => r.id} empty="エラーはありません。" />;
 }
