@@ -135,9 +135,14 @@ describe("bulk approval", () => {
     expect(["new", "stale", "evidence_mismatch"].map(bulkApprovable)).toEqual([true, true, true]);
   });
 
-  it("leaves duplicates, important changes and missing required values for one-by-one review", async () => {
+  it("approves important changes too, since the new values are already applied and the review only flags them", async () => {
     const { bulkApprovable } = await import("./view");
-    expect(["duplicate", "important_change", "missing_required"].map(bulkApprovable)).toEqual([false, false, false]);
+    expect(bulkApprovable("important_change")).toBe(true);
+  });
+
+  it("leaves duplicates and missing required values for one-by-one review", async () => {
+    const { bulkApprovable } = await import("./view");
+    expect(["duplicate", "missing_required"].map(bulkApprovable)).toEqual([false, false]);
   });
 });
 

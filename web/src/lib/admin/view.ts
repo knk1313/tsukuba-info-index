@@ -197,7 +197,7 @@ export const STATUS_LABELS: Record<string, string> = {
   archived: "公開終了",
 };
 
-export const BULK_SKIPPED_REASONS: readonly string[] = ["duplicate", "important_change", "missing_required"];
+export const BULK_SKIPPED_REASONS: readonly string[] = ["duplicate", "missing_required"];
 
 export function bulkApprovable(reason: string): boolean {
   return !BULK_SKIPPED_REASONS.includes(reason);
