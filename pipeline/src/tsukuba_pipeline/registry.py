@@ -5,6 +5,7 @@ from tsukuba_pipeline.adapters.facilities import AMI_FACILITIES, JOSO_FACILITIES
 from tsukuba_pipeline.adapters.moriya_facilities import MORIYA_FACILITIES
 from tsukuba_pipeline.adapters.parks import AMI_SPOTS, MORIYA_PARKS, TSUKUBA_PARKS
 from tsukuba_pipeline.extract_ai import AIBudget, PageModel
+from tsukuba_pipeline.summarize import SummaryModel
 
 RULE_ADAPTERS: dict[str, Adapter] = {
     adapter.spec.slug: adapter
@@ -25,9 +26,11 @@ AI_ADAPTER_SLUGS = tuple(adapter.spec.slug for adapter in AI_EVENT_ADAPTERS)
 ALL_SLUGS = tuple(sorted([*RULE_ADAPTERS, *AI_ADAPTER_SLUGS]))
 
 
-def build_adapters(model: PageModel | None, budget: AIBudget | None) -> dict[str, Adapter]:
+def build_adapters(
+    model: PageModel | None, budget: AIBudget | None, summary_model: SummaryModel | None = None
+) -> dict[str, Adapter]:
     adapters: dict[str, Adapter] = dict(RULE_ADAPTERS)
     if model is not None and budget is not None:
         for adapter in AI_EVENT_ADAPTERS:
-            adapters[adapter.spec.slug] = adapter.bind(model, budget)
+            adapters[adapter.spec.slug] = adapter.bind(model, budget, summary_model)
     return adapters
