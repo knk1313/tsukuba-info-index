@@ -3,11 +3,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Alert, Button, DataTable, FormField, Pagination, StatusBadge, type DataTableColumn } from "@/components";
 import { formatDateTime } from "@/components/format";
-import { approveReviewsForm } from "@/lib/admin/actions";
 import type { EntityKind } from "@/lib/admin/changes";
 import { listReviewSources, listReviews, type ReviewRow } from "@/lib/admin/queries";
-import { KIND_LABELS, REVIEW_REASON_LABELS, bulkApprovable } from "@/lib/admin/view";
-import { PendingButton } from "../PendingButton";
+import { KIND_LABELS, REVIEW_REASON_LABELS } from "@/lib/admin/view";
 import { NoticeAlert } from "../NoticeAlert";
 import { ADMIN_BREAKPOINT } from "../breakpoint";
 
@@ -36,14 +34,11 @@ async function Reviews({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
   const filter = { reason: text(params, "reason"), kind: text(params, "kind"), source: text(params, "source") };
   const page = Math.max(1, Number(params.page) || 1);
-  const [{ items, total }, sources, all] = await Promise.all([
+  const [{ items, total }, sources] = await Promise.all([
     listReviews(filter, PAGE_SIZE, (page - 1) * PAGE_SIZE),
     listReviewSources(),
-    listReviews(filter, 500, 0),
   ]);
-  const approvable = all.items.filter((r) => bulkApprovable(r.reason));
   const query = new URLSearchParams(Object.entries(filter).filter(([, v]) => v));
-  const self = query.toString() ? `/admin?${query}` : "/admin";
   const columns: DataTableColumn<ReviewRow>[] = [
     { key: "name", header: "名称", cell: (r) => r.entity_name, width: "36%" },
     { key: "kind", header: "種類", cell: (r) => KIND_LABELS[r.entity_kind as EntityKind] ?? "" },
@@ -101,20 +96,6 @@ async function Reviews({ searchParams }: { searchParams: Promise<Params> }) {
           )}
         </div>
       </form>
-      {approvable.length > 0 && (
-        <form className="admin__decision" action={approveReviewsForm}>
-          <input type="hidden" name="return_to" value={self} />
-          {approvable.map((r) => (
-            <input key={r.id} type="hidden" name="review_id" value={r.id} />
-          ))}
-          <p className="admin__note">
-            絞り込んだ{all.total}件のうち、{approvable.length}件をまとめて承認できます。重複の疑い、必須の項目が空のものは、1件ずつ確かめるため含めません。
-          </p>
-          <div className="admin__buttons">
-            <PendingButton>{approvable.length}件をまとめて承認する</PendingButton>
-          </div>
-        </form>
-      )}
       <p className="admin__note">{total}件</p>
       <DataTable breakpoint={ADMIN_BREAKPOINT}
         caption="確認待ちの一覧"

@@ -1,26 +1,22 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(19);
 
 insert into public.entities (id, kind, status, verification, name, city_id, field_origins, published_at) values
   ('20000000-0000-0000-0000-000000000001', 'event', 'pending_review', 'ai_extracted', 'テスト冬祭り',
     (select id from public.cities where slug = 'moriya'), '{"venue_name": {"by": "ai"}}', null),
   ('20000000-0000-0000-0000-000000000002', 'facility', 'published', 'open_data', 'テスト公民館',
     (select id from public.cities where slug = 'tsuchiura'), '{}', now()),
-  ('20000000-0000-0000-0000-000000000003', 'event', 'pending_review', 'ai_extracted', 'テストお知らせ', null, '{}', null),
-  ('20000000-0000-0000-0000-000000000004', 'facility', 'published', 'open_data', 'テスト公民館（重複）', null, '{}', now());
+  ('20000000-0000-0000-0000-000000000003', 'event', 'pending_review', 'ai_extracted', 'テストお知らせ', null, '{}', null);
 insert into public.events (entity_id, venue_name) values
   ('20000000-0000-0000-0000-000000000001', 'AIが読んだ会場'),
   ('20000000-0000-0000-0000-000000000003', null);
 insert into public.places (entity_id, kind, address) values
-  ('20000000-0000-0000-0000-000000000002', 'facility', '茨城県土浦市1'),
-  ('20000000-0000-0000-0000-000000000004', 'facility', '茨城県土浦市1');
+  ('20000000-0000-0000-0000-000000000002', 'facility', '茨城県土浦市1');
 insert into public.review_queue (id, entity_id, reason) values
   ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'new'),
   ('30000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000001', 'evidence_mismatch'),
   ('30000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000003', 'new');
-insert into public.duplicate_candidates (id, entity_a, entity_b, score) values
-  ('40000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000004', 0.8);
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000aa", "app_metadata": {"role": "editor"}}';
@@ -84,14 +80,6 @@ select lives_ok(
 select is((select count(*)::int from public.entity_areas ea join public.areas a on a.id = ea.area_id
   where ea.entity_id = '20000000-0000-0000-0000-000000000002' and a.slug = 'tsukuba-station'), 1,
   'editing the location recomputes the areas');
-
-select lives_ok(
-  $$ select public.admin_decide_duplicate('40000000-0000-0000-0000-000000000001', 'same',
-       '20000000-0000-0000-0000-000000000002') $$,
-  'an admin merges a duplicate by keeping one'
-);
-select is((select status::text from public.entities where id = '20000000-0000-0000-0000-000000000004'), 'archived',
-  'the duplicate that is not kept is archived');
 
 select lives_ok(
   $$ select public.admin_create_entity('workspace', 'テスト作業室', '{"address": "茨城県つくば市1", "amenities": {"wifi": "yes"}}'::jsonb) $$,

@@ -71,11 +71,6 @@ async function Review({ params }: { params: Promise<{ id: string }> }) {
       </p>
       <NoticeAlert />
       {!open && <Alert tone="info" title="この確認は済んでいます">{review.state === "approved" ? "承認済み" : "却下済み"}です。</Alert>}
-      {review.reason === "duplicate" && (
-        <Alert tone="warning" title="重複の疑いがあります" action={{ label: "重複の候補を見る", href: "/admin/duplicates" }}>
-          重複かどうかは、重複の候補の画面で判定します。
-        </Alert>
-      )}
       <ReviewComparison items={items} />
       {open && (
         <>

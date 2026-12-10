@@ -133,9 +133,7 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 | `admin_update_entity` | 管理者 | 値を直し、項目の出どころを`human`にし、変更前と後を履歴に残す |
 | `admin_list_reviews`、`admin_review_sources` | 管理者 | 確認待ちの一覧と、絞り込みに使う情報源の一覧 |
 | `admin_approve_review`、`admin_reject_review` | 管理者 | 確認待ちを承認して公開する、または却下する。却下した新規のデータは削除せず`archived`にする |
-| `admin_approve_reviews` | 管理者 | 確認待ちをまとめて承認する。重複の疑いと、必須の項目が空のものは飛ばす。根拠の不一致は照合で捨てた値のまま、重要な変更は反映済みの新しい値のまま承認する。1回に500件まで |
 | `admin_set_status` | 管理者 | 公開、確認待ち、`archived`を手で切り替える |
-| `admin_decide_duplicate` | 管理者 | 重複の候補を判定する。同じものなら片方を`archived`にする |
 | `admin_create_entity` | 管理者 | 手で新しいデータを入れる。出典は「運営者が確かめた情報」になる |
 
 管理者用の関数は、中で管理者かどうかを確かめ、管理者でなければ拒む。

@@ -129,23 +129,6 @@ describe("evidence checks only for values the AI quoted", () => {
   });
 });
 
-describe("bulk approval", () => {
-  it("approves new, stale and evidence-mismatch reviews as they are, since unmatched values are already dropped", async () => {
-    const { bulkApprovable } = await import("./view");
-    expect(["new", "stale", "evidence_mismatch"].map(bulkApprovable)).toEqual([true, true, true]);
-  });
-
-  it("approves important changes too, since the new values are already applied and the review only flags them", async () => {
-    const { bulkApprovable } = await import("./view");
-    expect(bulkApprovable("important_change")).toBe(true);
-  });
-
-  it("leaves duplicates and missing required values for one-by-one review", async () => {
-    const { bulkApprovable } = await import("./view");
-    expect(["duplicate", "missing_required"].map(bulkApprovable)).toEqual([false, false]);
-  });
-});
-
 describe("changes made by one ingestion job", () => {
   const revision = (id: string, reason: string, at: string, name = "公園", changes = {}) => ({
     id, actor: "open_data", reason, created_at: at, changes, entity: { public_id: `p${id}`, kind: "spot", name, status: "published" },

@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
-import duplicates from "./duplicates/page.tsx?raw";
 import entity from "./entities/[id]/page.tsx?raw";
 import jobs from "./jobs/page.tsx?raw";
 import sources from "./sources/page.tsx?raw";
 
 describe("admin tables", () => {
-  it("drops the explanatory notes above the duplicate and source lists", () => {
-    expect(duplicates).not.toContain("名前と場所、または名前と日付が近いデータの組です");
+  it("drops the explanatory note above the source list", () => {
     expect(sources).not.toContain("情報源の追加と変更は");
   });
 
