@@ -41,7 +41,7 @@ where email = '<管理者のメールアドレス>';
 GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、毎日20:00（UTC、日本時間の5時）に全ての情報源を取り込み、AIでの抽出も動かす。動かすのに使う設定は次のとおり。
 
 - シークレット：`DATABASE_URL`、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`ANTHROPIC_API_KEY`
-- 変数：`PIPELINE_ENABLED`（`true`）、`AI_MODEL`、`AI_MAX_DOCUMENTS`、`AI_MAX_COST_USD`、`SITE_URL`
+- 変数：`PIPELINE_ENABLED`（`true`）、`AI_MODEL`、`AI_MAX_DOCUMENTS`、`AI_MAX_COST_USD`、`AI_MAX_DAILY_COST_USD`、`SITE_URL`
 
 取り込みの後に、`pipeline dedupe`で保存済みのデータ全体から重複の候補を探す。
 
