@@ -175,12 +175,15 @@ def verify(page: AIEventPage, source_text: str, url: str, city_slug: str, today:
 
 
 class ClaudePageModel:
-    def __init__(self, client, model: str, effort: str = "medium") -> None:
+    def __init__(self, client, model: str, effort: str = "medium", budget: "AIBudget | None" = None) -> None:
         self.client = client
         self.model = model
         self.effort = effort
+        self.budget = budget
 
     def extract(self, page_text: str, page_url: str) -> AIEventPage:
+        if self.budget is not None:
+            self.budget.check_cost()
         response = self.client.beta.messages.parse(
             model=self.model,
             max_tokens=16000,
@@ -188,9 +191,9 @@ class ClaudePageModel:
             messages=[{"role": "user", "content": f"ページのURL: {page_url}\n\n<page>\n{page_text}\n</page>"}],
             output_config={"effort": self.effort},
             output_format=AIEventPage,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
         )
+        if self.budget is not None:
+            self.budget.charge(self.model, response.usage)
         if response.stop_reason == "refusal":
             category = response.stop_details.category if response.stop_details else None
             raise RefusedError(f"model declined the page (category={category})")
@@ -211,14 +214,35 @@ class BudgetExceeded(Exception):
     pass
 
 
+PRICE_PER_MILLION_TOKENS = {
+    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-sonnet-5-5": (2.00, 10.00),
+}
+
+
+def call_cost(model: str, usage) -> float:
+    input_price, output_price = PRICE_PER_MILLION_TOKENS.get(model) or max(PRICE_PER_MILLION_TOKENS.values())
+    return (usage.input_tokens * input_price + usage.output_tokens * output_price) / 1_000_000
+
+
 @dataclass
 class AIBudget:
     limit: int
     used: int = 0
+    cost_limit_usd: float | None = None
+    spent_usd: float = 0.0
+
+    def check_cost(self) -> None:
+        if self.cost_limit_usd is not None and self.spent_usd >= self.cost_limit_usd:
+            raise BudgetExceeded(f"AI cost limit ${self.cost_limit_usd} reached (spent ${self.spent_usd:.4f})")
+
+    def charge(self, model: str, usage) -> None:
+        self.spent_usd += call_cost(model, usage)
 
     def take(self) -> None:
         if self.used >= self.limit:
             raise BudgetExceeded(f"AI document limit {self.limit} reached")
+        self.check_cost()
         self.used += 1
 
 

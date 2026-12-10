@@ -9,6 +9,7 @@ from tsukuba_pipeline.adapters.base import ExtractContext
 from tsukuba_pipeline.extract_ai import (
     AIBudget,
     AIOccurrence,
+    BudgetExceeded,
     EvidencedText,
     ExtractionFailed,
     RefusedError,
@@ -381,3 +382,30 @@ def test_build_adapters_hands_the_summary_model_to_every_ai_adapter():
     adapters = build_adapters(FakePageModel(), AIBudget(limit=1), summary_model)
     ai = [a for a in adapters.values() if isinstance(a, AIEventAdapter)]
     assert ai and all(a.summary_model is summary_model for a in ai)
+
+
+def test_the_summary_call_has_no_server_side_fallback_so_no_other_model_can_answer():
+    client, seen = make_client(usage=SimpleNamespace(input_tokens=1, output_tokens=1))
+    ClaudeSummaryModel(client).summarize(PAGE, "u", {})
+    assert "fallbacks" not in seen and "betas" not in seen
+
+
+def test_the_summary_call_charges_the_budget_and_is_skipped_when_the_cost_limit_is_reached():
+    client, seen = make_client(usage=SimpleNamespace(input_tokens=2000, output_tokens=1000))
+    budget = AIBudget(limit=5, cost_limit_usd=1.0)
+    ClaudeSummaryModel(client, budget=budget).summarize(PAGE, "u", {})
+    assert budget.spent_usd == pytest.approx(2000 * 0.10 / 1e6 + 1000 * 0.50 / 1e6)
+    seen.clear()
+    spent = AIBudget(limit=5, cost_limit_usd=0.0)
+    with pytest.raises(BudgetExceeded):
+        ClaudeSummaryModel(client, budget=spent).summarize(PAGE, "u", {})
+    assert seen == {}
+
+
+def test_a_summary_skipped_for_cost_leaves_the_event_with_a_summary_failed_flag():
+    class OverBudget:
+        def summarize(self, page_text, page_url, facts):
+            raise BudgetExceeded("cost limit reached")
+
+    after = attach_summary(record(), PAGE, OverBudget())
+    assert after.flags == ["summary_failed"] and after.summary is None

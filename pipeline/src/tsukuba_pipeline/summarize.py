@@ -8,7 +8,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict
 
-from tsukuba_pipeline.extract_ai import EvidencedText, ExtractionFailed, RefusedError, normalize
+from tsukuba_pipeline.extract_ai import AIBudget, EvidencedText, ExtractionFailed, RefusedError, normalize
 from tsukuba_pipeline.records import EventRecord
 
 log = logging.getLogger(__name__)
@@ -193,12 +193,15 @@ def attach_summary(record: EventRecord, page_text: str, model: SummaryModel | No
 
 
 class ClaudeSummaryModel:
-    def __init__(self, client, effort: str = "medium") -> None:
+    def __init__(self, client, effort: str = "medium", budget: AIBudget | None = None) -> None:
         self.client = client
         self.model = SUMMARY_MODEL
         self.effort = effort
+        self.budget = budget
 
     def summarize(self, page_text: str, page_url: str, facts: dict) -> EventSummary:
+        if self.budget is not None:
+            self.budget.check_cost()
         facts_json = json.dumps(facts, ensure_ascii=False)
         content = f"ページのURL: {page_url}\n\n<facts>\n{facts_json}\n</facts>\n\n<page>\n{page_text}\n</page>"
         response = self.client.beta.messages.parse(
@@ -208,9 +211,9 @@ class ClaudeSummaryModel:
             messages=[{"role": "user", "content": content}],
             output_config={"effort": self.effort},
             output_format=EventSummary,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
         )
+        if self.budget is not None:
+            self.budget.charge(self.model, response.usage)
         if response.stop_reason == "refusal":
             category = response.stop_details.category if response.stop_details else None
             raise RefusedError(f"model declined the page (category={category})")

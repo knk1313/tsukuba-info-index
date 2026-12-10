@@ -91,10 +91,10 @@ def main(argv: list[str] | None = None) -> int:
     elif needs_ai:
         import anthropic
 
-        client = anthropic.Anthropic()
-        model = ClaudePageModel(client, settings.ai_model)
-        summary_model = ClaudeSummaryModel(client)
-        budget = AIBudget(limit=settings.ai_max_documents)
+        client = anthropic.Anthropic(max_retries=1, timeout=120)
+        budget = AIBudget(limit=settings.ai_max_documents, cost_limit_usd=settings.ai_max_cost_usd)
+        model = ClaudePageModel(client, settings.ai_model, budget=budget)
+        summary_model = ClaudeSummaryModel(client, budget=budget)
     adapters = build_adapters(model, budget, summary_model)
     selected = select_adapters(adapters, args.all, args.source, args.exclude)
     with httpx.Client(timeout=60) as client, connect(settings.database_url) as conn:
@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
             )
             failed = failed or summary.status == "failed"
     if budget is not None:
-        print(f"AI documents used: {budget.used}/{budget.limit}")
+        print(f"AI documents used: {budget.used}/{budget.limit}, cost ${budget.spent_usd:.4f}")
     if isinstance(model, ExportPageModel):
         print(f"exported pages: {model.exported} -> {Path(args.ai_dir) / 'pending'}")
     if isinstance(summary_model, OfflineSummaryModel):

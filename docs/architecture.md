@@ -74,7 +74,7 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 | `SUPABASE_URL` | pipeline | SupabaseのURL |
 | `SUPABASE_SERVICE_ROLE_KEY` | pipeline | RLSを越えて書き込む鍵。パイプラインとGitHub Actionsのシークレットだけに置き、webには置かない |
 | `ANTHROPIC_API_KEY` | pipeline | Claude APIの鍵。`ant auth login`でログインしていれば要らない |
-| `AI_MODEL`、`AI_MAX_DOCUMENTS` | pipeline | 抽出に使うモデル（初期値`claude-haiku-5-5`。概要の生成はこの値によらずHaikuに固定）と、1回の実行でAIに渡す文書の上限（初期値200） |
+| `AI_MODEL`、`AI_MAX_DOCUMENTS` | pipeline | 抽出に使うモデル（初期値`claude-haiku-5-5`。概要の生成はこの値によらずHaikuに固定）と、1回の実行でAIに渡す文書の上限（初期値200）。`AI_MAX_COST_USD`は1回の実行の費用の上限（初期値0.5ドル） |
 | `PACKAGES_TOKEN` | 開発 | 今は使っていない。テンプレートは公開のリポジトリなので、取り込みに鍵は要らない |
 
 ## 地図と自然言語検索を後から足す形
