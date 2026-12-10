@@ -7,6 +7,7 @@ import { formatDateTime } from "@/components/format";
 import { setStatusForm, updateEntityForm } from "@/lib/admin/actions";
 import type { EntityKind } from "@/lib/admin/changes";
 import { getAdminEntity, listOptions } from "@/lib/admin/queries";
+import { AdminExternalLink } from "../../../AdminExternalLink";
 import { KIND_LABELS, STATUS_LABELS, linkLabel, toRevision, type RevisionRow } from "@/lib/admin/view";
 import { eventPath, placePath } from "@/lib/search/mappers";
 import { EntityFields } from "../../../EntityForm";
@@ -48,14 +49,14 @@ async function Entity({ params, searchParams }: { params: Promise<{ id: string }
         const source = s.source as unknown as { name: string; attribution: string | null } | null;
         const label = source?.attribution || source?.name || s.source_url;
         return (
-          <a href={s.source_url} title={label}>
+          <AdminExternalLink href={s.source_url} title={label}>
             {linkLabel(label)}
-          </a>
+          </AdminExternalLink>
         );
       },
     },
-    { key: "seen", header: "最後に見た日時", cell: (s) => formatDateTime(s.last_seen_at), align: "end" },
-    { key: "missing", header: "見つからない回数", cell: (s) => String(s.missed_count), align: "end" },
+    { key: "seen", header: "最終取得", cell: (s) => formatDateTime(s.last_seen_at), align: "end" },
+    { key: "missing", header: "未検出", cell: (s) => String(s.missed_count), align: "end" },
   ];
   return (
     <>

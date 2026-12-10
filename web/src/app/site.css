@@ -62,6 +62,9 @@
 .app__section {
   margin-top: 48px;
 }
+.app__page-title + .app__section {
+  margin-top: 0;
+}
 .app__section-head {
   display: flex;
   align-items: baseline;
@@ -214,7 +217,6 @@
   color: var(--color-link-visited);
 }
 .app__home-title {
-  padding-top: 32px;
   word-break: keep-all;
 }
 .app {

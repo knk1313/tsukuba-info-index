@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { DataTable, StatusBadge, type DataTableColumn } from "@/components";
 import { listSources } from "@/lib/admin/queries";
+import { AdminExternalLink } from "../../AdminExternalLink";
 import { intervalLabel, licenseLabel } from "@/lib/admin/view";
 
 type Row = Awaited<ReturnType<typeof listSources>>[number];
@@ -23,7 +24,7 @@ async function Sources() {
   await connection();
   const rows = await listSources();
   const columns: DataTableColumn<Row>[] = [
-    { key: "name", header: "名前", cell: (r) => <a href={r.url}>{r.name}</a>, width: "30%" },
+    { key: "name", header: "名前", cell: (r) => <AdminExternalLink href={r.url}>{r.name}</AdminExternalLink>, width: "30%" },
     { key: "method", header: "取得方法", cell: (r) => r.fetch_method },
     { key: "license", header: "ライセンス", cell: (r) => licenseLabel(r.license) },
     { key: "commercial", header: "商用", cell: (r) => COMMERCIAL[r.commercial_use] ?? r.commercial_use },
