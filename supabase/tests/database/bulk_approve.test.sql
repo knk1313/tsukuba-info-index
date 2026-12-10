@@ -1,17 +1,20 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(9);
 
 insert into public.entities (id, kind, status, name) values
   ('60000000-0000-0000-0000-000000000001', 'event', 'pending_review', 'テスト一括A'),
   ('60000000-0000-0000-0000-000000000002', 'event', 'pending_review', 'テスト一括B'),
-  ('60000000-0000-0000-0000-000000000003', 'event', 'pending_review', 'テスト一括C');
+  ('60000000-0000-0000-0000-000000000003', 'event', 'pending_review', 'テスト一括C'),
+  ('60000000-0000-0000-0000-000000000004', 'event', 'pending_review', 'テスト一括D');
 insert into public.events (entity_id) values
-  ('60000000-0000-0000-0000-000000000001'), ('60000000-0000-0000-0000-000000000002'), ('60000000-0000-0000-0000-000000000003');
+  ('60000000-0000-0000-0000-000000000001'), ('60000000-0000-0000-0000-000000000002'), ('60000000-0000-0000-0000-000000000003'),
+  ('60000000-0000-0000-0000-000000000004');
 insert into public.review_queue (id, entity_id, reason) values
   ('70000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000001', 'new'),
   ('70000000-0000-0000-0000-000000000002', '60000000-0000-0000-0000-000000000002', 'new'),
-  ('70000000-0000-0000-0000-000000000003', '60000000-0000-0000-0000-000000000003', 'missing_required');
+  ('70000000-0000-0000-0000-000000000003', '60000000-0000-0000-0000-000000000003', 'missing_required'),
+  ('70000000-0000-0000-0000-000000000004', '60000000-0000-0000-0000-000000000004', 'evidence_mismatch');
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000aa", "app_metadata": {}}';
@@ -32,10 +35,12 @@ select is(
 select results_eq(
   $$ select approved, skipped from public.admin_approve_reviews(array[
        '70000000-0000-0000-0000-000000000001', '70000000-0000-0000-0000-000000000002',
-       '70000000-0000-0000-0000-000000000003']::uuid[]) $$,
-  $$ values (2, 1) $$,
-  'approves plain new reviews and skips ones that need a closer look'
+       '70000000-0000-0000-0000-000000000003', '70000000-0000-0000-0000-000000000004']::uuid[]) $$,
+  $$ values (3, 1) $$,
+  'approves new reviews and evidence mismatches as they are, and skips ones that need a closer look'
 );
+select is((select status::text from public.entities where id = '60000000-0000-0000-0000-000000000004'),
+  'published', 'an entity whose evidence did not match is published by bulk approval with its values as they are');
 select is((select count(*)::int from public.entities where id in
   ('60000000-0000-0000-0000-000000000001', '60000000-0000-0000-0000-000000000002') and status = 'published'),
   2, 'bulk approval publishes the approved entities');

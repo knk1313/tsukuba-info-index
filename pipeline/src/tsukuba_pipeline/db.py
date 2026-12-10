@@ -565,8 +565,8 @@ class Repository:
         first, second = sorted((a, b))
         row = self._one(
             """
-            insert into public.duplicate_candidates (entity_a, entity_b, score, evidence)
-            values (%s, %s, %s, %s)
+            insert into public.duplicate_candidates (entity_a, entity_b, score, evidence, decision, decided_at)
+            values (%s, %s, %s, %s, 'different', now())
             on conflict (entity_a, entity_b) do nothing
             returning id
             """,

@@ -203,7 +203,7 @@ class Runner:
                 if reason == "evidence_mismatch" and rejected_summary_reasons(record.flags):
                     detail = {"fields": ["summary"], "summary_rejected": rejected_summary_reasons(record.flags)}
                 self.repo.open_review(entity_id, reason, extraction_id, detail)
-            self._find_duplicates(entity_id, record, extraction_id)
+            self._find_duplicates(entity_id, record)
             self._link_venue(entity_id, record)
             summary.created += 1
             return entity_id
@@ -246,9 +246,9 @@ class Runner:
         self.repo.mark_seen(source_id, record.external_key, document_id, now)
         return existing.id
 
-    def _find_duplicates(self, entity_id: str, record: Record, extraction_id: str) -> None:
+    def _find_duplicates(self, entity_id: str, record: Record) -> None:
         address = record.address if isinstance(record, PlaceRecord) else None
-        check_duplicates(self.repo, entity_id, record.kind, record.name, address, extraction_id)
+        check_duplicates(self.repo, entity_id, record.kind, record.name, address)
 
     def _link_venue(self, entity_id: str, record: Record) -> None:
         if not isinstance(record, EventRecord):
@@ -272,9 +272,7 @@ def run_all(runner: Runner, adapters: Sequence[Adapter]) -> list[RunSummary]:
     return [runner.run(adapter) for adapter in adapters]
 
 
-def check_duplicates(
-    repo: Repository, entity_id: str, kind: str, name: str, address: str | None, extraction_id: str | None
-) -> int:
+def check_duplicates(repo: Repository, entity_id: str, kind: str, name: str, address: str | None) -> int:
     added_count = 0
     for other in repo.duplicate_neighbours(entity_id, kind, PLACE_DISTANCE_METERS):
         score = name_similarity(name, other["name"])
@@ -289,7 +287,6 @@ def check_duplicates(
             continue
         evidence = {"names": [name, other["name"]], "kind": kind}
         if repo.add_duplicate_candidate(entity_id, str(other["id"]), score, evidence):
-            repo.open_review(entity_id, "duplicate", extraction_id, {"other": str(other["id"])})
             added_count += 1
     return added_count
 
@@ -297,6 +294,6 @@ def check_duplicates(
 def scan_duplicates(repo: Repository, ids: list[str] | None = None) -> int:
     added = 0
     for target in repo.dedupe_targets(ids):
-        added += check_duplicates(repo, str(target["id"]), target["kind"], target["name"], target["address"], None)
+        added += check_duplicates(repo, str(target["id"]), target["kind"], target["name"], target["address"])
     repo.commit()
     return added
