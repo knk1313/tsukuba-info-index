@@ -122,6 +122,9 @@
   .admin__main .bu-table--auto td.bu-table__empty::before {
     content: none;
   }
+  .admin__main .bu-table--auto tbody tr:hover td {
+    background: transparent;
+  }
 }
 .admin__nowrap {
   white-space: nowrap;
