@@ -1,11 +1,13 @@
 import argparse
 import logging
 import sys
+from contextlib import ExitStack
 from pathlib import Path
 
 import httpx
 
 from tsukuba_pipeline.adapters.ai_events import AI_EVENT_ADAPTERS
+from tsukuba_pipeline.ai_usage import AIUsageLedger
 from tsukuba_pipeline.config import load_settings
 from tsukuba_pipeline.db import Repository, connect
 from tsukuba_pipeline.extract_ai import AIBudget, ClaudePageModel
@@ -78,50 +80,59 @@ def main(argv: list[str] | None = None) -> int:
         print(f"重複の候補を{added}件足した")
         return 0
 
-    needs_ai = args.ai or args.source in {a.spec.slug for a in AI_EVENT_ADAPTERS}
-    model = budget = summary_model = None
-    if needs_ai and args.ai_offline:
-        directory = Path(args.ai_dir)
-        if args.ai_offline == "export":
-            prepare_offline_directory(directory)
-        exporting = args.ai_offline == "export"
-        model = ExportPageModel(directory) if exporting else ReplayPageModel(directory, model=args.ai_label)
-        summary_model = OfflineSummaryModel(directory)
-        budget = AIBudget(limit=settings.ai_max_documents)
-    elif needs_ai:
-        import anthropic
+    with ExitStack() as stack:
+        needs_ai = args.ai or args.source in {a.spec.slug for a in AI_EVENT_ADAPTERS}
+        model = budget = summary_model = None
+        if needs_ai and args.ai_offline:
+            directory = Path(args.ai_dir)
+            if args.ai_offline == "export":
+                prepare_offline_directory(directory)
+            exporting = args.ai_offline == "export"
+            model = ExportPageModel(directory) if exporting else ReplayPageModel(directory, model=args.ai_label)
+            summary_model = OfflineSummaryModel(directory)
+            budget = AIBudget(limit=settings.ai_max_documents)
+        elif needs_ai:
+            import anthropic
 
-        client = anthropic.Anthropic(max_retries=1, timeout=120)
-        budget = AIBudget(limit=settings.ai_max_documents, cost_limit_usd=settings.ai_max_cost_usd)
-        model = ClaudePageModel(client, settings.ai_model, budget=budget)
-        summary_model = ClaudeSummaryModel(client, budget=budget)
-    adapters = build_adapters(model, budget, summary_model)
-    selected = select_adapters(adapters, args.all, args.source, args.exclude)
-    with httpx.Client(timeout=60) as client, connect(settings.database_url) as conn:
-        runner = Runner(
-            repo=Repository(conn),
-            fetcher=PoliteFetcher(client=client, user_agent=settings.user_agent),
-            store=SupabaseStore(client, settings.supabase_url, settings.service_role_key),
-            force=args.force,
-        )
-        failed = False
-        for adapter in selected:
-            summary = runner.run(adapter)
-            print(
-                f"{summary.source}: {summary.status} fetched={summary.fetched} changed={summary.changed} "
-                f"records={summary.records} created={summary.created} updated={summary.updated} "
-                f"unchanged={summary.unchanged} errors={summary.errors}"
+            client = anthropic.Anthropic(max_retries=1, timeout=120)
+            ledger_conn = connect(settings.database_url)
+            ledger_conn.autocommit = True
+            stack.callback(ledger_conn.close)
+            budget = AIBudget(
+                limit=settings.ai_max_documents,
+                cost_limit_usd=settings.ai_max_cost_usd,
+                daily_limit_usd=settings.ai_max_daily_cost_usd,
+                ledger=AIUsageLedger(ledger_conn),
             )
-            failed = failed or summary.status == "failed"
-    if budget is not None:
-        print(f"AI documents used: {budget.used}/{budget.limit}, cost ${budget.spent_usd:.4f}")
-    if isinstance(model, ExportPageModel):
-        print(f"exported pages: {model.exported} -> {Path(args.ai_dir) / 'pending'}")
-    if isinstance(summary_model, OfflineSummaryModel):
-        print(f"exported summary pages: {summary_model.exported} -> {Path(args.ai_dir) / 'pending-summary'}")
-    if isinstance(model, ReplayPageModel):
-        print(f"pages without a response: {model.missing}")
-    return 1 if failed else 0
+            model = ClaudePageModel(client, settings.ai_model, budget=budget)
+            summary_model = ClaudeSummaryModel(client, budget=budget)
+        adapters = build_adapters(model, budget, summary_model)
+        selected = select_adapters(adapters, args.all, args.source, args.exclude)
+        with httpx.Client(timeout=60) as client, connect(settings.database_url) as conn:
+            runner = Runner(
+                repo=Repository(conn),
+                fetcher=PoliteFetcher(client=client, user_agent=settings.user_agent),
+                store=SupabaseStore(client, settings.supabase_url, settings.service_role_key),
+                force=args.force,
+            )
+            failed = False
+            for adapter in selected:
+                summary = runner.run(adapter)
+                print(
+                    f"{summary.source}: {summary.status} fetched={summary.fetched} changed={summary.changed} "
+                    f"records={summary.records} created={summary.created} updated={summary.updated} "
+                    f"unchanged={summary.unchanged} errors={summary.errors}"
+                )
+                failed = failed or summary.status == "failed"
+        if budget is not None:
+            print(f"AI documents used: {budget.used}/{budget.limit}, cost ${budget.spent_usd:.4f}")
+        if isinstance(model, ExportPageModel):
+            print(f"exported pages: {model.exported} -> {Path(args.ai_dir) / 'pending'}")
+        if isinstance(summary_model, OfflineSummaryModel):
+            print(f"exported summary pages: {summary_model.exported} -> {Path(args.ai_dir) / 'pending-summary'}")
+        if isinstance(model, ReplayPageModel):
+            print(f"pages without a response: {model.missing}")
+        return 1 if failed else 0
 
 
 if __name__ == "__main__":

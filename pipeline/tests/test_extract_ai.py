@@ -232,3 +232,47 @@ def test_the_extraction_call_is_not_made_when_the_cost_limit_is_already_reached(
     with pytest.raises(BudgetExceeded):
         ClaudePageModel(client, "claude-haiku-5-5", budget=budget).extract(PAGE, "u")
     assert seen == {}
+
+
+class FakeLedger:
+    def __init__(self, spent_today: float = 0.0):
+        self.spent = spent_today
+        self.records: list[tuple[str, int, int, float]] = []
+
+    def spent_today(self) -> float:
+        return self.spent
+
+    def record(self, model: str, input_tokens: int, output_tokens: int, cost_usd: float) -> None:
+        self.records.append((model, input_tokens, output_tokens, cost_usd))
+        self.spent += cost_usd
+
+
+def test_no_call_starts_once_todays_spending_across_all_runs_reaches_the_daily_limit():
+    budget = AIBudget(limit=10, cost_limit_usd=0.5, daily_limit_usd=1.7, ledger=FakeLedger(spent_today=1.7))
+    with pytest.raises(BudgetExceeded, match="daily"):
+        budget.check_cost()
+    with pytest.raises(BudgetExceeded, match="daily"):
+        budget.take()
+
+
+def test_a_run_may_call_while_todays_spending_is_below_the_daily_limit():
+    budget = AIBudget(limit=10, cost_limit_usd=0.5, daily_limit_usd=1.7, ledger=FakeLedger(spent_today=1.69))
+    budget.check_cost()
+    budget.take()
+
+
+def test_every_charge_is_written_to_the_ledger_so_the_next_run_sees_it():
+    ledger = FakeLedger()
+    budget = AIBudget(limit=10, cost_limit_usd=0.5, daily_limit_usd=1.7, ledger=ledger)
+    budget.charge("claude-haiku-5-5", usage(1000, 500))
+    assert ledger.records == [("claude-haiku-5-5", 1000, 500, pytest.approx(1000 * 0.10 / 1e6 + 500 * 0.50 / 1e6))]
+    later_run = AIBudget(limit=10, cost_limit_usd=0.5, daily_limit_usd=0.0001, ledger=ledger)
+    with pytest.raises(BudgetExceeded, match="daily"):
+        later_run.check_cost()
+
+
+def test_the_per_run_limit_still_applies_under_the_daily_limit():
+    budget = AIBudget(limit=10, cost_limit_usd=0.001, daily_limit_usd=1.7, ledger=FakeLedger())
+    budget.charge("claude-haiku-5-5", usage(100_000, 0))
+    with pytest.raises(BudgetExceeded, match="cost limit"):
+        budget.check_cost()

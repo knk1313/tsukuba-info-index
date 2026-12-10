@@ -225,19 +225,34 @@ def call_cost(model: str, usage) -> float:
     return (usage.input_tokens * input_price + usage.output_tokens * output_price) / 1_000_000
 
 
+class UsageLedger(Protocol):
+    def spent_today(self) -> float: ...
+
+    def record(self, model: str, input_tokens: int, output_tokens: int, cost_usd: float) -> None: ...
+
+
 @dataclass
 class AIBudget:
     limit: int
     used: int = 0
     cost_limit_usd: float | None = None
     spent_usd: float = 0.0
+    daily_limit_usd: float | None = None
+    ledger: UsageLedger | None = None
 
     def check_cost(self) -> None:
         if self.cost_limit_usd is not None and self.spent_usd >= self.cost_limit_usd:
             raise BudgetExceeded(f"AI cost limit ${self.cost_limit_usd} reached (spent ${self.spent_usd:.4f})")
+        if self.daily_limit_usd is not None and self.ledger is not None:
+            spent_today = self.ledger.spent_today()
+            if spent_today >= self.daily_limit_usd:
+                raise BudgetExceeded(f"AI daily limit ${self.daily_limit_usd} reached (spent today ${spent_today:.4f})")
 
     def charge(self, model: str, usage) -> None:
-        self.spent_usd += call_cost(model, usage)
+        cost = call_cost(model, usage)
+        self.spent_usd += cost
+        if self.ledger is not None:
+            self.ledger.record(model, usage.input_tokens, usage.output_tokens, cost)
 
     def take(self) -> None:
         if self.used >= self.limit:
