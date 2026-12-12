@@ -136,10 +136,35 @@ describe("structured data", () => {
     expect(cancelled).not.toHaveProperty("offers");
   });
 
-  it("does not invent an organizer or an image, because the data has neither", () => {
-    const [data] = eventJsonLd({ ...eventBase, occurrences: [day("2026-12-20")] });
-    expect(data).not.toHaveProperty("organizer");
-    expect(data).not.toHaveProperty("image");
+  it("marks ongoing and ended events as scheduled, since schema.org has no status for them and they were held as planned", () => {
+    for (const eventStatus of ["scheduled", "ongoing", "ended"]) {
+      const [data] = eventJsonLd({ ...eventBase, eventStatus, occurrences: [day("2026-12-20")] });
+      expect(data.eventStatus).toBe("https://schema.org/EventScheduled");
+    }
+    const [postponed] = eventJsonLd({ ...eventBase, eventStatus: "postponed", occurrences: [day("2026-12-20")] });
+    expect(postponed.eventStatus).toBe("https://schema.org/EventPostponed");
+  });
+
+  it("leaves out eventStatus when the status is unknown, rather than guessing that the event goes ahead", () => {
+    const [data] = eventJsonLd({ ...eventBase, eventStatus: "unknown", occurrences: [day("2026-12-20")] });
+    expect(data).not.toHaveProperty("eventStatus");
+  });
+
+  it("does not invent an organizer, a sale start or a paid price, because the data has none of them", () => {
+    const [paid] = eventJsonLd({ ...eventBase, isFree: false, occurrences: [day("2026-12-20")] });
+    expect(paid).not.toHaveProperty("organizer");
+    expect(paid).not.toHaveProperty("offers");
+    const [free] = eventJsonLd({ ...eventBase, isFree: true, occurrences: [day("2026-12-20")] });
+    expect(free).not.toHaveProperty("organizer");
+    expect(free.offers).not.toHaveProperty("validFrom");
+  });
+
+  it("never emits performer or image, even though Search Console keeps listing them as missing", () => {
+    for (const eventStatus of ["scheduled", "ongoing", "ended", "cancelled", "postponed", "unknown"]) {
+      const [data] = eventJsonLd({ ...eventBase, eventStatus, isFree: true, occurrences: [day("2026-12-20")] });
+      expect(data).not.toHaveProperty("performer");
+      expect(data).not.toHaveProperty("image");
+    }
   });
 
   const placeBase = {
