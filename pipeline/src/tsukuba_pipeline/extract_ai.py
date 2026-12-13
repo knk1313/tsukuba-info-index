@@ -9,6 +9,7 @@ from typing import Literal, Protocol
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 from pydantic import BaseModel, ConfigDict
 
+from tsukuba_pipeline.adapters.base import PermanentExtractError
 from tsukuba_pipeline.records import EventRecord, Occurrence
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
@@ -202,11 +203,11 @@ class ClaudePageModel:
         return response.parsed_output
 
 
-class RefusedError(Exception):
+class RefusedError(PermanentExtractError):
     pass
 
 
-class ExtractionFailed(Exception):
+class ExtractionFailed(PermanentExtractError):
     pass
 
 

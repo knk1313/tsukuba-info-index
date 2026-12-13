@@ -8,9 +8,16 @@ from datetime import timedelta
 from typing import Literal
 from urllib.parse import urldefrag, urljoin, urlsplit
 
+import httpx
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
-from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.base import (
+    ExtractContext,
+    FetchedDocuments,
+    FetchFailure,
+    PermanentExtractError,
+    SourceSpec,
+)
 from tsukuba_pipeline.extract_ai import (
     PROMPT_VERSION,
     AIBudget,
@@ -19,7 +26,7 @@ from tsukuba_pipeline.extract_ai import (
     too_long,
     verify,
 )
-from tsukuba_pipeline.http import FetchResult, PoliteFetcher
+from tsukuba_pipeline.http import FetchResult, PoliteFetcher, RobotsDisallowed
 from tsukuba_pipeline.records import Record
 from tsukuba_pipeline.summarize import SUMMARY_PROMPT_VERSION, SummaryModel, attach_summary
 
@@ -30,8 +37,17 @@ log = logging.getLogger(__name__)
 SITE_FACTS_LICENSE = "公式サイト（事実とリンクだけを使う）"
 
 
-class PageTooLong(Exception):
+class PageTooLong(PermanentExtractError):
     pass
+
+
+def page_gone(error: Exception) -> bool:
+    if isinstance(error, RobotsDisallowed):
+        return True
+    if isinstance(error, httpx.HTTPStatusError):
+        status = error.response.status_code
+        return 400 <= status < 500 and status not in (408, 429)
+    return False
 
 
 def rss_links(body: bytes) -> list[str]:
@@ -100,12 +116,14 @@ class AIEventAdapter:
         listing = fetcher.get(self.listing_url)
         links = rss_links(listing.body) if self.listing_kind == "rss" else html_links(listing.body, self.listing_url)
         host = urlsplit(self.listing_url).netloc
-        documents = [listing]
+        documents = FetchedDocuments([listing])
         for url in select_links(links, host, self.include, self.exclude, self.max_pages):
             try:
                 documents.append(fetcher.get(url))
             except Exception as error:
                 log.warning("skip %s: %r", url, error)
+                if not page_gone(error):
+                    documents.failures.append(FetchFailure(url=url, message=repr(error)))
         return documents
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:

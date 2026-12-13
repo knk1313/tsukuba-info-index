@@ -3,11 +3,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 
+import httpx
 import psycopg
 import pytest
+from psycopg.types.json import Jsonb
+from pydantic import ValidationError
 
-from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError, SourceSpec
 from tsukuba_pipeline.db import Repository, connect
+from tsukuba_pipeline.extract_ai import BudgetExceeded
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
 from tsukuba_pipeline.runner import Runner, scan_duplicates
@@ -239,6 +243,194 @@ def test_values_confirmed_by_a_human_are_not_overwritten_by_the_source(repo):
     assert hours["hours_text"] == "人が確かめた時間"
     assert open_reviews(repo, e["id"]) == []
     assert auto_approved(repo, e["id"]) == ["important_change"]
+
+
+def mark_human(repo: Repository, entity_id, *fields: str) -> None:
+    origins = {name: {"by": "human"} for name in fields}
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "update public.entities set field_origins = field_origins || %s where id = %s",
+            (Jsonb(origins), entity_id),
+        )
+
+
+def test_a_human_value_is_kept_when_another_field_of_the_same_place_changes_at_the_source(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-human-mix", True), [library()]))
+    e = entity(repo, "t-human-mix", "lib-1")
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.places set hours_text = '人が確かめた時間' where entity_id = %s", (e["id"],))
+    mark_human(repo, e["id"], "hours_text")
+    r.run(FakeAdapter(spec("t-human-mix", True), [library(hours_text="9:00〜20:00", fee_text="無料")], body=b"v2"))
+    place = row(repo, "select hours_text, fee_text from public.places where entity_id = %s", e["id"])
+    assert (place["hours_text"], place["fee_text"]) == ("人が確かめた時間", "無料")
+    origins = entity(repo, "t-human-mix", "lib-1")["field_origins"]
+    assert (origins["hours_text"]["by"], origins["fee_text"]["by"]) == ("human", "open_data")
+
+
+def test_a_coordinate_confirmed_by_a_human_is_kept_when_the_source_moves_the_place(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-human-loc", True), [library()]))
+    e = entity(repo, "t-human-loc", "lib-1")
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "update public.places set location = extensions.st_setsrid(extensions.st_makepoint(140.11, 36.11), 4326)"
+            "::extensions.geography where entity_id = %s",
+            (e["id"],),
+        )
+    mark_human(repo, e["id"], "latitude")
+    moved = library(latitude=36.09, longitude=140.21, address="茨城県土浦市別の場所1")
+    r.run(FakeAdapter(spec("t-human-loc", True), [moved], body=b"v2"))
+    place = row(
+        repo,
+        "select address, extensions.st_y(location::extensions.geometry) as latitude,"
+        " extensions.st_x(location::extensions.geometry) as longitude from public.places where entity_id = %s",
+        e["id"],
+    )
+    assert place["address"] == "茨城県土浦市別の場所1"
+    assert (round(place["latitude"], 4), round(place["longitude"], 4)) == (36.11, 140.21)
+
+
+def test_human_confirmed_dates_and_their_event_bounds_are_kept_when_another_field_of_the_event_changes(repo):
+    def event(**overrides) -> EventRecord:
+        data = dict(
+            external_key="ev-human",
+            source_url="https://example.com/ev",
+            name="冬祭り",
+            city_slug="moriya",
+            venue_name="守谷市中央公民館",
+            occurrences=[Occurrence(starts_on=date(2026, 12, 20), ends_on=date(2026, 12, 20))],
+        )
+        data.update(overrides)
+        return EventRecord(**data)
+
+    r = runner(repo)
+    source = spec("t-human-ev", False, fetch_method="json")
+    r.run(FakeAdapter(source, [event()]))
+    e = entity(repo, "t-human-ev", "ev-human")
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "update public.event_occurrences set starts_on = '2026-12-27', ends_on = '2026-12-27' where event_id = %s",
+            (e["id"],),
+        )
+        cur.execute(
+            "update public.events set starts_at = '2026-12-27 00:00+09', ends_at = '2026-12-27 23:59+09'"
+            " where entity_id = %s",
+            (e["id"],),
+        )
+    mark_human(repo, e["id"], "occurrences")
+    moved = event(
+        venue_name="守谷市役所",
+        occurrences=[Occurrence(starts_on=date(2026, 12, 21), ends_on=date(2026, 12, 21))],
+    )
+    r.run(FakeAdapter(source, [moved], body=b"v2"))
+    detail = row(
+        repo,
+        "select venue_name, (starts_at at time zone 'Asia/Tokyo')::date as starts_on,"
+        " (ends_at at time zone 'Asia/Tokyo')::date as ends_on from public.events where entity_id = %s",
+        e["id"],
+    )
+    assert (detail["venue_name"], detail["starts_on"], detail["ends_on"]) == (
+        "守谷市役所",
+        date(2026, 12, 27),
+        date(2026, 12, 27),
+    )
+    occurrence = row(repo, "select starts_on from public.event_occurrences where event_id = %s", e["id"])
+    assert occurrence["starts_on"] == date(2026, 12, 27)
+
+
+def test_event_bounds_follow_the_source_dates_when_the_dates_are_not_confirmed_by_a_human(repo):
+    event = EventRecord(
+        external_key="ev-moved",
+        source_url="https://example.com/ev",
+        name="冬祭り",
+        city_slug="moriya",
+        occurrences=[Occurrence(starts_on=date(2026, 12, 20), ends_on=date(2026, 12, 20))],
+    )
+    moved = event.model_copy(
+        update={"occurrences": [Occurrence(starts_on=date(2026, 12, 21), ends_on=date(2026, 12, 22))]}
+    )
+    r = runner(repo)
+    source = spec("t-moved-ev", False, fetch_method="json")
+    r.run(FakeAdapter(source, [event]))
+    r.run(FakeAdapter(source, [moved], body=b"v2"))
+    e = entity(repo, "t-moved-ev", "ev-moved")
+    detail = row(
+        repo,
+        "select (starts_at at time zone 'Asia/Tokyo')::date as starts_on,"
+        " (ends_at at time zone 'Asia/Tokyo')::date as ends_on from public.events where entity_id = %s",
+        e["id"],
+    )
+    assert (detail["starts_on"], detail["ends_on"]) == (date(2026, 12, 21), date(2026, 12, 22))
+
+
+@dataclass
+class FailingAdapter(FakeAdapter):
+    failures: list[Exception] = field(default_factory=list)
+
+    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
+        self.calls.append(document.body.decode())
+        if self.failures:
+            raise self.failures.pop(0)
+        return self.records
+
+
+def test_a_page_whose_extraction_failed_for_a_passing_reason_is_extracted_again_on_the_next_run(repo):
+    adapter = FailingAdapter(spec("t-retry", True), [library()], failures=[BudgetExceeded("AI document limit")])
+    r = runner(repo)
+    first = r.run(adapter)
+    assert (first.status, first.errors, first.created) == ("partial", 1, 0)
+    error = row(repo, "select stage, detail from public.job_errors where message like %s", "%AI document limit%")
+    assert (error["stage"], error["detail"]) == ("extract", {"retry": True})
+    second = r.run(adapter)
+    assert (second.status, second.created) == ("succeeded", 1)
+    assert adapter.calls == ["v1", "v1"]
+    assert r.run(adapter).changed == 0
+    assert adapter.calls == ["v1", "v1"]
+
+
+def test_a_published_record_does_not_go_stale_while_the_changed_page_keeps_failing_to_extract(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-retry-stale", True), [library()]))
+    failing = FailingAdapter(
+        spec("t-retry-stale", True),
+        [library(hours_text="9:00〜18:00")],
+        body=b"v2",
+        failures=[RuntimeError("api down"), RuntimeError("api down")],
+    )
+    assert r.run(failing).status == "partial"
+    assert r.run(failing).status == "partial"
+    assert r.run(failing).status == "succeeded"
+    assert failing.calls == ["v2", "v2", "v2"]
+    e = entity(repo, "t-retry-stale", "lib-1")
+    assert e["status_text"] == "published"
+    place = row(repo, "select hours_text from public.places where entity_id = %s", e["id"])
+    assert place["hours_text"] == "9:00〜18:00"
+
+
+def test_a_page_whose_records_fail_validation_is_not_extracted_again_until_its_text_changes(repo):
+    try:
+        PlaceRecord.model_validate({})
+    except ValidationError as error:
+        invalid = error
+    adapter = FailingAdapter(spec("t-invalid", True), [library()], failures=[invalid])
+    r = runner(repo)
+    assert r.run(adapter).errors == 1
+    assert r.run(adapter).changed == 0
+    assert adapter.calls == ["v1"]
+
+
+def test_a_page_that_failed_for_a_permanent_reason_is_not_extracted_again_until_its_text_changes(repo):
+    adapter = FailingAdapter(spec("t-permanent", True), [library()], failures=[PermanentExtractError("too long")])
+    r = runner(repo)
+    assert r.run(adapter).errors == 1
+    error = row(repo, "select detail from public.job_errors where message like %s", "%too long%")
+    assert error["detail"] == {"retry": False}
+    second = r.run(adapter)
+    assert (second.errors, second.changed) == (0, 0)
+    assert adapter.calls == ["v1"]
+    r.run(replace(adapter, body=b"v2"))
+    assert adapter.calls == ["v1", "v2"]
 
 
 def test_records_missing_from_the_source_twice_become_stale_but_are_not_deleted(repo):
@@ -581,3 +773,51 @@ def test_an_event_is_linked_to_the_place_named_in_its_venue_and_inherits_its_are
         linked["id"],
     )
     assert area["slug"] == "tsukuba-station"
+
+
+def test_an_event_page_that_times_out_is_recorded_and_keeps_its_published_event_from_going_stale(repo):
+    from tests.test_extract_ai import PAGE, event_page
+    from tsukuba_pipeline.adapters.ai_events import AIEventAdapter
+    from tsukuba_pipeline.extract_ai import AIBudget
+
+    class FakeModel:
+        model = "fake-model"
+
+        def extract(self, text, url):
+            return event_page()
+
+    class FakeFetcher:
+        down = False
+
+        def get(self, url):
+            if url.endswith("rss.xml"):
+                body = b"<rss><channel><item><link>https://a.example/e/1.html</link></item></channel></rss>"
+            elif self.down:
+                raise httpx.ReadTimeout("timed out")
+            else:
+                body = ("<html><body><main>" + PAGE.replace("\n", "<br>") + "</main></body></html>").encode()
+            return FetchResult(url=url, status=200, content_type="text/html", body=body)
+
+    adapter = AIEventAdapter(
+        spec=spec("t-ai-timeout", False, fetch_method="rss"),
+        city_slug="ushiku",
+        listing_url="https://a.example/rss.xml",
+        listing_kind="rss",
+    ).bind(FakeModel(), AIBudget(limit=5))
+    fetcher = FakeFetcher()
+    r = Runner(repo=repo, fetcher=fetcher, store=MemoryStore(), today=lambda: date(2026, 12, 9), now=Clock())
+    r.run(adapter)
+    fetcher.down = True
+    for _ in range(3):
+        summary = r.run(adapter)
+        assert (summary.status, summary.errors) == ("partial", 1)
+    e = entity(repo, "t-ai-timeout", "https://a.example/e/1.html")
+    assert e["status_text"] == "published"
+    source = row(repo, "select missed_count from public.entity_sources where entity_id = %s", e["id"])
+    assert source["missed_count"] == 0
+    error = row(
+        repo,
+        "select stage, detail from public.job_errors j join public.sources s on s.id = j.source_id"
+        " where s.slug = 't-ai-timeout' limit 1",
+    )
+    assert (error["stage"], error["detail"]) == ("fetch", {"url": "https://a.example/e/1.html"})

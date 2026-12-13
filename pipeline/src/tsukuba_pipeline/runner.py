@@ -4,7 +4,7 @@ from datetime import date, datetime
 
 from pydantic import ValidationError
 
-from tsukuba_pipeline.adapters.base import Adapter, ExtractContext
+from tsukuba_pipeline.adapters.base import Adapter, ExtractContext, PermanentExtractError
 from tsukuba_pipeline.db import Repository, utcnow
 from tsukuba_pipeline.dedupe import (
     PLACE_DISTANCE_METERS,
@@ -74,6 +74,9 @@ class Runner:
             summary.errors += 1
             self.repo.record_error(job_id, source_id, "fetch", repr(error))
             documents = []
+        for failure in getattr(documents, "failures", []):
+            summary.errors += 1
+            self.repo.record_error(job_id, source_id, "fetch", failure.message, detail={"url": failure.url})
         summary.fetched = len(documents)
         for document in documents:
             self._process_document(adapter, document, source_id, job_id, summary)
@@ -132,7 +135,8 @@ class Runner:
             return
         except Exception as error:
             summary.errors += 1
-            self.repo.record_error(job_id, source_id, "extract", repr(error), document_id)
+            retry = not isinstance(error, PermanentExtractError)
+            self.repo.record_error(job_id, source_id, "extract", repr(error), document_id, {"retry": retry})
             return
         for record in records:
             summary.records += 1

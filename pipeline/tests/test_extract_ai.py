@@ -1,8 +1,10 @@
-from datetime import date, time
+from datetime import date, time, timedelta
 
+import httpx
 import pytest
 
-from tsukuba_pipeline.adapters.ai_events import rss_links, select_links
+from tsukuba_pipeline.adapters.ai_events import AIEventAdapter, PageTooLong, rss_links, select_links
+from tsukuba_pipeline.adapters.base import FetchFailure, PermanentExtractError, SourceSpec
 from tsukuba_pipeline.extract_ai import (
     AIBudget,
     AIEventPage,
@@ -11,9 +13,12 @@ from tsukuba_pipeline.extract_ai import (
     BudgetExceeded,
     EvidencedBool,
     EvidencedText,
+    ExtractionFailed,
+    RefusedError,
     page_text,
     verify,
 )
+from tsukuba_pipeline.http import FetchResult, RobotsDisallowed
 
 TODAY = date(2026, 12, 9)
 PAGE = """冬のおはなし会
@@ -157,6 +162,77 @@ def test_select_links_keeps_same_host_html_pages_once_and_applies_filters():
         "https://a.example/news/3.html",
     ]
     assert select_links(links, "a.example", r"/event/", r"list_calendar", 10) == ["https://a.example/event/1.html"]
+
+
+LISTING = "https://a.example/rss.xml"
+PAGES = [f"https://a.example/e/{n}.html" for n in range(1, 4)]
+
+
+class ListingFetcher:
+    def __init__(self, errors: dict[str, Exception]) -> None:
+        self.errors = errors
+
+    def get(self, url: str) -> FetchResult:
+        if url in self.errors:
+            raise self.errors[url]
+        if url == LISTING:
+            items = "".join(f"<item><link>{page}</link></item>" for page in PAGES)
+            body = f"<rss><channel>{items}</channel></rss>".encode()
+        else:
+            body = b"<html><body><main>page</main></body></html>"
+        return FetchResult(url=url, status=200, content_type="text/html", body=body)
+
+
+def listing_adapter() -> AIEventAdapter:
+    spec = SourceSpec(
+        slug="t-listing",
+        name="t-listing",
+        url=LISTING,
+        fetch_method="rss",
+        license="test",
+        attribution="test",
+        commercial_use="allowed",
+        permission_required=False,
+        fetch_interval=timedelta(days=1),
+        open_data=False,
+    )
+    return AIEventAdapter(spec=spec, city_slug="ushiku", listing_url=LISTING, listing_kind="rss")
+
+
+def status_error(status: int) -> httpx.HTTPStatusError:
+    request = httpx.Request("GET", PAGES[1])
+    return httpx.HTTPStatusError(str(status), request=request, response=httpx.Response(status, request=request))
+
+
+@pytest.mark.parametrize(
+    "error",
+    [httpx.ReadTimeout("timed out"), httpx.ConnectError("refused"), status_error(503), status_error(429)],
+)
+def test_a_page_that_failed_to_load_for_a_passing_reason_is_returned_as_a_failure_beside_the_pages_that_loaded(error):
+    documents = listing_adapter().fetch(ListingFetcher({PAGES[1]: error}))
+    assert [d.url for d in documents] == [LISTING, PAGES[0], PAGES[2]]
+    assert documents.failures == [FetchFailure(url=PAGES[1], message=repr(error))]
+
+
+@pytest.mark.parametrize("error", [status_error(404), status_error(410), RobotsDisallowed(PAGES[1])])
+def test_a_page_that_is_gone_or_refused_by_robots_txt_is_left_out_without_a_failure_so_its_event_can_go_stale(error):
+    documents = listing_adapter().fetch(ListingFetcher({PAGES[1]: error}))
+    assert [d.url for d in documents] == [LISTING, PAGES[0], PAGES[2]]
+    assert documents.failures == []
+
+
+def test_a_listing_that_fails_to_load_still_fails_the_whole_fetch():
+    with pytest.raises(httpx.ReadTimeout):
+        listing_adapter().fetch(ListingFetcher({LISTING: httpx.ReadTimeout("timed out")}))
+
+
+@pytest.mark.parametrize("error", [PageTooLong, RefusedError, ExtractionFailed])
+def test_failures_that_would_repeat_for_the_same_page_text_are_permanent_so_the_page_is_not_retried(error):
+    assert issubclass(error, PermanentExtractError)
+
+
+def test_running_out_of_ai_budget_is_not_permanent_so_the_page_is_extracted_on_a_later_run():
+    assert not issubclass(BudgetExceeded, PermanentExtractError)
 
 
 def usage(input_tokens: int, output_tokens: int):
