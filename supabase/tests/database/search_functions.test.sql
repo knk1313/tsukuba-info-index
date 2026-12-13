@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(10);
 
 insert into public.entities (id, kind, status, name, published_at, city_id, category_id, search_extra) values
   ('10000000-0000-0000-0000-000000000001', 'workspace', 'published', 'テスト作業室A', now(),
@@ -75,6 +75,16 @@ select results_eq(
   $$ select name from public.search_events(p_q => 'テスト', p_from => '2029-06-01', p_free => true) $$,
   $$ values ('テスト週末祭り'::text) $$,
   'filters events by free entry'
+);
+
+select lives_ok(
+  $$ select * from public.search_places('workspace', p_q => '(テスト作業室') $$,
+  'a place search word with an unbalanced parenthesis is searched as text instead of failing'
+);
+
+select lives_ok(
+  $$ select * from public.search_events(p_q => '"テスト') $$,
+  'an event search word with an unclosed quote is searched as text instead of failing'
 );
 
 select is(public.get_entity('testpending'), null, 'does not reveal an unpublished entity by its public id');
