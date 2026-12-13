@@ -129,6 +129,18 @@ function sameValue(a: unknown, b: unknown): boolean {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
 
+function occurrenceLines(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return formatOccurrences(value as Occurrence[])
+    .split("\n")
+    .filter(Boolean)
+    .sort();
+}
+
+function sameOccurrences(a: unknown, b: unknown): boolean {
+  return sameValue(occurrenceLines(a), occurrenceLines(b));
+}
+
 export interface ParsedChanges {
   changes: Changes;
   errors: string[];
@@ -195,7 +207,9 @@ export function changesFromForm(kind: EntityKind, form: FormValues, before: Snap
       errors.push("名称は空にできません");
       continue;
     }
-    if (!sameValue(before[field.name], value)) changes[field.name] = value;
+    const same =
+      field.type === "occurrences" ? sameOccurrences(before[field.name], value) : sameValue(before[field.name], value);
+    if (!same) changes[field.name] = value;
   }
   if (("latitude" in changes) !== ("longitude" in changes)) {
     if ("latitude" in changes) changes.longitude = form.get("longitude") ? Number(form.get("longitude")) : null;

@@ -79,6 +79,49 @@ describe("changes from the edit form", () => {
     expect(result.changes).toEqual({ latitude: 36.08, longitude: 140.2 });
   });
 
+  describe("dates", () => {
+    const stored = {
+      name: "冬祭り",
+      occurrences: [
+        { ends_on: "2026-12-20", end_time: "12:00:00", starts_on: "2026-12-20", start_time: "10:00:00" },
+        { ends_on: "2027-01-07", end_time: null, starts_on: "2027-01-05", start_time: null },
+      ],
+    };
+
+    it("does not report dates that were not edited even though the stored ones come back with keys in another order", () => {
+      const text = "2026-12-20 10:00-12:00\n2027-01-05〜2027-01-07";
+      expect(changesFromForm("event", form({ name: "冬祭り", occurrences: text }), stored)).toEqual({
+        changes: {},
+        errors: [],
+      });
+    });
+
+    it("does not report dates whose lines were only reordered", () => {
+      const text = "2027-01-05〜2027-01-07\n2026-12-20 10:00-12:00";
+      expect(changesFromForm("event", form({ occurrences: text }), stored).changes).toEqual({});
+    });
+
+    it("reports all the dates when one of them changed", () => {
+      const text = "2026-12-20 10:00-12:30\n2027-01-05〜2027-01-07";
+      expect(changesFromForm("event", form({ occurrences: text }), stored).changes).toEqual({
+        occurrences: [
+          { starts_on: "2026-12-20", ends_on: "2026-12-20", start_time: "10:00:00", end_time: "12:30:00" },
+          { starts_on: "2027-01-05", ends_on: "2027-01-07", start_time: null, end_time: null },
+        ],
+      });
+    });
+
+    it("reports dates added to an event that had none", () => {
+      expect(changesFromForm("event", form({ occurrences: "2026-12-20" }), before).changes).toEqual({
+        occurrences: [{ starts_on: "2026-12-20", ends_on: "2026-12-20", start_time: null, end_time: null }],
+      });
+    });
+
+    it("reports removing every date", () => {
+      expect(changesFromForm("event", form({ occurrences: "" }), stored).changes).toEqual({ occurrences: [] });
+    });
+  });
+
   it("reads audiences one per line", () => {
     expect(changesFromForm("event", form({ audiences: "小学生\n\n保護者 " }), before).changes).toEqual({
       audiences: ["小学生", "保護者"],
