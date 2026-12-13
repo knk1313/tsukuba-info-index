@@ -33,6 +33,18 @@ class PermanentExtractError(Exception):
     pass
 
 
+@dataclass(frozen=True)
+class FetchFailure:
+    url: str
+    message: str
+
+
+class FetchedDocuments(list[FetchResult]):
+    def __init__(self, documents: Sequence[FetchResult] = (), failures: Sequence[FetchFailure] = ()) -> None:
+        super().__init__(documents)
+        self.failures = list(failures)
+
+
 class Adapter(Protocol):
     spec: SourceSpec
 

@@ -74,6 +74,9 @@ class Runner:
             summary.errors += 1
             self.repo.record_error(job_id, source_id, "fetch", repr(error))
             documents = []
+        for failure in getattr(documents, "failures", []):
+            summary.errors += 1
+            self.repo.record_error(job_id, source_id, "fetch", failure.message, detail={"url": failure.url})
         summary.fetched = len(documents)
         for document in documents:
             self._process_document(adapter, document, source_id, job_id, summary)

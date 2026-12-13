@@ -3,6 +3,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 
+import httpx
 import psycopg
 import pytest
 from psycopg.types.json import Jsonb
@@ -772,3 +773,51 @@ def test_an_event_is_linked_to_the_place_named_in_its_venue_and_inherits_its_are
         linked["id"],
     )
     assert area["slug"] == "tsukuba-station"
+
+
+def test_an_event_page_that_times_out_is_recorded_and_keeps_its_published_event_from_going_stale(repo):
+    from tests.test_extract_ai import PAGE, event_page
+    from tsukuba_pipeline.adapters.ai_events import AIEventAdapter
+    from tsukuba_pipeline.extract_ai import AIBudget
+
+    class FakeModel:
+        model = "fake-model"
+
+        def extract(self, text, url):
+            return event_page()
+
+    class FakeFetcher:
+        down = False
+
+        def get(self, url):
+            if url.endswith("rss.xml"):
+                body = b"<rss><channel><item><link>https://a.example/e/1.html</link></item></channel></rss>"
+            elif self.down:
+                raise httpx.ReadTimeout("timed out")
+            else:
+                body = ("<html><body><main>" + PAGE.replace("\n", "<br>") + "</main></body></html>").encode()
+            return FetchResult(url=url, status=200, content_type="text/html", body=body)
+
+    adapter = AIEventAdapter(
+        spec=spec("t-ai-timeout", False, fetch_method="rss"),
+        city_slug="ushiku",
+        listing_url="https://a.example/rss.xml",
+        listing_kind="rss",
+    ).bind(FakeModel(), AIBudget(limit=5))
+    fetcher = FakeFetcher()
+    r = Runner(repo=repo, fetcher=fetcher, store=MemoryStore(), today=lambda: date(2026, 12, 9), now=Clock())
+    r.run(adapter)
+    fetcher.down = True
+    for _ in range(3):
+        summary = r.run(adapter)
+        assert (summary.status, summary.errors) == ("partial", 1)
+    e = entity(repo, "t-ai-timeout", "https://a.example/e/1.html")
+    assert e["status_text"] == "published"
+    source = row(repo, "select missed_count from public.entity_sources where entity_id = %s", e["id"])
+    assert source["missed_count"] == 0
+    error = row(
+        repo,
+        "select stage, detail from public.job_errors j join public.sources s on s.id = j.source_id"
+        " where s.slug = 't-ai-timeout' limit 1",
+    )
+    assert (error["stage"], error["detail"]) == ("fetch", {"url": "https://a.example/e/1.html"})
