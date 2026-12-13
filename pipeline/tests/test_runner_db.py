@@ -6,9 +6,11 @@ from datetime import UTC, date, datetime, timedelta
 import psycopg
 import pytest
 from psycopg.types.json import Jsonb
+from pydantic import ValidationError
 
-from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError, SourceSpec
 from tsukuba_pipeline.db import Repository, connect
+from tsukuba_pipeline.extract_ai import BudgetExceeded
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
 from tsukuba_pipeline.runner import Runner, scan_duplicates
@@ -359,6 +361,75 @@ def test_event_bounds_follow_the_source_dates_when_the_dates_are_not_confirmed_b
         e["id"],
     )
     assert (detail["starts_on"], detail["ends_on"]) == (date(2026, 12, 21), date(2026, 12, 22))
+
+
+@dataclass
+class FailingAdapter(FakeAdapter):
+    failures: list[Exception] = field(default_factory=list)
+
+    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
+        self.calls.append(document.body.decode())
+        if self.failures:
+            raise self.failures.pop(0)
+        return self.records
+
+
+def test_a_page_whose_extraction_failed_for_a_passing_reason_is_extracted_again_on_the_next_run(repo):
+    adapter = FailingAdapter(spec("t-retry", True), [library()], failures=[BudgetExceeded("AI document limit")])
+    r = runner(repo)
+    first = r.run(adapter)
+    assert (first.status, first.errors, first.created) == ("partial", 1, 0)
+    error = row(repo, "select stage, detail from public.job_errors where message like %s", "%AI document limit%")
+    assert (error["stage"], error["detail"]) == ("extract", {"retry": True})
+    second = r.run(adapter)
+    assert (second.status, second.created) == ("succeeded", 1)
+    assert adapter.calls == ["v1", "v1"]
+    assert r.run(adapter).changed == 0
+    assert adapter.calls == ["v1", "v1"]
+
+
+def test_a_published_record_does_not_go_stale_while_the_changed_page_keeps_failing_to_extract(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-retry-stale", True), [library()]))
+    failing = FailingAdapter(
+        spec("t-retry-stale", True),
+        [library(hours_text="9:00〜18:00")],
+        body=b"v2",
+        failures=[RuntimeError("api down"), RuntimeError("api down")],
+    )
+    assert r.run(failing).status == "partial"
+    assert r.run(failing).status == "partial"
+    assert r.run(failing).status == "succeeded"
+    assert failing.calls == ["v2", "v2", "v2"]
+    e = entity(repo, "t-retry-stale", "lib-1")
+    assert e["status_text"] == "published"
+    place = row(repo, "select hours_text from public.places where entity_id = %s", e["id"])
+    assert place["hours_text"] == "9:00〜18:00"
+
+
+def test_a_page_whose_records_fail_validation_is_not_extracted_again_until_its_text_changes(repo):
+    try:
+        PlaceRecord.model_validate({})
+    except ValidationError as error:
+        invalid = error
+    adapter = FailingAdapter(spec("t-invalid", True), [library()], failures=[invalid])
+    r = runner(repo)
+    assert r.run(adapter).errors == 1
+    assert r.run(adapter).changed == 0
+    assert adapter.calls == ["v1"]
+
+
+def test_a_page_that_failed_for_a_permanent_reason_is_not_extracted_again_until_its_text_changes(repo):
+    adapter = FailingAdapter(spec("t-permanent", True), [library()], failures=[PermanentExtractError("too long")])
+    r = runner(repo)
+    assert r.run(adapter).errors == 1
+    error = row(repo, "select detail from public.job_errors where message like %s", "%too long%")
+    assert error["detail"] == {"retry": False}
+    second = r.run(adapter)
+    assert (second.errors, second.changed) == (0, 0)
+    assert adapter.calls == ["v1"]
+    r.run(replace(adapter, body=b"v2"))
+    assert adapter.calls == ["v1", "v2"]
 
 
 def test_records_missing_from_the_source_twice_become_stale_but_are_not_deleted(repo):

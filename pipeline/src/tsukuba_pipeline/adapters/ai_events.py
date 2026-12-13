@@ -10,7 +10,7 @@ from urllib.parse import urldefrag, urljoin, urlsplit
 
 from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
-from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError, SourceSpec
 from tsukuba_pipeline.extract_ai import (
     PROMPT_VERSION,
     AIBudget,
@@ -30,7 +30,7 @@ log = logging.getLogger(__name__)
 SITE_FACTS_LICENSE = "公式サイト（事実とリンクだけを使う）"
 
 
-class PageTooLong(Exception):
+class PageTooLong(PermanentExtractError):
     pass
 
 

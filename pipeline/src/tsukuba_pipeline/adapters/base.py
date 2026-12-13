@@ -29,6 +29,10 @@ class ExtractContext:
     today: date
 
 
+class PermanentExtractError(Exception):
+    pass
+
+
 class Adapter(Protocol):
     spec: SourceSpec
 

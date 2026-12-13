@@ -182,8 +182,13 @@ class Repository:
     def last_document(self, source_id: str, url: str) -> dict[str, Any] | None:
         return self._one(
             """
-            select id, content_hash from public.source_documents
-            where source_id = %s and url = %s order by fetched_at desc limit 1
+            select d.id, d.content_hash from public.source_documents d
+            where d.source_id = %s and d.url = %s
+              and not exists (
+                select 1 from public.job_errors e
+                where e.document_id = d.id and e.detail @> '{"retry": true}'::jsonb
+              )
+            order by d.fetched_at desc limit 1
             """,
             (source_id, url),
         )

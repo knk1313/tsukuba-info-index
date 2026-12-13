@@ -2,7 +2,8 @@ from datetime import date, time
 
 import pytest
 
-from tsukuba_pipeline.adapters.ai_events import rss_links, select_links
+from tsukuba_pipeline.adapters.ai_events import PageTooLong, rss_links, select_links
+from tsukuba_pipeline.adapters.base import PermanentExtractError
 from tsukuba_pipeline.extract_ai import (
     AIBudget,
     AIEventPage,
@@ -11,6 +12,8 @@ from tsukuba_pipeline.extract_ai import (
     BudgetExceeded,
     EvidencedBool,
     EvidencedText,
+    ExtractionFailed,
+    RefusedError,
     page_text,
     verify,
 )
@@ -157,6 +160,15 @@ def test_select_links_keeps_same_host_html_pages_once_and_applies_filters():
         "https://a.example/news/3.html",
     ]
     assert select_links(links, "a.example", r"/event/", r"list_calendar", 10) == ["https://a.example/event/1.html"]
+
+
+@pytest.mark.parametrize("error", [PageTooLong, RefusedError, ExtractionFailed])
+def test_failures_that_would_repeat_for_the_same_page_text_are_permanent_so_the_page_is_not_retried(error):
+    assert issubclass(error, PermanentExtractError)
+
+
+def test_running_out_of_ai_budget_is_not_permanent_so_the_page_is_extracted_on_a_later_run():
+    assert not issubclass(BudgetExceeded, PermanentExtractError)
 
 
 def usage(input_tokens: int, output_tokens: int):
