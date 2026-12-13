@@ -14,6 +14,27 @@ from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Recor
 
 JST = ZoneInfo("Asia/Tokyo")
 POINT = "extensions.st_setsrid(extensions.st_makepoint(%s, %s), 4326)::extensions.geography"
+PLACE_COLUMNS = (
+    "address",
+    "hours_text",
+    "closed_days_text",
+    "is_free",
+    "fee_text",
+    "reservation_text",
+    "conditions_text",
+    "access_text",
+    "official_url",
+)
+EVENT_COLUMNS = (
+    "event_status",
+    "venue_name",
+    "address",
+    "is_free",
+    "fee_text",
+    "audiences",
+    "official_url",
+    "application_url",
+)
 
 
 @dataclass(frozen=True)
@@ -624,7 +645,7 @@ class Repository:
 
     def _write_detail(self, entity_id: str, record: Record, insert: bool, only: set[str] | None = None) -> None:
         if isinstance(record, PlaceRecord):
-            self._write_place(entity_id, record, insert)
+            self._write_place(entity_id, record, insert, only or set())
             if insert or (only and "amenities" in only):
                 self._exec("delete from public.place_amenities where place_id = %s", (entity_id,))
                 for amenity, value in record.amenities.items():
@@ -633,7 +654,7 @@ class Repository:
                         (entity_id, amenity, value),
                     )
         else:
-            self._write_event(entity_id, record, insert)
+            self._write_event(entity_id, record, insert, only or set())
             if insert or (only and "occurrences" in only):
                 self._exec("delete from public.event_occurrences where event_id = %s", (entity_id,))
                 for o in record.occurrences:
@@ -648,7 +669,7 @@ class Repository:
     def _location_params(self, record: Record) -> tuple[Any, Any]:
         return record.longitude, record.latitude
 
-    def _write_place(self, entity_id: str, r: PlaceRecord, insert: bool) -> None:
+    def _write_place(self, entity_id: str, r: PlaceRecord, insert: bool, only: set[str]) -> None:
         lng, lat = self._location_params(r)
         values = (
             r.address,
@@ -675,17 +696,9 @@ class Repository:
                 (entity_id, r.kind, values[0], lat, lng, lat, *values[3:]),
             )
         else:
-            self._exec(
-                f"""
-                update public.places set address = %s, location = {location}, hours_text = %s,
-                  closed_days_text = %s, is_free = %s, fee_text = %s, reservation_text = %s,
-                  conditions_text = %s, access_text = %s, official_url = %s
-                where entity_id = %s
-                """,
-                (values[0], lat, lng, lat, *values[3:], entity_id),
-            )
+            self._update_detail("places", entity_id, r, PLACE_COLUMNS, only)
 
-    def _write_event(self, entity_id: str, r: EventRecord, insert: bool) -> None:
+    def _write_event(self, entity_id: str, r: EventRecord, insert: bool, only: set[str]) -> None:
         lng, lat = self._location_params(r)
         starts_at, ends_at, all_day = event_bounds(r.occurrences)
         location = f"case when %s::float8 is null then null else {POINT} end"
@@ -716,15 +729,42 @@ class Repository:
                 (entity_id, *params),
             )
         else:
-            self._exec(
-                f"""
-                update public.events set starts_at = %s, ends_at = %s, all_day = %s, event_status = %s,
-                  venue_name = %s, address = %s, location = {location}, is_free = %s, fee_text = %s,
-                  audiences = %s, official_url = %s, application_url = %s
-                where entity_id = %s
-                """,
-                (*params, entity_id),
-            )
+            self._update_detail("events", entity_id, r, EVENT_COLUMNS, only)
+
+    def _update_detail(
+        self, table: str, entity_id: str, record: Record, columns: tuple[str, ...], only: set[str]
+    ) -> None:
+        assignments: list[str] = []
+        params: list[Any] = []
+        for column in columns:
+            if column in only:
+                assignments.append(f"{column} = %s")
+                params.append(getattr(record, column))
+        if only & {"latitude", "longitude"}:
+            latitude, longitude = self._coordinates(table, entity_id, record, only)
+            assignments.append(f"location = case when %s::float8 is null then null else {POINT} end")
+            params.extend((latitude, longitude, latitude))
+        if isinstance(record, EventRecord) and "occurrences" in only:
+            assignments.append("starts_at = %s, ends_at = %s, all_day = %s")
+            params.extend(event_bounds(record.occurrences))
+        if not assignments:
+            return
+        self._exec(f"update public.{table} set {', '.join(assignments)} where entity_id = %s", (*params, entity_id))
+
+    def _coordinates(self, table: str, entity_id: str, record: Record, only: set[str]) -> tuple[Any, Any]:
+        if {"latitude", "longitude"} <= only:
+            return record.latitude, record.longitude
+        current = self._one(
+            f"""
+            select extensions.st_y(location::extensions.geometry) as latitude,
+              extensions.st_x(location::extensions.geometry) as longitude
+            from public.{table} where entity_id = %s
+            """,
+            (entity_id,),
+        ) or {"latitude": None, "longitude": None}
+        latitude = record.latitude if "latitude" in only else current["latitude"]
+        longitude = record.longitude if "longitude" in only else current["longitude"]
+        return latitude, longitude
 
 
 def _search_extra(record: Record) -> str | None:

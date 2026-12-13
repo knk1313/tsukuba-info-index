@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import psycopg
 import pytest
+from psycopg.types.json import Jsonb
 
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.db import Repository, connect
@@ -239,6 +240,125 @@ def test_values_confirmed_by_a_human_are_not_overwritten_by_the_source(repo):
     assert hours["hours_text"] == "人が確かめた時間"
     assert open_reviews(repo, e["id"]) == []
     assert auto_approved(repo, e["id"]) == ["important_change"]
+
+
+def mark_human(repo: Repository, entity_id, *fields: str) -> None:
+    origins = {name: {"by": "human"} for name in fields}
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "update public.entities set field_origins = field_origins || %s where id = %s",
+            (Jsonb(origins), entity_id),
+        )
+
+
+def test_a_human_value_is_kept_when_another_field_of_the_same_place_changes_at_the_source(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-human-mix", True), [library()]))
+    e = entity(repo, "t-human-mix", "lib-1")
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.places set hours_text = '人が確かめた時間' where entity_id = %s", (e["id"],))
+    mark_human(repo, e["id"], "hours_text")
+    r.run(FakeAdapter(spec("t-human-mix", True), [library(hours_text="9:00〜20:00", fee_text="無料")], body=b"v2"))
+    place = row(repo, "select hours_text, fee_text from public.places where entity_id = %s", e["id"])
+    assert (place["hours_text"], place["fee_text"]) == ("人が確かめた時間", "無料")
+    origins = entity(repo, "t-human-mix", "lib-1")["field_origins"]
+    assert (origins["hours_text"]["by"], origins["fee_text"]["by"]) == ("human", "open_data")
+
+
+def test_a_coordinate_confirmed_by_a_human_is_kept_when_the_source_moves_the_place(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-human-loc", True), [library()]))
+    e = entity(repo, "t-human-loc", "lib-1")
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "update public.places set location = extensions.st_setsrid(extensions.st_makepoint(140.11, 36.11), 4326)"
+            "::extensions.geography where entity_id = %s",
+            (e["id"],),
+        )
+    mark_human(repo, e["id"], "latitude")
+    moved = library(latitude=36.09, longitude=140.21, address="茨城県土浦市別の場所1")
+    r.run(FakeAdapter(spec("t-human-loc", True), [moved], body=b"v2"))
+    place = row(
+        repo,
+        "select address, extensions.st_y(location::extensions.geometry) as latitude,"
+        " extensions.st_x(location::extensions.geometry) as longitude from public.places where entity_id = %s",
+        e["id"],
+    )
+    assert place["address"] == "茨城県土浦市別の場所1"
+    assert (round(place["latitude"], 4), round(place["longitude"], 4)) == (36.11, 140.21)
+
+
+def test_human_confirmed_dates_and_their_event_bounds_are_kept_when_another_field_of_the_event_changes(repo):
+    def event(**overrides) -> EventRecord:
+        data = dict(
+            external_key="ev-human",
+            source_url="https://example.com/ev",
+            name="冬祭り",
+            city_slug="moriya",
+            venue_name="守谷市中央公民館",
+            occurrences=[Occurrence(starts_on=date(2026, 12, 20), ends_on=date(2026, 12, 20))],
+        )
+        data.update(overrides)
+        return EventRecord(**data)
+
+    r = runner(repo)
+    source = spec("t-human-ev", False, fetch_method="json")
+    r.run(FakeAdapter(source, [event()]))
+    e = entity(repo, "t-human-ev", "ev-human")
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "update public.event_occurrences set starts_on = '2026-12-27', ends_on = '2026-12-27' where event_id = %s",
+            (e["id"],),
+        )
+        cur.execute(
+            "update public.events set starts_at = '2026-12-27 00:00+09', ends_at = '2026-12-27 23:59+09'"
+            " where entity_id = %s",
+            (e["id"],),
+        )
+    mark_human(repo, e["id"], "occurrences")
+    moved = event(
+        venue_name="守谷市役所",
+        occurrences=[Occurrence(starts_on=date(2026, 12, 21), ends_on=date(2026, 12, 21))],
+    )
+    r.run(FakeAdapter(source, [moved], body=b"v2"))
+    detail = row(
+        repo,
+        "select venue_name, (starts_at at time zone 'Asia/Tokyo')::date as starts_on,"
+        " (ends_at at time zone 'Asia/Tokyo')::date as ends_on from public.events where entity_id = %s",
+        e["id"],
+    )
+    assert (detail["venue_name"], detail["starts_on"], detail["ends_on"]) == (
+        "守谷市役所",
+        date(2026, 12, 27),
+        date(2026, 12, 27),
+    )
+    occurrence = row(repo, "select starts_on from public.event_occurrences where event_id = %s", e["id"])
+    assert occurrence["starts_on"] == date(2026, 12, 27)
+
+
+def test_event_bounds_follow_the_source_dates_when_the_dates_are_not_confirmed_by_a_human(repo):
+    event = EventRecord(
+        external_key="ev-moved",
+        source_url="https://example.com/ev",
+        name="冬祭り",
+        city_slug="moriya",
+        occurrences=[Occurrence(starts_on=date(2026, 12, 20), ends_on=date(2026, 12, 20))],
+    )
+    moved = event.model_copy(
+        update={"occurrences": [Occurrence(starts_on=date(2026, 12, 21), ends_on=date(2026, 12, 22))]}
+    )
+    r = runner(repo)
+    source = spec("t-moved-ev", False, fetch_method="json")
+    r.run(FakeAdapter(source, [event]))
+    r.run(FakeAdapter(source, [moved], body=b"v2"))
+    e = entity(repo, "t-moved-ev", "ev-moved")
+    detail = row(
+        repo,
+        "select (starts_at at time zone 'Asia/Tokyo')::date as starts_on,"
+        " (ends_at at time zone 'Asia/Tokyo')::date as ends_on from public.events where entity_id = %s",
+        e["id"],
+    )
+    assert (detail["starts_on"], detail["ends_on"]) == (date(2026, 12, 21), date(2026, 12, 22))
 
 
 def test_records_missing_from_the_source_twice_become_stale_but_are_not_deleted(repo):
