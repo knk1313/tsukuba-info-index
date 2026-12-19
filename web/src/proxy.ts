@@ -10,7 +10,7 @@ import { createRegionGate, regionCategoryKeys, regionTarget } from "@/lib/seo/re
 import type { RegionCount } from "@/lib/search/repository";
 import { publicClient } from "@/lib/supabase";
 
-const LOOKUP_TIMEOUT_MS = 1000;
+const LOOKUP_TIMEOUT_MS = 3000;
 
 const REMEMBER = { ttlMs: PUBLIC_CACHE_LIFE.revalidate * 1000, failureCooldownMs: 30_000, now: Date.now };
 

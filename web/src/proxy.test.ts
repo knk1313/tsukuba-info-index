@@ -17,8 +17,8 @@ describe("the record check a detail page passes before it is drawn", () => {
     expect(proxy).toContain('.eq("public_id", id)');
   });
 
-  it("gives up the lookup after one second, since every first visit to a detail page waits for it", () => {
-    expect(proxy).toContain("const LOOKUP_TIMEOUT_MS = 1000;");
+  it("gives the lookup three seconds, since one second was too short for the first lookup of a newly started server in production, and each such failure let every unknown id through for the next thirty seconds", () => {
+    expect(proxy).toContain("const LOOKUP_TIMEOUT_MS = 3000;");
     expect(proxy).toContain(".abortSignal(AbortSignal.timeout(LOOKUP_TIMEOUT_MS))");
   });
 
@@ -57,7 +57,7 @@ describe("the region check a region page passes before it is drawn", () => {
     expect(proxy).toContain("return regionCategoryKeys(");
   });
 
-  it("gives up each read after the same one second as the record lookup, and treats an error answer as a failed read and not as an empty list", () => {
+  it("gives up each read after the same three seconds as the record lookup, and treats an error answer as a failed read and not as an empty list", () => {
     expect(proxy.split(".abortSignal(AbortSignal.timeout(LOOKUP_TIMEOUT_MS))").length - 1).toBe(3);
     expect(proxy.split("if (error) throw new Error(error.message);").length - 1).toBe(3);
   });
