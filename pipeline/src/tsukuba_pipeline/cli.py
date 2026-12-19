@@ -2,6 +2,7 @@ import argparse
 import logging
 import sys
 from contextlib import ExitStack
+from datetime import date, datetime
 from pathlib import Path
 
 import httpx
@@ -9,7 +10,7 @@ import httpx
 from tsukuba_pipeline.adapters.ai_events import AI_EVENT_ADAPTERS
 from tsukuba_pipeline.ai_usage import AIUsageLedger
 from tsukuba_pipeline.config import load_settings
-from tsukuba_pipeline.db import Repository, connect
+from tsukuba_pipeline.db import JST, Repository, connect, utcnow
 from tsukuba_pipeline.extract_ai import AIBudget, ClaudePageModel
 from tsukuba_pipeline.http import PoliteFetcher
 from tsukuba_pipeline.offline_ai import (
@@ -19,9 +20,13 @@ from tsukuba_pipeline.offline_ai import (
     prepare_offline_directory,
 )
 from tsukuba_pipeline.registry import ALL_SLUGS, RULE_ADAPTERS, build_adapters
-from tsukuba_pipeline.runner import Runner, scan_duplicates
+from tsukuba_pipeline.runner import Runner, expire_events, scan_duplicates
 from tsukuba_pipeline.storage import SupabaseStore
 from tsukuba_pipeline.summarize import ClaudeSummaryModel
+
+
+def japan_today(now: datetime) -> date:
+    return now.astimezone(JST).date()
 
 
 def select_adapters(adapters: dict, run_all: bool, source: str | None, exclude: list[str]) -> list:
@@ -42,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
         help="保存済みのデータ全体を見直し、重複の候補を足す",
         description="保存済みのデータ全体を見直し、重複の候補を足す",
     )
+    expire_help = "終了したイベントを公開から外し、新しい開催日が入ったイベントを公開に戻す"
+    sub.add_parser("expire-events", help=expire_help, description=expire_help)
     run = sub.add_parser("run", help="情報源を取得して取り込む")
     target = run.add_mutually_exclusive_group(required=True)
     target.add_argument("--source", choices=ALL_SLUGS)
@@ -78,6 +85,13 @@ def main(argv: list[str] | None = None) -> int:
         with connect(settings.database_url) as conn:
             added = scan_duplicates(Repository(conn))
         print(f"重複の候補を{added}件足した")
+        return 0
+
+    if args.command == "expire-events":
+        now = utcnow()
+        with connect(settings.database_url) as conn:
+            archived, restored = expire_events(Repository(conn), japan_today(now), now)
+        print(f"終了したイベントを{archived}件、公開から外した。新しい開催日が入ったイベントを{restored}件、公開に戻した")
         return 0
 
     with ExitStack() as stack:

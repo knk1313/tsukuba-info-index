@@ -302,3 +302,10 @@ def scan_duplicates(repo: Repository, ids: list[str] | None = None) -> int:
         added += check_duplicates(repo, str(target["id"]), target["kind"], target["name"], target["address"])
     repo.commit()
     return added
+
+
+def expire_events(repo: Repository, today: date, now: datetime) -> tuple[int, int]:
+    restored = repo.restore_rescheduled_events(today, now)
+    archived = repo.archive_ended_events(today, now)
+    repo.commit()
+    return archived, restored

@@ -29,3 +29,21 @@ def test_offers_a_dedupe_command_that_rescans_saved_data(capsys):
         main(["dedupe", "--help"])
     assert exit_info.value.code == 0
     assert "重複" in capsys.readouterr().out
+
+
+def test_offers_a_command_that_takes_ended_events_off_the_site(capsys):
+    from tsukuba_pipeline.cli import main
+
+    with pytest.raises(SystemExit) as excinfo:
+        main(["expire-events", "--help"])
+    assert excinfo.value.code == 0
+    assert "終了したイベント" in capsys.readouterr().out
+
+
+def test_the_day_that_decides_whether_an_event_has_ended_is_the_date_in_japan_not_on_the_machine():
+    from datetime import UTC, date, datetime
+
+    from tsukuba_pipeline.cli import japan_today
+
+    assert japan_today(datetime(2026, 12, 20, 15, 0, tzinfo=UTC)) == date(2026, 12, 21)
+    assert japan_today(datetime(2026, 12, 20, 14, 59, tzinfo=UTC)) == date(2026, 12, 20)
