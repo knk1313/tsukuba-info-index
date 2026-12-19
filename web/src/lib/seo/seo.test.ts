@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { absoluteUrl } from "./config";
 import { breadcrumbJsonLd, eventJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd, websiteJsonLd } from "./jsonld";
-import { detailMetadata, eventDescription, listMetadata, placeDescription, regionMetadata } from "./metadata";
+import { detailMetadata, eventDescription, listLanding, listMetadata, placeDescription, regionMetadata } from "./metadata";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -27,6 +27,100 @@ describe("list metadata", () => {
 
   it("treats empty query values as no condition", () => {
     expect(listMetadata("/events", { q: "" }, "イベントを探す", "説明").robots).toBeUndefined();
+  });
+});
+
+describe("lists that are pages of their own in search results", () => {
+  const categories = [
+    { slug: "kids", name: "子ども向け" },
+    { slug: "library", name: "図書館" },
+  ];
+  const events = { subject: "イベント", categories, weekend: true } as const;
+  const places = { subject: null, categories, weekend: false } as const;
+
+  it("treats a list narrowed to one category as a page of its own, as Walkerplus, Iko-yo, Enjoy Tokyo, Eventbrite and Asoview do, with a title that names the category", () => {
+    expect(listLanding({ category: "kids" }, events)).toEqual({
+      query: "category=kids",
+      heading: "子ども向けのイベントを探す",
+      title: "つくば周辺の子ども向けのイベント",
+      description:
+        "つくば市と周辺の市町村で開かれる子ども向けのイベントを、開催日、市町村、料金で探せます。出典と最終確認日時つきです。",
+    });
+    expect(listLanding({ category: ["library"] }, places)).toEqual({
+      query: "category=library",
+      heading: "図書館を探す",
+      title: "つくば周辺の図書館",
+      description: "つくば市と周辺の市町村の図書館を、市町村や設備で探せます。出典と最終確認日時つきです。",
+    });
+  });
+
+  it("does not repeat the word when the category name already ends with it, so 地域イベント is not written as 地域イベントのイベント", () => {
+    const landing = listLanding({ category: "community" }, { ...events, categories: [{ slug: "community", name: "地域イベント" }] });
+    expect(landing?.heading).toBe("地域イベントを探す");
+    expect(landing?.title).toBe("つくば周辺の地域イベント");
+    expect(landing?.description).toContain("開かれる地域イベントを、");
+  });
+
+  it("treats the events of this weekend as a page of its own, as the same sites do, but only for events", () => {
+    expect(listLanding({ date: "weekend" }, events)).toEqual({
+      query: "date=weekend",
+      heading: "今週末のイベントを探す",
+      title: "つくば周辺の今週末のイベント",
+      description:
+        "つくば市と周辺の市町村で今週末に開かれるイベントを、市町村、種類、料金で探せます。出典と最終確認日時つきです。",
+    });
+  });
+
+  it("keeps the page number out of the decision, so later pages of such a list are pages of their own too", () => {
+    expect(listLanding({ category: "kids", page: "2" }, events)?.query).toBe("category=kids");
+  });
+
+  it("does not treat other lists this way: another date, several categories, an unknown category, or any second condition such as a sort order", () => {
+    for (const params of [
+      { date: "today" },
+      { date: "month" },
+      { category: ["kids", "library"] },
+      { category: "unknown" },
+      { category: "kids", city: "tsukuba" },
+      { category: "kids", sort: "new" },
+      { category: "kids", q: "祭り" },
+      { date: "weekend", category: "kids" },
+      { city: "tsukuba" },
+      {},
+    ]) {
+      expect(listLanding(params, events), JSON.stringify(params)).toBeNull();
+    }
+    expect(listLanding({ date: "weekend" }, places)).toBeNull();
+  });
+
+  it("indexes such a list with a canonical URL of its own that keeps the condition, and the page number on later pages", () => {
+    const landing = listLanding({ category: "kids" }, events);
+    const first = listMetadata("/events", { category: "kids" }, "イベントを探す", "説明", { landing, empty: false });
+    expect(first.alternates?.canonical).toBe("/events?category=kids");
+    expect(first.robots).toBeUndefined();
+    expect(first.title).toBe("つくば周辺の子ども向けのイベント | つくばについて");
+    expect(first.description).toContain("子ども向けのイベント");
+    expect(first.openGraph?.url).toBe("/events?category=kids");
+    const third = listMetadata("/events", { category: "kids", page: "3" }, "イベントを探す", "説明", { landing, empty: false });
+    expect(third.alternates?.canonical).toBe("/events?category=kids&page=3");
+    expect(third.title).toContain("3ページ目");
+  });
+
+  it("does not index such a list while it has nothing to show, as Walkerplus does for a category without events", () => {
+    const landing = listLanding({ date: "weekend" }, events);
+    const meta = listMetadata("/events", { date: "weekend" }, "イベントを探す", "説明", { landing, empty: true });
+    expect(meta.robots).toEqual({ index: false, follow: true });
+    expect(meta.alternates?.canonical).toBe("/events?date=weekend");
+  });
+
+  it("points a list that differs only in its sort order to the plain list without noindex, since Google asks for the canonical alone when the content is the same", () => {
+    const meta = listMetadata("/events", { sort: "new", page: "2" }, "イベントを探す", "説明");
+    expect(meta.alternates?.canonical).toBe("/events");
+    expect(meta.robots).toBeUndefined();
+  });
+
+  it("still does not index a sorted list that has another condition", () => {
+    expect(listMetadata("/events", { sort: "new", city: "tsukuba" }, "イベントを探す", "説明").robots).toEqual({ index: false, follow: true });
   });
 });
 
