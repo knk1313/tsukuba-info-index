@@ -3,15 +3,19 @@ export interface Header {
   value: string;
 }
 
-export function contentSecurityPolicy(production: boolean): string {
-  const scripts = ["'self'", "'unsafe-inline'", ...(production ? [] : ["'unsafe-eval'"])];
+const GA_SCRIPT = ["https://www.googletagmanager.com"];
+const GA_BEACON = ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.googletagmanager.com"];
+
+export function contentSecurityPolicy(production: boolean, { analytics = false }: { analytics?: boolean } = {}): string {
+  const ga = (hosts: string[]) => (analytics ? hosts : []);
+  const scripts = ["'self'", "'unsafe-inline'", ...(production ? [] : ["'unsafe-eval'"]), ...ga(GA_SCRIPT)];
   return [
     "default-src 'self'",
     `script-src ${scripts.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    `img-src ${["'self'", "data:", "blob:", ...ga(GA_BEACON)].join(" ")}`,
     "font-src 'self' data:",
-    "connect-src 'self' https://*.supabase.co",
+    `connect-src ${["'self'", "https://*.supabase.co", ...ga(GA_BEACON)].join(" ")}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -19,9 +23,9 @@ export function contentSecurityPolicy(production: boolean): string {
   ].join("; ");
 }
 
-export function securityHeaders(production: boolean): Header[] {
+export function securityHeaders(production: boolean, options: { analytics?: boolean } = {}): Header[] {
   return [
-    { key: "Content-Security-Policy", value: contentSecurityPolicy(production) },
+    { key: "Content-Security-Policy", value: contentSecurityPolicy(production, options) },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

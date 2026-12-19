@@ -69,6 +69,7 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 | `NEXT_PUBLIC_SUPABASE_URL` | web | SupabaseのURL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | 公開用の鍵。RLSで読める範囲が決まる |
 | `GOOGLE_SITE_VERIFICATION` | web | Google Search Consoleの所有権の確認に使う値。設定したときだけメタタグを出す |
+| `GA_MEASUREMENT_ID` | web | GA4の測定ID（`G-`から始まる値）。設定したときだけ公開ページにタグを出し、CSPにGoogleの送り先を足す |
 | `BASIC_AUTH_USER`、`BASIC_AUTH_PASSWORD` | web | 両方を設定したときだけ、全ページにBasic認証をかける。Vercelではプレビューにだけ設定している |
 | `DATABASE_URL` | pipeline | PostgreSQLへの直接の接続先 |
 | `SUPABASE_URL` | pipeline | SupabaseのURL |
