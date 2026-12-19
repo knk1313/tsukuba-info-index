@@ -18,4 +18,9 @@ const AI_CRAWLERS = [
   "cohere-ai",
 ];
 
-export const HTML_LIMITED_BOTS = new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|${AI_CRAWLERS.join("|")}`, "i");
+const GOOGLE_CRAWLERS = ["Googlebot", "GoogleOther"];
+
+export const HTML_LIMITED_BOTS = new RegExp(
+  `${HTML_LIMITED_BOT_UA_RE.source}|${[...GOOGLE_CRAWLERS, ...AI_CRAWLERS].join("|")}`,
+  "i",
+);
