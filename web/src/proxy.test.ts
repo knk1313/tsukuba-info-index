@@ -62,6 +62,11 @@ describe("the region check a region page passes before it is drawn", () => {
     expect(proxy.split("if (error) throw new Error(error.message);").length - 1).toBe(3);
   });
 
+  it("treats an answer without a list, which the client gives for an empty response with no error, as a failed read, so a broken answer cannot turn every region page into a 404 for the whole time to live", () => {
+    expect(proxy.split('if (!Array.isArray(data)) throw new Error("no list");').length - 1).toBe(2);
+    expect(proxy).not.toContain("data ?? []");
+  });
+
   it("remembers what it read for as long as the record check does, and skips reading for as long after a failure", () => {
     expect(proxy.split("REMEMBER").length - 1).toBe(3);
     expect(proxy).toContain("const REMEMBER = { ttlMs: PUBLIC_CACHE_LIFE.revalidate * 1000, failureCooldownMs: 30_000, now: Date.now };");

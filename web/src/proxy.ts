@@ -34,14 +34,16 @@ const hasRegion = createRegionGate(
     slugs: async () => {
       const { data, error } = await publicClient().rpc("list_regions").abortSignal(AbortSignal.timeout(LOOKUP_TIMEOUT_MS));
       if (error) throw new Error(error.message);
-      return ((data ?? []) as { slug: string }[]).map((region) => region.slug);
+      if (!Array.isArray(data)) throw new Error("no list");
+      return (data as { slug: string }[]).map((region) => region.slug);
     },
     categories: async (slug) => {
       const { data, error } = await publicClient()
         .rpc("region_counts", { p_slug: slug })
         .abortSignal(AbortSignal.timeout(LOOKUP_TIMEOUT_MS));
       if (error) throw new Error(error.message);
-      return regionCategoryKeys((data ?? []) as RegionCount[]);
+      if (!Array.isArray(data)) throw new Error("no list");
+      return regionCategoryKeys(data as RegionCount[]);
     },
   },
   REMEMBER,

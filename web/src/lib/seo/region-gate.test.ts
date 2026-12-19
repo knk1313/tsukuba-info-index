@@ -125,7 +125,7 @@ describe("whether a region page has a region and a category behind it", () => {
     expect(await exists({ slug: "tsukuba", segment: "events", category: "kids" })).toBe(true);
   });
 
-  it("skips reading for a short while after it failed, so an outage costs one wait and not one wait per visit, and asks again once that while has passed", async () => {
+  it("skips reading for a short while after it failed, so an outage costs one wait for the regions and one for the categories and not a wait per visit, and asks again once that while has passed", async () => {
     const slugs = vi.fn<() => Promise<string[]>>().mockRejectedValueOnce(new Error("timeout")).mockResolvedValue(["tsukuba"]);
     const { exists, clock } = gate(slugs);
     expect(await exists({ slug: "zzzz" })).toBe(true);
