@@ -7,14 +7,24 @@ import { eventFilterGroups } from "../../_site/filters";
 import { toEventSummary } from "@/lib/search/mappers";
 import { EVENT_SORTS, pageHref, parseEventQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { listCategories, listCities, searchEvents } from "@/lib/search/repository";
-import { listMetadata } from "@/lib/seo/metadata";
+import { listLanding, listMetadata, type ListLanding } from "@/lib/seo/metadata";
+
+const HEADING = "イベントを探す";
+
+async function eventLanding(params: RawParams): Promise<ListLanding | null> {
+  return listLanding(params, { subject: "イベント", categories: await listCategories("event"), weekend: true });
+}
 
 export async function generateMetadata({ searchParams }: PageProps<"/events">): Promise<Metadata> {
+  const params = await searchParams;
+  const landing = await eventLanding(params);
+  const empty = landing ? (await searchEvents(parseEventQuery(params), new Date())).total === 0 : false;
   return listMetadata(
     LIST_PATH,
-    await searchParams,
+    params,
     "つくば周辺のイベントを探す",
     "つくば市と周辺の市町村で開かれるイベントを、開催日、市町村、種類、料金で探せます。出典と最終確認日時つきです。",
+    { landing, empty },
   );
 }
 
@@ -24,12 +34,19 @@ const FILTER_NAMES = ["date", "city", "category", "fee"];
 export default function EventsPage({ searchParams }: PageProps<"/events">) {
   return (
     <main className="app__main">
-      <h1 className="app__page-title">イベントを探す</h1>
+      <Suspense fallback={<h1 className="app__page-title">{HEADING}</h1>}>
+        <EventsHeading searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<p className="app__empty">イベントを読み込んでいます</p>}>
         <EventResults searchParams={searchParams} />
       </Suspense>
     </main>
   );
+}
+
+async function EventsHeading({ searchParams }: { searchParams: Promise<RawParams> }) {
+  const landing = await eventLanding(await searchParams);
+  return <h1 className="app__page-title">{landing?.heading ?? HEADING}</h1>;
 }
 
 async function EventResults({ searchParams }: { searchParams: Promise<RawParams> }) {

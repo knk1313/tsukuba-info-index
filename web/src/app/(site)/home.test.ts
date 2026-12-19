@@ -32,4 +32,11 @@ describe("home page top", () => {
   it("leaves no styles for the removed top block", () => {
     expect(css).not.toContain(".app__hero");
   });
+
+  it("links only the categories that have something to show, for events, facilities and spots, since a list with nothing in it is kept out of search results", () => {
+    expect(source).toContain("categoriesWithRecords(");
+    expect(source).toContain("(await searchEvents(parseEventQuery({ category: c.slug }), now, 1)).total > 0");
+    expect(source).toContain('(await searchPlaces(kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0');
+    expect(source).toContain("<Link href={`/spots?category=${c.slug}`}>スポット：{c.name}</Link>");
+  });
 });

@@ -23,18 +23,32 @@ import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cach
 import { getEntity, listCategories, listCities, listIndexableEntities, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { presentFacts } from "@/lib/facts";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
-import { detailMetadata, listMetadata, placeDescription, title } from "@/lib/seo/metadata";
+import { detailMetadata, listLanding, listMetadata, placeDescription, title, type ListLanding } from "@/lib/seo/metadata";
 
 const FILTER_NAMES = ["city", "category", "amenity", "fee"];
 
+async function placeLanding(config: PlaceKindConfig, params: RawParams): Promise<ListLanding | null> {
+  return listLanding(params, { subject: null, categories: await listCategories(config.kind), weekend: false });
+}
+
 export async function placeListMetadata(config: PlaceKindConfig, searchParams: Promise<RawParams>): Promise<Metadata> {
-  return listMetadata(config.path, await searchParams, config.listHeading, config.listDescription);
+  const params = await searchParams;
+  const landing = await placeLanding(config, params);
+  const empty = landing ? (await searchPlaces(config.kind, parsePlaceQuery(params))).total === 0 : false;
+  return listMetadata(config.path, params, config.listHeading, config.listDescription, { landing, empty });
+}
+
+async function PlaceListHeading({ config, searchParams }: { config: PlaceKindConfig; searchParams: Promise<RawParams> }) {
+  const landing = await placeLanding(config, await searchParams);
+  return <h1 className="app__page-title">{landing?.heading ?? `${config.label}を探す`}</h1>;
 }
 
 export function PlaceListPage({ config, searchParams }: { config: PlaceKindConfig; searchParams: Promise<RawParams> }) {
   return (
     <main className="app__main">
-      <h1 className="app__page-title">{config.label}を探す</h1>
+      <Suspense fallback={<h1 className="app__page-title">{config.label}を探す</h1>}>
+        <PlaceListHeading config={config} searchParams={searchParams} />
+      </Suspense>
       <Suspense fallback={<p className="app__empty">{config.label}を読み込んでいます</p>}>
         <PlaceResults config={config} searchParams={searchParams} />
       </Suspense>
