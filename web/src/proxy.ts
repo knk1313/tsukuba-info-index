@@ -6,9 +6,13 @@ import { PUBLIC_CACHE_LIFE } from "@/lib/search/cache";
 import { canonicalRedirect } from "@/lib/seo/canonical-host";
 import { createDetailGate, detailTarget } from "@/lib/seo/detail-gate";
 import { isImpossiblePath } from "@/lib/seo/paths";
+import { createRegionGate, regionCategoryKeys, regionTarget } from "@/lib/seo/region-gate";
+import type { RegionCount } from "@/lib/search/repository";
 import { publicClient } from "@/lib/supabase";
 
 const LOOKUP_TIMEOUT_MS = 1000;
+
+const REMEMBER = { ttlMs: PUBLIC_CACHE_LIFE.revalidate * 1000, failureCooldownMs: 30_000, now: Date.now };
 
 const hasPublicRecord = createDetailGate(
   async (id) => {
@@ -22,7 +26,27 @@ const hasPublicRecord = createDetailGate(
     if (error) throw new Error(error.message);
     return typeof data?.kind === "string" ? data.kind : null;
   },
-  { ttlMs: PUBLIC_CACHE_LIFE.revalidate * 1000, failureCooldownMs: 30_000, now: Date.now },
+  REMEMBER,
+);
+
+const hasRegion = createRegionGate(
+  {
+    slugs: async () => {
+      const { data, error } = await publicClient().rpc("list_regions").abortSignal(AbortSignal.timeout(LOOKUP_TIMEOUT_MS));
+      if (error) throw new Error(error.message);
+      if (!Array.isArray(data)) throw new Error("no list");
+      return (data as { slug: string }[]).map((region) => region.slug);
+    },
+    categories: async (slug) => {
+      const { data, error } = await publicClient()
+        .rpc("region_counts", { p_slug: slug })
+        .abortSignal(AbortSignal.timeout(LOOKUP_TIMEOUT_MS));
+      if (error) throw new Error(error.message);
+      if (!Array.isArray(data)) throw new Error("no list");
+      return regionCategoryKeys(data as RegionCount[]);
+    },
+  },
+  REMEMBER,
 );
 
 function notFoundResponse(request: NextRequest) {
@@ -42,6 +66,8 @@ export async function proxy(request: NextRequest) {
   if (isImpossiblePath(request.nextUrl.pathname)) return notFoundResponse(request);
   const detail = detailTarget(request.nextUrl.pathname);
   if (detail && !(await hasPublicRecord(detail))) return notFoundResponse(request);
+  const region = regionTarget(request.nextUrl.pathname);
+  if (region && !(await hasRegion(region))) return notFoundResponse(request);
   let response = NextResponse.next({ request });
   if (!request.nextUrl.pathname.startsWith("/admin")) return response;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
