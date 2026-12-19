@@ -2,8 +2,32 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminClaims } from "@/lib/admin/claims";
 import { basicAuthConfig, isAuthorized } from "@/lib/basic-auth";
+import { PUBLIC_CACHE_LIFE } from "@/lib/search/cache";
 import { canonicalRedirect } from "@/lib/seo/canonical-host";
+import { createDetailGate, detailTarget } from "@/lib/seo/detail-gate";
 import { isImpossiblePath } from "@/lib/seo/paths";
+import { publicClient } from "@/lib/supabase";
+
+const LOOKUP_TIMEOUT_MS = 2000;
+
+const hasPublicRecord = createDetailGate(
+  async (id) => {
+    const { data, error } = await publicClient()
+      .from("entities")
+      .select("kind")
+      .eq("public_id", id)
+      .limit(1)
+      .abortSignal(AbortSignal.timeout(LOOKUP_TIMEOUT_MS))
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return typeof data?.kind === "string" ? data.kind : null;
+  },
+  { ttlMs: PUBLIC_CACHE_LIFE.revalidate * 1000, now: Date.now },
+);
+
+function notFoundResponse(request: NextRequest) {
+  return NextResponse.rewrite(new URL("/not-found-page", request.url), { status: 404 });
+}
 
 export async function proxy(request: NextRequest) {
   const basic = basicAuthConfig(process.env);
@@ -15,9 +39,9 @@ export async function proxy(request: NextRequest) {
   }
   const canonical = canonicalRedirect(request.nextUrl, process.env.SITE_URL, process.env.VERCEL_ENV);
   if (canonical) return NextResponse.redirect(canonical, 308);
-  if (isImpossiblePath(request.nextUrl.pathname)) {
-    return NextResponse.rewrite(new URL("/not-found-page", request.url), { status: 404 });
-  }
+  if (isImpossiblePath(request.nextUrl.pathname)) return notFoundResponse(request);
+  const detail = detailTarget(request.nextUrl.pathname);
+  if (detail && !(await hasPublicRecord(detail))) return notFoundResponse(request);
   let response = NextResponse.next({ request });
   if (!request.nextUrl.pathname.startsWith("/admin")) return response;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
