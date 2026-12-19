@@ -8,7 +8,7 @@ import { createDetailGate, detailTarget } from "@/lib/seo/detail-gate";
 import { isImpossiblePath } from "@/lib/seo/paths";
 import { publicClient } from "@/lib/supabase";
 
-const LOOKUP_TIMEOUT_MS = 2000;
+const LOOKUP_TIMEOUT_MS = 1000;
 
 const hasPublicRecord = createDetailGate(
   async (id) => {
@@ -22,7 +22,7 @@ const hasPublicRecord = createDetailGate(
     if (error) throw new Error(error.message);
     return typeof data?.kind === "string" ? data.kind : null;
   },
-  { ttlMs: PUBLIC_CACHE_LIFE.revalidate * 1000, now: Date.now },
+  { ttlMs: PUBLIC_CACHE_LIFE.revalidate * 1000, failureCooldownMs: 30_000, now: Date.now },
 );
 
 function notFoundResponse(request: NextRequest) {

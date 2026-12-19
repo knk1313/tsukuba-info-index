@@ -19,25 +19,32 @@ export function detailTarget(pathname: string): DetailTarget | null {
 
 export interface DetailGateOptions {
   ttlMs: number;
+  failureCooldownMs: number;
   now: () => number;
 }
 
 export function createDetailGate(
   lookup: (id: string) => Promise<string | null>,
-  { ttlMs, now }: DetailGateOptions,
+  { ttlMs, failureCooldownMs, now }: DetailGateOptions,
 ): (target: DetailTarget) => Promise<boolean> {
   const found = new Map<string, { kind: string; until: number }>();
+  let skipLookupUntil = 0;
   return async ({ kind, id }) => {
     const known = found.get(id);
     if (known && now() < known.until) return known.kind === kind;
-    found.delete(id);
+    const fallback = known ? known.kind === kind : true;
+    if (now() < skipLookupUntil) return fallback;
     let actual: string | null;
     try {
       actual = await lookup(id);
     } catch {
-      return true;
+      skipLookupUntil = now() + failureCooldownMs;
+      return fallback;
     }
-    if (actual === null) return false;
+    if (actual === null) {
+      found.delete(id);
+      return false;
+    }
     found.set(id, { kind: actual, until: now() + ttlMs });
     return actual === kind;
   };

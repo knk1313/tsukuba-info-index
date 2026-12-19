@@ -23,6 +23,10 @@ describe("which requests are checked against the public records", () => {
     expect(detailTarget("/spots/a272fb76a7/twitter-image")).toBeNull();
   });
 
+  it("does not check /workspaces, which has no page and is answered with a 404 without a lookup", () => {
+    expect(detailTarget("/workspaces/a272fb76a7")).toBeNull();
+  });
+
   it("does not check malformed ids, which are answered with a 404 before any record is looked up", () => {
     expect(detailTarget("/events/doesnotexist")).toBeNull();
     expect(detailTarget("/events/ABCDEF1234")).toBeNull();
@@ -33,7 +37,7 @@ describe("whether a detail page has a public record behind it", () => {
   const event = { kind: "event", id: "0123456789" } as const;
 
   function gate(lookup: (id: string) => Promise<string | null>, clock = { now: 0 }) {
-    return { exists: createDetailGate(lookup, { ttlMs: 1000, now: () => clock.now }), clock };
+    return { exists: createDetailGate(lookup, { ttlMs: 1000, failureCooldownMs: 100, now: () => clock.now }), clock };
   }
 
   it("says yes when the record is public and of the kind the page shows", async () => {
@@ -89,13 +93,45 @@ describe("whether a detail page has a public record behind it", () => {
     expect(lookup).toHaveBeenCalledTimes(2);
   });
 
-  it("lets the page through when the lookup fails, so an outage of the lookup never turns existing pages into 404s, and does not remember that answer", async () => {
+  it("lets the page through when the lookup fails, so an outage of the lookup never turns existing pages into 404s", async () => {
+    const { exists } = gate(async () => {
+      throw new Error("timeout");
+    });
+    expect(await exists(event)).toBe(true);
+  });
+
+  it("skips the lookup for a short while after it failed and lets pages through, so an outage costs one wait and not one wait per visit", async () => {
+    const lookup = vi.fn<(id: string) => Promise<string | null>>().mockRejectedValue(new Error("timeout"));
+    const { exists, clock } = gate(lookup);
+    await exists(event);
+    clock.now = 99;
+    expect(await exists(event)).toBe(true);
+    expect(await exists({ kind: "spot", id: "a272fb76a7" })).toBe(true);
+    expect(lookup).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks again once that while has passed, and does not remember the answer given during the failure", async () => {
     const lookup = vi
       .fn<(id: string) => Promise<string | null>>()
       .mockRejectedValueOnce(new Error("timeout"))
       .mockResolvedValueOnce(null);
-    const { exists } = gate(lookup);
+    const { exists, clock } = gate(lookup);
     expect(await exists(event)).toBe(true);
+    clock.now = 100;
     expect(await exists(event)).toBe(false);
+    expect(lookup).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps answering from a record whose time to live has ended while the lookup is failing, so a known facility is still refused under /events", async () => {
+    const lookup = vi
+      .fn<(id: string) => Promise<string | null>>()
+      .mockResolvedValueOnce("event")
+      .mockRejectedValue(new Error("timeout"));
+    const { exists, clock } = gate(lookup);
+    await exists(event);
+    clock.now = 1000;
+    expect(await exists(event)).toBe(true);
+    expect(await exists({ kind: "facility", id: event.id })).toBe(false);
+    expect(lookup).toHaveBeenCalledTimes(2);
   });
 });
