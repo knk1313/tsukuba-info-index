@@ -93,6 +93,22 @@ describe("lists that are pages of their own in search results", () => {
     expect(listLanding({ date: "weekend" }, places)).toBeNull();
   });
 
+  it("ignores parameters the lists do not read, such as the ones ad and analytics links add, so a shared link stays the page it was", () => {
+    for (const extra of [{ utm_source: "x" }, { fbclid: "abc" }, { gclid: "abc" }, { _gl: "1" }]) {
+      expect(listLanding({ category: "kids", ...extra }, events)?.query, JSON.stringify(extra)).toBe("category=kids");
+      const plain = listMetadata("/events", extra, "イベントを探す", "説明");
+      expect(plain.robots, JSON.stringify(extra)).toBeUndefined();
+      expect(plain.alternates?.canonical).toBe("/events");
+    }
+  });
+
+  it("reads page numbers above 1000 as the first page, as the lists themselves do, so the canonical URL and title never name a page that is not shown", () => {
+    const meta = listMetadata("/events", { page: "1001" }, "イベントを探す", "説明");
+    expect(meta.alternates?.canonical).toBe("/events");
+    expect(meta.title).not.toContain("ページ目");
+    expect(listMetadata("/events", { page: "1000" }, "イベントを探す", "説明").alternates?.canonical).toBe("/events?page=1000");
+  });
+
   it("indexes such a list with a canonical URL of its own that keeps the condition, and the page number on later pages", () => {
     const landing = listLanding({ category: "kids" }, events);
     const first = listMetadata("/events", { category: "kids" }, "イベントを探す", "説明", { landing, empty: false });

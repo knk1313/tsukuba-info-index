@@ -27,17 +27,26 @@ export default function HomePage() {
   );
 }
 
+async function categoriesWithRecords<T>(categories: Promise<T[]>, hasRecords: (category: T) => Promise<boolean>): Promise<T[]> {
+  const all = await categories;
+  const shown = await Promise.all(all.map(hasRecords));
+  return all.filter((_, index) => shown[index]);
+}
+
 async function HomeSections() {
   await connection();
   const now = new Date();
-  const [weekend, latest, facilities, spots, cities, eventCategories, facilityCategories] = await Promise.all([
+  const placeCategories = (kind: "facility" | "spot") =>
+    categoriesWithRecords(listCategories(kind), async (c) => (await searchPlaces(kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0);
+  const [weekend, latest, facilities, spots, cities, eventCategories, facilityCategories, spotCategories] = await Promise.all([
     searchEvents(parseEventQuery({ date: "weekend" }), now, SECTION_SIZE),
     searchEvents(parseEventQuery({ sort: "new" }), now, SECTION_SIZE),
     searchPlaces("facility", parsePlaceQuery({ sort: "new" }), SECTION_SIZE),
     searchPlaces("spot", parsePlaceQuery({}), SECTION_SIZE),
     listCities(),
-    listCategories("event"),
-    listCategories("facility"),
+    categoriesWithRecords(listCategories("event"), async (c) => (await searchEvents(parseEventQuery({ category: c.slug }), now, 1)).total > 0),
+    placeCategories("facility"),
+    placeCategories("spot"),
   ]);
   const nowIso = now.toISOString();
   return (
@@ -111,6 +120,11 @@ async function HomeSections() {
           {facilityCategories.map((c) => (
             <li key={`facility-${c.slug}`}>
               <Link href={`/facilities?category=${c.slug}`}>施設：{c.name}</Link>
+            </li>
+          ))}
+          {spotCategories.map((c) => (
+            <li key={`spot-${c.slug}`}>
+              <Link href={`/spots?category=${c.slug}`}>スポット：{c.name}</Link>
             </li>
           ))}
         </ul>

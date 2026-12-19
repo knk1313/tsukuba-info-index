@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { OG_IMAGE, SITE_NAME } from "./config";
 import type { RawParams } from "../search/params";
 
+const CONDITION_NAMES = new Set(["q", "city", "category", "date", "fee", "amenity", "sort"]);
+const MAX_PAGE = 1000;
+
 function conditions(params: RawParams): [string, string[]][] {
   return Object.entries(params)
-    .filter(([name]) => name !== "page")
+    .filter(([name]) => CONDITION_NAMES.has(name))
     .map(([name, value]): [string, string[]] => [name, (typeof value === "string" ? [value] : [...(value ?? [])]).filter((v) => v !== "")])
     .filter(([, values]) => values.length > 0);
 }
@@ -12,7 +15,7 @@ function conditions(params: RawParams): [string, string[]][] {
 function pageNumber(params: RawParams): number {
   const raw = params.page;
   const value = Number(typeof raw === "string" ? raw : raw?.[0]);
-  return Number.isInteger(value) && value > 1 ? value : 1;
+  return Number.isInteger(value) && value > 1 && value <= MAX_PAGE ? value : 1;
 }
 
 export function title(text: string): string {
