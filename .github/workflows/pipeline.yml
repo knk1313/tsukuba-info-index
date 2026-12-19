@@ -57,3 +57,6 @@ jobs:
       - name: Find duplicates in saved data
         if: github.event_name != 'workflow_dispatch' || inputs.source == ''
         run: uv run pipeline dedupe
+      - name: Take ended events off the site
+        if: ${{ !cancelled() }}
+        run: uv run pipeline expire-events

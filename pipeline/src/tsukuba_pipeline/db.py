@@ -1,6 +1,6 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import UTC, datetime, time
+from datetime import UTC, date, datetime, time
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -13,6 +13,9 @@ from tsukuba_pipeline.reconcile import AUTO_APPROVED_REASONS, Change
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
 
 JST = ZoneInfo("Asia/Tokyo")
+
+EVENT_ENDED_REASON = "event ended"
+EVENT_RESCHEDULED_REASON = "event has new dates"
 POINT = "extensions.st_setsrid(extensions.st_makepoint(%s, %s), 4326)::extensions.geography"
 PLACE_COLUMNS = (
     "address",
@@ -497,6 +500,75 @@ class Repository:
         self.add_revision(entity_id, "system", "not found in source", [], None)
         self.open_review(entity_id, "stale", None, {"cause": "missing_from_source"})
         return True
+
+    def archive_ended_events(self, today: date, now: datetime) -> int:
+        rows = self._all(
+            """
+            with ended as (
+              select e.id, e.status::text as before
+              from public.entities e
+              join lateral (
+                select max(o.ends_on) as last_day from public.event_occurrences o where o.event_id = e.id
+              ) d on true
+              left join lateral (
+                select r.actor, r.created_at from public.entity_revisions r
+                where r.entity_id = e.id and r.changes ? 'status'
+                order by r.created_at desc limit 1
+              ) latest on true
+              where e.kind = 'event' and e.status in ('published', 'stale') and d.last_day < %s
+                and not (
+                  latest.actor is not distinct from 'human'
+                  and (latest.created_at at time zone 'Asia/Tokyo')::date > d.last_day
+                )
+              for update of e
+            )
+            update public.entities e set status = 'archived'
+            from ended where e.id = ended.id
+            returning e.id, ended.before
+            """,
+            (today,),
+        )
+        self._record_status_changes(rows, EVENT_ENDED_REASON, "archived", now)
+        return len(rows)
+
+    def restore_rescheduled_events(self, today: date, now: datetime) -> int:
+        rows = self._all(
+            """
+            with back as (
+              select e.id, latest.changes #>> '{status,before}' as earlier
+              from public.entities e
+              join lateral (
+                select r.actor, r.reason, r.changes from public.entity_revisions r
+                where r.entity_id = e.id and r.changes ? 'status'
+                order by r.created_at desc limit 1
+              ) latest on true
+              where e.kind = 'event' and e.status = 'archived'
+                and latest.actor = 'system' and latest.reason = %s
+                and latest.changes #>> '{status,before}' in ('published', 'stale')
+                and exists (
+                  select 1 from public.event_occurrences o where o.event_id = e.id and o.ends_on >= %s
+                )
+              for update of e
+            )
+            update public.entities e set status = back.earlier::public.entity_status
+            from back where e.id = back.id
+            returning e.id, 'archived' as before, back.earlier as after
+            """,
+            (EVENT_ENDED_REASON, today),
+        )
+        for row in rows:
+            self._record_status_changes([row], EVENT_RESCHEDULED_REASON, row["after"], now)
+        return len(rows)
+
+    def _record_status_changes(self, rows: list[dict[str, Any]], reason: str, after: str, now: datetime) -> None:
+        for row in rows:
+            self._exec(
+                """
+                insert into public.entity_revisions (entity_id, actor, reason, changes, created_at)
+                values (%s, 'system', %s, %s, %s)
+                """,
+                (row["id"], reason, Jsonb({"status": {"before": row["before"], "after": after}}), now),
+            )
 
     def city_places(self, city_slug: str | None) -> list[tuple[str, str]]:
         if not city_slug:
