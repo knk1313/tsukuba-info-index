@@ -34,6 +34,8 @@ const EVENT_STATUS: Record<string, string> = {
   cancelled: "https://schema.org/EventCancelled",
   postponed: "https://schema.org/EventPostponed",
   scheduled: "https://schema.org/EventScheduled",
+  ongoing: "https://schema.org/EventScheduled",
+  ended: "https://schema.org/EventScheduled",
 };
 
 export interface EventOccurrenceLd {
