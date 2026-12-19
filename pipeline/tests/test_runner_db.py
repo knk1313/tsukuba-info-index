@@ -977,3 +977,27 @@ def test_an_event_a_human_approved_before_its_last_day_is_still_taken_off_after_
     human_sets_status(repo, e["id"], "published", at(date(2036, 12, 20), 12))
     assert expire_events(repo, date(2036, 12, 21), at(date(2036, 12, 21))) == (1, 0)
     assert entity(repo, "t-approved", "ev-p")["status_text"] == "archived"
+
+
+def test_an_event_taken_off_comes_back_when_the_source_itself_gives_it_a_new_day(repo):
+    r = runner(repo)
+    source = spec("t-source-back", True, fetch_method="json")
+    r.run(FakeAdapter(source, [festival("ev-r", date(2036, 12, 20))]))
+    expire_events(repo, date(2036, 12, 21), at(date(2036, 12, 21)))
+    assert entity(repo, "t-source-back", "ev-r")["status_text"] == "archived"
+
+    r.run(FakeAdapter(source, [festival("ev-r", date(2037, 1, 10))], body=b"v2"))
+    assert entity(repo, "t-source-back", "ev-r")["status_text"] == "archived"
+    assert expire_events(repo, date(2036, 12, 22), at(date(2036, 12, 22))) == (0, 1)
+    assert entity(repo, "t-source-back", "ev-r")["status_text"] == "published"
+
+
+def test_an_event_that_was_stale_when_it_came_off_comes_back_stale_and_keeps_its_notice_until_a_human_checks_it(repo):
+    runner(repo).run(FakeAdapter(spec("t-sb", True, fetch_method="json"), [festival("ev-sb", date(2036, 12, 20))]))
+    e = entity(repo, "t-sb", "ev-sb")
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.entities set status = 'stale' where id = %s", (e["id"],))
+    expire_events(repo, date(2036, 12, 21), at(date(2036, 12, 21)))
+    set_days(repo, e["id"], date(2037, 1, 10))
+    assert expire_events(repo, date(2036, 12, 22), at(date(2036, 12, 22))) == (0, 1)
+    assert entity(repo, "t-sb", "ev-sb")["status_text"] == "stale"
