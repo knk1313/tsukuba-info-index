@@ -30,3 +30,18 @@ describe("security headers", () => {
     expect(contentSecurityPolicy(true)).toContain("connect-src 'self' https://*.supabase.co");
   });
 });
+
+describe("security headers with GA4", () => {
+  it("allows the GA4 script and its beacons only when analytics is on", () => {
+    const on = contentSecurityPolicy(true, { analytics: true });
+    expect(on).toMatch(/script-src [^;]*https:\/\/www\.googletagmanager\.com/);
+    expect(on).toMatch(/connect-src [^;]*https:\/\/\*\.google-analytics\.com/);
+    expect(on).toMatch(/connect-src [^;]*https:\/\/\*\.analytics\.google\.com/);
+    expect(on).toMatch(/img-src [^;]*https:\/\/\*\.google-analytics\.com/);
+  });
+
+  it("keeps Google hosts out of the policy when analytics is off", () => {
+    expect(contentSecurityPolicy(true)).not.toContain("google");
+    expect(contentSecurityPolicy(true, { analytics: false })).not.toContain("google");
+  });
+});
