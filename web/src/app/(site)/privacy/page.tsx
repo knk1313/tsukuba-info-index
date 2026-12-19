@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Breadcrumb } from "@/components";
 import { gaMeasurementId } from "@/lib/analytics";
 import { ExternalTransmission } from "./ExternalTransmission";
 
@@ -9,8 +10,11 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="app__main">
-      <h1 className="app__page-title">外部送信について</h1>
+    <main className="app__main app__article">
+      <div>
+        <Breadcrumb items={[{ label: "ホーム", href: "/" }, { label: "外部送信について" }]} />
+        <h1 className="app__page-title">外部送信について</h1>
+      </div>
       <ExternalTransmission analytics={Boolean(gaMeasurementId())} />
     </main>
   );

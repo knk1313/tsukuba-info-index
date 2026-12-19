@@ -55,6 +55,9 @@
 .app__article .bu-prose > section:first-child > :first-child {
   margin-top: 0;
 }
+.app__article .bu-prose th[scope="row"] {
+  white-space: nowrap;
+}
 .app__missing {
   margin: 48px 0 8px;
   font-size: var(--text-2xl);

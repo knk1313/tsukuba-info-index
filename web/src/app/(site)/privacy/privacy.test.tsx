@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ExternalTransmission } from "./ExternalTransmission";
 import footer from "../../_site/SiteFooter.tsx?raw";
 import page from "./page.tsx?raw";
+import css from "../../site.css?raw";
 
 describe("external transmission notice", () => {
   it("names GA4, what is sent, why, and how to opt out while analytics is on", () => {
@@ -19,6 +20,34 @@ describe("external transmission notice", () => {
     const html = renderToStaticMarkup(<ExternalTransmission analytics={false} />);
     expect(html).not.toContain("Google アナリティクス");
     expect(html).toContain("外部に送る情報はありません");
+  });
+
+  it("draws the notice with the prose component, as a table whose row headings name each item, so the page needs no component of its own", () => {
+    const html = renderToStaticMarkup(<ExternalTransmission analytics />);
+    expect(html).toContain('class="bu-prose bu-prose--md"');
+    expect(html).toContain("<table>");
+    for (const item of ["送り先", "送る情報", "目的", "送り先での扱い", "止める方法"]) {
+      expect(html, item).toContain(`<th scope="row">${item}</th>`);
+    }
+    expect(html).not.toContain("<dl>");
+    expect(renderToStaticMarkup(<ExternalTransmission analytics={false} />)).toContain('class="bu-prose bu-prose--md"');
+  });
+
+  it("says what the page is for before the details, whether or not anything is sent", () => {
+    for (const analytics of [true, false]) {
+      expect(renderToStaticMarkup(<ExternalTransmission analytics={analytics} />)).toContain(
+        "このサイトを見たときに、利用者の情報を外部の事業者に送るかどうかと、その内容をお知らせします。",
+      );
+    }
+  });
+
+  it("keeps each row heading on one line, since the longest one would otherwise break after six characters", () => {
+    expect(css).toContain('.app__article .bu-prose th[scope="row"] {\n  white-space: nowrap;\n}');
+  });
+
+  it("is laid out like the other reading pages, with the breadcrumb back to the top and the article width", () => {
+    expect(page).toContain('<main className="app__main app__article">');
+    expect(page).toContain('<Breadcrumb items={[{ label: "ホーム", href: "/" }, { label: "外部送信について" }]} />');
   });
 
   it("reads the same switch as the tag itself", () => {
