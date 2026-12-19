@@ -11,6 +11,7 @@
 | DB | Supabaseのプロジェクト`jnwtbiefuajilqmxjcqi`（リージョンは`ap-northeast-1`、東京）。2026-12-10にシドニーの`svkfhpaakryxydamvcxh`から移した |
 | 関数の地域 | Vercelの関数は、DBと同じ東京（`hnd1`）で動かす。ルートの`vercel.json`で決める。DBと離れた地域で動かすと、DBへの往復のたびに時間がかかる |
 | Basic認証 | プレビューのデプロイにだけかける。本番にはかけない |
+| アクセス解析 | GA4で、本番だけ計測する。`GA_MEASUREMENT_ID`は本番にだけ入れ、プレビューには入れない。登録の内容は[seo-strategy.md](seo-strategy.md)の「アクセス解析」にある |
 | 新規登録 | Supabase Authの「Allow new users to sign up」を切っている。管理者のユーザーは手で作る |
 
 ## デプロイ
@@ -18,7 +19,7 @@
 - VercelのプロジェクトをGitHubのリポジトリにつないである（2026-12-10）。`main`にpushすると本番に、ほかのブランチにpushするとプレビューにデプロイされる
 - 手で出すときは、ルートで`vercel deploy --prod`を実行する。Vercelのプロジェクトのルートは`web`にしてある
 - リポジトリは公開している。pushとPRのたびに、GitHub ActionsのCI（`.github/workflows/ci.yml`）がテスト、lint、型チェックを動かす
-- 環境変数は[architecture.md](architecture.md)の「環境と設定」にある。Vercelでは、本番とプレビューの両方に入れる
+- 環境変数は[architecture.md](architecture.md)の「環境と設定」にある。Vercelでは、本番とプレビューの両方に入れる（Basic認証はプレビューだけ、`GA_MEASUREMENT_ID`は本番だけ）
 
 ## マイグレーション
 
