@@ -72,15 +72,12 @@ describe("lists that are pages of their own in search results", () => {
     });
   });
 
-  it("writes one day when the weekend is down to Sunday, and both months when it crosses a month", () => {
-    const sunday = listLanding({ date: "weekend" }, { ...events, weekend: { from: "2026-12-27", to: "2026-12-27" } });
-    expect(sunday?.title).toBe("つくば周辺の今週末のイベント【12/27(日)】");
-    const crossing = listLanding({ date: "weekend" }, { ...events, weekend: { from: "2027-01-30", to: "2027-01-31" } });
-    expect(crossing?.heading).toBe("今週末のイベント 1/30(土)・31(日)");
-    const months = listLanding({ date: "weekend" }, { ...events, weekend: { from: "2027-02-27", to: "2027-02-28" } });
-    expect(months?.title).toBe("つくば周辺の今週末のイベント【2/27(土)・28(日)】");
-    const year = listLanding({ date: "weekend" }, { ...events, weekend: { from: "2027-07-31", to: "2027-08-01" } });
-    expect(year?.title).toBe("つくば周辺の今週末のイベント【7/31(土)・8/1(日)】");
+  it("writes one day when the weekend is down to Sunday, the month once when both days are in it, and the month of each day when they are in different months or years", () => {
+    const title = (from: string, to: string) => listLanding({ date: "weekend" }, { ...events, weekend: { from, to } })?.title;
+    expect(title("2026-12-27", "2026-12-27")).toBe("つくば周辺の今週末のイベント【12/27(日)】");
+    expect(title("2027-02-27", "2027-02-28")).toBe("つくば周辺の今週末のイベント【2/27(土)・28(日)】");
+    expect(title("2027-07-31", "2027-08-01")).toBe("つくば周辺の今週末のイベント【7/31(土)・8/1(日)】");
+    expect(title("2022-12-31", "2023-01-01")).toBe("つくば周辺の今週末のイベント【12/31(土)・1/1(日)】");
   });
 
   it("keeps the page number out of the decision, so later pages of such a list are pages of their own too", () => {

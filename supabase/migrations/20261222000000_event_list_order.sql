@@ -81,6 +81,6 @@ as $$
   order by
     case when p_sort = 'new' then m.published_at end desc nulls last,
     case when m.next_starts_on >= b.d_from then m.next_starts_on else least(m.next_ends_on, b.d_from + 7) end,
-    m.next_ends_on, m.next_start_time nulls first, m.name
+    m.next_ends_on, m.next_start_time nulls first, m.name, m.public_id
   limit greatest(least(p_limit, 100), 1) offset greatest(p_offset, 0)
 $$;
