@@ -96,6 +96,8 @@ def test_different_addresses_stay_different():
         ("板戸井公園", "板戸井公園野球場"),
         ("松ケ丘公園", "松ケ丘公園テニスコート"),
         ("大利根運動公園", "大利根運動公園 野球場"),
+        ("花畑近隣公園", "花畑近隣公園 ソフトボール場"),
+        ("茎崎運動公園", "茎崎運動公園 野球場・多目的広場"),
     ],
 )
 def test_a_facility_inside_a_park_is_part_of_it_not_a_duplicate(whole, part):
@@ -106,6 +108,7 @@ def test_a_facility_inside_a_park_is_part_of_it_not_a_duplicate(whole, part):
 def test_a_longer_name_that_is_not_a_facility_type_is_not_treated_as_a_part():
     assert not is_part_of("中央公園", "みどりの中央公園")
     assert not is_part_of("常総運動公園", "常総運動公園")
+    assert not is_part_of("茎崎運動公園", "茎崎運動公園 野球場・西館")
 
 
 def test_places_with_locations_are_duplicates_only_when_close():
