@@ -20,7 +20,7 @@ from tsukuba_pipeline.offline_ai import (
     prepare_offline_directory,
 )
 from tsukuba_pipeline.registry import ALL_SLUGS, RULE_ADAPTERS, build_adapters
-from tsukuba_pipeline.runner import Runner, expire_events, scan_duplicates
+from tsukuba_pipeline.runner import Runner, classify_events, expire_events, scan_duplicates
 from tsukuba_pipeline.storage import SupabaseStore
 from tsukuba_pipeline.summarize import ClaudeSummaryModel
 
@@ -49,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     expire_help = "終了したイベントを公開から外し、新しい開催日が入ったイベントを公開に戻す"
     sub.add_parser("expire-events", help=expire_help, description=expire_help)
+    classify_help = "カテゴリのないイベントに、名前からカテゴリを付ける"
+    sub.add_parser("classify-events", help=classify_help, description=classify_help)
     run = sub.add_parser("run", help="情報源を取得して取り込む")
     target = run.add_mutually_exclusive_group(required=True)
     target.add_argument("--source", choices=ALL_SLUGS)
@@ -92,6 +94,12 @@ def main(argv: list[str] | None = None) -> int:
         with connect(settings.database_url) as conn:
             archived, restored = expire_events(Repository(conn), japan_today(now), now)
         print(f"終了したイベントを{archived}件、公開から外した。新しい開催日が入ったイベントを{restored}件、公開に戻した")
+        return 0
+
+    if args.command == "classify-events":
+        with connect(settings.database_url) as conn:
+            classified = classify_events(Repository(conn))
+        print(f"イベントを{classified}件、名前からカテゴリに分けた")
         return 0
 
     with ExitStack() as stack:

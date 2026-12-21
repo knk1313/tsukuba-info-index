@@ -32,6 +32,7 @@ EVENT_FIELDS = (
     "official_url",
     "application_url",
 )
+NO_OPINION_WHEN_NONE = frozenset({"summary", "category_slug"})
 IMPORTANT_FIELDS = frozenset(
     {"occurrences", "event_status", "venue_name", "address", "latitude", "longitude", "is_free", "fee_text"}
 )
@@ -74,7 +75,7 @@ def plan_update(current: Mapping[str, Any], incoming: Mapping[str, Any], origins
     plan = Plan()
     for name, after in incoming.items():
         before = current.get(name)
-        if before == after or (name == "summary" and after is None) or (name == "audiences" and after == []):
+        if before == after or (name in NO_OPINION_WHEN_NONE and after is None) or (name == "audiences" and after == []):
             continue
         change = Change(field=name, before=before, after=after)
         if (origins.get(name) or {}).get("by") == "human":

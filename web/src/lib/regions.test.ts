@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { regionKind, regionPath, regionTotal, scopeFor, summarize } from "./regions";
+import { REGION_KINDS, listLabel, regionKind, regionPath, regionTotal, scopeFor, summarize } from "./regions";
 
 describe("regions", () => {
   it("scopes a city by municipality and an area by its drawn boundary", () => {
@@ -30,5 +30,14 @@ describe("regions", () => {
     ]);
     expect(summaries[1].categories).toEqual([{ slug: "library", name: "図書館", count: 3 }]);
     expect(regionTotal(summaries)).toBe(12);
+  });
+
+  it("names a category list of events with the word for events, so 子供向け reads as 子供向けのイベント and 地域イベント is not doubled", () => {
+    const [events, facilities] = REGION_KINDS;
+    expect(listLabel(events, "子供向け")).toBe("子供向けのイベント");
+    expect(listLabel(events, "地域イベント")).toBe("地域イベント");
+    expect(listLabel(facilities, "図書館")).toBe("図書館");
+    expect(listLabel(events, null)).toBe("イベント");
+    expect(listLabel(facilities, undefined)).toBe("公共施設");
   });
 });

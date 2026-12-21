@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Breadcrumb, EventCard, Pagination, PlaceCard, SortSelect, hiddenFieldsFrom } from "@/components";
 import {
+  listLabel,
   regionKind,
   regionPath,
   regionTotal,
@@ -193,7 +194,7 @@ export async function regionListMetadata(
   const counts = summarize(await regionCounts(slug)).find((s) => s.kind.segment === segment);
   const categoryInfo = category ? counts?.categories.find((c) => c.slug === category) : null;
   if (category && !categoryInfo) return { title: title("ページが見つかりません"), robots: { index: false } };
-  const label = categoryInfo ? categoryInfo.name : kind.label;
+  const label = listLabel(kind, categoryInfo?.name);
   const count = categoryInfo ? categoryInfo.count : (counts?.total ?? 0);
   return regionMetadata(
     regionPath(slug, segment, category),
@@ -250,7 +251,7 @@ async function RegionList({ params, searchParams }: { params: Promise<ListParams
     cards = result.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, kind.kind)} headingLevel={2} />);
     sortValue = query.sort;
   }
-  const label = categoryInfo ? categoryInfo.name : kind.label;
+  const label = listLabel(kind, categoryInfo?.name);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, path)) }} />

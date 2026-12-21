@@ -12,6 +12,11 @@ export function regionKind(segment: string): RegionKind | null {
   return REGION_KINDS.find((k) => k.segment === segment) ?? null;
 }
 
+export function listLabel(kind: RegionKind, categoryName: string | null | undefined): string {
+  if (!categoryName) return kind.label;
+  return kind.kind === "event" && !categoryName.endsWith(kind.label) ? `${categoryName}の${kind.label}` : categoryName;
+}
+
 export function regionPath(slug: string, segment?: string, category?: string): string {
   return ["/areas", slug, segment, category].filter(Boolean).join("/");
 }
