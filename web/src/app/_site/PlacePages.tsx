@@ -28,14 +28,14 @@ import { detailMetadata, listLanding, listMetadata, placeDescription, title, typ
 const FILTER_NAMES = ["city", "category", "amenity", "fee"];
 
 async function placeLanding(config: PlaceKindConfig, params: RawParams): Promise<ListLanding | null> {
-  return listLanding(params, { subject: null, categories: await listCategories(config.kind), weekend: false });
+  return listLanding(params, { subject: null, categories: await listCategories(config.kind), weekend: null });
 }
 
 export async function placeListMetadata(config: PlaceKindConfig, searchParams: Promise<RawParams>): Promise<Metadata> {
   const params = await searchParams;
   const landing = await placeLanding(config, params);
-  const empty = landing ? (await searchPlaces(config.kind, parsePlaceQuery(params))).total === 0 : false;
-  return listMetadata(config.path, params, config.listHeading, config.listDescription, { landing, empty });
+  const count = landing ? (await searchPlaces(config.kind, parsePlaceQuery(params))).total : 0;
+  return listMetadata(config.path, params, config.listHeading, config.listDescription, { landing, count });
 }
 
 async function PlaceListHeading({ config, searchParams }: { config: PlaceKindConfig; searchParams: Promise<RawParams> }) {

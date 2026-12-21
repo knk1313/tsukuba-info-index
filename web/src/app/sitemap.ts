@@ -2,7 +2,9 @@ import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
 import { regionPath, regionTotal, summarize } from "@/lib/regions";
 import { eventPath, placePath } from "@/lib/search/mappers";
-import { listIndexableEntities, listRegions, regionCounts } from "@/lib/search/repository";
+import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
+import { PLACE_KINDS } from "@/lib/places";
+import { listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { INDEX_THRESHOLDS, absoluteUrl, meetsThreshold } from "@/lib/seo/config";
 
 async function regionUrls(): Promise<string[]> {
@@ -24,12 +26,32 @@ async function regionUrls(): Promise<string[]> {
   return urls;
 }
 
+async function landingUrls(now: Date): Promise<string[]> {
+  const lists = [
+    { path: "/events", kind: "event", total: (slug: string) => searchEvents(parseEventQuery({ category: slug }), now, 1) },
+    ...(["facility", "spot"] as const).map((kind) => ({
+      path: PLACE_KINDS[kind].path,
+      kind,
+      total: (slug: string) => searchPlaces(kind, parsePlaceQuery({ category: slug }), 1),
+    })),
+  ];
+  const urls: string[] = [];
+  if ((await searchEvents(parseEventQuery({ date: "weekend" }), now, 1)).total > 0) urls.push("/events?date=weekend");
+  for (const list of lists) {
+    for (const category of await listCategories(list.kind)) {
+      if ((await list.total(category.slug)).total > 0) urls.push(`${list.path}?category=${category.slug}`);
+    }
+  }
+  return urls;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheLife("hours");
-  const [entities, regions] = await Promise.all([listIndexableEntities(), regionUrls()]);
+  const [entities, regions, landings] = await Promise.all([listIndexableEntities(), regionUrls(), landingUrls(new Date())]);
   return [
     ...["/", "/events", "/facilities", "/spots", "/areas"].map((path) => ({ url: absoluteUrl(path) })),
+    ...landings.map((path) => ({ url: absoluteUrl(path) })),
     ...regions.map((path) => ({ url: absoluteUrl(path) })),
     ...entities.map((entity) => ({
       url: absoluteUrl(entity.kind === "event" ? eventPath(entity.public_id) : placePath(entity.kind, entity.public_id)),

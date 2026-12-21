@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { EventCard, FilterPanel, Pagination, SortSelect, hiddenFieldsFrom } from "@/components";
 import { eventFilterGroups } from "../../_site/filters";
+import { resolveDatePreset } from "@/lib/search/dates";
 import { toEventSummary } from "@/lib/search/mappers";
 import { EVENT_SORTS, pageHref, parseEventQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { listCategories, listCities, searchEvents } from "@/lib/search/repository";
@@ -11,20 +12,25 @@ import { listLanding, listMetadata, type ListLanding } from "@/lib/seo/metadata"
 
 const HEADING = "イベントを探す";
 
-async function eventLanding(params: RawParams): Promise<ListLanding | null> {
-  return listLanding(params, { subject: "イベント", categories: await listCategories("event"), weekend: true });
+async function eventLanding(params: RawParams, now: Date): Promise<ListLanding | null> {
+  return listLanding(params, {
+    subject: "イベント",
+    categories: await listCategories("event"),
+    weekend: resolveDatePreset("weekend", now),
+  });
 }
 
 export async function generateMetadata({ searchParams }: PageProps<"/events">): Promise<Metadata> {
   const params = await searchParams;
-  const landing = await eventLanding(params);
-  const empty = landing ? (await searchEvents(parseEventQuery(params), new Date())).total === 0 : false;
+  const now = new Date();
+  const landing = await eventLanding(params, now);
+  const count = landing ? (await searchEvents(parseEventQuery(params), now)).total : 0;
   return listMetadata(
     LIST_PATH,
     params,
     "つくば周辺のイベントを探す",
     "つくば市と周辺の市町村で開かれるイベントを、開催日、市町村、種類、料金で探せます。出典と最終確認日時つきです。",
-    { landing, empty },
+    { landing, count },
   );
 }
 
@@ -45,7 +51,8 @@ export default function EventsPage({ searchParams }: PageProps<"/events">) {
 }
 
 async function EventsHeading({ searchParams }: { searchParams: Promise<RawParams> }) {
-  const landing = await eventLanding(await searchParams);
+  const params = await searchParams;
+  const landing = await eventLanding(params, new Date());
   return <h1 className="app__page-title">{landing?.heading ?? HEADING}</h1>;
 }
 
