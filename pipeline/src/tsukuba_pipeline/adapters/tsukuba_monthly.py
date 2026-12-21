@@ -1,0 +1,254 @@
+import hashlib
+import io
+import re
+import unicodedata
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
+from urllib.parse import urljoin
+
+import openpyxl
+
+from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.events import upcoming
+from tsukuba_pipeline.http import FetchResult, PoliteFetcher
+from tsukuba_pipeline.records import EventRecord, Occurrence, Record
+
+SITE = "https://www.city.tsukuba.lg.jp"
+INDEX_URL = f"{SITE}/mayor/kishakaiken/index.html"
+PAGES_TO_TRY = 3
+YEARS_TO_TRY = 2
+
+_DASH = r"[-‐‑–—―−ー~〜]"
+_TIME = re.compile(rf"(\d{{1,2}}):(\d{{2}})(?:\s*{_DASH}\s*(\d{{1,2}}):(\d{{2}}))?")
+_DAYS = re.compile(
+    rf"(?P<month>\d{{1,2}})/(?P<day>\d{{1,2}})"
+    rf"(?:\s*{_DASH}\s*(?:(?P<end_month>\d{{1,2}})/)?(?P<end_day>\d{{1,2}}))?"
+    r"(?P<more>(?:\s*[,、・]\s*\d{1,2}(?![/\d]))*)"
+)
+_NOISE = re.compile(r"\(\d+\)|\([月火水木金土日祝休・]+\)|\d{4}/(?=\d{1,2}/\d)")
+_CIRCLED = re.compile(r"[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf]")
+_AS_OF = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日現在")
+_REIWA_YEAR = re.compile(r"令和(\d+)年")
+_EXCEL_EPOCH = date(1899, 12, 30)
+COLUMNS = {
+    "name": "イベント等の名称",
+    "first": "実施日初日",
+    "days": "実施日",
+    "venue": "場所",
+    "organizer": "問い合わせ先",
+    "page": "ページURL",
+}
+
+
+def _plain(value: object) -> str:
+    return unicodedata.normalize("NFKC", _CIRCLED.sub(" ", str(value))) if value is not None else ""
+
+
+def _one_line(value: object) -> str | None:
+    text = re.sub(r"\s+", " ", _plain(value)).strip()
+    return text or None
+
+
+def _day(year: int, month: int, day: int) -> date | None:
+    try:
+        return date(year, month, day)
+    except ValueError:
+        return None
+
+
+def _near(month: int, day: int, anchor: date) -> date | None:
+    candidates = [d for d in (_day(year, month, day) for year in (anchor.year - 1, anchor.year, anchor.year + 1)) if d]
+    return min(candidates, key=lambda d: abs((d - anchor).days)) if candidates else None
+
+
+def _period(month: int, day: int, end_month: int, end_day: int, as_of: date) -> tuple[date, date] | None:
+    periods = []
+    for year in (as_of.year - 1, as_of.year, as_of.year + 1):
+        begin = _day(year, month, day)
+        end = _day(year, end_month, end_day)
+        if begin and end and end < begin:
+            end = _day(year + 1, end_month, end_day)
+        if begin and end:
+            periods.append((begin, end))
+    if not periods:
+        return None
+    return min(periods, key=lambda p: max((p[0] - as_of).days, (as_of - p[1]).days, 0))
+
+
+def _clock(hour: str, minute: str) -> time | None:
+    return time(int(hour), int(minute)) if int(hour) < 24 and int(minute) < 60 else None
+
+
+def event_days(text: str, as_of: date) -> tuple[list[tuple[date, date]], time | None, time | None]:
+    plain = _plain(text)
+    times = list(_TIME.finditer(plain))
+    start_time = end_time = None
+    if len(times) == 1:
+        hour, minute, end_hour, end_minute = times[0].groups()
+        start_time = _clock(hour, minute)
+        end_time = _clock(end_hour, end_minute) if end_hour else None
+    spans: set[tuple[date, date]] = set()
+    for match in _DAYS.finditer(_NOISE.sub(" ", _TIME.sub(" ", plain))):
+        month, day = int(match["month"]), int(match["day"])
+        begin = _near(month, day, as_of)
+        if begin is None:
+            continue
+        if match["end_day"]:
+            end_month, end_day = int(match["end_month"] or month), int(match["end_day"])
+            backwards = match["end_month"] is None and end_day < day
+            period = None if backwards else _period(month, day, end_month, end_day, as_of)
+            spans.add(period or (begin, begin))
+            continue
+        spans.add((begin, begin))
+        for extra in re.findall(r"\d{1,2}", match["more"]):
+            other = _near(month, int(extra), begin)
+            if other is not None:
+                spans.add((other, other))
+    return sorted(spans), start_time, end_time
+
+
+def _first_day(value: object, as_of: date) -> date | None:
+    if isinstance(value, datetime):
+        value = value.date()
+    elif isinstance(value, int | float) and not isinstance(value, bool):
+        value = _EXCEL_EPOCH + timedelta(days=int(value))
+    return _near(value.month, value.day, as_of) if isinstance(value, date) else None
+
+
+def _as_of(rows: list[tuple], today: date) -> date:
+    for row in rows[:5]:
+        for cell in row:
+            match = _AS_OF.search(_plain(cell))
+            if match:
+                return date(*(int(part) for part in match.groups()))
+    return today
+
+
+def _columns(header: tuple) -> dict[str, int]:
+    names = [_one_line(cell) for cell in header]
+    return {key: names.index(label) for key, label in COLUMNS.items() if label in names}
+
+
+def _page_url(value: object) -> str | None:
+    text = _one_line(value)
+    if not text or " " in text:
+        return None
+    if text.startswith("www."):
+        return f"https://{text}"
+    return text if text.startswith(("http://", "https://")) else None
+
+
+def parse_tsukuba_monthly(body: bytes, today: date) -> list[EventRecord]:
+    sheet = openpyxl.load_workbook(io.BytesIO(body), read_only=True, data_only=True).worksheets[0]
+    rows = list(sheet.iter_rows(values_only=True))
+    header = next((i for i, row in enumerate(rows) if row and COLUMNS["name"] in [_one_line(c) for c in row]), None)
+    if header is None:
+        return []
+    columns = _columns(rows[header])
+    as_of = _as_of(rows, today)
+    records: list[EventRecord] = []
+    keys: set[str] = set()
+    for row in rows[header + 1 :]:
+        cell = {key: row[index] if index < len(row) else None for key, index in columns.items()}
+        name = _one_line(cell.get("name"))
+        if not name:
+            continue
+        spans, start_time, end_time = event_days(_plain(cell.get("days")), as_of)
+        if not spans:
+            first = _first_day(cell.get("first"), as_of)
+            spans, start_time, end_time = ([(first, first)] if first else []), None, None
+        if not spans:
+            continue
+        days = [Occurrence(starts_on=a, ends_on=b, start_time=start_time, end_time=end_time) for a, b in spans]
+        future = upcoming(days, today)
+        if not future:
+            continue
+        venue = _one_line(cell.get("venue"))
+        page = _page_url(cell.get("page"))
+        identity = f"{name}|{spans[0][0].isoformat()}"
+        key = hashlib.sha1(identity.encode()).hexdigest()[:16]
+        if key in keys:
+            key = hashlib.sha1(f"{identity}|{venue}".encode()).hexdigest()[:16]
+        keys.add(key)
+        records.append(
+            EventRecord(
+                external_key=key,
+                source_url=page or INDEX_URL,
+                name=name,
+                city_slug="tsukuba",
+                occurrences=future,
+                venue_name=venue,
+                organizer_name=_one_line(cell.get("organizer")),
+                official_url=page,
+            )
+        )
+    return records
+
+
+def _links(html: str) -> list[tuple[str, str]]:
+    return [
+        (urljoin(INDEX_URL, href), re.sub(r"<[^>]+>", "", text))
+        for href, text in re.findall(r'<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', html, flags=re.S)
+    ]
+
+
+def year_index_urls(html: str) -> list[str]:
+    years: dict[int, str] = {}
+    for url, text in _links(html):
+        match = _REIWA_YEAR.search(unicodedata.normalize("NFKC", text))
+        if match and re.search(r"/mayor/kishakaiken/[^/]+/index\.html$", url):
+            years.setdefault(int(match.group(1)), url)
+    return [years[year] for year in sorted(years, reverse=True)]
+
+
+def latest_pages(html: str) -> list[str]:
+    pages = {int(page): folder for folder, page in re.findall(r"/mayor/kishakaiken/([^/\"]+)/(\d+)\.html", html)}
+    return [f"{SITE}/mayor/kishakaiken/{pages[page]}/{page}.html" for page in sorted(pages, reverse=True)]
+
+
+def spreadsheet_url(html: str) -> str | None:
+    for url, text in _links(html):
+        if url.lower().endswith(".xlsx") and "イベント情報" in text:
+            return url
+    return None
+
+
+@dataclass(frozen=True)
+class TsukubaMonthlyAdapter:
+    spec: SourceSpec
+
+    def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
+        def text(url: str) -> str:
+            return fetcher.get(url).body.decode("utf-8", "replace")
+
+        tried = 0
+        for year_index in year_index_urls(text(INDEX_URL))[:YEARS_TO_TRY]:
+            for page in latest_pages(text(year_index)):
+                if tried == PAGES_TO_TRY:
+                    break
+                tried += 1
+                url = spreadsheet_url(text(page))
+                if url:
+                    return [fetcher.get(url)]
+        raise LookupError("つくば市イベント情報のExcelが、定例記者会見のページに見つからない")
+
+    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
+        return parse_tsukuba_monthly(document.body, context.today)
+
+
+TSUKUBA_MONTHLY = TsukubaMonthlyAdapter(
+    spec=SourceSpec(
+        slug="tsukuba-monthly-events",
+        name="つくば市イベント情報",
+        url=INDEX_URL,
+        fetch_method="xlsx",
+        license="CC BY 4.0",
+        attribution="つくば市「つくば市イベント情報」",
+        commercial_use="allowed",
+        permission_required=False,
+        fetch_interval=timedelta(days=1),
+        open_data=True,
+        notes="定例記者会見のページに毎月載るExcelの、名称、実施日、場所、問い合わせ先、ページのURLを使う。電話番号は使わない",
+    )
+)
