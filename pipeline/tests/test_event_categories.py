@@ -9,7 +9,6 @@ from tsukuba_pipeline.reconcile import plan_update
     [
         ("おはなし会", "kids"),
         ("親子クッキング 可愛いぶたさん肉まん", "kids"),
-        ("1歳6か月児健康診査", "kids"),
         ("人形劇団プーク「三匹のやぎのがらがらどん」", "kids"),
         ("はじめての生成AI講座～暮らしに役立つ使い方を3回で身につけよう！～", "it-business"),
         ("令和8年度「元気いばらき就職フェア in 土浦」開催のご案内", "it-business"),
@@ -47,6 +46,48 @@ def test_a_name_that_points_nowhere_gets_no_category_rather_than_a_guess():
 def test_a_library_is_not_taken_for_a_live_show():
     assert classify_event("ライブラリーツアー") is None
     assert classify_event("新春ライブ") == "music-culture"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "フードドライブ",
+        "葬祭説明会のご案内",
+        "祭礼に伴う通行止め",
+        "発展途上国支援バザー",
+        "展望台ライトアップ",
+        "クラスター対策のお願い",
+        "市民交流センターの利用について",
+        "ごみ袋の無料配布",
+    ],
+)
+def test_a_word_inside_another_word_does_not_give_a_category(name):
+    assert classify_event(name) is None
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "1歳6か月児健康診査",
+        "児童手当現況届の受付",
+        "市民税・県民税の申告相談",
+        "パブリックコメント募集",
+        "子どもの学び 見守り塾 学生ボランティア募集",
+        "民生委員児童委員協議会 定例会",
+    ],
+)
+def test_procedures_notices_and_recruitment_get_no_category_even_when_a_word_in_them_would_match(name):
+    assert classify_event(name) is None
+
+
+def test_e_sports_is_not_filed_under_sports_and_more_sports_are_known():
+    assert classify_event("eスポーツ体験会") == "exhibition-workshop"
+    assert classify_event("市民卓球大会") == "sports"
+
+
+def test_letters_match_whatever_their_case():
+    assert classify_event("MUSIC FESTA") == "music-culture"
+    assert classify_event("jazz night") == "music-culture"
 
 
 def test_wide_and_narrow_letters_are_read_the_same():

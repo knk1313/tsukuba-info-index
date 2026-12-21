@@ -652,6 +652,7 @@ class Repository:
             """
             select e.id, e.name from public.entities e
             where e.kind = 'event' and e.category_id is null and e.status <> 'archived'
+              and coalesce(e.field_origins -> 'category_slug' ->> 'by', '') <> 'human'
             order by e.created_at, e.id
             """
         )
@@ -665,6 +666,7 @@ class Repository:
             update public.entities
             set category_id = %s, field_origins = field_origins || %s
             where id = %s and kind = 'event' and category_id is null
+              and coalesce(field_origins -> 'category_slug' ->> 'by', '') <> 'human'
             returning id
             """,
             (category_id, Jsonb({"category_slug": {"by": "rule"}}), entity_id),

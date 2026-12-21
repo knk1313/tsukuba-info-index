@@ -1070,3 +1070,34 @@ def test_a_category_given_by_the_rule_survives_the_next_run_of_a_source_that_giv
     changed = festival("ev-k2", date(2036, 12, 20)).model_copy(update={"venue_name": "別の会場"})
     r.run(FakeAdapter(source, [changed], body=b"v2"))
     assert category_of(repo, e["id"]) == "festival"
+
+
+def test_an_event_whose_category_a_human_cleared_stays_without_one(repo):
+    source = spec("t-cat-human", True, fetch_method="json")
+    runner(repo).run(FakeAdapter(source, [festival("ev-hc", date(2036, 12, 20))]))
+    e = entity(repo, "t-cat-human", "ev-hc")
+    mark_human(repo, e["id"], "category_slug")
+    classify_events(repo)
+    assert category_of(repo, e["id"]) is None
+    assert entity(repo, "t-cat-human", "ev-hc")["field_origins"]["category_slug"] == {"by": "human"}
+    assert repo.set_event_category(str(e["id"]), "festival") is False
+
+
+def test_an_event_waiting_for_a_human_gets_a_category_too_so_it_has_one_when_it_is_published(repo):
+    source = spec("t-cat-wait", True, fetch_method="json")
+    runner(repo).run(FakeAdapter(source, [festival("ev-w", date(2036, 12, 20))]))
+    e = entity(repo, "t-cat-wait", "ev-w")
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.entities set status = 'pending_review' where id = %s", (e["id"],))
+    classify_events(repo)
+    assert category_of(repo, e["id"]) == "festival"
+
+
+def test_a_place_keeps_its_category_when_its_source_later_gives_none(repo):
+    r = runner(repo)
+    source = spec("t-cat-place", True)
+    r.run(FakeAdapter(source, [library()]))
+    e = entity(repo, "t-cat-place", "lib-1")
+    r.run(FakeAdapter(source, [library(category_slug=None, hours_text="10:00〜18:00")], body=b"v2"))
+    assert category_of(repo, e["id"]) == "library"
+
