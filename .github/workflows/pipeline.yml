@@ -60,3 +60,6 @@ jobs:
       - name: Take ended events off the site
         if: ${{ !cancelled() }}
         run: uv run pipeline expire-events
+      - name: Give events without a category one from their name
+        if: ${{ !cancelled() }}
+        run: uv run pipeline classify-events

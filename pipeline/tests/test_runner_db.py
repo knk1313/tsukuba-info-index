@@ -14,7 +14,7 @@ from tsukuba_pipeline.db import JST, Repository, connect
 from tsukuba_pipeline.extract_ai import BudgetExceeded
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
-from tsukuba_pipeline.runner import Runner, expire_events, scan_duplicates
+from tsukuba_pipeline.runner import Runner, classify_events, expire_events, scan_duplicates
 from tsukuba_pipeline.storage import MemoryStore
 
 pytestmark = pytest.mark.db
@@ -1001,3 +1001,72 @@ def test_an_event_that_was_stale_when_it_came_off_comes_back_stale_and_keeps_its
     set_days(repo, e["id"], date(2037, 1, 10))
     assert expire_events(repo, date(2036, 12, 22), at(date(2036, 12, 22))) == (0, 1)
     assert entity(repo, "t-sb", "ev-sb")["status_text"] == "stale"
+
+
+def category_of(repo: Repository, entity_id) -> str | None:
+    found = row(
+        repo,
+        "select g.slug from public.entities e left join public.categories g on g.id = e.category_id where e.id = %s",
+        entity_id,
+    )
+    return found["slug"]
+
+
+def test_events_without_a_category_get_one_from_their_name_and_the_change_is_recorded_as_a_rule(repo):
+    source = spec("t-cat", True, fetch_method="json")
+    runner(repo).run(FakeAdapter(source, [festival("ev-c", date(2036, 12, 20))]))
+    e = entity(repo, "t-cat", "ev-c")
+    assert category_of(repo, e["id"]) is None
+
+    assert classify_events(repo) >= 1
+    assert category_of(repo, e["id"]) == "festival"
+    stored = entity(repo, "t-cat", "ev-c")
+    assert stored["field_origins"]["category_slug"] == {"by": "rule"}
+    revision = row(
+        repo,
+        "select actor::text as actor, reason, changes from public.entity_revisions"
+        " where entity_id = %s and changes ? 'category_slug'",
+        e["id"],
+    )
+    assert (revision["actor"], revision["reason"]) == ("rule", "classified by name")
+    assert revision["changes"] == {"category_slug": {"before": None, "after": "festival"}}
+
+
+def test_classifying_again_changes_nothing_and_leaves_events_that_have_a_category_and_places_alone(repo):
+    source = spec("t-cat-again", True, fetch_method="json")
+    runner(repo).run(FakeAdapter(source, [library(), festival("ev-d", date(2036, 12, 20))]))
+    place = entity(repo, "t-cat-again", "lib-1")
+    event = entity(repo, "t-cat-again", "ev-d")
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "update public.entities set category_id = (select id from public.categories"
+            " where kind = 'event' and slug = 'kids') where id = %s",
+            (event["id"],),
+        )
+    classify_events(repo)
+    assert category_of(repo, event["id"]) == "kids"
+    assert category_of(repo, place["id"]) == "library"
+    assert classify_events(repo) == 0
+
+
+def test_an_event_whose_name_points_nowhere_and_an_event_taken_off_the_site_stay_without_a_category(repo):
+    source = spec("t-cat-none", True, fetch_method="json")
+    plain = festival("ev-plain", date(2036, 12, 20)).model_copy(update={"name": "季節を味わう紅茶時間"})
+    runner(repo).run(FakeAdapter(source, [plain, festival("ev-off", date(2036, 12, 20))]))
+    off = entity(repo, "t-cat-none", "ev-off")
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.entities set status = 'archived' where id = %s", (off["id"],))
+    classify_events(repo)
+    assert category_of(repo, entity(repo, "t-cat-none", "ev-plain")["id"]) is None
+    assert category_of(repo, off["id"]) is None
+
+
+def test_a_category_given_by_the_rule_survives_the_next_run_of_a_source_that_gives_none(repo):
+    r = runner(repo)
+    source = spec("t-cat-keep", True, fetch_method="json")
+    r.run(FakeAdapter(source, [festival("ev-k2", date(2036, 12, 20))]))
+    e = entity(repo, "t-cat-keep", "ev-k2")
+    classify_events(repo)
+    changed = festival("ev-k2", date(2036, 12, 20)).model_copy(update={"venue_name": "別の会場"})
+    r.run(FakeAdapter(source, [changed], body=b"v2"))
+    assert category_of(repo, e["id"]) == "festival"

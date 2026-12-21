@@ -13,6 +13,7 @@ from tsukuba_pipeline.dedupe import (
     name_similarity,
     place_duplicate,
 )
+from tsukuba_pipeline.event_categories import classify_event
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.reconcile import (
     Change,
@@ -309,3 +310,13 @@ def expire_events(repo: Repository, today: date, now: datetime) -> tuple[int, in
     archived = repo.archive_ended_events(today, now)
     repo.commit()
     return archived, restored
+
+
+def classify_events(repo: Repository) -> int:
+    classified = 0
+    for event in repo.uncategorized_events():
+        slug = classify_event(event["name"])
+        if slug and repo.set_event_category(str(event["id"]), slug):
+            classified += 1
+    repo.commit()
+    return classified

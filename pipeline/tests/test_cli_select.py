@@ -47,3 +47,12 @@ def test_the_day_that_decides_whether_an_event_has_ended_is_the_date_in_japan_no
 
     assert japan_today(datetime(2026, 12, 20, 15, 0, tzinfo=UTC)) == date(2026, 12, 21)
     assert japan_today(datetime(2026, 12, 20, 14, 59, tzinfo=UTC)) == date(2026, 12, 20)
+
+
+def test_offers_a_command_that_gives_events_a_category_from_their_name(capsys):
+    from tsukuba_pipeline.cli import main
+
+    with pytest.raises(SystemExit) as excinfo:
+        main(["classify-events", "--help"])
+    assert excinfo.value.code == 0
+    assert "カテゴリ" in capsys.readouterr().out
