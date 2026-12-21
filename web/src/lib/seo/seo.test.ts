@@ -35,22 +35,23 @@ describe("lists that are pages of their own in search results", () => {
     { slug: "kids", name: "子ども向け" },
     { slug: "library", name: "図書館" },
   ];
-  const events = { subject: "イベント", categories, weekend: true } as const;
-  const places = { subject: null, categories, weekend: false } as const;
+  const events = { subject: "イベント", categories, weekend: { from: "2026-12-26", to: "2026-12-27" } } as const;
+  const places = { subject: null, categories, weekend: null } as const;
 
   it("treats a list narrowed to one category as a page of its own, as Walkerplus, Iko-yo, Enjoy Tokyo, Eventbrite and Asoview do, with a title that names the category", () => {
     expect(listLanding({ category: "kids" }, events)).toEqual({
       query: "category=kids",
       heading: "子ども向けのイベントを探す",
       title: "つくば周辺の子ども向けのイベント",
-      description:
-        "つくば市と周辺の市町村で開かれる子ども向けのイベントを、開催日、市町村、料金で探せます。出典と最終確認日時つきです。",
+      lead: "つくば市と周辺の市町村で開かれる子ども向けのイベント",
+      tail: "を、開催日、市町村、料金で探せます。出典と最終確認日時つきです。",
     });
     expect(listLanding({ category: ["library"] }, places)).toEqual({
       query: "category=library",
       heading: "図書館を探す",
       title: "つくば周辺の図書館",
-      description: "つくば市と周辺の市町村の図書館を、市町村や設備で探せます。出典と最終確認日時つきです。",
+      lead: "つくば市と周辺の市町村の図書館",
+      tail: "を、市町村や設備で探せます。出典と最終確認日時つきです。",
     });
   });
 
@@ -58,17 +59,28 @@ describe("lists that are pages of their own in search results", () => {
     const landing = listLanding({ category: "community" }, { ...events, categories: [{ slug: "community", name: "地域イベント" }] });
     expect(landing?.heading).toBe("地域イベントを探す");
     expect(landing?.title).toBe("つくば周辺の地域イベント");
-    expect(landing?.description).toContain("開かれる地域イベントを、");
+    expect(landing?.lead).toBe("つくば市と周辺の市町村で開かれる地域イベント");
   });
 
-  it("treats the events of this weekend as a page of its own, as the same sites do, but only for events", () => {
+  it("treats the events of this weekend as a page of its own, but only for events, and names the days in the title and heading as Walkerplus, Iko-yo and Machiiko do", () => {
     expect(listLanding({ date: "weekend" }, events)).toEqual({
       query: "date=weekend",
-      heading: "今週末のイベントを探す",
-      title: "つくば周辺の今週末のイベント",
-      description:
-        "つくば市と周辺の市町村で今週末に開かれるイベントを、市町村、種類、料金で探せます。出典と最終確認日時つきです。",
+      heading: "今週末のイベント 12/26(土)・27(日)",
+      title: "つくば周辺の今週末のイベント【12/26(土)・27(日)】",
+      lead: "つくば市と周辺の市町村で今週末（12/26(土)・27(日)）に開かれるイベント",
+      tail: "を、市町村、種類、料金で探せます。出典と最終確認日時つきです。",
     });
+  });
+
+  it("writes one day when the weekend is down to Sunday, and both months when it crosses a month", () => {
+    const sunday = listLanding({ date: "weekend" }, { ...events, weekend: { from: "2026-12-27", to: "2026-12-27" } });
+    expect(sunday?.title).toBe("つくば周辺の今週末のイベント【12/27(日)】");
+    const crossing = listLanding({ date: "weekend" }, { ...events, weekend: { from: "2027-01-30", to: "2027-01-31" } });
+    expect(crossing?.heading).toBe("今週末のイベント 1/30(土)・31(日)");
+    const months = listLanding({ date: "weekend" }, { ...events, weekend: { from: "2027-02-27", to: "2027-02-28" } });
+    expect(months?.title).toBe("つくば周辺の今週末のイベント【2/27(土)・28(日)】");
+    const year = listLanding({ date: "weekend" }, { ...events, weekend: { from: "2027-07-31", to: "2027-08-01" } });
+    expect(year?.title).toBe("つくば周辺の今週末のイベント【7/31(土)・8/1(日)】");
   });
 
   it("keeps the page number out of the decision, so later pages of such a list are pages of their own too", () => {
@@ -91,6 +103,7 @@ describe("lists that are pages of their own in search results", () => {
       expect(listLanding(params, events), JSON.stringify(params)).toBeNull();
     }
     expect(listLanding({ date: "weekend" }, places)).toBeNull();
+    expect(listLanding({ date: "weekend" }, { ...events, weekend: null })).toBeNull();
   });
 
   it("ignores parameters the lists do not read, such as the ones ad and analytics links add, so a shared link stays the page it was", () => {
@@ -111,21 +124,26 @@ describe("lists that are pages of their own in search results", () => {
 
   it("indexes such a list with a canonical URL of its own that keeps the condition, and the page number on later pages", () => {
     const landing = listLanding({ category: "kids" }, events);
-    const first = listMetadata("/events", { category: "kids" }, "イベントを探す", "説明", { landing, empty: false });
+    const first = listMetadata("/events", { category: "kids" }, "イベントを探す", "説明", { landing, count: 12 });
     expect(first.alternates?.canonical).toBe("/events?category=kids");
     expect(first.robots).toBeUndefined();
     expect(first.title).toBe("つくば周辺の子ども向けのイベント | つくばについて");
-    expect(first.description).toContain("子ども向けのイベント");
+    expect(first.description).toBe(
+      "つくば市と周辺の市町村で開かれる子ども向けのイベント12件を、開催日、市町村、料金で探せます。出典と最終確認日時つきです。",
+    );
     expect(first.openGraph?.url).toBe("/events?category=kids");
-    const third = listMetadata("/events", { category: "kids", page: "3" }, "イベントを探す", "説明", { landing, empty: false });
+    const third = listMetadata("/events", { category: "kids", page: "3" }, "イベントを探す", "説明", { landing, count: 45 });
     expect(third.alternates?.canonical).toBe("/events?category=kids&page=3");
     expect(third.title).toContain("3ページ目");
   });
 
   it("does not index such a list while it has nothing to show, as Walkerplus does for a category without events", () => {
     const landing = listLanding({ date: "weekend" }, events);
-    const meta = listMetadata("/events", { date: "weekend" }, "イベントを探す", "説明", { landing, empty: true });
+    const meta = listMetadata("/events", { date: "weekend" }, "イベントを探す", "説明", { landing, count: 0 });
     expect(meta.robots).toEqual({ index: false, follow: true });
+    expect(meta.description).toBe(
+      "つくば市と周辺の市町村で今週末（12/26(土)・27(日)）に開かれるイベントを、市町村、種類、料金で探せます。出典と最終確認日時つきです。",
+    );
     expect(meta.alternates?.canonical).toBe("/events?date=weekend");
   });
 

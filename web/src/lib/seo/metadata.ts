@@ -26,13 +26,27 @@ export interface ListLanding {
   query: string;
   heading: string;
   title: string;
-  description: string;
+  lead: string;
+  tail: string;
 }
 
 export interface LandingOptions {
   subject: string | null;
   categories: readonly { slug: string; name: string }[];
-  weekend: boolean;
+  weekend: { from: string; to: string } | null;
+}
+
+const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+
+function dayLabel(isoDate: string, withMonth: boolean): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  return `${withMonth ? `${month}/` : ""}${day}(${weekday})`;
+}
+
+function daysLabel({ from, to }: { from: string; to: string }): string {
+  if (from === to) return dayLabel(from, true);
+  return `${dayLabel(from, true)}・${dayLabel(to, from.slice(0, 7) !== to.slice(0, 7))}`;
 }
 
 export function listLanding(params: RawParams, { subject, categories, weekend }: LandingOptions): ListLanding | null {
@@ -40,11 +54,13 @@ export function listLanding(params: RawParams, { subject, categories, weekend }:
   if (given.length !== 1 || given[0][1].length !== 1) return null;
   const [name, [value]] = given[0];
   if (name === "date" && value === "weekend" && weekend && subject) {
+    const days = daysLabel(weekend);
     return {
       query: "date=weekend",
-      heading: `今週末の${subject}を探す`,
-      title: `つくば周辺の今週末の${subject}`,
-      description: `つくば市と周辺の市町村で今週末に開かれる${subject}を、市町村、種類、料金で探せます。出典と最終確認日時つきです。`,
+      heading: `今週末の${subject} ${days}`,
+      title: `つくば周辺の今週末の${subject}【${days}】`,
+      lead: `つくば市と周辺の市町村で今週末（${days}）に開かれる${subject}`,
+      tail: "を、市町村、種類、料金で探せます。出典と最終確認日時つきです。",
     };
   }
   const category = name === "category" ? categories.find((c) => c.slug === value) : undefined;
@@ -56,20 +72,22 @@ export function listLanding(params: RawParams, { subject, categories, weekend }:
       query,
       heading: `${phrase}を探す`,
       title: `つくば周辺の${phrase}`,
-      description: `つくば市と周辺の市町村で開かれる${phrase}を、開催日、市町村、料金で探せます。出典と最終確認日時つきです。`,
+      lead: `つくば市と周辺の市町村で開かれる${phrase}`,
+      tail: "を、開催日、市町村、料金で探せます。出典と最終確認日時つきです。",
     };
   }
   return {
     query,
     heading: `${category.name}を探す`,
     title: `つくば周辺の${category.name}`,
-    description: `つくば市と周辺の市町村の${category.name}を、市町村や設備で探せます。出典と最終確認日時つきです。`,
+    lead: `つくば市と周辺の市町村の${category.name}`,
+    tail: "を、市町村や設備で探せます。出典と最終確認日時つきです。",
   };
 }
 
 export interface ListLandingState {
   landing: ListLanding | null;
-  empty: boolean;
+  count: number;
 }
 
 export function listMetadata(
@@ -77,7 +95,7 @@ export function listMetadata(
   params: RawParams,
   heading: string,
   description: string,
-  { landing, empty }: ListLandingState = { landing: null, empty: false },
+  { landing, count }: ListLandingState = { landing: null, count: 0 },
 ): Metadata {
   const page = pageNumber(params);
   const given = conditions(params);
@@ -88,12 +106,12 @@ export function listMetadata(
   const canonical = paged ? `${base}${landing ? "&" : "?"}page=${page}` : base;
   const shown = landing ? landing.title : heading;
   const fullTitle = title(paged ? `${shown}（${page}ページ目）` : shown);
-  const text = landing ? landing.description : description;
+  const text = landing ? `${landing.lead}${count > 0 ? `${count}件` : ""}${landing.tail}` : description;
   return {
     title: fullTitle,
     description: text,
     alternates: { canonical },
-    robots: filtered || (landing && empty) ? { index: false, follow: true } : undefined,
+    robots: filtered || (landing && count === 0) ? { index: false, follow: true } : undefined,
     openGraph: { title: fullTitle, description: text, url: canonical, siteName: SITE_NAME, locale: "ja_JP", type: "website", images: [OG_IMAGE] },
     twitter: { card: "summary_large_image", title: fullTitle, description: text, images: [OG_IMAGE.url] },
   };
