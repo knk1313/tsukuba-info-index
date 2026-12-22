@@ -35,6 +35,7 @@ EXCLUDED_WORDS = (
 
 CATEGORY_WORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("library", ("図書館", "図書室")),
+    ("childcare", ("児童館", "児童センター", "子育て支援センター", "子育て交流サロン")),
     ("sports", ("体育館", "武道館", "プール", "運動場", "野球場", "テニス", "運動公園", "スポーツ")),
     (
         "culture",

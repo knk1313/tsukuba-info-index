@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(16);
 
 select is((select count(*)::int from public.cities), 10, 'seeds the ten target municipalities');
 select is((select count(*)::int from public.areas), 3, 'seeds the three hand-defined areas');
@@ -8,6 +8,12 @@ select ok(
   (select extensions.st_covers(boundary, extensions.st_makepoint(140.1112, 36.0826)::extensions.geography)
      from public.areas where slug = 'tsukuba-station'),
   'tsukuba-station area covers Tsukuba Station'
+);
+
+select is(
+  (select name from public.categories where kind = 'facility' and slug = 'childcare'),
+  '児童館・子育て支援',
+  'children''s centers and childcare support bases have a category of their own, so parents do not have to look through the other facilities'
 );
 
 insert into public.sources (slug, name, url, fetch_method, license, attribution, commercial_use, permission_required)

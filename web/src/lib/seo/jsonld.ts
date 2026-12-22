@@ -104,6 +104,7 @@ const PLACE_TYPES: Record<string, string> = {
   culture: "CivicStructure",
   "community-center": "CivicStructure",
   "study-space": "CivicStructure",
+  childcare: "CivicStructure",
   park: "Park",
   tourist: "TouristAttraction",
   viewpoint: "TouristAttraction",

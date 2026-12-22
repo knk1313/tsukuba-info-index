@@ -19,7 +19,7 @@ export const PLACE_KINDS: Record<PlaceKind, PlaceKindConfig> = {
     label: "公共施設",
     listHeading: "つくば周辺の公共施設を探す",
     listDescription:
-      "つくば市と周辺の図書館、公民館、体育館、文化施設を、市町村、種類、設備で探せます。出典と最終確認日時つきです。",
+      "つくば市と周辺の図書館、公民館、体育館、児童館、文化施設を、市町村、種類、設備で探せます。出典と最終確認日時つきです。",
     amenityFilters: ["wifi", "power", "parking", "food_allowed"],
     feeFilter: false,
   },

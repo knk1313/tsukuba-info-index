@@ -183,7 +183,7 @@ def test_a_childrens_center_gets_its_full_address_page_and_position():
         "36.10506",
     ]
     record = one("jidokan", JIDOKAN, row)
-    assert (record.name, record.category_slug) == ("栄児童館", "other")
+    assert (record.name, record.category_slug) == ("栄児童館", "childcare")
     assert record.address == "茨城県つくば市横町127-4"
     assert record.official_url == "https://www.city.tsukuba.lg.jp/kosodate/1.html"
     assert (record.latitude, record.longitude) == (36.10506, 140.143831)
@@ -216,7 +216,7 @@ def test_a_childcare_support_base_gets_its_days_and_hours_and_where_inside_anoth
         "36.0724",
     ]
     record = one("childcare", CHILDCARE, row)
-    assert (record.name, record.category_slug) == ("かつらぎクラブ", "other")
+    assert (record.name, record.category_slug) == ("かつらぎクラブ", "childcare")
     assert record.summary == "地域子育て支援拠点。かつらぎ保育園内"
     assert record.hours_text == "月曜日〜金曜日 9:15〜12:00/13:00〜15:15"
     assert record.address == "茨城県つくば市西大橋457-2"
