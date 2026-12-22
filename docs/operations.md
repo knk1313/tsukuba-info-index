@@ -48,6 +48,8 @@ GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、�
 
 茨城オープンデータポータルの3つ（`ami-facilities`、`ami-spots`、`joso-facilities`）は、ワークフローでは`--exclude`で外す。GitHubのサーバーからは`robots.txt`がエラーになり、取れないためである。月に1回ほど、`pipeline/`で`uv run --env-file .env.production.local pipeline run --source <情報源のID>`を手元から実行する。
 
+取り込みは、前回と中身が同じファイルを読み直さない。読み取り方を変えたときは、マイグレーション、`main`へのマージの順に出してから、変えた情報源を同じコマンドに`--force`を付けて1回ずつ動かす。
+
 ## テンプレートの取り込み
 
 GitHub Actionsのワークフロー（`.github/workflows/template-sync.yml`）が、6時間ごとにテンプレートの`main`を見る。前回取り込んだコミット（`web/template-version`）から変わっていれば、取り込みのPRを作る。手で動かすこともできる。

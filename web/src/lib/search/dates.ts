@@ -26,6 +26,10 @@ function addDays(isoDate: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
+export function endDay(startsOn: string, endsOn: string, startTime: string | null, endTime: string | null): string {
+  return startsOn === endsOn && startTime && endTime && endTime < startTime ? addDays(endsOn, 1) : endsOn;
+}
+
 function endOfMonth(isoDate: string): string {
   const [year, month] = isoDate.split("-").map(Number);
   return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);

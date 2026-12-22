@@ -1,3 +1,4 @@
+import { endDay } from "../search/dates";
 import { absoluteUrl, SITE_NAME } from "./config";
 
 type Json = Record<string, unknown>;
@@ -85,7 +86,10 @@ export function eventJsonLd(input: EventLdInput): Json[] {
       description: input.description,
       url: absoluteUrl(input.path),
       startDate: japanTime(occurrence.starts_on, occurrence.start_time),
-      endDate: japanTime(occurrence.ends_on, occurrence.end_time),
+      endDate: japanTime(
+        endDay(occurrence.starts_on, occurrence.ends_on, occurrence.start_time, occurrence.end_time),
+        occurrence.end_time,
+      ),
       eventStatus: EVENT_STATUS[input.eventStatus],
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       isAccessibleForFree: input.isFree ?? undefined,
@@ -104,6 +108,7 @@ const PLACE_TYPES: Record<string, string> = {
   culture: "CivicStructure",
   "community-center": "CivicStructure",
   "study-space": "CivicStructure",
+  childcare: "CivicStructure",
   park: "Park",
   tourist: "TouristAttraction",
   viewpoint: "TouristAttraction",

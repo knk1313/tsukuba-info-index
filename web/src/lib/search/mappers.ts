@@ -7,6 +7,7 @@ import type {
   PlaceSummary,
   Source,
 } from "@/components";
+import { endDay, tokyoToday } from "./dates";
 
 export interface EventRow {
   public_id: string;
@@ -65,11 +66,29 @@ export function eventSchedule(
     return {
       kind: "timed",
       start: `${startsOn}T${hhmm(startTime)}:00+09:00`,
-      end: endTime ? `${endsOn}T${hhmm(endTime)}:00+09:00` : null,
+      end: endTime ? `${endDay(startsOn, endsOn, startTime, endTime)}T${hhmm(endTime)}:00+09:00` : null,
     };
   }
   if (startsOn !== endsOn) return { kind: "period", start: startsOn, end: endsOn };
   return { kind: "allDay", date: startsOn };
+}
+
+export interface OccurrenceTimes {
+  starts_on: string;
+  ends_on: string;
+  start_time: string | null;
+  end_time: string | null;
+}
+
+function isOver(o: OccurrenceTimes, now: Date): boolean {
+  const schedule = eventSchedule(o.starts_on, o.ends_on, o.start_time, o.end_time);
+  if (schedule.kind === "timed" && schedule.end) return Date.parse(schedule.end) <= now.getTime();
+  return o.ends_on < tokyoToday(now);
+}
+
+export function currentOccurrences<T extends OccurrenceTimes>(occurrences: readonly T[], now: Date): T[] {
+  const open = occurrences.filter((o) => !isOver(o, now));
+  return open.length ? open : occurrences.filter((o) => o.ends_on >= tokyoToday(now));
 }
 
 export function eventFee(isFree: boolean | null, feeText: string | null): EventFee | null {

@@ -5,12 +5,11 @@ import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { EVENT_STATUS_BADGES, EntityHeader, EventCard, SourceAttribution, formatEventFee, getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
-import { eventFee, eventPath, eventSchedule, eventStatus, placePath, toEventSummary, toSources } from "@/lib/search/mappers";
+import { currentOccurrences, eventFee, eventPath, eventSchedule, eventStatus, placePath, toEventSummary, toSources } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, title } from "@/lib/seo/metadata";
 import { eventFacts } from "@/lib/facts";
-import { tokyoToday } from "@/lib/search/dates";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listIndexableEntities, searchEvents } from "@/lib/search/repository";
 
@@ -31,8 +30,7 @@ async function cachedEventMetadata(id: string): Promise<Metadata> {
   if (!entity || entity.kind !== "event" || !entity.event) {
     return { title: title("イベントが見つかりません"), robots: { index: false } };
   }
-  const today = tokyoToday(new Date());
-  const next = entity.event.occurrences.find((o) => o.ends_on >= today) ?? entity.event.occurrences[0];
+  const next = currentOccurrences(entity.event.occurrences, new Date())[0] ?? entity.event.occurrences[0];
   const dateText = next
     ? formatEventSchedule(eventSchedule(next.starts_on, next.ends_on, next.start_time, next.end_time))
     : null;
@@ -80,8 +78,7 @@ async function CachedEventDetail({ id }: { id: string }) {
         .slice(0, 6)
     : [];
   const event = entity.event;
-  const today = tokyoToday(new Date(now));
-  const occurrences = event.occurrences.filter((o) => o.ends_on >= today);
+  const occurrences = currentOccurrences(event.occurrences, new Date(now));
   const shown = (occurrences.length ? occurrences : event.occurrences).slice(0, UPCOMING_LIMIT);
   const schedules = shown
     .map((o) => formatEventSchedule(eventSchedule(o.starts_on, o.ends_on, o.start_time, o.end_time)))

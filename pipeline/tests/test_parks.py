@@ -1,13 +1,31 @@
 import io
 
 import openpyxl
+import pytest
 
+from tsukuba_pipeline.adapters.base import PermanentExtractError
 from tsukuba_pipeline.adapters.parks import parse_moriya_parks, parse_tsukuba_parks
 from tsukuba_pipeline.adapters.standard_facilities import (
     StandardFacilityOptions,
     classify_spot,
     parse_standard_facilities,
 )
+
+TSUKUBA_HEADER = [
+    "公園種別",
+    "№",
+    "公園名",
+    "ﾌﾘｶﾞﾅ",
+    "供用開始",
+    "面積\n(㎡)",
+    "地区",
+    "所　　在",
+    None,
+    "有料\n施設",
+    "駐車場",
+    "公園\nページ",
+    "備考",
+]
 
 
 def workbook(*rows) -> bytes:
@@ -22,7 +40,7 @@ def workbook(*rows) -> bytes:
 def test_tsukuba_keeps_only_larger_park_types_and_builds_addresses():
     body = workbook(
         ["つくば市都市公園一覧"],
-        ["公園種別", "№", "公園名", "ﾌﾘｶﾞﾅ", "供用開始", "面積", "地区", "所在", None, "有料施設"],
+        TSUKUBA_HEADER,
         ["総合", 1, "洞峰公園", "ﾄﾞｳﾎｳ", None, 200000, "谷田部", "二の宮二丁目", "20番地", "あり"],
         ["街区", 1, "小さな公園", "ﾁｲｻﾅ", None, 300, "谷田部", "一丁目", "1番地", None],
         ["地区", 1, "赤塚公園　（県営）", "ｱｶﾂｶ", None, 86000, "谷田部", "稲荷前", "11番地", None],
@@ -31,6 +49,50 @@ def test_tsukuba_keeps_only_larger_park_types_and_builds_addresses():
     assert [(r.name, r.external_key) for r in records] == [("洞峰公園", "総合:1"), ("赤塚公園 （県営）", "地区:1")]
     assert records[0].address == "茨城県つくば市二の宮二丁目20番地"
     assert records[0].kind == "spot" and records[0].category_slug == "park"
+
+
+def tsukuba_park(parking, note=None):
+    row = ["近隣", 5, "さくら交通公園", "ｻｸﾗ", None, 12100, "桜", "吾妻四丁目", "３番地３", None, parking, None, note]
+    [record] = parse_tsukuba_parks(workbook(TSUKUBA_HEADER, row))
+    return record
+
+
+@pytest.mark.parametrize(
+    ("cell", "amenities", "access"),
+    [
+        ("42台", {"parking": "yes"}, "駐車場42台"),
+        ("６台", {"parking": "yes"}, "駐車場6台"),
+        ("332台(有料)", {"parking": "yes"}, "駐車場332台（有料）"),
+        ("1,000台", {"parking": "yes"}, "駐車場1000台"),
+        ("普通車42台、大型車3台", {"parking": "yes"}, "駐車場：普通車42台、大型車3台"),
+        ("約50台", {"parking": "yes"}, "駐車場：約50台"),
+        ("有", {"parking": "yes"}, None),
+        ("無", {"parking": "no"}, None),
+        ("なし", {"parking": "no"}, None),
+        ("0台", {"parking": "no"}, None),
+        (None, {}, None),
+        ("調整中", {}, None),
+    ],
+)
+def test_a_tsukuba_park_says_whether_it_has_parking_how_many_cars_fit_and_whether_it_costs(cell, amenities, access):
+    record = tsukuba_park(cell)
+    assert (record.amenities, record.access_text) == (amenities, access)
+
+
+def test_paid_parking_does_not_make_the_park_itself_paid():
+    assert tsukuba_park("332台(有料)").is_free is None
+
+
+def test_a_note_about_a_tsukuba_park_is_shown_as_its_features_and_no_note_leaves_the_description_empty():
+    assert tsukuba_park("42台", "桜・蓮").summary == "特徴：桜、蓮"
+    assert tsukuba_park("42台").summary is None
+
+
+def test_a_tsukuba_park_sheet_without_its_parking_column_is_an_error_tried_again_each_run_so_no_park_goes_stale():
+    header = [None if label == "駐車場" else label for label in TSUKUBA_HEADER]
+    with pytest.raises(ValueError) as raised:
+        parse_tsukuba_parks(workbook(header, ["近隣", 5, "さくら交通公園"]))
+    assert not isinstance(raised.value, PermanentExtractError)
 
 
 def test_moriya_keeps_parks_with_notes_and_skips_green_spaces():

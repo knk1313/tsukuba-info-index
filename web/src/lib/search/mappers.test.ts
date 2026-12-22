@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eventFee, eventSchedule, eventStatus, placeAmenities, toPlaceSummary, toSources, type PlaceRow } from "./mappers";
+import { currentOccurrences, eventFee, eventSchedule, eventStatus, placeAmenities, toPlaceSummary, toSources, type PlaceRow } from "./mappers";
 
 describe("event schedule", () => {
   it("uses a timed schedule in Japan time when a one-day event has a start time", () => {
@@ -14,8 +14,40 @@ describe("event schedule", () => {
     expect(eventSchedule("2026-12-11", "2026-12-12", "09:00:00", null)).toEqual({ kind: "period", start: "2026-12-11", end: "2026-12-12" });
   });
 
+  it("ends on the next day when the end time is earlier than the start time", () => {
+    expect(eventSchedule("2026-12-31", "2026-12-31", "19:00:00", "00:00:00")).toEqual({
+      kind: "timed",
+      start: "2026-12-31T19:00:00+09:00",
+      end: "2027-01-01T00:00:00+09:00",
+    });
+  });
+
   it("uses an all-day date when no time is written", () => {
     expect(eventSchedule("2026-12-20", "2026-12-20", null, null)).toEqual({ kind: "allDay", date: "2026-12-20" });
+  });
+});
+
+describe("current occurrences", () => {
+  const on = (day: string, start: string | null, end: string | null, last = day) => ({ starts_on: day, ends_on: last, start_time: start, end_time: end });
+  const now = new Date("2026-12-22T15:00:00+09:00");
+  const morning = on("2026-12-22", "10:00:00", "11:00:00");
+  const later = on("2026-12-27", "10:00:00", "11:00:00");
+
+  it("leaves out a session that ended earlier today when a later one exists, as the list does", () => {
+    expect(currentOccurrences([morning, later], now)).toEqual([later]);
+  });
+
+  it("still shows the session of today when it was the last one", () => {
+    expect(currentOccurrences([on("2026-12-01", null, null), morning], now)).toEqual([morning]);
+  });
+
+  it("keeps sessions with no end time, over midnight, or over several days until their last day is over", () => {
+    const open = [on("2026-12-22", "10:00:00", null), on("2026-12-22", "14:00:00", "00:00:00"), on("2026-12-20", "09:00:00", "12:00:00", "2026-12-22"), on("2026-12-22", null, "12:00:00")];
+    expect(currentOccurrences(open, now)).toEqual(open);
+  });
+
+  it("returns nothing when every day has passed", () => {
+    expect(currentOccurrences([on("2026-12-01", null, null)], now)).toEqual([]);
   });
 });
 

@@ -175,6 +175,29 @@ describe("descriptions are built from facts only", () => {
     );
   });
 
+  it("says whether a place has parking, since people search for a park together with the word parking", () => {
+    const park = { name: "さくら交通公園", city: "つくば市", category: "公園", address: "茨城県つくば市吾妻四丁目3番地3", hours: null };
+    expect(placeDescription({ ...park, parking: "yes", access: "駐車場42台" })).toBe(
+      "つくば市の公園「さくら交通公園」の情報。住所：茨城県つくば市吾妻四丁目3番地3。駐車場：42台。",
+    );
+    expect(placeDescription({ ...park, parking: "yes", access: "駐車場332台（有料）" })).toContain("駐車場：332台（有料）。");
+    expect(placeDescription({ ...park, parking: "yes", access: "バス停から徒歩3分" })).toContain("駐車場：あり。");
+    expect(placeDescription({ ...park, parking: "no", access: null })).toContain("駐車場：なし。");
+  });
+
+  it("does not pick a number of parking spaces out of free text, where it may be only one of several lots", () => {
+    const place = { name: "体育館", city: "土浦市", category: null, address: null, hours: null, parking: "yes" };
+    for (const access of ["第1駐車場30台、第2駐車場50台", "臨時駐車場20台（イベント時のみ）", "駐車場20台（イベント時のみ）"]) {
+      expect(placeDescription({ ...place, access })).toContain("駐車場：あり。");
+    }
+  });
+
+  it("says nothing about parking when it is not known", () => {
+    const park = { name: "さくら公園", city: "つくば市", category: "公園", address: null, hours: null };
+    expect(placeDescription(park)).not.toContain("駐車場");
+    expect(placeDescription({ ...park, parking: "unknown", access: null })).not.toContain("駐車場");
+  });
+
   it("keeps place descriptions within 160 characters", () => {
     const text = placeDescription({ name: "図書館", city: "土浦市", category: "図書館", address: "あ".repeat(200), hours: null });
     expect(text.length).toBeLessThanOrEqual(160);
@@ -231,6 +254,14 @@ describe("structured data", () => {
     });
     expect(timed).toMatchObject({ startDate: "2026-12-20T10:00:00+09:00", endDate: "2026-12-20T15:30:00+09:00" });
     expect(allDay).toMatchObject({ startDate: "2026-12-21", endDate: "2026-12-23" });
+  });
+
+  it("ends an event over midnight on the next day, so its end is never before its start", () => {
+    const [night] = eventJsonLd({
+      name: "年越し", path: "/events/a", description: null, eventStatus: "scheduled", venueName: "会場", address: null, city: null, isFree: null, officialUrl: null,
+      occurrences: [{ starts_on: "2026-12-31", ends_on: "2026-12-31", start_time: "19:00:00", end_time: "00:00:00" }],
+    });
+    expect(night).toMatchObject({ startDate: "2026-12-31T19:00:00+09:00", endDate: "2027-01-01T00:00:00+09:00" });
   });
 
   it("carries the page description, and leaves it out when there is none", () => {

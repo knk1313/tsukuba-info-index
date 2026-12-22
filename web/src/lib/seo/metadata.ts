@@ -153,13 +153,24 @@ export interface PlaceFacts {
   category: string | null;
   address: string | null;
   hours: string | null;
+  parking?: string | null;
+  access?: string | null;
+}
+
+function parkingText(parking: string | null | undefined, access: string | null | undefined): string | null {
+  if (parking === "no") return "なし";
+  if (parking !== "yes") return null;
+  return /^駐車場(\d+台(?:（有料）)?)$/.exec(access ?? "")?.[1] ?? "あり";
 }
 
 export function placeDescription(facts: PlaceFacts): string {
   const kind = facts.category ?? "施設";
-  const parts = [facts.address ? `住所：${facts.address}` : null, facts.hours ? `利用時間：${facts.hours}` : null].filter(
-    Boolean,
-  );
+  const parking = parkingText(facts.parking, facts.access);
+  const parts = [
+    facts.address ? `住所：${facts.address}` : null,
+    parking ? `駐車場：${parking}` : null,
+    facts.hours ? `利用時間：${facts.hours}` : null,
+  ].filter(Boolean);
   const lead = `${facts.city ?? "つくば周辺"}の${kind}「${facts.name}」の情報。`;
   return `${lead}${parts.join("。")}${parts.length ? "。" : ""}`.slice(0, 160);
 }

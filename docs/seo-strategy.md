@@ -27,7 +27,8 @@ SEO（検索エンジンでの見つけやすさ）の方針を決める。検�
 | つくば イベント 今週末 | `/events?date=weekend`と`/areas/tsukuba/events` |
 | 土浦 イベント | `/areas/tsuchiura/events` |
 | つくば 図書館 | `/areas/tsukuba/facilities/library` |
-| つくば 公園 駐車場 | `/areas/tsukuba/spots`。駐車場の有無を一覧に出す |
+| つくば 公園 駐車場、{公園名} 駐車場 | `/areas/tsukuba/spots`と公園の詳細。駐車場の有無を一覧に、台数と有料かどうかを詳細とdescriptionに出す |
+| つくば 児童館、つくば 子育て支援センター | `/areas/tsukuba/facilities/childcare` |
 | つくば 勉強できる場所、つくば コワーキングスペース | `/areas/tsukuba/workspaces`（作業場所のページを作ってから） |
 | つくば 無料 遊び場、守谷 子供 遊び場 | `/areas/tsukuba`と`/areas/moriya`で、無料と子供向けの一覧への導線を出す |
 | 筑波大学 周辺 施設 | `/areas/tsukuba-univ`（エリアのまとめ） |
@@ -51,7 +52,7 @@ Schema.org（検索エンジンが共通で読む語彙）に沿った構造化�
 | --- | --- |
 | イベントの詳細 | `Event`（`eventStatus`に中止と日程変更を反映する）。開催日が複数あるときは、これからの開催日を1日1件ずつ、10件まで出す。説明文はページの説明文と同じにする。無料と分かっていて中止でないときだけ、0円の`offers`を出す（有料の料金は自由記述で、金額を決められないため） |
 | 図書館の詳細 | `Library` |
-| 公民館、体育館、文化施設などの詳細 | `CivicStructure`。体育館は`SportsActivityLocation` |
+| 公民館、体育館、文化施設、児童館などの詳細 | `CivicStructure`。体育館は`SportsActivityLocation` |
 | 公園の詳細 | `Park` |
 | 博物館・美術館の詳細 | `Museum` |
 | 観光スポット、展望スポットの詳細 | `TouristAttraction` |
