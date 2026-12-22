@@ -100,7 +100,11 @@ class Repository:
         if self._categories is None:
             rows = self._all("select id, kind::text as kind, slug from public.categories")
             self._categories = {(row["kind"], row["slug"]): str(row["id"]) for row in rows}
-        return self._categories.get((kind, slug)) if slug else None
+        if not slug:
+            return None
+        if (kind, slug) not in self._categories:
+            raise LookupError(f"カテゴリがDBにない（マイグレーションを先に出す）: {kind}/{slug}")
+        return self._categories[(kind, slug)]
 
     def upsert_source(self, spec: SourceSpec) -> str:
         allowed = spec.commercial_use == "allowed" and not spec.permission_required

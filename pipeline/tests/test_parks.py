@@ -63,7 +63,13 @@ def tsukuba_park(parking, note=None):
         ("42台", {"parking": "yes"}, "駐車場42台"),
         ("６台", {"parking": "yes"}, "駐車場6台"),
         ("332台(有料)", {"parking": "yes"}, "駐車場332台（有料）"),
+        ("1,000台", {"parking": "yes"}, "駐車場1000台"),
+        ("普通車42台、大型車3台", {"parking": "yes"}, "駐車場：普通車42台、大型車3台"),
+        ("約50台", {"parking": "yes"}, "駐車場：約50台"),
+        ("有", {"parking": "yes"}, None),
         ("無", {"parking": "no"}, None),
+        ("なし", {"parking": "no"}, None),
+        ("0台", {"parking": "no"}, None),
         (None, {}, None),
         ("調整中", {}, None),
     ],
@@ -82,10 +88,11 @@ def test_a_note_about_a_tsukuba_park_is_shown_as_its_features_and_no_note_leaves
     assert tsukuba_park("42台").summary is None
 
 
-def test_a_tsukuba_park_sheet_without_its_parking_column_is_an_error_so_known_parking_is_not_erased():
+def test_a_tsukuba_park_sheet_without_its_parking_column_is_an_error_tried_again_each_run_so_no_park_goes_stale():
     header = [None if label == "駐車場" else label for label in TSUKUBA_HEADER]
-    with pytest.raises(PermanentExtractError):
+    with pytest.raises(ValueError) as raised:
         parse_tsukuba_parks(workbook(header, ["近隣", 5, "さくら交通公園"]))
+    assert not isinstance(raised.value, PermanentExtractError)
 
 
 def test_moriya_keeps_parks_with_notes_and_skips_green_spaces():

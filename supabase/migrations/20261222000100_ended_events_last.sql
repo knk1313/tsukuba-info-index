@@ -49,7 +49,11 @@ as $$
     cross join bounds b
     cross join lateral (
       select o.starts_on, o.ends_on, o.start_time, o.end_time,
-        o.ends_on + coalesce(o.end_time, time '24:00') <= b.local_now as ended
+        case
+          when o.starts_on = o.ends_on and o.start_time is not null and o.end_time is not null
+            then o.ends_on + o.end_time + case when o.end_time < o.start_time then interval '1 day' else interval '0' end
+          else o.ends_on + time '24:00'
+        end <= b.local_now as ended
       from public.event_occurrences o
       where o.event_id = e.id and o.ends_on >= b.d_from and o.starts_on <= b.d_to
       order by ended, o.starts_on, o.start_time nulls first

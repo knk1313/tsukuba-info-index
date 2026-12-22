@@ -160,7 +160,7 @@ export interface PlaceFacts {
 function parkingText(parking: string | null | undefined, access: string | null | undefined): string | null {
   if (parking === "no") return "なし";
   if (parking !== "yes") return null;
-  return /駐車場(\d+台(?:（有料）)?)/.exec(access ?? "")?.[1] ?? "あり";
+  return /^駐車場(\d+台(?:（有料）)?)$/.exec(access ?? "")?.[1] ?? "あり";
 }
 
 export function placeDescription(facts: PlaceFacts): string {

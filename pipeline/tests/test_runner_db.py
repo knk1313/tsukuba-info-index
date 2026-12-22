@@ -1101,3 +1101,12 @@ def test_a_place_keeps_its_category_when_its_source_later_gives_none(repo):
     r.run(FakeAdapter(source, [library(category_slug=None, hours_text="10:00〜18:00")], body=b"v2"))
     assert category_of(repo, e["id"]) == "library"
 
+
+def test_a_category_the_database_does_not_have_is_an_error_and_the_place_keeps_the_one_it_has(repo):
+    adapter = FakeAdapter(spec("od", True), [library()])
+    runner(repo).run(adapter)
+    entity_id = entity(repo, "od", "lib-1")["id"]
+    adapter.records, adapter.body = [library(category_slug="not-in-database")], b"v2"
+    summary = runner(repo).run(adapter)
+    assert summary.errors == 1
+    assert category_of(repo, entity_id) == "library"

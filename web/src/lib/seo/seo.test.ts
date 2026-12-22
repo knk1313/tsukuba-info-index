@@ -185,6 +185,13 @@ describe("descriptions are built from facts only", () => {
     expect(placeDescription({ ...park, parking: "no", access: null })).toContain("駐車場：なし。");
   });
 
+  it("does not pick a number of parking spaces out of free text, where it may be only one of several lots", () => {
+    const place = { name: "体育館", city: "土浦市", category: null, address: null, hours: null, parking: "yes" };
+    for (const access of ["第1駐車場30台、第2駐車場50台", "臨時駐車場20台（イベント時のみ）", "駐車場20台（イベント時のみ）"]) {
+      expect(placeDescription({ ...place, access })).toContain("駐車場：あり。");
+    }
+  });
+
   it("says nothing about parking when it is not known", () => {
     const park = { name: "さくら公園", city: "つくば市", category: "公園", address: null, hours: null };
     expect(placeDescription(park)).not.toContain("駐車場");
@@ -247,6 +254,14 @@ describe("structured data", () => {
     });
     expect(timed).toMatchObject({ startDate: "2026-12-20T10:00:00+09:00", endDate: "2026-12-20T15:30:00+09:00" });
     expect(allDay).toMatchObject({ startDate: "2026-12-21", endDate: "2026-12-23" });
+  });
+
+  it("ends an event over midnight on the next day, so its end is never before its start", () => {
+    const [night] = eventJsonLd({
+      name: "年越し", path: "/events/a", description: null, eventStatus: "scheduled", venueName: "会場", address: null, city: null, isFree: null, officialUrl: null,
+      occurrences: [{ starts_on: "2026-12-31", ends_on: "2026-12-31", start_time: "19:00:00", end_time: "00:00:00" }],
+    });
+    expect(night).toMatchObject({ startDate: "2026-12-31T19:00:00+09:00", endDate: "2027-01-01T00:00:00+09:00" });
   });
 
   it("carries the page description, and leaves it out when there is none", () => {

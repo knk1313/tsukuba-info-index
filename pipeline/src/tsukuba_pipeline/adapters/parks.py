@@ -7,7 +7,7 @@ from datetime import timedelta
 
 import openpyxl
 
-from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError, SourceSpec
+from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.adapters.facilities import PORTAL, StandardFacilityAdapter
 from tsukuba_pipeline.adapters.standard_facilities import StandardFacilityOptions, classify_spot
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
@@ -35,12 +35,16 @@ def _rows(body: bytes) -> list[tuple]:
 
 def _parking(value: object) -> tuple[dict[str, AmenityValue], str | None]:
     text = unicodedata.normalize("NFKC", _text(value) or "")
-    if text == "無":
+    if text in ("無", "無し", "なし", "0台"):
         return {"parking": "no"}, None
-    spaces = re.match(r"(\d+)台", text)
-    if spaces is None:
-        return {}, None
-    return {"parking": "yes"}, f"駐車場{spaces[1]}台{'（有料）' if '有料' in text else ''}"
+    if text in ("有", "有り", "あり"):
+        return {"parking": "yes"}, None
+    simple = re.fullmatch(r"([\d,]+)台(\(有料\))?", text)
+    if simple:
+        return {"parking": "yes"}, f"駐車場{simple[1].replace(',', '')}台{'（有料）' if simple[2] else ''}"
+    if re.search(r"\d台", text):
+        return {"parking": "yes"}, f"駐車場：{text}"
+    return {}, None
 
 
 def parse_tsukuba_parks(body: bytes) -> list[PlaceRecord]:
@@ -48,7 +52,7 @@ def parse_tsukuba_parks(body: bytes) -> list[PlaceRecord]:
     header_index = next(i for i, row in enumerate(rows) if row and row[0] == "公園種別")
     labels = [_text(cell) for cell in rows[header_index]]
     if "駐車場" not in labels or "備考" not in labels:
-        raise PermanentExtractError("つくば市の公園の表に、駐車場か備考の列が見つからない")
+        raise ValueError("つくば市の公園の表に、駐車場か備考の列が見つからない")
     parking_column, note_column = labels.index("駐車場"), labels.index("備考")
     records: list[PlaceRecord] = []
     for row in rows[header_index + 1 :]:
