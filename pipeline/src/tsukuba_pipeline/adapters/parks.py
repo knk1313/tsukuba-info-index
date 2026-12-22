@@ -1,15 +1,17 @@
 import io
+import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import timedelta
 
 import openpyxl
 
-from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError, SourceSpec
 from tsukuba_pipeline.adapters.facilities import PORTAL, StandardFacilityAdapter
 from tsukuba_pipeline.adapters.standard_facilities import StandardFacilityOptions, classify_spot
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
-from tsukuba_pipeline.records import PlaceRecord, Record
+from tsukuba_pipeline.records import AmenityValue, PlaceRecord, Record
 
 TSUKUBA_PARKS_URL = "https://www.city.tsukuba.lg.jp/material/files/group/131/kouen-ichiran.xlsx"
 TSUKUBA_PARKS_PAGE = "https://www.city.tsukuba.lg.jp/kankobunka/kouen/1001694.html"
@@ -31,15 +33,31 @@ def _rows(body: bytes) -> list[tuple]:
     return list(sheet.iter_rows(values_only=True))
 
 
+def _parking(value: object) -> tuple[dict[str, AmenityValue], str | None]:
+    text = unicodedata.normalize("NFKC", _text(value) or "")
+    if text == "無":
+        return {"parking": "no"}, None
+    spaces = re.match(r"(\d+)台", text)
+    if spaces is None:
+        return {}, None
+    return {"parking": "yes"}, f"駐車場{spaces[1]}台{'（有料）' if '有料' in text else ''}"
+
+
 def parse_tsukuba_parks(body: bytes) -> list[PlaceRecord]:
     rows = _rows(body)
     header_index = next(i for i, row in enumerate(rows) if row and row[0] == "公園種別")
+    labels = [_text(cell) for cell in rows[header_index]]
+    if "駐車場" not in labels or "備考" not in labels:
+        raise PermanentExtractError("つくば市の公園の表に、駐車場か備考の列が見つからない")
+    parking_column, note_column = labels.index("駐車場"), labels.index("備考")
     records: list[PlaceRecord] = []
     for row in rows[header_index + 1 :]:
         park_type, number, name = _text(row[0]), _text(row[1]), _text(row[2])
         if park_type not in TSUKUBA_PARK_TYPES or not name or not number:
             continue
         town, lot = _text(row[7]), _text(row[8])
+        amenities, access = _parking(row[parking_column])
+        note = _text(row[note_column])
         address = "茨城県つくば市" + "".join(part for part in (town, lot) if part) if town else None
         records.append(
             PlaceRecord(
@@ -49,7 +67,10 @@ def parse_tsukuba_parks(body: bytes) -> list[PlaceRecord]:
                 name=name.replace("　", " "),
                 city_slug="tsukuba",
                 category_slug="park",
+                summary=f"特徴：{note.replace('・', '、')}" if note else None,
                 address=address,
+                access_text=access,
+                amenities=amenities,
             )
         )
     return records

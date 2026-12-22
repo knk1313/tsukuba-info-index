@@ -141,6 +141,8 @@ async function cachedPlaceMetadata(kind: PlaceKindConfig["kind"], id: string): P
       category: entity.category?.name ?? null,
       address: entity.place.address,
       hours: entity.place.hours_text,
+      parking: entity.place.amenities?.parking,
+      access: entity.place.access_text,
     }),
     false,
   );
@@ -209,6 +211,8 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
     category: entity.category?.name ?? null,
     address: place.address,
     hours: place.hours_text,
+    parking: place.amenities?.parking,
+    access: place.access_text,
   });
   const structured = [
     breadcrumbJsonLd(breadcrumbs, path),

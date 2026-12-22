@@ -175,6 +175,22 @@ describe("descriptions are built from facts only", () => {
     );
   });
 
+  it("says whether a place has parking, since people search for a park together with the word parking", () => {
+    const park = { name: "さくら交通公園", city: "つくば市", category: "公園", address: "茨城県つくば市吾妻四丁目3番地3", hours: null };
+    expect(placeDescription({ ...park, parking: "yes", access: "駐車場42台" })).toBe(
+      "つくば市の公園「さくら交通公園」の情報。住所：茨城県つくば市吾妻四丁目3番地3。駐車場：42台。",
+    );
+    expect(placeDescription({ ...park, parking: "yes", access: "駐車場332台（有料）" })).toContain("駐車場：332台（有料）。");
+    expect(placeDescription({ ...park, parking: "yes", access: "バス停から徒歩3分" })).toContain("駐車場：あり。");
+    expect(placeDescription({ ...park, parking: "no", access: null })).toContain("駐車場：なし。");
+  });
+
+  it("says nothing about parking when it is not known", () => {
+    const park = { name: "さくら公園", city: "つくば市", category: "公園", address: null, hours: null };
+    expect(placeDescription(park)).not.toContain("駐車場");
+    expect(placeDescription({ ...park, parking: "unknown", access: null })).not.toContain("駐車場");
+  });
+
   it("keeps place descriptions within 160 characters", () => {
     const text = placeDescription({ name: "図書館", city: "土浦市", category: "図書館", address: "あ".repeat(200), hours: null });
     expect(text.length).toBeLessThanOrEqual(160);
