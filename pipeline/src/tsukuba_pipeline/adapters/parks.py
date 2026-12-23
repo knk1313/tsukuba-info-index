@@ -41,12 +41,14 @@ def _parking(value: object) -> tuple[dict[str, AmenityValue], str | None]:
         return {"parking": "no"}, None
     if text in ("有", "有り", "あり"):
         return {"parking": "yes"}, None
-    if re.match(r"(?:無し|なし|無)\(", text):
+    if re.match(r"無し|なし|0台|無[^\w]", text):
         return {"parking": "no"}, f"駐車場：{text}"
     simple = re.fullmatch(r"([\d,]+)台(\(有料\))?", text)
     if simple:
         return {"parking": "yes"}, f"駐車場{simple[1].replace(',', '')}台{'（有料）' if simple[2] else ''}"
     if re.search(r"\d台", text):
+        if re.search(r"無し|なし|^無(?!料)", text):
+            return {}, f"駐車場：{text}"
         return {"parking": "yes"}, f"駐車場：{text}"
     return {}, None
 
