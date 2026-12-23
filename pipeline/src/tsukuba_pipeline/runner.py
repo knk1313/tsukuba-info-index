@@ -69,6 +69,8 @@ class Runner:
         job_id, _ = self.repo.start_job(source_id)
         started_at = self.now()
         self.repo.commit()
+        if hasattr(adapter, "with_known_pages"):
+            adapter = adapter.with_known_pages(self.repo.open_event_pages(source_id, started_at))
         try:
             documents = adapter.fetch(self.fetcher)
         except Exception as error:
@@ -82,6 +84,7 @@ class Runner:
         for document in documents:
             self._process_document(adapter, document, source_id, job_id, summary)
             self.repo.commit()
+        self.repo.restore_found_again(source_id, started_at, STALE_AFTER_MISSES, self.now())
         if summary.fetched and not summary.errors:
             self._mark_missing(source_id, started_at)
         self.repo.finish_job(

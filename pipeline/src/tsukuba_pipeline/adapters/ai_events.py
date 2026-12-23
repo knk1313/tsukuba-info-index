@@ -50,6 +50,10 @@ def page_gone(error: Exception) -> bool:
     return False
 
 
+def led_elsewhere(document: FetchResult) -> bool:
+    return document.final_url is not None and urlsplit(document.final_url).path != urlsplit(document.url).path
+
+
 def rss_links(body: bytes) -> list[str]:
     root = ElementTree.fromstring(body)
     links = [item.findtext("link") for item in root.iter("item")]
@@ -98,6 +102,7 @@ class AIEventAdapter:
     include: str | None = None
     exclude: str | None = None
     max_pages: int = 40
+    known_pages: tuple[str, ...] = ()
     model: PageModel | None = None
     budget: AIBudget | None = None
     summary_model: SummaryModel | None = None
@@ -108,6 +113,9 @@ class AIEventAdapter:
         prompt_version = self.prompt_version if summary_model is None else f"{PROMPT_VERSION}+{SUMMARY_PROMPT_VERSION}"
         return replace(self, model=model, budget=budget, summary_model=summary_model, prompt_version=prompt_version)
 
+    def with_known_pages(self, urls: Sequence[str]) -> "AIEventAdapter":
+        return replace(self, known_pages=tuple(urls))
+
     @property
     def model_name(self) -> str | None:
         return self.model.model if self.model else None
@@ -117,12 +125,16 @@ class AIEventAdapter:
         links = rss_links(listing.body) if self.listing_kind == "rss" else html_links(listing.body, self.listing_url)
         host = urlsplit(self.listing_url).netloc
         documents = FetchedDocuments([listing])
-        for url in select_links(links, host, self.include, self.exclude, self.max_pages):
+        listed = select_links(links, host, self.include, self.exclude, self.max_pages)
+        known = select_links(self.known_pages, host, None, None, len(self.known_pages))
+        for url in dict.fromkeys(listed + known):
             try:
-                documents.append(fetcher.get(url))
+                document = fetcher.get(url)
+                if url in listed or not led_elsewhere(document):
+                    documents.append(document)
             except Exception as error:
                 log.warning("skip %s: %r", url, error)
-                if not page_gone(error):
+                if url in listed and not page_gone(error):
                     documents.failures.append(FetchFailure(url=url, message=repr(error)))
         return documents
 

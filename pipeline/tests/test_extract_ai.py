@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, time, timedelta
 
 import httpx
@@ -221,6 +222,53 @@ def test_a_page_that_is_gone_or_refused_by_robots_txt_is_left_out_without_a_fail
     assert documents.failures == []
 
 
+KNOWN = "https://a.example/e/9.html"
+
+
+def test_an_event_page_that_dropped_off_the_listing_is_still_read_after_the_listed_ones_and_only_once():
+    adapter = listing_adapter().with_known_pages([KNOWN, PAGES[0]])
+    assert [d.url for d in adapter.fetch(ListingFetcher({}))] == [LISTING, *PAGES, KNOWN]
+
+
+def test_known_pages_are_read_even_when_the_listing_alone_reaches_the_page_limit():
+    adapter = replace(listing_adapter(), max_pages=1).with_known_pages([KNOWN])
+    assert [d.url for d in adapter.fetch(ListingFetcher({}))] == [LISTING, PAGES[0], KNOWN]
+
+
+def test_a_known_page_on_another_host_is_never_requested():
+    adapter = listing_adapter().with_known_pages(["https://b.example/e/9.html"])
+    assert [d.url for d in adapter.fetch(ListingFetcher({}))] == [LISTING, *PAGES]
+
+
+@pytest.mark.parametrize("error", [status_error(404), status_error(503), httpx.ReadTimeout("timed out")])
+def test_a_known_page_that_does_not_load_counts_as_missing_and_never_blocks_the_rest_of_its_source(error):
+    documents = listing_adapter().with_known_pages([KNOWN]).fetch(ListingFetcher({KNOWN: error}))
+    assert [d.url for d in documents] == [LISTING, *PAGES]
+    assert documents.failures == []
+
+
+class RedirectingFetcher(ListingFetcher):
+    def __init__(self, targets: dict[str, str]) -> None:
+        super().__init__({})
+        self.targets = targets
+
+    def get(self, url: str) -> FetchResult:
+        return replace(super().get(url), final_url=self.targets.get(url, url))
+
+
+def test_a_known_page_that_now_leads_to_another_page_is_gone_so_a_moved_event_is_not_kept_twice():
+    adapter = listing_adapter().with_known_pages([KNOWN])
+    moved = adapter.fetch(RedirectingFetcher({KNOWN: "https://a.example/event/9.html"}))
+    assert KNOWN not in [d.url for d in moved]
+    same_page = adapter.fetch(RedirectingFetcher({KNOWN: "http://www.a.example/e/9.html?x=1"}))
+    assert KNOWN in [d.url for d in same_page]
+
+
+def test_a_listed_page_is_read_wherever_it_leads_because_the_listing_vouches_for_it():
+    documents = listing_adapter().fetch(RedirectingFetcher({PAGES[0]: "https://a.example/event/1.html"}))
+    assert PAGES[0] in [d.url for d in documents]
+
+
 def test_a_listing_that_fails_to_load_still_fails_the_whole_fetch():
     with pytest.raises(httpx.ReadTimeout):
         listing_adapter().fetch(ListingFetcher({LISTING: httpx.ReadTimeout("timed out")}))
@@ -283,9 +331,7 @@ def claude_client(parsed):
 
     def parse(**kwargs):
         seen.update(kwargs)
-        return SimpleNamespace(
-            stop_reason="end_turn", stop_details=None, parsed_output=parsed, usage=usage(1000, 500)
-        )
+        return SimpleNamespace(stop_reason="end_turn", stop_details=None, parsed_output=parsed, usage=usage(1000, 500))
 
     return SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(parse=parse))), seen
 
