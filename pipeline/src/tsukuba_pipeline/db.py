@@ -68,6 +68,10 @@ def event_bounds(occurrences: list[Occurrence]) -> tuple[datetime | None, dateti
     return starts_at, ends_at, all_day
 
 
+class MissingCategoryError(LookupError):
+    pass
+
+
 class Repository:
     def __init__(self, conn: psycopg.Connection) -> None:
         self.conn = conn
@@ -103,7 +107,7 @@ class Repository:
         if not slug:
             return None
         if (kind, slug) not in self._categories:
-            raise LookupError(f"カテゴリがDBにない（マイグレーションを先に出す）: {kind}/{slug}")
+            raise MissingCategoryError(f"カテゴリがDBにない（マイグレーションを先に出す）: {kind}/{slug}")
         return self._categories[(kind, slug)]
 
     def upsert_source(self, spec: SourceSpec) -> str:
@@ -189,12 +193,13 @@ class Repository:
     def last_document(self, source_id: str, url: str) -> dict[str, Any] | None:
         return self._one(
             """
-            select d.id, d.content_hash from public.source_documents d
-            where d.source_id = %s and d.url = %s
-              and not exists (
+            select d.id, d.content_hash,
+              exists (
                 select 1 from public.job_errors e
                 where e.document_id = d.id and e.detail @> '{"retry": true}'::jsonb
-              )
+              ) as retry
+            from public.source_documents d
+            where d.source_id = %s and d.url = %s
             order by d.fetched_at desc limit 1
             """,
             (source_id, url),
@@ -210,14 +215,16 @@ class Repository:
         content_hash: str,
         storage_path: str,
         changed: bool,
+        fetched_at: datetime,
     ) -> str:
         row = self._one(
             """
             insert into public.source_documents
-              (source_id, job_id, url, http_status, content_type, content_hash, storage_path, changed)
-            values (%s, %s, %s, %s, %s, %s, %s, %s) returning id
+              (source_id, job_id, url, http_status, content_type, content_hash, storage_path, changed,
+               fetched_at)
+            values (%s, %s, %s, %s, %s, %s, %s, %s, %s) returning id
             """,
-            (source_id, job_id, url, status, content_type, content_hash, storage_path, changed),
+            (source_id, job_id, url, status, content_type, content_hash, storage_path, changed, fetched_at),
         )
         assert row is not None
         return str(row["id"])
