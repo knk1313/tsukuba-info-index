@@ -240,10 +240,33 @@ def test_a_known_page_on_another_host_is_never_requested():
     assert [d.url for d in adapter.fetch(ListingFetcher({}))] == [LISTING, *PAGES]
 
 
-def test_a_known_page_that_is_gone_is_left_out_but_one_that_failed_for_a_passing_reason_is_a_failure():
+@pytest.mark.parametrize("error", [status_error(404), status_error(503), httpx.ReadTimeout("timed out")])
+def test_a_known_page_that_does_not_load_counts_as_missing_and_never_blocks_the_rest_of_its_source(error):
+    documents = listing_adapter().with_known_pages([KNOWN]).fetch(ListingFetcher({KNOWN: error}))
+    assert [d.url for d in documents] == [LISTING, *PAGES]
+    assert documents.failures == []
+
+
+class RedirectingFetcher(ListingFetcher):
+    def __init__(self, targets: dict[str, str]) -> None:
+        super().__init__({})
+        self.targets = targets
+
+    def get(self, url: str) -> FetchResult:
+        return replace(super().get(url), final_url=self.targets.get(url, url))
+
+
+def test_a_known_page_that_now_leads_to_another_page_is_gone_so_a_moved_event_is_not_kept_twice():
     adapter = listing_adapter().with_known_pages([KNOWN])
-    assert adapter.fetch(ListingFetcher({KNOWN: status_error(404)})).failures == []
-    assert [f.url for f in adapter.fetch(ListingFetcher({KNOWN: status_error(503)})).failures] == [KNOWN]
+    moved = adapter.fetch(RedirectingFetcher({KNOWN: "https://a.example/event/9.html"}))
+    assert KNOWN not in [d.url for d in moved]
+    same_page = adapter.fetch(RedirectingFetcher({KNOWN: "http://www.a.example/e/9.html?x=1"}))
+    assert KNOWN in [d.url for d in same_page]
+
+
+def test_a_listed_page_is_read_wherever_it_leads_because_the_listing_vouches_for_it():
+    documents = listing_adapter().fetch(RedirectingFetcher({PAGES[0]: "https://a.example/event/1.html"}))
+    assert PAGES[0] in [d.url for d in documents]
 
 
 def test_a_listing_that_fails_to_load_still_fails_the_whole_fetch():

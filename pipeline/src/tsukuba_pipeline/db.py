@@ -237,7 +237,7 @@ class Repository:
             join public.entities e on e.id = s.entity_id
             join public.events ev on ev.entity_id = e.id
             where s.source_id = %s and e.status in ('published', 'stale')
-              and (ev.ends_at is null or ev.ends_at >= %s)
+              and ev.ends_at >= %s
             order by s.source_url
             """,
             (source_id, now),

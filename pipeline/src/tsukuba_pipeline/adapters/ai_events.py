@@ -50,6 +50,10 @@ def page_gone(error: Exception) -> bool:
     return False
 
 
+def led_elsewhere(document: FetchResult) -> bool:
+    return document.final_url is not None and urlsplit(document.final_url).path != urlsplit(document.url).path
+
+
 def rss_links(body: bytes) -> list[str]:
     root = ElementTree.fromstring(body)
     links = [item.findtext("link") for item in root.iter("item")]
@@ -125,10 +129,12 @@ class AIEventAdapter:
         known = select_links(self.known_pages, host, None, None, len(self.known_pages))
         for url in dict.fromkeys(listed + known):
             try:
-                documents.append(fetcher.get(url))
+                document = fetcher.get(url)
+                if url in listed or not led_elsewhere(document):
+                    documents.append(document)
             except Exception as error:
                 log.warning("skip %s: %r", url, error)
-                if not page_gone(error):
+                if url in listed and not page_gone(error):
                     documents.failures.append(FetchFailure(url=url, message=repr(error)))
         return documents
 

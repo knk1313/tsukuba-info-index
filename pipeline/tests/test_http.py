@@ -71,3 +71,13 @@ def test_sends_its_own_user_agent():
     with httpx.Client() as client:
         fetcher(client, FakeClock()).get("https://e.example/x")
     assert route.calls.last.request.headers["user-agent"] == "test-bot"
+
+
+@respx.mock
+def test_keeps_the_requested_address_and_also_tells_where_a_redirect_ended():
+    respx.get("https://f.example/robots.txt").respond(404)
+    respx.get("https://f.example/old").respond(301, headers={"location": "https://f.example/new"})
+    respx.get("https://f.example/new").respond(200, text="ok")
+    with httpx.Client() as client:
+        result = fetcher(client, FakeClock()).get("https://f.example/old")
+    assert (result.url, result.final_url) == ("https://f.example/old", "https://f.example/new")

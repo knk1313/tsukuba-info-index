@@ -17,6 +17,7 @@ class FetchResult:
     status: int
     content_type: str | None
     body: bytes
+    final_url: str | None = None
 
 
 @dataclass
@@ -48,6 +49,7 @@ class PoliteFetcher:
             status=response.status_code,
             content_type=response.headers.get("content-type"),
             body=response.content,
+            final_url=str(response.url),
         )
 
     def _wait_turn(self, url: str) -> None:

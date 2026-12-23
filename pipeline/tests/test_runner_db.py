@@ -659,10 +659,10 @@ def test_an_event_that_only_dropped_off_the_listing_stays_published_and_goes_sta
     assert entity(repo, "t-rolled-off", key)["status_text"] == "published"
 
 
-def test_pages_of_ended_or_archived_events_are_not_requested_again(repo):
+def test_pages_of_ended_archived_or_undated_events_are_not_requested_so_undated_ones_can_still_go_stale(repo):
     r = replace(runner(repo), now=RealClock())
     past = datetime.now(JST).date() - timedelta(days=3)
-    urls = [f"https://example.com/e/{n}.html" for n in (1, 2, 3)]
+    urls = [f"https://example.com/e/{n}.html" for n in (1, 2, 3, 4)]
     events = [
         upcoming_event(),
         upcoming_event(
@@ -672,12 +672,15 @@ def test_pages_of_ended_or_archived_events_are_not_requested_again(repo):
             occurrences=[Occurrence(starts_on=past, ends_on=past)],
         ),
         upcoming_event(external_key=urls[2], source_url=urls[2], name="却下した行事"),
+        upcoming_event(external_key=urls[3], source_url=urls[3], name="日付の読めない催し"),
     ]
     adapter = KnownPagesAdapter(spec("t-known", True), events, listed=tuple(urls), alive=tuple(urls))
     r.run(adapter)
     with repo.conn.cursor() as cur:
         archived = entity(repo, "t-known", urls[2])["id"]
         cur.execute("update public.entities set status = 'archived' where id = %s", (archived,))
+        undated = entity(repo, "t-known", urls[3])["id"]
+        cur.execute("update public.events set starts_at = null, ends_at = null where entity_id = %s", (undated,))
     source_id = repo.upsert_source(adapter.spec)
     assert repo.open_event_pages(source_id, datetime.now(UTC)) == [urls[0]]
 
