@@ -33,6 +33,11 @@ describe("home page top", () => {
     expect(css).not.toContain(".app__hero");
   });
 
+  it("links the children's events of this weekend first among the links, only while there are some", () => {
+    expect(source).toContain('searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, 1)');
+    expect(source).toMatch(/<ul className="app__links">\s*\{weekendKids\.total > 0 && \(\s*<li>\s*<Link href="\/events\?date=weekend&category=kids">今週末の子供向けイベント<\/Link>/);
+  });
+
   it("links only the categories that have something to show, for events, facilities and spots, since a list with nothing in it is kept out of search results", () => {
     expect(source).toContain("categoriesWithRecords(");
     expect(source).toContain("(await searchEvents(parseEventQuery({ category: c.slug }), now, 1)).total > 0");

@@ -38,8 +38,9 @@ async function HomeSections() {
   const now = new Date();
   const placeCategories = (kind: "facility" | "spot") =>
     categoriesWithRecords(listCategories(kind), async (c) => (await searchPlaces(kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0);
-  const [weekend, latest, facilities, spots, cities, eventCategories, facilityCategories, spotCategories] = await Promise.all([
+  const [weekend, weekendKids, latest, facilities, spots, cities, eventCategories, facilityCategories, spotCategories] = await Promise.all([
     searchEvents(parseEventQuery({ date: "weekend" }), now, SECTION_SIZE),
+    searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, 1),
     searchEvents(parseEventQuery({ sort: "new" }), now, SECTION_SIZE),
     searchPlaces("facility", parsePlaceQuery({ sort: "new" }), SECTION_SIZE),
     searchPlaces("spot", parsePlaceQuery({}), SECTION_SIZE),
@@ -112,6 +113,11 @@ async function HomeSections() {
           <h2>種類から探す</h2>
         </div>
         <ul className="app__links">
+          {weekendKids.total > 0 && (
+            <li>
+              <Link href="/events?date=weekend&category=kids">今週末の子供向けイベント</Link>
+            </li>
+          )}
           {eventCategories.map((c) => (
             <li key={`event-${c.slug}`}>
               <Link href={`/events?category=${c.slug}`}>イベント：{c.name}</Link>

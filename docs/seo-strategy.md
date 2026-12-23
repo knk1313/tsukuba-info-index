@@ -11,6 +11,7 @@ SEO（検索エンジンでの見つけやすさ）の方針を決める。検�
 | 市町村またはエリアのまとめ（`/areas/[slug]`） | する | 公開データが合計10件以上 |
 | 種類別、カテゴリ別の一覧（`/areas/[slug]/[kind]`、`/areas/[slug]/[kind]/[category]`） | する | その組み合わせの公開データが5件以上 |
 | カテゴリ1つだけで絞った一覧（`/events?category=kids`など）と、今週末のイベント（`/events?date=weekend`） | する | 結果が1件以上。canonicalは条件を残した自身に向け、titleと見出しにカテゴリ名か「今週末」を入れる。今週末の一覧は、titleと見出しに日付（「12/26(土)・27(日)」）も入れる。descriptionには件数を入れる。0件のときは`noindex` |
+| 今週末の子供向けイベント（`/events?date=weekend&category=kids`） | する | 条件が2つの一覧のうち、これだけを載せる。親が「今週末 子連れ」と探すためである。結果が1件以上あるときだけで、titleなどは今週末の一覧と同じ形にする |
 | 並び順だけを変えた一覧（`?sort=new`） | しない | `noindex`は付けず、canonicalを条件なしの一覧に向ける |
 | そのほかの検索条件つきの一覧（`?q=`、`?city=`、条件が2つ以上など） | しない | `noindex`にし、canonical（正規のURLとして示すURL）を条件なしの一覧に向ける |
 | ページ送りの2ページ目以降（`?page=2`） | する | canonicalは各ページ自身に向ける。並び順だけを変えた一覧の2ページ目以降は、条件なしの一覧に向ける |
@@ -25,6 +26,7 @@ SEO（検索エンジンでの見つけやすさ）の方針を決める。検�
 | 検索語 | 受けるページ |
 | --- | --- |
 | つくば イベント 今週末 | `/events?date=weekend`と`/areas/tsukuba/events` |
+| つくば 今週末 子連れ、つくば イベント 子供 | `/events?date=weekend&category=kids`と`/events?category=kids` |
 | 土浦 イベント | `/areas/tsuchiura/events` |
 | つくば 図書館 | `/areas/tsukuba/facilities/library` |
 | つくば 公園 駐車場、{公園名} 駐車場 | `/areas/tsukuba/spots`と公園の詳細。駐車場の有無を一覧に、台数と有料かどうかを詳細とdescriptionに出す |

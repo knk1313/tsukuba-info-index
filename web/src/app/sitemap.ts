@@ -37,6 +37,7 @@ async function landingUrls(now: Date): Promise<string[]> {
   ];
   const urls: string[] = [];
   if ((await searchEvents(parseEventQuery({ date: "weekend" }), now, 1)).total > 0) urls.push("/events?date=weekend");
+  if ((await searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, 1)).total > 0) urls.push("/events?date=weekend&category=kids");
   for (const list of lists) {
     for (const category of await listCategories(list.kind)) {
       if ((await list.total(category.slug)).total > 0) urls.push(`${list.path}?category=${category.slug}`);
@@ -51,7 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [entities, regions, landings] = await Promise.all([listIndexableEntities(), regionUrls(), landingUrls(new Date())]);
   return [
     ...["/", "/events", "/facilities", "/spots", "/areas"].map((path) => ({ url: absoluteUrl(path) })),
-    ...landings.map((path) => ({ url: absoluteUrl(path) })),
+    ...landings.map((path) => ({ url: absoluteUrl(path).replaceAll("&", "&amp;") })),
     ...regions.map((path) => ({ url: absoluteUrl(path) })),
     ...entities.map((entity) => ({
       url: absoluteUrl(entity.kind === "event" ? eventPath(entity.public_id) : placePath(entity.kind, entity.public_id)),

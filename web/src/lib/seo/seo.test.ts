@@ -72,6 +72,21 @@ describe("lists that are pages of their own in search results", () => {
     });
   });
 
+  it("treats the children's events of this weekend as a page of its own, whatever order the conditions come in, since parents look for exactly that", () => {
+    const landing = listLanding({ category: "kids", date: "weekend" }, events);
+    expect(landing).toEqual({
+      query: "date=weekend&category=kids",
+      heading: "今週末の子ども向けのイベント 12/26(土)・27(日)",
+      title: "つくば周辺の今週末の子ども向けのイベント【12/26(土)・27(日)】",
+      lead: "つくば市と周辺の市町村で今週末（12/26(土)・27(日)）に開かれる子ども向けのイベント",
+      tail: "を、市町村、料金で探せます。出典と最終確認日時つきです。",
+    });
+    const meta = listMetadata("/events", { date: "weekend", category: "kids" }, "イベントを探す", "説明", { landing, count: 3 });
+    expect(meta.alternates?.canonical).toBe("/events?date=weekend&category=kids");
+    expect(meta.robots).toBeUndefined();
+    expect(listLanding({ category: "kids", date: "weekend" }, places)).toBeNull();
+  });
+
   it("writes one day when the weekend is down to Sunday, the month once when both days are in it, and the month of each day when they are in different months or years", () => {
     const title = (from: string, to: string) => listLanding({ date: "weekend" }, { ...events, weekend: { from, to } })?.title;
     expect(title("2026-12-27", "2026-12-27")).toBe("つくば周辺の今週末のイベント【12/27(日)】");
@@ -93,7 +108,9 @@ describe("lists that are pages of their own in search results", () => {
       { category: "kids", city: "tsukuba" },
       { category: "kids", sort: "new" },
       { category: "kids", q: "祭り" },
-      { date: "weekend", category: "kids" },
+      { date: "weekend", category: "library" },
+      { date: "weekend", category: ["kids", "library"] },
+      { date: "weekend", category: "kids", city: "tsukuba" },
       { city: "tsukuba" },
       {},
     ]) {
