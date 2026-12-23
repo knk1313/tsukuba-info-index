@@ -80,6 +80,8 @@ def tsukuba_park(parking, note=None):
         ("0台（臨時20台）", {"parking": "no"}, "駐車場：0台(臨時20台)"),
         ("無料20台", {"parking": "yes"}, "駐車場：無料20台"),
         ("20台（無断駐車禁止）", {"parking": "yes"}, "駐車場：20台(無断駐車禁止)"),
+        ("20台（予約なし）", {"parking": "yes"}, "駐車場：20台(予約なし)"),
+        ("普通車20台、大型車なし", {"parking": "yes"}, "駐車場：普通車20台、大型車なし"),
         ("普通車20台、大型車0台", {"parking": "yes"}, "駐車場：普通車20台、大型車0台"),
         (None, {}, None),
         ("調整中", {}, None),
@@ -90,7 +92,17 @@ def test_a_tsukuba_park_says_whether_it_has_parking_how_many_cars_fit_and_whethe
     assert (record.amenities, record.access_text) == (amenities, access)
 
 
-@pytest.mark.parametrize("cell", ["専用なし、隣接20台", "普通車20台、大型車なし", "無断駐車禁止、20台"])
+@pytest.mark.parametrize(
+    "cell",
+    [
+        "専用なし、隣接20台",
+        "近隣に20台、専用なし",
+        "なし、障害者用2台あり",
+        "0台、障害者用2台",
+        "大型車0台、普通車なし",
+        "無断駐車禁止、20台",
+    ],
+)
 def test_wording_that_could_mean_either_leaves_parking_unknown_but_still_shows_what_the_city_wrote(cell):
     record = tsukuba_park(cell)
     assert (record.amenities, record.access_text) == ({}, f"駐車場：{cell}")
