@@ -78,7 +78,7 @@ discovered → extracted → pending_review → published ⇄ stale
                                └→ archived（却下）   └→ archived
 ```
 
-`stale`は人が確かめた後、情報が正しければ`published`に戻し、なくなっていれば`archived`にする。
+`stale`は、情報源にまた載れば自動で`published`に戻る。載らないままのものは、人が確かめ、情報が正しければ`published`に戻し、なくなっていれば`archived`にする。
 
 イベントの開催状況は、開催前、開催中、終了、中止、日程変更、不明の6つとする。開催前、開催中、終了は日時から決める。中止と日程変更は、情報源の記載から決める。
 

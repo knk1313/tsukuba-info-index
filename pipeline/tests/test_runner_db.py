@@ -558,6 +558,81 @@ def test_records_missing_from_the_source_twice_become_stale_but_are_not_deleted(
     assert auto_approved(repo, e["id"]) == ["stale"]
 
 
+def go_stale(r: Runner, source: SourceSpec) -> None:
+    r.run(FakeAdapter(source, [library()]))
+    r.run(FakeAdapter(source, [], body=b"v2"))
+    r.run(FakeAdapter(source, [], body=b"v3"))
+
+
+@pytest.mark.parametrize("changes", [{}, {"hours_text": "9:00〜18:00"}], ids=["unchanged", "changed"])
+def test_a_stale_record_that_is_back_in_its_source_is_published_again_and_the_history_says_so(repo, changes):
+    r = runner(repo)
+    source = spec("t-back", True)
+    go_stale(r, source)
+    assert entity(repo, "t-back", "lib-1")["status_text"] == "stale"
+    r.run(FakeAdapter(source, [library(**changes)], body=b"v4"))
+    e = entity(repo, "t-back", "lib-1")
+    assert e["status_text"] == "published"
+    revision = row(
+        repo,
+        "select actor::text as actor, changes from public.entity_revisions"
+        " where entity_id = %s and reason = 'found in source again'",
+        e["id"],
+    )
+    assert revision == {"actor": "system", "changes": {"status": {"before": "stale", "after": "published"}}}
+    r.run(FakeAdapter(source, [], body=b"v5"))
+    assert entity(repo, "t-back", "lib-1")["status_text"] == "published"
+
+
+@dataclass
+class PagesAdapter(FakeAdapter):
+    pages: tuple[str, ...] = ("a", "b")
+
+    def fetch(self, fetcher) -> Sequence[FetchResult]:
+        return [FetchResult(url=f"https://example.com/{p}", status=200, content_type="", body=b"x") for p in self.pages]
+
+    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
+        return self.records if document.url.endswith("/a") else []
+
+
+def test_a_stale_record_is_published_again_when_its_page_is_listed_again_with_the_same_text(repo):
+    r = runner(repo)
+    adapter = PagesAdapter(spec("t-relisted", True), [library()])
+    r.run(adapter)
+    for _ in range(2):
+        r.run(replace(adapter, pages=("b",)))
+    assert entity(repo, "t-relisted", "lib-1")["status_text"] == "stale"
+    assert r.run(adapter).changed == 0
+    assert entity(repo, "t-relisted", "lib-1")["status_text"] == "published"
+
+
+def test_a_stale_record_stays_stale_while_another_of_its_sources_still_lacks_it_so_it_does_not_flip_daily(repo):
+    r = runner(repo)
+    source = spec("t-one-of-two", True)
+    go_stale(r, source)
+    e = entity(repo, "t-one-of-two", "lib-1")
+    other = repo.upsert_source(spec("t-two-of-two", True))
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "insert into public.entity_sources (entity_id, source_id, external_key, source_url, last_seen_at,"
+            " missed_count) values (%s, %s, 'lib-1', 'https://example.com/other', now(), 2)",
+            (e["id"], other),
+        )
+    r.run(FakeAdapter(source, [library()], body=b"v4"))
+    assert entity(repo, "t-one-of-two", "lib-1")["status_text"] == "stale"
+
+
+def test_a_record_an_admin_archived_stays_archived_though_its_source_still_lists_it(repo):
+    r = runner(repo)
+    source = spec("t-archived-back", True)
+    go_stale(r, source)
+    e = entity(repo, "t-archived-back", "lib-1")
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.entities set status = 'archived' where id = %s", (e["id"],))
+    r.run(FakeAdapter(source, [library()], body=b"v4"))
+    assert entity(repo, "t-archived-back", "lib-1")["status_text"] == "archived"
+
+
 def test_sources_that_need_permission_are_registered_but_never_fetched(repo):
     adapter = FakeAdapter(spec("t-perm", False, permission_required=True, commercial_use="unknown"), [library()])
     summary = runner(repo).run(adapter)

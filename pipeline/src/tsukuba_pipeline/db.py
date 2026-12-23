@@ -16,6 +16,7 @@ JST = ZoneInfo("Asia/Tokyo")
 
 EVENT_ENDED_REASON = "event ended"
 EVENT_RESCHEDULED_REASON = "event has new dates"
+FOUND_AGAIN_REASON = "found in source again"
 POINT = "extensions.st_setsrid(extensions.st_makepoint(%s, %s), 4326)::extensions.geography"
 PLACE_COLUMNS = (
     "address",
@@ -515,6 +516,25 @@ class Repository:
         self.add_revision(entity_id, "system", "not found in source", [], None)
         self.open_review(entity_id, "stale", None, {"cause": "missing_from_source"})
         return True
+
+    def restore_found_again(self, source_id: str, seen_since: datetime, stale_after: int, now: datetime) -> int:
+        rows = self._all(
+            """
+            update public.entities e set status = 'published'
+            where e.status = 'stale'
+              and exists (
+                select 1 from public.entity_sources s
+                where s.entity_id = e.id and s.source_id = %s and s.last_seen_at >= %s
+              )
+              and not exists (
+                select 1 from public.entity_sources s where s.entity_id = e.id and s.missed_count >= %s
+              )
+            returning e.id, 'stale' as before
+            """,
+            (source_id, seen_since, stale_after),
+        )
+        self._record_status_changes(rows, FOUND_AGAIN_REASON, "published", now)
+        return len(rows)
 
     def archive_ended_events(self, today: date, now: datetime) -> int:
         rows = self._all(
