@@ -16,7 +16,7 @@ from tsukuba_pipeline.records import EventRecord
 
 log = logging.getLogger(__name__)
 
-AUDIENCE_LABEL = re.compile("対象者?|参加資格")
+AUDIENCE_LABEL = re.compile("(主な)?対象者?|参加資格|.*参加対象者")
 FEE_LABEL = re.compile("参加費|参加料|費用|料金|受講料|入場料|観覧料|鑑賞料")
 EXTRA_CHARGE_LABEL = re.compile("(材料|教材|テキスト|資料|保険|入館|入園|食事|昼食|体験)(費|料|代)")
 HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6", "dt")
@@ -29,6 +29,7 @@ FREE = re.compile(
 MAX_AUDIENCE_CHARS = 80
 MAX_FIRST_LINE_CHARS = 60
 MAX_FEE_CHARS = 120
+MIN_SESSION_NAME_CHARS = 8
 FAILURES_BEFORE_STOPPING = 3
 
 
@@ -43,7 +44,7 @@ class PageFacts(TypedDict):
     categories: list[str]
 
 
-def _lines(parts: Sequence[Tag]) -> tuple[str, ...]:
+def text_lines(parts: Sequence[Tag]) -> tuple[str, ...]:
     text = "\n".join(part.get_text("") for part in parts)
     return tuple(line for line in (" ".join(raw.split()) for raw in text.split("\n")) if line)
 
@@ -70,8 +71,8 @@ def _section(heading: Tag) -> Section:
         if inner is not sibling:
             parts.append(_before(inner, sibling))
         inside_definition = heading.name == "dt" and inner is not sibling
-        return Section(_lines(parts), split=inside_definition or _level(inner) > _level(heading))
-    return Section(_lines(parts), split=False)
+        return Section(text_lines(parts), split=inside_definition or _level(inner) > _level(heading))
+    return Section(text_lines(parts), split=False)
 
 
 def _sections(soup: BeautifulSoup, labels: re.Pattern[str]) -> dict[str, set[Section]]:
@@ -85,7 +86,7 @@ def _sections(soup: BeautifulSoup, labels: re.Pattern[str]) -> dict[str, set[Sec
     return found
 
 
-def _audience(lines: tuple[str, ...]) -> str | None:
+def audience_text(lines: tuple[str, ...]) -> str | None:
     whole = " ".join(lines)
     if len(whole) <= MAX_AUDIENCE_CHARS:
         return whole or None
@@ -94,9 +95,18 @@ def _audience(lines: tuple[str, ...]) -> str | None:
     return f"{lines[0]}（ほかにも条件あり）"
 
 
-def _page_audience(soup: BeautifulSoup) -> str | None:
-    values = {section.lines for found in _sections(soup, AUDIENCE_LABEL).values() for section in found if section.lines}
-    return _audience(values.pop()) if len(values) == 1 else None
+def _names_term(label: str, name: str) -> bool:
+    term = name_key(re.sub(r"参加対象者$|令和\d+年度", "", unicodedata.normalize("NFKC", label)))
+    return bool(term) and term in name_key(name)
+
+
+def _page_audience(soup: BeautifulSoup, name: str) -> str | None:
+    sections = _sections(soup, AUDIENCE_LABEL)
+    of_term = {
+        label: found for label, found in sections.items() if label.endswith("参加対象者") and _names_term(label, name)
+    }
+    values = {section.lines for found in (of_term or sections).values() for section in found if section.lines}
+    return audience_text(values.pop()) if len(values) == 1 else None
 
 
 def _page_fee(soup: BeautifulSoup) -> str | None:
@@ -111,7 +121,28 @@ def _page_fee(soup: BeautifulSoup) -> str | None:
     return whole if whole and len(whole) <= MAX_FEE_CHARS else None
 
 
-def page_facts(html: bytes) -> PageFacts:
+def name_key(text: str) -> str:
+    return re.sub(r"[\W_]", "", unicodedata.normalize("NFKC", text))
+
+
+def _session(soup: BeautifulSoup, name: str) -> BeautifulSoup | None:
+    wanted = name_key(name)
+    found = []
+    for heading in soup.find_all(["h2", "h3", "h4", "h5"]):
+        key = name_key(heading.get_text())
+        if len(key) >= MIN_SESSION_NAME_CHARS and key in wanted:
+            found.append(heading)
+    if len(found) != 1:
+        return None
+    session = BeautifulSoup("", "lxml")
+    for sibling in found[0].find_next_siblings():
+        if sibling.name in HEADINGS and _level(sibling) <= _level(found[0]):
+            break
+        session.append(copy(sibling))
+    return session
+
+
+def readable(html: bytes) -> BeautifulSoup:
     soup = BeautifulSoup(html, "lxml")
     for hidden in soup.find_all(["script", "style"]):
         hidden.decompose()
@@ -124,14 +155,30 @@ def page_facts(html: bytes) -> PageFacts:
         line_break.replace_with("\n")
     for block in soup.find_all(BLOCKS):
         block.append("\n")
+    return soup
+
+
+def _facts(soup: BeautifulSoup, name: str) -> PageFacts:
     return PageFacts(
-        audience=_page_audience(soup),
+        audience=_page_audience(soup, name),
         fee=_page_fee(soup),
         categories=[span.get_text(strip=True) for span in soup.select("p.ecategory span")],
     )
 
 
-def read_pages(fetcher: PoliteFetcher, urls: Sequence[str], site: str) -> dict[str, PageFacts | None]:
+def page_facts(html: bytes, name: str | None = None) -> PageFacts:
+    soup = readable(html)
+    session = _session(soup, name) if name else None
+    if session is not None:
+        facts = _facts(session, name or "")
+        if facts["audience"] or facts["fee"]:
+            return facts
+    return _facts(soup, name or "")
+
+
+def read_pages(
+    fetcher: PoliteFetcher, urls: Sequence[str], site: str, names: Mapping[str, str] | None = None
+) -> dict[str, PageFacts | None]:
     pages: dict[str, PageFacts | None] = dict.fromkeys(urls)
     failures = 0
     for url in pages:
@@ -139,7 +186,7 @@ def read_pages(fetcher: PoliteFetcher, urls: Sequence[str], site: str) -> dict[s
             continue
         try:
             document = fetcher.get(url)
-            pages[url] = None if led_elsewhere(document) else page_facts(document.body)
+            pages[url] = None if led_elsewhere(document) else page_facts(document.body, (names or {}).get(url))
             failures = 0
         except Exception as error:
             log.warning("skip %s: %r", url, error)
@@ -160,7 +207,10 @@ def fee_is_free(fee: str | None) -> bool | None:
 
 
 def with_page_facts(record: EventRecord, pages: Mapping[str, PageFacts | None]) -> EventRecord:
-    facts = pages.get(record.source_url)
+    return with_facts(record, pages.get(record.source_url))
+
+
+def with_facts(record: EventRecord, facts: PageFacts | None) -> EventRecord:
     if facts is None:
         return record.model_copy(update={"flags": [*record.flags, PAGE_UNREAD]})
     evidence = {"audiences": facts["audience"], "fee_text": facts["fee"]}

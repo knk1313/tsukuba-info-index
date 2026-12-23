@@ -52,7 +52,11 @@ PAGE_FIELDS = frozenset({"fee_text", "is_free", "audiences", "category_slug"})
 def stated(record: Record) -> dict[str, Any]:
     incoming = snapshot(record)
     if PAGE_UNREAD in record.flags:
-        return {name: value for name, value in incoming.items() if name not in PAGE_FIELDS}
+        return {
+            name: value
+            for name, value in incoming.items()
+            if name not in PAGE_FIELDS and not (name == "official_url" and value is None)
+        }
     return incoming
 
 

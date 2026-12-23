@@ -1,18 +1,33 @@
+import base64
 import hashlib
 import io
+import json
+import logging
 import re
 import unicodedata
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
+from typing import Any
 from urllib.parse import urljoin
 
 import openpyxl
 
+from tsukuba_pipeline.adapters.ai_events import led_elsewhere
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
-from tsukuba_pipeline.adapters.events import upcoming
+from tsukuba_pipeline.adapters.event_pages import read_pages, with_facts, with_page_facts
+from tsukuba_pipeline.adapters.events import japan_today, upcoming
+from tsukuba_pipeline.adapters.tsukuba_library import (
+    LIBRARY_EVENTS_URL,
+    Program,
+    at_library,
+    library_programs,
+    with_library_program,
+)
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import EventRecord, Occurrence, Record
+
+log = logging.getLogger(__name__)
 
 SITE = "https://www.city.tsukuba.lg.jp"
 INDEX_URL = f"{SITE}/mayor/kishakaiken/index.html"
@@ -214,11 +229,26 @@ def spreadsheet_url(html: str) -> str | None:
     return None
 
 
+def _library(fetcher: PoliteFetcher) -> list[Program]:
+    try:
+        document = fetcher.get(LIBRARY_EVENTS_URL)
+        return [] if led_elsewhere(document) else library_programs(document.body)
+    except Exception as error:
+        log.warning("skip %s: %r", LIBRARY_EVENTS_URL, error)
+        return []
+
+
+def _with_official_facts(record: EventRecord, content: dict[str, Any]) -> EventRecord:
+    if record.official_url:
+        return with_page_facts(record, content["pages"])
+    return with_facts(*with_library_program(record, content["library"]))
+
+
 @dataclass(frozen=True)
 class TsukubaMonthlyAdapter:
     spec: SourceSpec
 
-    def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
+    def sheet(self, fetcher: PoliteFetcher) -> FetchResult:
         def text(url: str) -> str:
             return fetcher.get(url).body.decode("utf-8", "replace")
 
@@ -230,11 +260,29 @@ class TsukubaMonthlyAdapter:
                 tried += 1
                 url = spreadsheet_url(text(page))
                 if url:
-                    return [fetcher.get(url)]
+                    return fetcher.get(url)
         raise LookupError("つくば市イベント情報のExcelが、定例記者会見のページに見つからない")
 
+    def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
+        sheet = self.sheet(fetcher)
+        records = parse_tsukuba_monthly(sheet.body, japan_today())
+        names: dict[str, str] = {}
+        for record in records:
+            if record.official_url:
+                shared = names.get(record.official_url, record.name) != record.name
+                names[record.official_url] = "" if shared else record.name
+        content = {
+            "sheet": base64.b64encode(sheet.body).decode(),
+            "pages": read_pages(fetcher, sorted(names), SITE, names),
+            "library": _library(fetcher) if any(at_library(record) for record in records) else [],
+        }
+        body = json.dumps(content, ensure_ascii=False, sort_keys=True).encode()
+        return [replace(sheet, content_type="application/json", body=body)]
+
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
-        return parse_tsukuba_monthly(document.body, context.today)
+        content = json.loads(document.body)
+        records = parse_tsukuba_monthly(base64.b64decode(content["sheet"]), context.today)
+        return [_with_official_facts(record, content) for record in records]
 
 
 TSUKUBA_MONTHLY = TsukubaMonthlyAdapter(
@@ -249,6 +297,6 @@ TSUKUBA_MONTHLY = TsukubaMonthlyAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=1),
         open_data=True,
-        notes="定例記者会見のページに毎月載るExcelの、名称、実施日、場所、問い合わせ先、ページのURLを使う。電話番号は使わない",
+        notes="定例記者会見のページに毎月載るExcelの、名称、実施日、場所、問い合わせ先、ページのURLを使う。電話番号は使わない。市の公式ページと図書館のイベント情報からは、対象と料金だけを使う",
     )
 )
