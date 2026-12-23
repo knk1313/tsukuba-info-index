@@ -239,10 +239,13 @@ def jidokan(page: str = JIDOKAN_PAGE, rows=JIDOKAN_ROWS):
 
 def test_the_three_childrens_centers_open_on_weekends_are_told_apart_from_the_others_which_open_one_saturday_a_month():
     centers = jidokan()
-    weekend = "月曜日〜金曜日 8:30〜18:00（学校休業日は8:00から）、土曜日・日曜日 9:00〜17:00"
+    weekend = "月曜日〜金曜日 8:30〜18:00（学校休業日は8:00から。臨時休業日を除く）、土曜日・日曜日 9:00〜17:00"
     for name in ("東児童館", "大曽根児童館(なかよし館)", "茎崎児童センター"):
         assert (centers[name].hours_text, centers[name].closed_days_text) == (weekend, "祝日・年末年始等")
-    assert centers["栄児童館"].hours_text == "月曜日〜金曜日 8:30〜18:00（学校休業日は8:00から）、第2土曜日 8:30〜12:00"
+    assert (
+        centers["栄児童館"].hours_text
+        == "月曜日〜金曜日 8:30〜18:00（学校休業日は8:00から。臨時休業日を除く）、第2土曜日 8:30〜12:00"
+    )
     assert centers["栄児童館"].closed_days_text == "土曜日（第2土曜日を除く）、日曜日・祝日・年末年始等"
 
 
@@ -260,11 +263,31 @@ def test_a_childrens_center_keeps_its_key_and_position_when_its_hours_are_added(
         ("〇上記以外の児童館", "〇そのほか"),
         ("東児童館・大曽根児童館", "北児童館・大曽根児童館"),
         ("は、午前8時00分から開館しています。", "は休館です。"),
+        ("は、午前8時00分から開館しています。", "は、午前8時00分から開館し、午後5時に閉館します。"),
+        ("〇東児童館", "◆東児童館"),
+        ("午前9時から午後5時", "午前9時から午後13時"),
+        ("<li>祝日・年末年始等</li>", "<li>祝日・年末年始等</li><li>【注意】12月28日は臨時開館します</li>"),
+        ("<li>祝日・年末年始等</li>", "<li>祝日・年末年始等</li><li>お問い合わせは各児童館へ</li>"),
+        (
+            "<li>月曜日から金曜日：午前8時30分から午後6時</li>",
+            "<li>土曜日・日曜日：午前9時から午後5時</li><li>月曜日から金曜日：午前8時30分から午後6時</li>"
+            "<li>土曜日・日曜日：午前9時から午後5時</li>",
+        ),
     ],
 )
 def test_hours_the_page_no_longer_writes_in_the_known_way_are_an_error_so_wrong_hours_are_never_shown(before, after):
     with pytest.raises(ValueError):
         jidokan(JIDOKAN_PAGE.replace(before, after))
+
+
+def test_markup_nested_inside_a_list_item_does_not_show_the_same_hours_twice():
+    nested = JIDOKAN_PAGE.replace("<li>", "<li><p>").replace("</li>", "</p></li>")
+    assert jidokan(nested) == jidokan()
+
+
+def test_noon_and_midnight_hours_are_read_on_the_24_hour_clock():
+    page = JIDOKAN_PAGE.replace("から正午", "から午後12時30分")
+    assert jidokan(page)["栄児童館"].hours_text.endswith("第2土曜日 8:30〜12:30")
 
 
 def test_only_the_hours_and_the_spreadsheet_decide_whether_the_childrens_centers_are_read_again():

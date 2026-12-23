@@ -154,6 +154,9 @@ def _jidokan(row: Row) -> PlaceRecord | None:
 HOURS_HEADING = "利用可能時間"
 CLOSED_HEADING = "休館日"
 OTHER_CENTERS = "上記以外の児童館"
+WEEKDAYS = "月曜日から金曜日"
+EARLY_OPENING = "学校休業日(臨時休業日を除く。)は、"
+CLOSED_DAY = r"(?:第\d)?[月火水木金土日]曜日(?:\(第\d[月火水木金土日]曜日を除く\))?|祝日|年末年始等?"
 CLOCK = r"(?:正午|午[前後]\d{1,2}時(?:\d{1,2}分)?)"
 
 
@@ -162,7 +165,8 @@ def _section(soup: BeautifulSoup, heading: str) -> list[str]:
     block = title.find_next_sibling("div") if title else None
     if block is None:
         return []
-    lines = (unicodedata.normalize("NFKC", item.get_text(" ", strip=True)) for item in block.find_all(["p", "li"]))
+    items = [item for item in block.find_all(["p", "li"]) if not item.find(["p", "li"])]
+    lines = (unicodedata.normalize("NFKC", item.get_text(" ", strip=True)) for item in items)
     return [line for line in lines if line]
 
 
@@ -179,8 +183,10 @@ def jidokan_document(html: str, workbook: bytes) -> bytes:
 def _clock(text: str) -> str:
     if text == "正午":
         return "12:00"
-    hour, minute = re.findall(r"\d+", text)[0], (re.findall(r"(\d+)分", text) or ["0"])[0]
-    return f"{int(hour) + (12 if text.startswith('午後') else 0)}:{int(minute):02d}"
+    hour, minute = int(re.findall(r"\d+", text)[0]), int((re.findall(r"(\d+)分", text) or ["0"])[0])
+    if hour > 12 or minute > 59:
+        raise ValueError(f"児童館の利用時間の時刻が正しくない: {text}")
+    return f"{hour % 12 + (12 if text.startswith('午後') else 0)}:{minute:02d}"
 
 
 def _by_center(lines: list[str]) -> dict[str, list[str]]:
@@ -192,7 +198,9 @@ def _by_center(lines: list[str]) -> dict[str, list[str]]:
             groups.update({name.strip(): current for name in line[1:].split("・")})
         elif line.startswith("詳細は"):
             break
-        elif current is not None:
+        elif current is None:
+            raise ValueError(f"児童館のページの、館の名前の行を読み取れない: {line}")
+        else:
             current.append(line)
     if OTHER_CENTERS not in groups or not all(groups.values()):
         raise ValueError("児童館のページから、館ごとの時間か休館日を読み取れない")
@@ -201,16 +209,25 @@ def _by_center(lines: list[str]) -> dict[str, list[str]]:
 
 def _center_hours(lines: list[str]) -> str:
     parts: list[str] = []
+    days: list[str] = []
     for line in lines:
         span = re.fullmatch(rf"(.+?):({CLOCK})から({CLOCK})", line)
-        early = re.search(rf"学校休業日.*は、({CLOCK})から開館", line)
-        if span:
+        early = re.fullmatch(rf".*{re.escape(EARLY_OPENING)}({CLOCK})から開館しています。", line)
+        if span and span[1] not in days:
+            days.append(span[1])
             parts.append(f"{span[1].replace('から', '〜')} {_clock(span[2])}〜{_clock(span[3])}")
-        elif early and parts:
-            parts[-1] += f"（学校休業日は{_clock(early[1])}から）"
+        elif early and days and days[-1] == WEEKDAYS:
+            parts[-1] += f"（学校休業日は{_clock(early[1])}から。臨時休業日を除く）"
         else:
             raise ValueError(f"児童館の利用時間を読み取れない: {line}")
     return "、".join(parts)
+
+
+def _center_closed_days(lines: list[str]) -> str:
+    for line in lines:
+        if not all(re.fullmatch(CLOSED_DAY, day) for day in line.split("・")):
+            raise ValueError(f"児童館の休館日を読み取れない: {line}")
+    return "、".join(lines).replace("(", "（").replace(")", "）")
 
 
 def parse_jidokan(body: bytes) -> list[PlaceRecord]:
@@ -225,9 +242,7 @@ def parse_jidokan(body: bytes) -> list[PlaceRecord]:
         record.model_copy(
             update={
                 "hours_text": _center_hours(hours.get(names[record.name], hours[OTHER_CENTERS])),
-                "closed_days_text": "、".join(closed.get(names[record.name], closed[OTHER_CENTERS]))
-                .replace("(", "（")
-                .replace(")", "）"),
+                "closed_days_text": _center_closed_days(closed.get(names[record.name], closed[OTHER_CENTERS])),
             }
         )
         for record in records
