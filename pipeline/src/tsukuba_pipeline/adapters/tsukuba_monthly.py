@@ -15,7 +15,7 @@ import openpyxl
 
 from tsukuba_pipeline.adapters.ai_events import led_elsewhere
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
-from tsukuba_pipeline.adapters.event_pages import read_pages, with_facts, with_page_facts
+from tsukuba_pipeline.adapters.event_pages import PageFacts, page_facts, read_pages, with_facts
 from tsukuba_pipeline.adapters.events import japan_today, upcoming
 from tsukuba_pipeline.adapters.tsukuba_library import (
     LIBRARY_EVENTS_URL,
@@ -229,19 +229,19 @@ def spreadsheet_url(html: str) -> str | None:
     return None
 
 
-def _library(fetcher: PoliteFetcher) -> list[Program]:
+def _library(fetcher: PoliteFetcher) -> list[Program] | None:
     try:
         document = fetcher.get(LIBRARY_EVENTS_URL)
-        return [] if led_elsewhere(document) else library_programs(document.body)
+        return None if led_elsewhere(document) else library_programs(document.body)
     except Exception as error:
         log.warning("skip %s: %r", LIBRARY_EVENTS_URL, error)
-        return []
+        return None
 
 
 def _with_official_facts(record: EventRecord, content: dict[str, Any]) -> EventRecord:
     if record.official_url:
-        return with_page_facts(record, content["pages"])
-    return with_facts(*with_library_program(record, content["library"]))
+        return with_facts(record, (content["pages"][record.official_url] or {}).get(record.name))
+    return with_library_program(record, content["library"])
 
 
 @dataclass(frozen=True)
@@ -266,14 +266,17 @@ class TsukubaMonthlyAdapter:
     def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
         sheet = self.sheet(fetcher)
         records = parse_tsukuba_monthly(sheet.body, japan_today())
-        names: dict[str, str] = {}
+        names: dict[str, set[str]] = {}
         for record in records:
             if record.official_url:
-                shared = names.get(record.official_url, record.name) != record.name
-                names[record.official_url] = "" if shared else record.name
+                names.setdefault(record.official_url, set()).add(record.name)
+
+        def read(url: str, html: bytes) -> dict[str, PageFacts]:
+            return {name: page_facts(html, name) for name in names[url]}
+
         content = {
             "sheet": base64.b64encode(sheet.body).decode(),
-            "pages": read_pages(fetcher, sorted(names), SITE, names),
+            "pages": read_pages(fetcher, sorted(names), SITE, read),
             "library": _library(fetcher) if any(at_library(record) for record in records) else [],
         }
         body = json.dumps(content, ensure_ascii=False, sort_keys=True).encode()

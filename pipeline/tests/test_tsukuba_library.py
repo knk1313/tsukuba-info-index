@@ -115,6 +115,88 @@ def test_an_entry_left_from_another_day_and_an_event_of_another_venue_are_not_us
         assert (record.audiences, record.fee_text, record.official_url) == ([], None, None)
 
 
+def one(name: str, days: str, *programs: str, **listing: str):
+    [record] = events([listed(name, days, **listing)], library=REGULAR + "".join(programs))
+    return record
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [("その他", "中学生以下は入場無料、一般500円")],
+        [("その他", "参加費無料（材料費500円）")],
+        [("その他", "参加費無料、材料費500円")],
+        [("参加費", "無料"), ("材料費", "500円")],
+        [("参加費", "無" * 121)],
+    ],
+)
+def test_a_library_event_with_any_condition_or_other_charge_is_not_called_free(rows):
+    record = one("工作教室", "1/10", program("3", "工作教室", ("開催日", "令和81年1月10日"), *rows))
+    assert record.official_url == LIBRARY_EVENTS_URL + "#3"
+    assert record.is_free is not True
+
+
+def test_a_separate_material_charge_is_shown_with_the_fee():
+    rows = [("開催日", "令和81年1月10日"), ("参加費", "無料"), ("材料費", "500円")]
+    record = one("工作教室", "1/10", program("3", "工作教室", *rows))
+    assert (record.fee_text, record.is_free) == ("無料 材料費：500円", False)
+
+
+@pytest.mark.parametrize("days", ["1月10日(土曜日)", "2099年1月10日", "未定", "令和81年2月30日"])
+def test_a_program_whose_days_cannot_be_read_is_neither_regular_nor_matched_and_does_not_hide_the_others(days):
+    unclear = program("3", "工作教室", ("開催日", days))
+    assert one("工作教室", "1/10", unclear, STORY).official_url is None
+    assert one("おはなし会", "1/10", unclear, STORY).is_free is True
+
+
+def test_a_story_time_held_elsewhere_by_the_library_does_not_get_the_central_librarys_facts():
+    record = one("おはなし会", "1/10", STORY, venue="小野川交流センター")
+    assert (record.audiences, record.fee_text, record.official_url) == ([], None, None)
+
+
+def test_two_lectures_on_the_same_day_are_not_taken_for_each_other_and_an_empty_venue_proves_nothing():
+    lecture = program("3", "健康づくり講演会", ("開催日", "令和81年1月10日"), ("場所", LIBRARY), ("対象", "大人"))
+    assert one("人権講演会", "1/10", lecture).audiences == []
+    assert one("アルスホール上映会", "1/30", MOVIE, venue="").official_url is None
+
+
+def test_short_dates_after_a_full_one_belong_to_the_same_year_and_month():
+    rows = [("開催日", "令和81年1月10日(土曜日)、17日(土曜日)、2月7日(土曜日)"), ("対象", "大人")]
+    assert one("工作教室", "1/10,17\n2/7", program("3", "工作教室", *rows)).audiences == ["大人"]
+
+
+def test_a_name_with_brackets_matches_whether_or_not_the_other_list_has_them():
+    assert one("おはなしぶんぶん（乳幼児向けおはなし会）", "1/16", BABY).audiences == ["0歳から"]
+
+
+def test_an_event_the_library_page_no_longer_lists_counts_as_read_so_its_old_facts_are_removed():
+    assert one("おはなし会", "1/10", BABY).flags == ["page_read"]
+
+
+def test_a_library_page_without_any_program_counts_as_unread_because_its_layout_must_have_changed():
+    [record] = events([listed("おはなし会", "1/10")], library="<p>準備中</p>")
+    assert record.flags == ["page_unread"]
+
+
+def test_an_event_that_has_no_page_to_read_is_not_marked_so_a_link_removed_from_the_sheet_is_removed_here_too():
+    [record] = events([listed("講座", "1/10", venue="市役所", organizer="広聴室")])
+    assert record.flags == []
+
+
+def test_two_events_that_share_a_page_each_get_the_facts_of_their_own_session():
+    page = """<h4>第4回 蕎麦打ち体験講座</h4><h5>参加費</h5><p>500円</p>
+    <h4>第5回 スポーツ体験講座</h4><h5>参加費</h5><p>無料</p>"""
+    url = CITY + "a.html"
+    fourth, fifth = events(
+        [
+            listed("講座第4回 蕎麦打ち体験講座", "1/10", "市役所", "課", url),
+            listed("講座第5回 スポーツ体験講座", "1/11", "市役所", "課", url),
+        ],
+        a=page,
+    )
+    assert (fourth.fee_text, fifth.fee_text) == ("500円", "無料")
+
+
 def test_a_library_page_that_cannot_be_read_does_not_stop_the_events_and_marks_them_unread():
     [record] = events([listed("おはなし会", "1/10")], library=httpx.ReadError("reset"))
     assert (record.name, record.fee_text, record.flags) == ("おはなし会", None, ["page_unread"])
@@ -149,6 +231,43 @@ def test_a_page_with_several_sessions_gives_only_the_facts_of_the_session_the_ev
     <div><h4><a>第5回</a>&nbsp;スポーツ体験講座～モルック＆カーレット～</h4><h5>参加費</h5><p>無料</p></div>"""
     assert page_facts(page.encode())["fee"] is None
     assert page_facts(page.encode(), "連続講座第5回 スポーツ体験講座~モルック&カーレット~")["fee"] == "無料"
+
+
+SOBA = "<h4>第4回 蕎麦打ち体験講座</h4><h5>対象</h5><p>大人</p>"
+SPORT = "<h4>第5回 スポーツ体験講座</h4>"
+FEE_500 = "<h5>参加費</h5><p>500円</p>"
+FREE = "<h5>参加費</h5><p>無料</p>"
+
+
+def test_a_session_that_states_no_fee_does_not_take_the_fee_of_another_session():
+    assert page_facts((SOBA + FEE_500 + SPORT + "<p>紹介</p>").encode(), "第5回 スポーツ体験講座")["fee"] is None
+    assert page_facts(f"{SOBA}<div>{SPORT}{FREE}</div>".encode(), "第4回 蕎麦打ち体験講座") == {
+        "audience": "大人",
+        "fee": None,
+        "categories": [],
+    }
+
+
+def test_a_fact_stated_once_for_all_sessions_fills_what_the_session_leaves_out():
+    page = f"<h4>参加費</h4><p>無料</p>{SOBA}{FEE_500}{SPORT}<h5>対象</h5><p>小学生</p>"
+    facts = page_facts(page.encode(), "第5回 スポーツ体験講座")
+    assert (facts["audience"], facts["fee"]) == ("小学生", "無料")
+
+
+def test_the_session_is_found_even_when_the_title_of_the_series_is_a_heading_too():
+    page = f"<h2>つくば市民大学連続講座</h2>{SOBA}{FEE_500}{SPORT}{FREE}"
+    assert page_facts(page.encode(), "つくば市民大学連続講座 第5回 スポーツ体験講座")["fee"] == "無料"
+
+
+def test_the_condition_of_another_term_is_never_used():
+    page = "<h3>令和81年度つくひな冬学級 参加対象者</h3><p>1月に生後2か月から</p>"
+    assert page_facts(page.encode(), "乳児家庭教育学級「つくひな」秋学級")["audience"] is None
+    assert page_facts(page.encode())["audience"] is None
+
+
+def test_the_plain_audience_label_wins_over_the_looser_ones():
+    page = "<h3>対象</h3><p>市民</p><h3>主な対象</h3><p>小学生</p>"
+    assert page_facts(page.encode())["audience"] == "市民"
 
 
 def test_the_audience_of_the_term_the_event_names_is_used_when_the_page_lists_one_for_each_term():

@@ -1,7 +1,7 @@
 import logging
 import re
 import unicodedata
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from copy import copy
 from typing import NamedTuple, TypedDict
 from urllib.parse import urlsplit
@@ -30,6 +30,8 @@ MAX_AUDIENCE_CHARS = 80
 MAX_FIRST_LINE_CHARS = 60
 MAX_FEE_CHARS = 120
 MIN_SESSION_NAME_CHARS = 8
+SESSION_HEADINGS = ("h2", "h3", "h4", "h5")
+PLAIN_AUDIENCE_LABELS = ("対象", "対象者", "参加資格")
 FAILURES_BEFORE_STOPPING = 3
 
 
@@ -75,9 +77,9 @@ def _section(heading: Tag) -> Section:
     return Section(text_lines(parts), split=False)
 
 
-def _sections(soup: BeautifulSoup, labels: re.Pattern[str]) -> dict[str, set[Section]]:
+def _sections(headings: Sequence[Tag], labels: re.Pattern[str]) -> dict[str, set[Section]]:
     found: dict[str, set[Section]] = {}
-    for heading in soup.find_all(HEADINGS):
+    for heading in headings:
         label = "".join(heading.get_text().split())
         if labels.fullmatch(label):
             section = _section(heading)
@@ -95,51 +97,77 @@ def audience_text(lines: tuple[str, ...]) -> str | None:
     return f"{lines[0]}（ほかにも条件あり）"
 
 
-def _names_term(label: str, name: str) -> bool:
-    term = name_key(re.sub(r"参加対象者$|令和\d+年度", "", unicodedata.normalize("NFKC", label)))
-    return bool(term) and term in name_key(name)
-
-
-def _page_audience(soup: BeautifulSoup, name: str) -> str | None:
-    sections = _sections(soup, AUDIENCE_LABEL)
-    of_term = {
-        label: found for label, found in sections.items() if label.endswith("参加対象者") and _names_term(label, name)
-    }
-    values = {section.lines for found in (of_term or sections).values() for section in found if section.lines}
-    return audience_text(values.pop()) if len(values) == 1 else None
-
-
-def _page_fee(soup: BeautifulSoup) -> str | None:
-    fees = {section for found in _sections(soup, FEE_LABEL).values() for section in found}
-    extras = _sections(soup, EXTRA_CHARGE_LABEL)
-    every = [*fees, *(section for found in extras.values() for section in found)]
-    if len(fees) > 1 or any(len(found) > 1 for found in extras.values()) or any(section.split for section in every):
-        return None
-    texts = [" ".join(section.lines) for section in fees]
-    texts += [f"{label}：{' '.join(section.lines)}" for label, found in extras.items() for section in found]
-    whole = " ".join(texts)
-    return whole if whole and len(whole) <= MAX_FEE_CHARS else None
-
-
 def name_key(text: str) -> str:
     return re.sub(r"[\W_]", "", unicodedata.normalize("NFKC", text))
 
 
-def _session(soup: BeautifulSoup, name: str) -> BeautifulSoup | None:
-    wanted = name_key(name)
-    found = []
-    for heading in soup.find_all(["h2", "h3", "h4", "h5"]):
-        key = name_key(heading.get_text())
-        if len(key) >= MIN_SESSION_NAME_CHARS and key in wanted:
-            found.append(heading)
-    if len(found) != 1:
+def _term(label: str) -> str:
+    return name_key(re.sub(r"参加対象者$|令和\d+年度", "", unicodedata.normalize("NFKC", label)))
+
+
+def _audiences(headings: Sequence[Tag], name: str) -> list[Section]:
+    by_label = _sections(headings, AUDIENCE_LABEL)
+    of_terms = {label: found for label, found in by_label.items() if label.endswith("参加対象者") and _term(label)}
+    mine = [section for label, found in of_terms.items() if _term(label) in name_key(name) for section in found]
+    plain = [section for label in PLAIN_AUDIENCE_LABELS for section in by_label.get(label, ())]
+    loose = [section for label, found in by_label.items() if label not in of_terms for section in found]
+    return mine or plain or loose
+
+
+def _one_audience(sections: Sequence[Section]) -> str | None:
+    values = {section.lines for section in sections if section.lines}
+    return audience_text(values.pop()) if len(values) == 1 else None
+
+
+def fee_with_charges(fee: str, charges: Mapping[str, str]) -> str | None:
+    whole = " ".join([*([fee] if fee else []), *(f"{label}：{text}" for label, text in charges.items())])
+    return whole if whole and len(whole) <= MAX_FEE_CHARS else None
+
+
+def _charges(headings: Sequence[Tag]) -> tuple[set[Section], dict[str, set[Section]]]:
+    fees = {section for found in _sections(headings, FEE_LABEL).values() for section in found}
+    return fees, _sections(headings, EXTRA_CHARGE_LABEL)
+
+
+def _one_fee(fees: set[Section], extras: Mapping[str, set[Section]]) -> str | None:
+    every = [*fees, *(section for found in extras.values() for section in found)]
+    if len(fees) > 1 or any(len(found) > 1 for found in extras.values()) or any(section.split for section in every):
         return None
-    session = BeautifulSoup("", "lxml")
-    for sibling in found[0].find_next_siblings():
-        if sibling.name in HEADINGS and _level(sibling) <= _level(found[0]):
+    fee = " ".join(line for section in fees for line in section.lines)
+    return fee_with_charges(fee, {label: " ".join(section.lines) for label, [section] in extras.items()})
+
+
+def _under(headings: Sequence[Tag], start: int) -> list[Tag]:
+    under = []
+    for heading in headings[start + 1 :]:
+        if _level(heading) <= _level(headings[start]):
             break
-        session.append(copy(sibling))
-    return session
+        under.append(heading)
+    return under
+
+
+def _session(headings: Sequence[Tag], name: str) -> int | None:
+    wanted = name_key(name)
+    named = [
+        index
+        for index, heading in enumerate(headings)
+        if heading.name in SESSION_HEADINGS
+        and len(key := name_key(heading.get_text())) >= MIN_SESSION_NAME_CHARS
+        and key in wanted
+    ]
+    if not named:
+        return None
+    deepest = max(_level(headings[index]) for index in named)
+    found = [index for index in named if _level(headings[index]) == deepest]
+    return found[0] if len(found) == 1 else None
+
+
+def _outside_sessions(headings: Sequence[Tag], session: int) -> list[Tag]:
+    inside: set[int] = set()
+    for index, heading in enumerate(headings):
+        if _level(heading) == _level(headings[session]):
+            inside.update(id(under) for under in _under(headings, index))
+    return [heading for heading in headings if id(heading) not in inside]
 
 
 def readable(html: bytes) -> BeautifulSoup:
@@ -158,35 +186,35 @@ def readable(html: bytes) -> BeautifulSoup:
     return soup
 
 
-def _facts(soup: BeautifulSoup, name: str) -> PageFacts:
+def page_facts(html: bytes, name: str = "") -> PageFacts:
+    soup = readable(html)
+    headings = soup.find_all(HEADINGS)
+    session = _session(headings, name)
+    scopes = [headings] if session is None else [_under(headings, session), _outside_sessions(headings, session)]
+    audiences = next((found for scope in scopes if (found := _audiences(scope, name))), [])
+    charges = next((found for scope in scopes if any(found := _charges(scope))), (set(), {}))
     return PageFacts(
-        audience=_page_audience(soup, name),
-        fee=_page_fee(soup),
+        audience=_one_audience(audiences),
+        fee=_one_fee(*charges),
         categories=[span.get_text(strip=True) for span in soup.select("p.ecategory span")],
     )
 
 
-def page_facts(html: bytes, name: str | None = None) -> PageFacts:
-    soup = readable(html)
-    session = _session(soup, name) if name else None
-    if session is not None:
-        facts = _facts(session, name or "")
-        if facts["audience"] or facts["fee"]:
-            return facts
-    return _facts(soup, name or "")
+def _facts_of(_url: str, html: bytes) -> PageFacts:
+    return page_facts(html)
 
 
-def read_pages(
-    fetcher: PoliteFetcher, urls: Sequence[str], site: str, names: Mapping[str, str] | None = None
-) -> dict[str, PageFacts | None]:
-    pages: dict[str, PageFacts | None] = dict.fromkeys(urls)
+def read_pages[T](
+    fetcher: PoliteFetcher, urls: Sequence[str], site: str, read: Callable[[str, bytes], T] = _facts_of
+) -> dict[str, T | None]:
+    pages: dict[str, T | None] = dict.fromkeys(urls)
     failures = 0
     for url in pages:
         if urlsplit(url).netloc != urlsplit(site).netloc:
             continue
         try:
             document = fetcher.get(url)
-            pages[url] = None if led_elsewhere(document) else page_facts(document.body, (names or {}).get(url))
+            pages[url] = None if led_elsewhere(document) else read(url, document.body)
             failures = 0
         except Exception as error:
             log.warning("skip %s: %r", url, error)
