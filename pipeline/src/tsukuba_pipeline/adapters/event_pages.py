@@ -1,7 +1,7 @@
 import logging
 import re
 import unicodedata
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from copy import copy
 from typing import NamedTuple, TypedDict
 from urllib.parse import urlsplit
@@ -16,7 +16,7 @@ from tsukuba_pipeline.records import EventRecord
 
 log = logging.getLogger(__name__)
 
-AUDIENCE_LABEL = re.compile("対象者?|参加資格")
+AUDIENCE_LABEL = re.compile("(主な)?対象者?|参加資格|.*参加対象者")
 FEE_LABEL = re.compile("参加費|参加料|費用|料金|受講料|入場料|観覧料|鑑賞料")
 EXTRA_CHARGE_LABEL = re.compile("(材料|教材|テキスト|資料|保険|入館|入園|食事|昼食|体験)(費|料|代)")
 HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6", "dt")
@@ -29,6 +29,9 @@ FREE = re.compile(
 MAX_AUDIENCE_CHARS = 80
 MAX_FIRST_LINE_CHARS = 60
 MAX_FEE_CHARS = 120
+MIN_SESSION_NAME_CHARS = 8
+SESSION_HEADINGS = ("h2", "h3", "h4", "h5")
+PLAIN_AUDIENCE_LABELS = ("対象", "対象者", "参加資格")
 FAILURES_BEFORE_STOPPING = 3
 
 
@@ -43,7 +46,7 @@ class PageFacts(TypedDict):
     categories: list[str]
 
 
-def _lines(parts: Sequence[Tag]) -> tuple[str, ...]:
+def text_lines(parts: Sequence[Tag]) -> tuple[str, ...]:
     text = "\n".join(part.get_text("") for part in parts)
     return tuple(line for line in (" ".join(raw.split()) for raw in text.split("\n")) if line)
 
@@ -70,13 +73,13 @@ def _section(heading: Tag) -> Section:
         if inner is not sibling:
             parts.append(_before(inner, sibling))
         inside_definition = heading.name == "dt" and inner is not sibling
-        return Section(_lines(parts), split=inside_definition or _level(inner) > _level(heading))
-    return Section(_lines(parts), split=False)
+        return Section(text_lines(parts), split=inside_definition or _level(inner) > _level(heading))
+    return Section(text_lines(parts), split=False)
 
 
-def _sections(soup: BeautifulSoup, labels: re.Pattern[str]) -> dict[str, set[Section]]:
+def _sections(headings: Sequence[Tag], labels: re.Pattern[str]) -> dict[str, set[Section]]:
     found: dict[str, set[Section]] = {}
-    for heading in soup.find_all(HEADINGS):
+    for heading in headings:
         label = "".join(heading.get_text().split())
         if labels.fullmatch(label):
             section = _section(heading)
@@ -85,7 +88,7 @@ def _sections(soup: BeautifulSoup, labels: re.Pattern[str]) -> dict[str, set[Sec
     return found
 
 
-def _audience(lines: tuple[str, ...]) -> str | None:
+def audience_text(lines: tuple[str, ...]) -> str | None:
     whole = " ".join(lines)
     if len(whole) <= MAX_AUDIENCE_CHARS:
         return whole or None
@@ -94,24 +97,80 @@ def _audience(lines: tuple[str, ...]) -> str | None:
     return f"{lines[0]}（ほかにも条件あり）"
 
 
-def _page_audience(soup: BeautifulSoup) -> str | None:
-    values = {section.lines for found in _sections(soup, AUDIENCE_LABEL).values() for section in found if section.lines}
-    return _audience(values.pop()) if len(values) == 1 else None
+def name_key(text: str) -> str:
+    return re.sub(r"[\W_]", "", unicodedata.normalize("NFKC", text))
 
 
-def _page_fee(soup: BeautifulSoup) -> str | None:
-    fees = {section for found in _sections(soup, FEE_LABEL).values() for section in found}
-    extras = _sections(soup, EXTRA_CHARGE_LABEL)
-    every = [*fees, *(section for found in extras.values() for section in found)]
-    if len(fees) > 1 or any(len(found) > 1 for found in extras.values()) or any(section.split for section in every):
-        return None
-    texts = [" ".join(section.lines) for section in fees]
-    texts += [f"{label}：{' '.join(section.lines)}" for label, found in extras.items() for section in found]
-    whole = " ".join(texts)
+def _term(label: str) -> str:
+    return name_key(re.sub(r"参加対象者$|令和\d+年度", "", unicodedata.normalize("NFKC", label)))
+
+
+def _audiences(headings: Sequence[Tag], name: str) -> list[Section]:
+    by_label = _sections(headings, AUDIENCE_LABEL)
+    of_terms = {label: found for label, found in by_label.items() if label.endswith("参加対象者") and _term(label)}
+    mine = [section for label, found in of_terms.items() if _term(label) in name_key(name) for section in found]
+    plain = [section for label in PLAIN_AUDIENCE_LABELS for section in by_label.get(label, ())]
+    loose = [section for label, found in by_label.items() if label not in of_terms for section in found]
+    return mine or plain or loose
+
+
+def _one_audience(sections: Sequence[Section]) -> str | None:
+    values = {section.lines for section in sections if section.lines}
+    return audience_text(values.pop()) if len(values) == 1 else None
+
+
+def fee_with_charges(fee: str, charges: Mapping[str, str]) -> str | None:
+    whole = " ".join([*([fee] if fee else []), *(f"{label}：{text}" for label, text in charges.items())])
     return whole if whole and len(whole) <= MAX_FEE_CHARS else None
 
 
-def page_facts(html: bytes) -> PageFacts:
+def _charges(headings: Sequence[Tag]) -> tuple[set[Section], dict[str, set[Section]]]:
+    fees = {section for found in _sections(headings, FEE_LABEL).values() for section in found}
+    return fees, _sections(headings, EXTRA_CHARGE_LABEL)
+
+
+def _one_fee(fees: set[Section], extras: Mapping[str, set[Section]]) -> str | None:
+    every = [*fees, *(section for found in extras.values() for section in found)]
+    if len(fees) > 1 or any(len(found) > 1 for found in extras.values()) or any(section.split for section in every):
+        return None
+    fee = " ".join(line for section in fees for line in section.lines)
+    return fee_with_charges(fee, {label: " ".join(section.lines) for label, [section] in extras.items()})
+
+
+def _under(headings: Sequence[Tag], start: int) -> list[Tag]:
+    under = []
+    for heading in headings[start + 1 :]:
+        if _level(heading) <= _level(headings[start]):
+            break
+        under.append(heading)
+    return under
+
+
+def _session(headings: Sequence[Tag], name: str) -> int | None:
+    wanted = name_key(name)
+    named = [
+        index
+        for index, heading in enumerate(headings)
+        if heading.name in SESSION_HEADINGS
+        and len(key := name_key(heading.get_text())) >= MIN_SESSION_NAME_CHARS
+        and key in wanted
+    ]
+    if not named:
+        return None
+    deepest = max(_level(headings[index]) for index in named)
+    found = [index for index in named if _level(headings[index]) == deepest]
+    return found[0] if len(found) == 1 else None
+
+
+def _outside_sessions(headings: Sequence[Tag], session: int) -> list[Tag]:
+    inside: set[int] = set()
+    for index, heading in enumerate(headings):
+        if _level(heading) == _level(headings[session]):
+            inside.update(id(under) for under in _under(headings, index))
+    return [heading for heading in headings if id(heading) not in inside]
+
+
+def readable(html: bytes) -> BeautifulSoup:
     soup = BeautifulSoup(html, "lxml")
     for hidden in soup.find_all(["script", "style"]):
         hidden.decompose()
@@ -124,22 +183,38 @@ def page_facts(html: bytes) -> PageFacts:
         line_break.replace_with("\n")
     for block in soup.find_all(BLOCKS):
         block.append("\n")
+    return soup
+
+
+def page_facts(html: bytes, name: str = "") -> PageFacts:
+    soup = readable(html)
+    headings = soup.find_all(HEADINGS)
+    session = _session(headings, name)
+    scopes = [headings] if session is None else [_under(headings, session), _outside_sessions(headings, session)]
+    audiences = next((found for scope in scopes if (found := _audiences(scope, name))), [])
+    charges = next((found for scope in scopes if any(found := _charges(scope))), (set(), {}))
     return PageFacts(
-        audience=_page_audience(soup),
-        fee=_page_fee(soup),
+        audience=_one_audience(audiences),
+        fee=_one_fee(*charges),
         categories=[span.get_text(strip=True) for span in soup.select("p.ecategory span")],
     )
 
 
-def read_pages(fetcher: PoliteFetcher, urls: Sequence[str], site: str) -> dict[str, PageFacts | None]:
-    pages: dict[str, PageFacts | None] = dict.fromkeys(urls)
+def _facts_of(_url: str, html: bytes) -> PageFacts:
+    return page_facts(html)
+
+
+def read_pages[T](
+    fetcher: PoliteFetcher, urls: Sequence[str], site: str, read: Callable[[str, bytes], T] = _facts_of
+) -> dict[str, T | None]:
+    pages: dict[str, T | None] = dict.fromkeys(urls)
     failures = 0
     for url in pages:
         if urlsplit(url).netloc != urlsplit(site).netloc:
             continue
         try:
             document = fetcher.get(url)
-            pages[url] = None if led_elsewhere(document) else page_facts(document.body)
+            pages[url] = None if led_elsewhere(document) else read(url, document.body)
             failures = 0
         except Exception as error:
             log.warning("skip %s: %r", url, error)
@@ -160,7 +235,10 @@ def fee_is_free(fee: str | None) -> bool | None:
 
 
 def with_page_facts(record: EventRecord, pages: Mapping[str, PageFacts | None]) -> EventRecord:
-    facts = pages.get(record.source_url)
+    return with_facts(record, pages.get(record.source_url))
+
+
+def with_facts(record: EventRecord, facts: PageFacts | None) -> EventRecord:
     if facts is None:
         return record.model_copy(update={"flags": [*record.flags, PAGE_UNREAD]})
     evidence = {"audiences": facts["audience"], "fee_text": facts["fee"]}

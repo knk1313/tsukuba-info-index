@@ -248,7 +248,7 @@ def test_fetching_walks_from_the_index_to_the_newest_page_that_has_a_spreadsheet
             "https://www.city.tsukuba.lg.jp/material/files/group/177/1201_eventexcel.xlsx": b"xlsx-bytes",
         }
     )
-    [document] = TSUKUBA_MONTHLY.fetch(fetcher)
+    document = TSUKUBA_MONTHLY.sheet(fetcher)
     assert document.body == b"xlsx-bytes"
     assert base + "29869.html" not in fetcher.seen
 
@@ -277,7 +277,7 @@ def test_a_new_year_whose_pages_have_no_spreadsheet_yet_falls_back_to_the_pages_
             "https://www.city.tsukuba.lg.jp/material/files/group/177/1201_eventexcel.xlsx": b"xlsx-bytes",
         }
     )
-    [document] = TSUKUBA_MONTHLY.fetch(fetcher)
+    document = TSUKUBA_MONTHLY.sheet(fetcher)
     assert document.body == b"xlsx-bytes"
 
 

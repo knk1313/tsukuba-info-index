@@ -138,14 +138,14 @@ def parse_tsukuba_calendar(body: bytes, today: date) -> list[EventRecord]:
     return records
 
 
-def _today() -> date:
+def japan_today() -> date:
     return datetime.now(timezone(timedelta(hours=9))).date()
 
 
 def _with_pages(
     fetcher: PoliteFetcher, calendar: FetchResult, parse: Callable[[bytes, date], list[EventRecord]]
 ) -> FetchResult:
-    urls = sorted({record.source_url for record in parse(calendar.body, _today())})
+    urls = sorted({record.source_url for record in parse(calendar.body, japan_today())})
     content = {"calendar": calendar.body.decode("utf-8"), "pages": read_pages(fetcher, urls, calendar.url)}
     body = json.dumps(content, ensure_ascii=False, sort_keys=True).encode()
     return replace(calendar, content_type="application/json", body=body)
