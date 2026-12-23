@@ -97,6 +97,17 @@ def test_leaves_out_an_amenity_the_official_page_does_not_mention_instead_of_gue
     assert by_key["tsukuba-library-study-room"].amenities["power"] == "no"
 
 
+def test_wifi_that_is_out_of_order_counts_as_none_and_the_page_says_why_so_nobody_goes_there_for_it():
+    by_key = {record.external_key: record for record in published()}
+    library = by_key["ryugasaki-library-study-room"]
+    assert library.amenities["wifi"] == "no"
+    assert "Wi-Fiは不具合" in library.conditions_text
+
+
+def test_covers_ushiku_and_ryugasaki_as_well():
+    assert {"ushiku", "ryugasaki"} <= {record.city_slug for record in published()}
+
+
 def test_leaves_out_places_that_are_closing_closed_for_works_or_forbid_reuse_of_their_site():
     names = " ".join(record.name for record in published())
     for name in ("StartupSide Moriya", "守谷中央図書館", "県南生涯学習センター"):

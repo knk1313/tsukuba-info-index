@@ -230,5 +230,124 @@
       "hours_text": "午前9時30分から午後6時",
       "wifi": "館内のWi-Fi（ワイファイ）を使う際"
     }
+  },
+  {
+    "key": "ryugasaki-library-study-room",
+    "checked_at": "2026-12-23T11:04:00+09:00",
+    "name": "龍ケ崎市立中央図書館 学習室・学習スペース",
+    "city_slug": "ryugasaki",
+    "category_slug": "study-room",
+    "address": "茨城県龍ケ崎市馴馬町2630番地",
+    "hours_text": "1階 9:30〜13:00、13:30〜19:30。2階 9:30〜13:00、13:30〜17:00（入れ替え制）",
+    "closed_days_text": "第2月曜日（祝日のときは翌日）、1月1日〜3日、特別館内整理期間",
+    "reservation_text": "1階カウンターで座席札を受け取る",
+    "conditions_text": "だれでも使える。1階34席、2階10席。パソコンは2階の学習席と1階の指定の席で使える。館内のWi-Fiは不具合で使えない（2026年12月15日のお知らせ。工事は年明け以降の見込み）",
+    "access_text": "竜ヶ崎駅から徒歩10分",
+    "amenities": {
+      "power": "yes",
+      "wifi": "no"
+    },
+    "official_url": "https://tosyo.city.ryugasaki.ibaraki.jp/gakushu.html",
+    "evidence": {
+      "hours_text": "1階学習スペース 午後の部 13：30～19：30",
+      "closed_days_text": "https://tosyo.city.ryugasaki.ibaraki.jp/annai.html 毎月第2月曜日",
+      "power": "2階学習室 電源・Wi-Fiを利用できます",
+      "wifi": "https://tosyo.city.ryugasaki.ibaraki.jp/info/info20271028.html フリーWi-Fiの不具合のため"
+    }
+  },
+  {
+    "key": "tatsunoko-library-telework-space",
+    "checked_at": "2026-12-23T11:04:00+09:00",
+    "name": "たつのこ図書館（北竜台分館） テレワークスペース",
+    "city_slug": "ryugasaki",
+    "category_slug": "study-room",
+    "address": "茨城県龍ケ崎市小柴5丁目1番2 サプラスクエア サプラ2階",
+    "hours_text": "10:05〜13:00、13:15〜16:00、16:15〜19:45（入れ替え制）",
+    "reservation_text": "くじの番号順に席を選ぶ。満席のときは、空いた席から順に使える",
+    "access_text": "龍ケ崎市駅東口から車で5分",
+    "amenities": {
+      "wifi": "yes",
+      "power": "yes"
+    },
+    "official_url": "https://tosyo.city.ryugasaki.ibaraki.jp/bunkan/bunkan.html",
+    "evidence": {
+      "hours_text": "①10：05～13：00 ②13：15～16：00 ③16：15～19：45",
+      "reservation_text": "https://tosyo.city.ryugasaki.ibaraki.jp/info/info260915.html 番号順に希望の席を選択",
+      "wifi": "館内はフリーWi-Fi完備",
+      "power": "電源もフリー"
+    }
+  },
+  {
+    "key": "ushiku-library-study-room",
+    "checked_at": "2026-12-23T11:04:00+09:00",
+    "name": "牛久市立中央図書館 学習室",
+    "city_slug": "ushiku",
+    "category_slug": "study-room",
+    "address": "茨城県牛久市柏田町3304番地1",
+    "hours_text": "9:00〜12:50、13:00〜16:50、17:00〜18:50（入れ替え制）",
+    "closed_days_text": "第2・第4月曜日（祝日のときは次の平日）、12月31日〜1月3日、特別整理期間",
+    "reservation_text": "2階のレファレンスルームで利用者カードを見せて申し込む",
+    "conditions_text": "牛久市に住むか通勤・通学する人と龍ケ崎市民で、利用者カードを持つ人。パソコンは学習室ではなく、レファレンスルームで使う（1日4時間まで）",
+    "amenities": {
+      "wifi": "yes",
+      "parking": "yes"
+    },
+    "official_url": "https://library.city.ushiku.ibaraki.jp/faq.html",
+    "evidence": {
+      "hours_text": "https://library.city.ushiku.ibaraki.jp/pdf/youran_R7.pdf 第1部 午前9時から午後0時50分まで",
+      "conditions_text": "牛久市在住・在勤･在学及び龍ヶ崎市民の方で利用者カードをお持ちの方",
+      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html 牛久市立中央図書館",
+      "address": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html 牛久市柏田町3304番地1",
+      "parking": "図書館脇に駐車場がございます"
+    }
+  },
+  {
+    "key": "hitachino-refre-free-space",
+    "checked_at": "2026-12-23T11:04:00+09:00",
+    "name": "ひたち野リフレプラザ フリースペース",
+    "city_slug": "ushiku",
+    "category_slug": "study-room",
+    "address": "茨城県牛久市ひたち野東1丁目33番地6 ひたち野リフレビル2階",
+    "hours_text": "8:30〜21:00",
+    "closed_days_text": "12月29日〜1月3日",
+    "is_free": true,
+    "conditions_text": "机と椅子があり、仕事や自習に使える",
+    "access_text": "ひたち野うしく駅東口からすぐ",
+    "amenities": {
+      "wifi": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/tetsuduki-madoguti/jumin-koseki-mynumber-nado/tetsuduki-madoguchi/page012119.html",
+    "evidence": {
+      "hours_text": "8:30～21:00",
+      "is_free": "利用料金 無料",
+      "conditions_text": "ワークスペース・自習スペースなどにもご利用いただけます",
+      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html リフレプラザ"
+    }
+  },
+  {
+    "key": "hitachino-refre-sky-space",
+    "checked_at": "2026-12-23T11:04:00+09:00",
+    "name": "ひたち野リフレプラザ スカイスペース",
+    "city_slug": "ushiku",
+    "category_slug": "study-room",
+    "address": "茨城県牛久市ひたち野東1丁目33番地6 ひたち野リフレビル3階",
+    "hours_text": "9:00〜21:00",
+    "closed_days_text": "祝日、12月29日〜1月3日",
+    "is_free": false,
+    "fee_text": "1時間100円、18歳未満（18歳になった年度の末まで）は50円",
+    "reservation_text": "券売機で利用券を買う（当日限り）",
+    "conditions_text": "1人用のブース。オンライン会議にも使えるが、声はまわりに聞こえる",
+    "access_text": "ひたち野うしく駅東口からすぐ",
+    "amenities": {
+      "wifi": "yes",
+      "food_allowed": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/tetsuduki-madoguti/jumin-koseki-mynumber-nado/tetsuduki-madoguchi/page012119.html",
+    "evidence": {
+      "hours_text": "9:00～21:00",
+      "fee_text": "大人（上記以外の方）：1時間 100円",
+      "wifi": "Wi-FiはフリーWi-Fiとなります",
+      "food_allowed": "飲食は可能ですが、他のお客様にご配慮"
+    }
   }
 ]
