@@ -1,11 +1,12 @@
 import json
 import re
-from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
-from datetime import date, time, timedelta
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, replace
+from datetime import date, datetime, time, timedelta, timezone
 from urllib.parse import urljoin
 
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.event_pages import read_pages, with_page_facts
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import EventRecord, Occurrence, Record
 
@@ -137,17 +138,40 @@ def parse_tsukuba_calendar(body: bytes, today: date) -> list[EventRecord]:
     return records
 
 
+def _today() -> date:
+    return datetime.now(timezone(timedelta(hours=9))).date()
+
+
+def _with_pages(
+    fetcher: PoliteFetcher, calendar: FetchResult, parse: Callable[[bytes, date], list[EventRecord]]
+) -> FetchResult:
+    urls = sorted({record.source_url for record in parse(calendar.body, _today())})
+    content = {"calendar": calendar.body.decode("utf-8"), "pages": read_pages(fetcher, urls, calendar.url)}
+    body = json.dumps(content, ensure_ascii=False, sort_keys=True).encode()
+    return replace(calendar, content_type="application/json", body=body)
+
+
+def _records_with_pages(
+    document: FetchResult, today: date, parse: Callable[[bytes, date], list[EventRecord]]
+) -> list[EventRecord]:
+    content = json.loads(document.body)
+    return [with_page_facts(record, content["pages"]) for record in parse(content["calendar"].encode(), today)]
+
+
 @dataclass(frozen=True)
 class MoriyaEventsAdapter:
     spec: SourceSpec
     data_url: str = "https://www.city.moriya.ibaraki.jp/event.js"
     base_url: str = "https://www.city.moriya.ibaraki.jp/"
 
+    def _parse(self, body: bytes, today: date) -> list[EventRecord]:
+        return parse_moriya_events(body, self.base_url, today)
+
     def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
-        return [fetcher.get(self.data_url)]
+        return [_with_pages(fetcher, fetcher.get(self.data_url), self._parse)]
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
-        return parse_moriya_events(document.body, self.base_url, context.today)
+        return _records_with_pages(document, context.today, self._parse)
 
 
 @dataclass(frozen=True)
@@ -156,10 +180,10 @@ class TsukubaCalendarAdapter:
     data_url: str = "https://www.city.tsukuba.lg.jp/calendar.json"
 
     def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
-        return [fetcher.get(self.data_url)]
+        return [_with_pages(fetcher, fetcher.get(self.data_url), parse_tsukuba_calendar)]
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
-        return parse_tsukuba_calendar(document.body, context.today)
+        return _records_with_pages(document, context.today, parse_tsukuba_calendar)
 
 
 def _site_spec(slug: str, name: str, url: str, attribution: str, notes: str) -> SourceSpec:
@@ -184,7 +208,7 @@ MORIYA_EVENTS = MoriyaEventsAdapter(
         "守谷市 イベントカレンダー",
         "https://www.city.moriya.ibaraki.jp/event_calendar.html",
         "守谷市ホームページ「イベントカレンダー」",
-        "event.jsの名称、開催日、時刻、会場、URLだけを使う。説明文は使わない。分類と対象者は番号の意味が分からないため使わない",
+        "event.jsの名称、開催日、時刻、会場、URLと、各ページの対象、料金、イベントカテゴリだけを使う。説明文は使わない",
     )
 )
 
@@ -194,6 +218,6 @@ TSUKUBA_CALENDAR = TsukubaCalendarAdapter(
         "つくば市 イベントカレンダー",
         "https://www.city.tsukuba.lg.jp/calendar.html",
         "つくば市ホームページ「イベントカレンダー」",
-        "calendar.jsonのページ名、期間、URLだけを使う。イベントでないお知らせも含むため、全件を確認待ちに入れる",
+        "calendar.jsonのページ名、期間、URLと、各ページの対象、料金だけを使う。イベントでないお知らせも含むため、全件を確認待ちに入れる",
     )
 )

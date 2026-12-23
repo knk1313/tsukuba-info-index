@@ -251,6 +251,13 @@ describe("EventCard keeps the same size whatever the content", () => {
     }
   });
 
+  it("shortens an audience wider than the card with an ellipsis, without shrinking short ones that share the row", () => {
+    const chip = rule(".bu-event__audiences li");
+    for (const style of ["flex: none", "max-width: 100%", "overflow: hidden", "text-overflow: ellipsis"]) {
+      expect(chip).toContain(style);
+    }
+  });
+
   it("reserves the audience row in the list layout even when there are no audiences", () => {
     expect(html(<EventCard event={sparse} />)).toContain('<div class="bu-event__audience-slot"></div>');
     expect(rule(".bu-event__audience-slot")).toContain("height: 24px");

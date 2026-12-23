@@ -38,7 +38,7 @@ export function eventFacts(input: EventFactsInput): EventFact[] {
       detail: null,
     },
     { term: "場所", value: input.place || null, note: null, detail: null },
-    { term: "料金", value: input.fee, note: null, detail: input.fee ? feeDetail(input.fee, input.feeText) : null },
+    { term: "料金", value: input.fee ?? input.feeText, note: null, detail: input.fee ? feeDetail(input.fee, input.feeText) : null },
     { term: "対象", value: input.audiences.length ? input.audiences.join("、") : null, note: null, detail: null },
   ]);
 }

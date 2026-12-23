@@ -58,6 +58,12 @@ describe("event fact rows", () => {
     expect(fee).toEqual({ term: "料金", value: "有料", note: null, detail: "1組600円（材料費、保険代、雑費含む）" });
   });
 
+  it("shows the source fee text itself when it is not known whether the event is free", async () => {
+    const { eventFacts } = await import("./facts");
+    const [fee] = eventFacts({ ...base, fee: null, feeText: "無料（材料費は実費）" });
+    expect(fee).toEqual({ term: "料金", value: "無料（材料費は実費）", note: null, detail: null });
+  });
+
   it("does not repeat the label when the source fee text starts with it", async () => {
     const { eventFacts } = await import("./facts");
     const [fee] = eventFacts({ ...base, fee: "無料", feeText: "無料（全席自由席・予約不要）" });
