@@ -477,6 +477,50 @@ def test_a_published_record_does_not_go_stale_while_the_changed_page_keeps_faili
     assert place["hours_text"] == "9:00〜18:00"
 
 
+def add_category(repo: Repository, slug: str) -> Repository:
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "insert into public.categories (kind, slug, name) values ('facility', %s, %s)",
+            (slug, slug),
+        )
+    return RolledBackRepository(repo.conn)
+
+
+def test_records_whose_category_is_not_in_the_database_yet_are_read_again_each_run_until_it_is_added(repo):
+    source = spec("t-late-category", True)
+    r = runner(repo)
+    r.run(FakeAdapter(source, [library()]))
+    adapter = FakeAdapter(source, [library(category_slug="t-late")], body=b"v2")
+    for _ in range(3):
+        assert r.run(adapter).errors == 1
+    assert entity(repo, "t-late-category", "lib-1")["status_text"] == "published"
+    after = replace(r, repo=add_category(repo, "t-late"))
+    assert after.run(adapter).updated == 1
+    assert after.run(adapter).changed == 0
+
+
+def test_a_forced_reread_that_lacks_a_category_is_read_again_though_an_older_read_of_the_same_page_succeeded(repo):
+    source = spec("t-forced-category", True)
+    other = library(external_key="lib-2", name="別の公民館", address="茨城県土浦市2", latitude=None, longitude=None)
+    r = runner(repo)
+    r.run(FakeAdapter(source, [library(), other]))
+    adapter = FakeAdapter(source, [library(category_slug="t-forced"), other])
+    assert replace(r, force=True).run(adapter).errors == 1
+    for _ in range(3):
+        assert r.run(adapter).errors == 1
+    for key in ("lib-1", "lib-2"):
+        assert entity(repo, "t-forced-category", key)["status_text"] == "published"
+    assert replace(r, repo=add_category(repo, "t-forced")).run(adapter).updated == 1
+
+
+def test_a_record_that_fails_for_any_other_reason_does_not_make_its_page_be_read_again(repo, monkeypatch):
+    adapter = FakeAdapter(spec("t-broken-record", True), [library()])
+    r = runner(repo)
+    monkeypatch.setattr(repo, "create_entity", lambda *args, **kwargs: 1 / 0)
+    assert r.run(adapter).errors == 1
+    assert r.run(adapter).changed == 0
+
+
 def test_a_page_whose_records_fail_validation_is_not_extracted_again_until_its_text_changes(repo):
     try:
         PlaceRecord.model_validate({})
@@ -714,6 +758,7 @@ def test_a_rejected_summary_is_published_with_a_new_event_but_never_replaces_a_p
     kept = entity(repo, "t-ai-hold", "https://a.example/e/1.html")
     assert kept["summary"] == "公開中の概要"
     assert open_reviews(repo, kept["id"]) == []
+    fetcher.suffix = "\n追記2"
     r.run(adapter(good))
     assert entity(repo, "t-ai-hold", "https://a.example/e/1.html")["summary"] == text
 

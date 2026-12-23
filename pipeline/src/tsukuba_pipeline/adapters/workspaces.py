@@ -1,7 +1,7 @@
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from tsukuba_pipeline.adapters.ai_events import SITE_FACTS_LICENSE
@@ -27,10 +27,14 @@ def _record(entry: dict) -> PlaceRecord:
     return record
 
 
-def parse_workspaces(body: bytes) -> list[PlaceRecord]:
+def parse_workspaces(body: bytes, now: datetime | None = None) -> list[PlaceRecord]:
     records = [_record(entry) for entry in json.loads(body)]
     if len({record.external_key for record in records}) != len(records):
         raise ValueError("同じkeyの作業場所がある")
+    limit = now or datetime.now(UTC)
+    future = [record.external_key for record in records if record.verified_at and record.verified_at > limit]
+    if future:
+        raise ValueError(f"checked_atが未来の日時になっている: {', '.join(future)}")
     return records
 
 

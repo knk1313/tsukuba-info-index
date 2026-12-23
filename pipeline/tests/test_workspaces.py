@@ -1,5 +1,6 @@
 import json
-from datetime import UTC, date, datetime
+from dataclasses import replace
+from datetime import UTC, date, datetime, timedelta
 from urllib.parse import urlsplit
 
 import pytest
@@ -72,6 +73,21 @@ def test_refuses_a_misspelled_field_instead_of_dropping_the_fact_silently():
 def test_refuses_a_checked_time_without_a_time_zone():
     with pytest.raises(ValueError):
         parse_workspaces(body(entry(checked_at="2026-12-23T10:00:00")))
+
+
+def test_refuses_a_checked_time_in_the_future_because_a_verified_time_never_moves_back_once_stored():
+    now = datetime(2026, 12, 23, 1, 0, tzinfo=UTC)
+    [at_the_limit] = parse_workspaces(body(entry(checked_at="2026-12-23T10:00:00+09:00")), now)
+    assert at_the_limit.verified_at == now
+    with pytest.raises(ValueError, match="example"):
+        parse_workspaces(body(entry(checked_at="2026-12-23T10:00:01+09:00")), now)
+
+
+def test_the_import_itself_compares_the_checked_time_with_the_real_clock():
+    tomorrow = (datetime.now(UTC) + timedelta(days=1)).isoformat()
+    [document] = WORKSPACES.fetch(None)
+    with pytest.raises(ValueError):
+        WORKSPACES.extract(replace(document, body=body(entry(checked_at=tomorrow))), CONTEXT)
 
 
 def test_refuses_two_entries_with_the_same_key():
