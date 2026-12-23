@@ -39,10 +39,11 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
     );
   }
   const now = new Date();
-  const [events, places, spots] = await Promise.all([
+  const [events, places, spots, workspaces] = await Promise.all([
     searchEvents(eventQuery, now, SECTION_SIZE),
     searchPlaces("facility", placeQuery, SECTION_SIZE),
     searchPlaces("spot", placeQuery, SECTION_SIZE),
+    searchPlaces("workspace", placeQuery, SECTION_SIZE),
   ]);
   const encoded = encodeURIComponent(keyword);
   return (
@@ -95,6 +96,23 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
           <div className="app__event-grid">
             {spots.items.map((row) => (
               <PlaceCard key={row.public_id} place={toPlaceSummary(row, "spot")} headingLevel={3} />
+            ))}
+          </div>
+        )}
+      </section>
+      <section className="app__section">
+        <div className="app__section-head">
+          <h2>作業場所（{workspaces.total}件）</h2>
+          {workspaces.total > SECTION_SIZE && <Link href={`/workspaces?q=${encoded}`}>すべて見る</Link>}
+        </div>
+        {workspaces.items.length === 0 ? (
+          <p className="app__empty">
+            合う作業場所はありません。<Link href="/workspaces">作業場所の一覧</Link>で条件を変えて探せます。
+          </p>
+        ) : (
+          <div className="app__event-grid">
+            {workspaces.items.map((row) => (
+              <PlaceCard key={row.public_id} place={toPlaceSummary(row, "workspace")} headingLevel={3} />
             ))}
           </div>
         )}

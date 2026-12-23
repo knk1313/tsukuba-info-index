@@ -8,6 +8,7 @@ const ITEMS = [
   { label: "イベント", href: "/events" },
   { label: "公共施設", href: "/facilities" },
   { label: "公園・スポット", href: "/spots" },
+  { label: "作業場所", href: "/workspaces" },
   { label: "地域", href: "/areas" },
 ];
 

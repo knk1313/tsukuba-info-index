@@ -37,5 +37,4 @@
 ## まだ作っていないもの
 
 - 公園の位置（OpenStreetMap）：ODbLの条件（[data-sources.md](data-sources.md)）を守るため、位置はOSMだけから取り、自治体のデータと混ぜない
-- 作業場所（手で入れる）
 - 施設の概要と、施設内の区画（プール、売店など）：イベントの概要の仕組み（[ai-extraction.md](ai-extraction.md)）を施設に広げる。公式サイトの取得と、区画の保存先が要る

@@ -29,7 +29,7 @@ async function regionUrls(): Promise<string[]> {
 async function landingUrls(now: Date): Promise<string[]> {
   const lists = [
     { path: "/events", kind: "event", total: (slug: string) => searchEvents(parseEventQuery({ category: slug }), now, 1) },
-    ...(["facility", "spot"] as const).map((kind) => ({
+    ...(["facility", "spot", "workspace"] as const).map((kind) => ({
       path: PLACE_KINDS[kind].path,
       kind,
       total: (slug: string) => searchPlaces(kind, parsePlaceQuery({ category: slug }), 1),
@@ -51,7 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   cacheLife("hours");
   const [entities, regions, landings] = await Promise.all([listIndexableEntities(), regionUrls(), landingUrls(new Date())]);
   return [
-    ...["/", "/events", "/facilities", "/spots", "/areas"].map((path) => ({ url: absoluteUrl(path) })),
+    ...["/", "/events", "/facilities", "/spots", "/workspaces", "/areas"].map((path) => ({ url: absoluteUrl(path) })),
     ...landings.map((path) => ({ url: absoluteUrl(path).replaceAll("&", "&amp;") })),
     ...regions.map((path) => ({ url: absoluteUrl(path) })),
     ...entities.map((entity) => ({

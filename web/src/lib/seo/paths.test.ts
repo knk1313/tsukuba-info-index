@@ -26,7 +26,7 @@ describe("paths that can never exist are answered with a real 404", () => {
   });
 
   it("rejects region pages for kinds that have no list", () => {
-    expect(isImpossiblePath("/areas/tsukuba/workspaces")).toBe(true);
+    expect(isImpossiblePath("/areas/tsukuba/cafes")).toBe(true);
     expect(isImpossiblePath("/areas/tsukuba/events/kids/more")).toBe(true);
     expect(isImpossiblePath("/areas/Tsukuba")).toBe(true);
   });
@@ -34,6 +34,7 @@ describe("paths that can never exist are answered with a real 404", () => {
   it("lets region pages and list pages through", () => {
     expect(isImpossiblePath("/areas/tsukuba")).toBe(false);
     expect(isImpossiblePath("/areas/tsukuba/facilities/library")).toBe(false);
+    expect(isImpossiblePath("/areas/tsukuba/workspaces/study-room")).toBe(false);
     expect(isImpossiblePath("/events")).toBe(false);
     expect(isImpossiblePath("/admin/entities/a272fb76a7")).toBe(false);
   });

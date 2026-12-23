@@ -4,6 +4,7 @@ export const REGION_KINDS = [
   { segment: "events", kind: "event", label: "イベント" },
   { segment: "facilities", kind: "facility", label: "公共施設" },
   { segment: "spots", kind: "spot", label: "公園・スポット" },
+  { segment: "workspaces", kind: "workspace", label: "作業場所" },
 ] as const;
 
 export type RegionKind = (typeof REGION_KINDS)[number];

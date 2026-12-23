@@ -2,7 +2,7 @@ const PUBLIC_ID = /^[0-9a-f]{10}$/;
 const SLUG = /^[a-z0-9-]{1,40}$/;
 const SHARE_IMAGE = /^(opengraph|twitter)-image(-[a-z0-9]+)?$/;
 const DETAIL_SECTIONS = new Set(["events", "facilities", "spots", "workspaces"]);
-const REGION_KINDS = new Set(["events", "facilities", "spots"]);
+const REGION_KINDS = new Set(["events", "facilities", "spots", "workspaces"]);
 
 export function isImpossiblePath(pathname: string): boolean {
   const parts = pathname.split("/").filter(Boolean);

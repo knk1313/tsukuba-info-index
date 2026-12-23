@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { createDetailGate, detailTarget } from "./detail-gate";
 
 describe("which requests are checked against the public records", () => {
-  it("checks the detail page of an event, a facility and a spot, naming the kind the page shows", () => {
+  it("checks the detail page of an event, a facility, a spot and a workspace, naming the kind the page shows", () => {
     expect(detailTarget("/events/0123456789")).toEqual({ kind: "event", id: "0123456789" });
     expect(detailTarget("/facilities/a272fb76a7")).toEqual({ kind: "facility", id: "a272fb76a7" });
     expect(detailTarget("/spots/a272fb76a7")).toEqual({ kind: "spot", id: "a272fb76a7" });
+    expect(detailTarget("/workspaces/a272fb76a7")).toEqual({ kind: "workspace", id: "a272fb76a7" });
   });
 
   it("checks the same page when the URL ends with a slash", () => {
@@ -13,7 +14,7 @@ describe("which requests are checked against the public records", () => {
   });
 
   it("does not check list pages, region pages, the admin pages or the top page, which need no record of their own", () => {
-    for (const path of ["/", "/events", "/facilities", "/spots", "/areas/tsukuba", "/admin/entities/a272fb76a7", "/search"]) {
+    for (const path of ["/", "/events", "/facilities", "/spots", "/workspaces", "/areas/tsukuba", "/admin/entities/a272fb76a7", "/search"]) {
       expect(detailTarget(path), path).toBeNull();
     }
   });
@@ -21,10 +22,6 @@ describe("which requests are checked against the public records", () => {
   it("does not check the share images under a detail page, which answer for a missing record themselves", () => {
     expect(detailTarget("/events/0123456789/opengraph-image-b3udfe")).toBeNull();
     expect(detailTarget("/spots/a272fb76a7/twitter-image")).toBeNull();
-  });
-
-  it("does not check /workspaces, which has no page and is answered with a 404 without a lookup", () => {
-    expect(detailTarget("/workspaces/a272fb76a7")).toBeNull();
   });
 
   it("does not check malformed ids, which are answered with a 404 before any record is looked up", () => {

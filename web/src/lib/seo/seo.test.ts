@@ -351,6 +351,11 @@ describe("structured data", () => {
     expect(placeJsonLd({ ...placeBase, categorySlug: "library" })).not.toHaveProperty("geo");
   });
 
+  it("marks a coworking space as a business and a study room as a public building, since most study rooms are run by a city", () => {
+    expect(placeJsonLd({ ...placeBase, categorySlug: "coworking" })["@type"]).toBe("LocalBusiness");
+    expect(placeJsonLd({ ...placeBase, categorySlug: "study-room" })["@type"]).toBe("CivicStructure");
+  });
+
   it("marks sightseeing and viewpoint spots as tourist attractions", () => {
     expect(placeJsonLd({ ...placeBase, categorySlug: "tourist" })["@type"]).toBe("TouristAttraction");
     expect(placeJsonLd({ ...placeBase, categorySlug: "viewpoint" })["@type"]).toBe("TouristAttraction");

@@ -20,7 +20,7 @@ describe("which requests are checked against the regions", () => {
 
   it("does not check malformed region URLs, which are answered with a 404 before anything is looked up", () => {
     expect(regionTarget("/areas/Tsukuba")).toBeNull();
-    expect(regionTarget("/areas/tsukuba/workspaces")).toBeNull();
+    expect(regionTarget("/areas/tsukuba/cafes")).toBeNull();
     expect(regionTarget("/areas/tsukuba/events/kids/more")).toBeNull();
     expect(regionTarget("/areas/tsukuba/events/Kids")).toBeNull();
   });
@@ -33,15 +33,16 @@ describe("the categories that have a list under a region", () => {
         { kind: "event", category_slug: "kids", category_name: "子ども", count: 2 },
         { kind: "facility", category_slug: "library", category_name: "図書館", count: 1 },
         { kind: "spot", category_slug: "park", category_name: "公園", count: 3 },
+        { kind: "workspace", category_slug: "coworking", category_name: "コワーキングスペース", count: 1 },
       ]),
-    ).toEqual(["events/kids", "facilities/library", "spots/park"]);
+    ).toEqual(["events/kids", "facilities/library", "spots/park", "workspaces/coworking"]);
   });
 
   it("leaves out records without a category and kinds that have no region list", () => {
     expect(
       regionCategoryKeys([
         { kind: "event", category_slug: null, category_name: null, count: 4 },
-        { kind: "workspace", category_slug: "coworking", category_name: "コワーキング", count: 1 },
+        { kind: "organization", category_slug: "npo", category_name: "団体", count: 1 },
       ]),
     ).toEqual([]);
   });

@@ -19,6 +19,9 @@ export function NotFoundContent() {
             <Link href="/spots">公園・スポット</Link>
           </li>
           <li>
+            <Link href="/workspaces">作業場所</Link>
+          </li>
+          <li>
             <Link href="/areas">地域から探す</Link>
           </li>
         </ul>

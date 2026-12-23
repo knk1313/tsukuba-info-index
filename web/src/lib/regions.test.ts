@@ -12,9 +12,10 @@ describe("regions", () => {
     expect(regionPath("tsukuba", "facilities", "library")).toBe("/areas/tsukuba/facilities/library");
   });
 
-  it("accepts only the three list kinds as path segments", () => {
+  it("accepts the four list kinds as path segments and nothing else", () => {
     expect(regionKind("spots")?.kind).toBe("spot");
-    expect(regionKind("workspaces")).toBeNull();
+    expect(regionKind("workspaces")?.kind).toBe("workspace");
+    expect(regionKind("cafes")).toBeNull();
   });
 
   it("sums counts per kind and keeps categories with names", () => {
@@ -27,6 +28,7 @@ describe("regions", () => {
       ["event", 0],
       ["facility", 5],
       ["spot", 7],
+      ["workspace", 0],
     ]);
     expect(summaries[1].categories).toEqual([{ slug: "library", name: "図書館", count: 3 }]);
     expect(regionTotal(summaries)).toBe(12);

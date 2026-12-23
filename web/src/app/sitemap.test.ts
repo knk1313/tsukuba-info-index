@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import repository from "@/lib/search/repository.ts?raw";
 import source from "./sitemap.ts?raw";
 
 describe("sitemap", () => {
@@ -15,9 +16,14 @@ describe("sitemap", () => {
     expect(source).toContain('landings.map((path) => ({ url: absoluteUrl(path).replaceAll("&", "&amp;") }))');
   });
 
-  it("covers the category lists of events, facilities and spots, the same three kinds the top page links", () => {
+  it("covers the category lists of events, facilities, spots and workspaces, the same four kinds the top page links", () => {
     expect(source).toContain('{ path: "/events", kind: "event"');
-    expect(source).toContain('(["facility", "spot"] as const)');
+    expect(source).toContain('(["facility", "spot", "workspace"] as const)');
+  });
+
+  it("lists the workspaces page, and the detail pages of workspaces come from the same list of public records as other places", () => {
+    expect(source).toContain('"/spots", "/workspaces", "/areas"');
+    expect(repository).toContain('const SITEMAP_KINDS = ["event", "facility", "spot", "workspace"];');
   });
 
   it("is rebuilt at most once an hour, so the checks above do not run on every request", () => {
