@@ -120,7 +120,10 @@
   list-style: none;
 }
 .bu-event__audiences li {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
   padding: 3px 8px;
   border-radius: var(--radius-sm);
