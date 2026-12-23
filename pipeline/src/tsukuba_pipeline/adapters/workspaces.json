@@ -1,0 +1,234 @@
+[
+  {
+    "key": "via-at-tsukuba",
+    "checked_at": "2026-12-23T09:47:00+09:00",
+    "name": "シェアスペースヴィアート",
+    "city_slug": "tsukuba",
+    "category_slug": "coworking",
+    "address": "茨城県つくば市研究学園",
+    "hours_text": "平日 9:30〜18:00（会員登録をすると平日・土日 8:00〜21:00）",
+    "closed_days_text": "祝日、夏季、年末年始",
+    "is_free": false,
+    "fee_text": "一時利用 2時間550円、以降10分ごとに55円、1日上限1,980円。月額 平日プラン11,000円、ALLプラン16,500円",
+    "reservation_text": "一時利用は予約不要（アプリで入退室）。月額会員は申し込みが必要",
+    "conditions_text": "小・中・高校生は基本的に利用できない",
+    "access_text": "つくば市役所前の通り、つくばデザイン不動産の建物2階",
+    "amenities": {
+      "wifi": "yes",
+      "power": "yes",
+      "food_allowed": "yes",
+      "private_room": "no"
+    },
+    "official_url": "https://tsukuba.via-at.space/",
+    "evidence": {
+      "hours_text": "平日9:30-18:00はどなたでもOK",
+      "wifi": "無線LAN環境に接続できます",
+      "power": "複数口をお使いいただけます",
+      "food_allowed": "飲食物の持ち込みが自由です",
+      "private_room": "個室の設置はございません"
+    }
+  },
+  {
+    "key": "co-en",
+    "checked_at": "2026-12-23T09:47:00+09:00",
+    "name": "co-en（つくばセンタービル）",
+    "city_slug": "tsukuba",
+    "category_slug": "coworking",
+    "address": "茨城県つくば市吾妻1-10-1 つくばセンタービル1F",
+    "hours_text": "一時利用 7:00〜24:00、フルタイム会員 24時間",
+    "is_free": false,
+    "fee_text": "一時利用 1時間440円（1日上限2,200円）、個室ブースは1時間220円を追加。月額 フルタイム会員18,150円、ナイト＆ウィークエンド会員12,100円（税込）",
+    "reservation_text": "席の予約は不要。一時利用もビジター会員の登録が必要",
+    "amenities": {
+      "wifi": "yes",
+      "power": "yes",
+      "private_room": "yes",
+      "meeting_room": "yes",
+      "parking": "yes"
+    },
+    "official_url": "https://co-en.space/floor-map/co-working/",
+    "evidence": {
+      "hours_text": "ビジター会員 7:00〜24:00",
+      "fee_text": "¥440/h（上限¥2,200/日）",
+      "wifi": "Wi-Fi、電源完備（無料）",
+      "power": "Wi-Fi、電源完備（無料）",
+      "private_room": "完全個室ブース4席",
+      "parking": "駐車場有"
+    }
+  },
+  {
+    "key": "tsukuba-startup-park",
+    "checked_at": "2026-12-23T09:47:00+09:00",
+    "name": "つくばスタートアップパーク コワーキングスペース",
+    "city_slug": "tsukuba",
+    "category_slug": "coworking",
+    "address": "茨城県つくば市吾妻2-5-1 つくば市産業振興センター",
+    "hours_text": "一時利用 平日11:00〜21:00、定期会員 24時間",
+    "closed_days_text": "一時利用は12月29日〜1月3日が休み",
+    "is_free": false,
+    "fee_text": "一時利用 1時間300円（1日最大1,500円）。定期利用 フリー席 月15,000円、固定席 月18,000円。市内の研究者・学生などは半額になる制度あり",
+    "reservation_text": "事前に利用申請をして、市の許可を受ける",
+    "conditions_text": "スタートアップに関連のない人は利用できない",
+    "access_text": "つくば駅A1出口から徒歩5分",
+    "amenities": {
+      "wifi": "yes",
+      "power": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://tsukuba-stapa.jp/service/",
+    "evidence": {
+      "hours_text": "平日11：00～21：00",
+      "fee_text": "300円/時間 (1日最大1,500円)",
+      "conditions_text": "スタートアップに関連のない方はご利用できません",
+      "wifi": "設備 Wi-Fi",
+      "power": "設備 電源"
+    }
+  },
+  {
+    "key": "tci-coworking",
+    "checked_at": "2026-12-23T09:47:00+09:00",
+    "name": "TCIコワーキング（つくば研究支援センター）",
+    "city_slug": "tsukuba",
+    "category_slug": "coworking",
+    "address": "茨城県つくば市千現2-1-6",
+    "is_free": false,
+    "fee_text": "月額 1人プラン9,350円、2人プラン（法人）16,500円、入会金5,500円（税込）",
+    "reservation_text": "会員の申し込みと審査が必要",
+    "conditions_text": "技術系ベンチャー向けの会員制",
+    "amenities": {
+      "wifi": "yes"
+    },
+    "official_url": "https://www.tsukuba-tci.co.jp/startup/coworking",
+    "evidence": {
+      "fee_text": "１人プラン 9,350円",
+      "conditions_text": "技術系ベンチャーのためのコワーキングスペース",
+      "wifi": "案内チラシ：Wi-Fi（無線LAN）サービス"
+    }
+  },
+  {
+    "key": "tsukuba-library-study-room",
+    "checked_at": "2026-12-23T09:47:00+09:00",
+    "name": "つくば市立中央図書館 学習室",
+    "city_slug": "tsukuba",
+    "category_slug": "study-room",
+    "address": "茨城県つくば市吾妻二丁目8番地",
+    "hours_text": "9:00〜17:00（開館日の土日祝日と、学校休業期間の平日）",
+    "closed_days_text": "学校休業期間を除く平日、図書館の休館日、図書館の事業で使う日",
+    "is_free": true,
+    "conditions_text": "24席。1階の閲覧席にも学習に使える席があり、視聴覚コーナー側の16席にはコンセントがある（受付制、1回2時間まで）",
+    "amenities": {
+      "power": "no"
+    },
+    "official_url": "https://www.city.tsukuba.lg.jp/library/facility/reading/index.html",
+    "evidence": {
+      "hours_text": "9時00分から17時00分まで",
+      "power": "学習室 コンセントの有無 無",
+      "is_free": "https://www.tcf.or.jp/news/026234/ 学習スペース・フリースペースを無料で開放"
+    }
+  },
+  {
+    "key": "tsukuba-capio-study-space",
+    "checked_at": "2026-12-23T09:47:00+09:00",
+    "name": "つくばカピオ 学習スペース",
+    "city_slug": "tsukuba",
+    "category_slug": "study-room",
+    "address": "茨城県つくば市竹園1-10-1",
+    "hours_text": "土日祝日と学校の長期休暇期間 10:00〜20:00",
+    "closed_days_text": "休館日、催しで使う日",
+    "is_free": true,
+    "reservation_text": "予約はできない（先着順、10名程度）。初回に利用者登録が必要",
+    "conditions_text": "つくば市内に住むか通学する小学6年生〜高校生",
+    "official_url": "https://www.tcf.or.jp/capio/study-room/",
+    "evidence": {
+      "hours_text": "午前10時から午後8時まで",
+      "is_free": "料金 無料",
+      "conditions_text": "市内在住・在学の小学6年生～高校生"
+    }
+  },
+  {
+    "key": "tsukuba-civic-center-free-space",
+    "checked_at": "2026-12-23T09:47:00+09:00",
+    "name": "つくば市民センター フリースペース",
+    "city_slug": "tsukuba",
+    "category_slug": "study-room",
+    "address": "茨城県つくば市吾妻一丁目10番地1 つくばセンタービル コリドイオ内",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始",
+    "is_free": true,
+    "reservation_text": "予約不要",
+    "conditions_text": "だれでも使える。長時間の席取りはできない",
+    "amenities": {
+      "wifi": "yes",
+      "parking": "no"
+    },
+    "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbukasyousiminnsennta-zyunnbisitu/gyomuannai/17204.html",
+    "evidence": {
+      "hours_text": "午前9時から午後10時（年末年始を除く）",
+      "wifi": "センター内にはフリーWi-Fi",
+      "parking": "専用の駐車場、駐輪場はありません",
+      "is_free": "https://www.tcf.or.jp/news/026234/ 学習スペース・フリースペースを無料で開放"
+    }
+  },
+  {
+    "key": "tsukuba-city-hall-open-space",
+    "checked_at": "2026-12-23T09:47:00+09:00",
+    "name": "つくば市役所 コミュニティ棟1階 オープンスペース",
+    "city_slug": "tsukuba",
+    "category_slug": "study-room",
+    "address": "茨城県つくば市研究学園一丁目1番地1",
+    "hours_text": "8:30〜22:00",
+    "closed_days_text": "12月29日〜1月3日、臨時休館日",
+    "reservation_text": "予約不要",
+    "conditions_text": "だれでも使える交流スペース。飲食はできるが、カップ麺などの汁物は控える",
+    "amenities": {
+      "food_allowed": "yes"
+    },
+    "official_url": "https://www.city.tsukuba.lg.jp/kankobunka/bunka/koryucenter/1007128.html",
+    "evidence": {
+      "hours_text": "午前8時30分から午後10時まで",
+      "food_allowed": "オープンスペースのみ飲食可能",
+      "category_slug": "市のQ&A 28100：学習等で使用できるスペース"
+    }
+  },
+  {
+    "key": "tsuchiura-library-study-room",
+    "checked_at": "2026-12-23T09:47:00+09:00",
+    "name": "土浦市立図書館 学習室（アルカス土浦）",
+    "city_slug": "tsuchiura",
+    "category_slug": "study-room",
+    "address": "茨城県土浦市大和町1番1号 アルカス土浦4階",
+    "hours_text": "平日 10:00〜20:00、土日祝日 10:00〜18:00（1回3時間、空いていれば延長できる）",
+    "closed_days_text": "月曜日（第1月曜日・祝日を除く）、年末年始、特別整理日",
+    "reservation_text": "入口の座席管理システムで申請する。満席のときは予約できる",
+    "conditions_text": "土浦市立図書館の利用カードを持つ中学生以上。学習室ではパソコンを使えない（3階にパソコン優先席がある）",
+    "access_text": "土浦駅西口から徒歩1分",
+    "amenities": {
+      "wifi": "yes"
+    },
+    "official_url": "https://www.t-lib.jp/guide/use.html",
+    "evidence": {
+      "hours_text": "https://www.t-lib.jp/facility/guide.html 午前10時から午後8時",
+      "conditions_text": "パソコンの利用はできません",
+      "wifi": "Wi-Fiをご利用いただけます"
+    }
+  },
+  {
+    "key": "toride-library-study-room",
+    "checked_at": "2026-12-23T09:47:00+09:00",
+    "name": "取手図書館 学習室",
+    "city_slug": "toride",
+    "category_slug": "study-room",
+    "address": "茨城県取手市取手1-12-16",
+    "hours_text": "9:30〜18:00",
+    "closed_days_text": "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、12月29日〜1月4日、特別整理期間",
+    "conditions_text": "3階。利用者用のエレベーターはない",
+    "amenities": {
+      "wifi": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/toshokan/shisetsu/001.html",
+    "evidence": {
+      "hours_text": "午前9時30分から午後6時",
+      "wifi": "館内のWi-Fi（ワイファイ）を使う際"
+    }
+  }
+]

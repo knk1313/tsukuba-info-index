@@ -363,14 +363,15 @@ class Repository:
         verification: str,
         origin: str,
         now: datetime,
+        verified_at: datetime | None = None,
     ) -> str:
         published_at = now if status == "published" else None
-        verified_at = now if status == "published" else None
+        verified_at = (verified_at or now) if status == "published" else None
         origins = {
             name: {"by": origin, "extraction_id": extraction_id}
             for name, value in record.model_dump(mode="json").items()
             if value not in (None, [], {})
-            and name not in ("external_key", "source_url", "evidence", "kind", "flags", "organizer_name")
+            and name not in ("external_key", "source_url", "evidence", "kind", "flags", "organizer_name", "verified_at")
         }
         row = self._one(
             """
@@ -418,6 +419,7 @@ class Repository:
         extraction_id: str,
         verified: bool,
         now: datetime,
+        verified_at: datetime | None = None,
     ) -> None:
         new_origins = dict(origins)
         for name in updates:
@@ -448,21 +450,23 @@ class Repository:
                 Jsonb(new_origins),
                 now,
                 verified,
-                now,
+                verified_at or now,
                 entity_id,
             ),
         )
         if set(updates) - {"name", "summary", "city_slug", "category_slug"}:
             self._write_detail(entity_id, record, insert=False, only=set(updates))
 
-    def touch_fetched(self, entity_id: str, verified: bool, now: datetime) -> None:
+    def touch_fetched(
+        self, entity_id: str, verified: bool, now: datetime, verified_at: datetime | None = None
+    ) -> None:
         self._exec(
             """
             update public.entities set last_fetched_at = %s,
               last_verified_at = case when %s then %s else last_verified_at end
             where id = %s
             """,
-            (now, verified, now, entity_id),
+            (now, verified, verified_at or now, entity_id),
         )
 
     def mark_seen(self, source_id: str, external_key: str, document_id: str, now: datetime) -> None:
