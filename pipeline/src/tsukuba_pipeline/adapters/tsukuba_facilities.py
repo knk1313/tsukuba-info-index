@@ -1,12 +1,15 @@
+import base64
 import io
+import json
 import re
 import unicodedata
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from urllib.parse import urljoin
 
 import openpyxl
+from bs4 import BeautifulSoup
 
 from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError, SourceSpec
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
@@ -148,6 +151,89 @@ def _jidokan(row: Row) -> PlaceRecord | None:
     )
 
 
+HOURS_HEADING = "利用可能時間"
+CLOSED_HEADING = "休館日"
+OTHER_CENTERS = "上記以外の児童館"
+CLOCK = r"(?:正午|午[前後]\d{1,2}時(?:\d{1,2}分)?)"
+
+
+def _section(soup: BeautifulSoup, heading: str) -> list[str]:
+    title = next((h for h in soup.find_all("h3") if h.get_text(strip=True) == heading), None)
+    block = title.find_next_sibling("div") if title else None
+    if block is None:
+        return []
+    lines = (unicodedata.normalize("NFKC", item.get_text(" ", strip=True)) for item in block.find_all(["p", "li"]))
+    return [line for line in lines if line]
+
+
+def jidokan_document(html: str, workbook: bytes) -> bytes:
+    soup = BeautifulSoup(html, "lxml")
+    document = {
+        "hours": _section(soup, HOURS_HEADING),
+        "closed": _section(soup, CLOSED_HEADING),
+        "workbook": base64.b64encode(workbook).decode("ascii"),
+    }
+    return json.dumps(document, ensure_ascii=False).encode()
+
+
+def _clock(text: str) -> str:
+    if text == "正午":
+        return "12:00"
+    hour, minute = re.findall(r"\d+", text)[0], (re.findall(r"(\d+)分", text) or ["0"])[0]
+    return f"{int(hour) + (12 if text.startswith('午後') else 0)}:{int(minute):02d}"
+
+
+def _by_center(lines: list[str]) -> dict[str, list[str]]:
+    groups: dict[str, list[str]] = {}
+    current: list[str] | None = None
+    for line in lines:
+        if line[0] in "〇○":
+            current = []
+            groups.update({name.strip(): current for name in line[1:].split("・")})
+        elif line.startswith("詳細は"):
+            break
+        elif current is not None:
+            current.append(line)
+    if OTHER_CENTERS not in groups or not all(groups.values()):
+        raise ValueError("児童館のページから、館ごとの時間か休館日を読み取れない")
+    return groups
+
+
+def _center_hours(lines: list[str]) -> str:
+    parts: list[str] = []
+    for line in lines:
+        span = re.fullmatch(rf"(.+?):({CLOCK})から({CLOCK})", line)
+        early = re.search(rf"学校休業日.*は、({CLOCK})から開館", line)
+        if span:
+            parts.append(f"{span[1].replace('から', '〜')} {_clock(span[2])}〜{_clock(span[3])}")
+        elif early and parts:
+            parts[-1] += f"（学校休業日は{_clock(early[1])}から）"
+        else:
+            raise ValueError(f"児童館の利用時間を読み取れない: {line}")
+    return "、".join(parts)
+
+
+def parse_jidokan(body: bytes) -> list[PlaceRecord]:
+    document = json.loads(body)
+    records = parse_tsukuba_facilities(base64.b64decode(document["workbook"]), "jidokan")
+    hours, closed = _by_center(document["hours"]), _by_center(document["closed"])
+    names = {record.name: record.name.split("(")[0] for record in records}
+    unknown = (set(hours) | set(closed)) - {OTHER_CENTERS} - set(names.values())
+    if unknown or set(hours) != set(closed):
+        raise ValueError(f"児童館のページの館の名前が、一覧の表と合わない: {sorted(unknown)}")
+    return [
+        record.model_copy(
+            update={
+                "hours_text": _center_hours(hours.get(names[record.name], hours[OTHER_CENTERS])),
+                "closed_days_text": "、".join(closed.get(names[record.name], closed[OTHER_CENTERS]))
+                .replace("(", "（")
+                .replace(")", "）"),
+            }
+        )
+        for record in records
+    ]
+
+
 def _childcare(row: Row) -> PlaceRecord | None:
     kind = _text(row.get("種別"))
     if kind != "地域子育て支援拠点":
@@ -231,18 +317,25 @@ class TsukubaFacilitiesAdapter:
     def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
         documents: list[FetchResult] = []
         for page in PAGES:
-            urls = spreadsheet_urls(fetcher.get(page).body.decode("utf-8", "replace"))
+            html = fetcher.get(page).body.decode("utf-8", "replace")
+            urls = spreadsheet_urls(html)
             for dataset in (d for d in DATASETS if d.page == page):
                 url = next((u for u in urls if dataset.file.search(u)), None)
                 if url is None:
                     raise LookupError(f"つくば市の施設のExcel（{dataset.key}）が、ページに見つからない: {page}")
-                documents.append(fetcher.get(url))
+                document = fetcher.get(url)
+                if dataset.key == "jidokan":
+                    body = jidokan_document(html, document.body)
+                    document = replace(document, content_type="application/json", body=body)
+                documents.append(document)
         return documents
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
         dataset = dataset_for(document.url)
         if dataset is None:
             raise PermanentExtractError(f"つくば市の施設の表ではない: {document.url}")
+        if dataset.key == "jidokan":
+            return parse_jidokan(document.body)
         return parse_tsukuba_facilities(document.body, dataset.key)
 
 
@@ -258,6 +351,6 @@ TSUKUBA_FACILITIES = TsukubaFacilitiesAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=7),
         open_data=True,
-        notes="体育館、テニスコート、グラウンド、プール、児童館、地域子育て支援拠点のExcelを使う。電話番号と出張子育て広場は使わない",
+        notes="体育館、テニスコート、グラウンド、プール、児童館、地域子育て支援拠点のExcelを使う。児童館の利用時間と休館日は、児童館のページの文章から読む。電話番号と出張子育て広場は使わない",
     )
 )

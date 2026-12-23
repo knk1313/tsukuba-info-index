@@ -1,4 +1,5 @@
 import io
+import json
 from datetime import date
 
 import openpyxl
@@ -8,6 +9,8 @@ from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError
 from tsukuba_pipeline.adapters.tsukuba_facilities import (
     PAGES,
     TSUKUBA_FACILITIES,
+    jidokan_document,
+    parse_jidokan,
     parse_tsukuba_facilities,
     spreadsheet_urls,
 )
@@ -202,6 +205,75 @@ def test_a_missing_or_impossible_position_is_dropped_and_the_place_is_still_take
         assert (record.name, record.latitude, record.longitude) == ("栄児童館", None, None)
 
 
+JIDOKAN_PAGE = """
+<h3><span>利用可能時間</span></h3>
+<div class="wysiwyg">
+  <p>〇東児童館・大曽根児童館・茎崎児童センター</p>
+  <ul><li>月曜日から金曜日：午前8時30分から午後6時</li></ul>
+  <p>【注意】市内小学校等の学校休業日（臨時休業日を除く。）は、午前8時00分から開館しています。</p>
+  <ul><li>土曜日・日曜日：午前9時から午後5時</li></ul>
+  <p>&nbsp;</p>
+  <p>〇上記以外の児童館</p>
+  <ul><li>月曜日から金曜日：午前8時30分から午後6時</li></ul>
+  <p>【注意】市内小学校等の学校休業日（臨時休業日を除く。）は、午前8時00分から開館しています。</p>
+  <ul><li>第2土曜日：午前8時30分から正午</li></ul>
+</div>
+<h3><span>休館日</span></h3>
+<div class="wysiwyg">
+  <p>〇東児童館・大曽根児童館・茎崎児童センター</p>
+  <ul><li>祝日・年末年始等</li></ul>
+  <p>〇上記以外の児童館</p>
+  <ul><li>土曜日（第2土曜日を除く）</li><li>日曜日・祝日・年末年始等</li></ul>
+  <p>詳細は各児童館にお問い合わせください。</p>
+</div>
+"""
+JIDOKAN_ROWS = [
+    [name, "東2-24-1", None, None, "140.14", "36.10"]
+    for name in ("東児童館", "大曽根児童館（なかよし館）", "茎崎児童センター", "栄児童館")
+]
+
+
+def jidokan(page: str = JIDOKAN_PAGE, rows=JIDOKAN_ROWS):
+    return {r.name: r for r in parse_jidokan(jidokan_document(page, workbook(JIDOKAN, *rows)))}
+
+
+def test_the_three_childrens_centers_open_on_weekends_are_told_apart_from_the_others_which_open_one_saturday_a_month():
+    centers = jidokan()
+    weekend = "月曜日〜金曜日 8:30〜18:00（学校休業日は8:00から）、土曜日・日曜日 9:00〜17:00"
+    for name in ("東児童館", "大曽根児童館(なかよし館)", "茎崎児童センター"):
+        assert (centers[name].hours_text, centers[name].closed_days_text) == (weekend, "祝日・年末年始等")
+    assert centers["栄児童館"].hours_text == "月曜日〜金曜日 8:30〜18:00（学校休業日は8:00から）、第2土曜日 8:30〜12:00"
+    assert centers["栄児童館"].closed_days_text == "土曜日（第2土曜日を除く）、日曜日・祝日・年末年始等"
+
+
+def test_a_childrens_center_keeps_its_key_and_position_when_its_hours_are_added():
+    record = jidokan()["栄児童館"]
+    assert (record.external_key, record.latitude, record.category_slug) == ("jidokan:栄児童館", 36.10, "childcare")
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("利用可能時間", "ご案内"),
+        ("<h3><span>休館日</span></h3>", ""),
+        ("午前9時から午後5時", "お問い合わせください"),
+        ("〇上記以外の児童館", "〇そのほか"),
+        ("東児童館・大曽根児童館", "北児童館・大曽根児童館"),
+        ("は、午前8時00分から開館しています。", "は休館です。"),
+    ],
+)
+def test_hours_the_page_no_longer_writes_in_the_known_way_are_an_error_so_wrong_hours_are_never_shown(before, after):
+    with pytest.raises(ValueError):
+        jidokan(JIDOKAN_PAGE.replace(before, after))
+
+
+def test_only_the_hours_and_the_spreadsheet_decide_whether_the_childrens_centers_are_read_again():
+    body = workbook(JIDOKAN, *JIDOKAN_ROWS)
+    first = jidokan_document("<p>お知らせ1</p>" + JIDOKAN_PAGE, body)
+    assert first == jidokan_document("<p>お知らせ2</p>" + JIDOKAN_PAGE, body)
+    assert first != jidokan_document(JIDOKAN_PAGE.replace("午後5時", "午後4時"), body)
+
+
 def test_a_childcare_support_base_gets_its_days_and_hours_and_where_inside_another_place_it_is():
     row = [
         "2",
@@ -337,7 +409,9 @@ def site(files: dict[str, list[str]]) -> dict[str, str | bytes]:
 def test_fetching_returns_the_six_known_spreadsheets_and_neither_the_pages_nor_a_spreadsheet_it_does_not_know():
     fetcher = FakeFetcher(site(FILES))
     documents = TSUKUBA_FACILITIES.fetch(fetcher)
-    assert [d.body.decode() for d in documents] == [
+    [centers] = [d for d in documents if "jidokan" in d.url]
+    assert centers.content_type == "application/json" and json.loads(centers.body)
+    assert [d.url.rsplit("/", 1)[1] for d in documents] == [
         "gymnasium.xlsx",
         "tenniscourt.xlsx",
         "ground.xlsx",
