@@ -706,6 +706,21 @@ def test_a_day_when_the_event_page_could_not_be_read_does_not_erase_what_it_said
     assert row(repo, fee, event_id)["fee_text"] is None
 
 
+def test_an_audience_and_category_the_page_no_longer_states_are_removed_but_a_category_given_by_name_stays(repo):
+    r = replace(runner(repo), now=RealClock())
+    source = spec("t-dropped", False)
+    current = "select v.audiences, e.category_id from public.entities e join public.events v on v.entity_id = e.id"
+    current += " where e.id = %s"
+    read = ["page_read"]
+    r.run(FakeAdapter(source, [upcoming_event(flags=read, audiences=["5歳以上"], category_slug="kids")]))
+    event_id = entity(repo, "t-dropped", "https://example.com/e/1.html")["id"]
+    r.run(FakeAdapter(source, [upcoming_event(flags=read)], body=b"v2"))
+    assert row(repo, current, event_id) == {"audiences": [], "category_id": None}
+    assert repo.set_event_category(event_id, "kids")
+    r.run(FakeAdapter(source, [upcoming_event(flags=read, venue_name="公民館")], body=b"v3"))
+    assert row(repo, current, event_id)["category_id"] is not None
+
+
 def test_a_stale_record_stays_stale_while_another_of_its_sources_still_lacks_it_so_it_does_not_flip_daily(repo):
     r = runner(repo)
     source = spec("t-one-of-two", True)

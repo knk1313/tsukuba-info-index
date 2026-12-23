@@ -44,6 +44,7 @@ def comparable_fields(record: Record) -> tuple[str, ...]:
     return ENTITY_FIELDS + PLACE_FIELDS
 
 
+PAGE_READ = "page_read"
 PAGE_UNREAD = "page_unread"
 PAGE_FIELDS = frozenset({"fee_text", "is_free", "audiences", "category_slug"})
 
@@ -95,6 +96,21 @@ def plan_update(current: Mapping[str, Any], incoming: Mapping[str, Any], origins
         plan.updates[name] = after
         plan.changes.append(change)
     return plan
+
+
+def withdrawn(record: Record, current: Mapping[str, Any], origins: Mapping[str, Any]) -> list[Change]:
+    if PAGE_READ not in record.flags:
+        return []
+    incoming = snapshot(record)
+    return [
+        Change(field=name, before=current[name], after=incoming[name])
+        for name in ("audiences", "category_slug")
+        if current.get(name) and not incoming[name] and _set_by_a_source(origins.get(name) or {})
+    ]
+
+
+def _set_by_a_source(origin: Mapping[str, Any]) -> bool:
+    return origin.get("by") in ("rule", "open_data") and bool(origin.get("extraction_id"))
 
 
 SUMMARY_REJECTED_PREFIX = "summary_rejected:"
