@@ -98,6 +98,7 @@ class AIEventAdapter:
     include: str | None = None
     exclude: str | None = None
     max_pages: int = 40
+    known_pages: tuple[str, ...] = ()
     model: PageModel | None = None
     budget: AIBudget | None = None
     summary_model: SummaryModel | None = None
@@ -108,6 +109,9 @@ class AIEventAdapter:
         prompt_version = self.prompt_version if summary_model is None else f"{PROMPT_VERSION}+{SUMMARY_PROMPT_VERSION}"
         return replace(self, model=model, budget=budget, summary_model=summary_model, prompt_version=prompt_version)
 
+    def with_known_pages(self, urls: Sequence[str]) -> "AIEventAdapter":
+        return replace(self, known_pages=tuple(urls))
+
     @property
     def model_name(self) -> str | None:
         return self.model.model if self.model else None
@@ -117,7 +121,9 @@ class AIEventAdapter:
         links = rss_links(listing.body) if self.listing_kind == "rss" else html_links(listing.body, self.listing_url)
         host = urlsplit(self.listing_url).netloc
         documents = FetchedDocuments([listing])
-        for url in select_links(links, host, self.include, self.exclude, self.max_pages):
+        listed = select_links(links, host, self.include, self.exclude, self.max_pages)
+        known = select_links(self.known_pages, host, None, None, len(self.known_pages))
+        for url in dict.fromkeys(listed + known):
             try:
                 documents.append(fetcher.get(url))
             except Exception as error:

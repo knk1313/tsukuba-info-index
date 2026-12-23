@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date, time, timedelta
 
 import httpx
@@ -221,6 +222,30 @@ def test_a_page_that_is_gone_or_refused_by_robots_txt_is_left_out_without_a_fail
     assert documents.failures == []
 
 
+KNOWN = "https://a.example/e/9.html"
+
+
+def test_an_event_page_that_dropped_off_the_listing_is_still_read_after_the_listed_ones_and_only_once():
+    adapter = listing_adapter().with_known_pages([KNOWN, PAGES[0]])
+    assert [d.url for d in adapter.fetch(ListingFetcher({}))] == [LISTING, *PAGES, KNOWN]
+
+
+def test_known_pages_are_read_even_when_the_listing_alone_reaches_the_page_limit():
+    adapter = replace(listing_adapter(), max_pages=1).with_known_pages([KNOWN])
+    assert [d.url for d in adapter.fetch(ListingFetcher({}))] == [LISTING, PAGES[0], KNOWN]
+
+
+def test_a_known_page_on_another_host_is_never_requested():
+    adapter = listing_adapter().with_known_pages(["https://b.example/e/9.html"])
+    assert [d.url for d in adapter.fetch(ListingFetcher({}))] == [LISTING, *PAGES]
+
+
+def test_a_known_page_that_is_gone_is_left_out_but_one_that_failed_for_a_passing_reason_is_a_failure():
+    adapter = listing_adapter().with_known_pages([KNOWN])
+    assert adapter.fetch(ListingFetcher({KNOWN: status_error(404)})).failures == []
+    assert [f.url for f in adapter.fetch(ListingFetcher({KNOWN: status_error(503)})).failures] == [KNOWN]
+
+
 def test_a_listing_that_fails_to_load_still_fails_the_whole_fetch():
     with pytest.raises(httpx.ReadTimeout):
         listing_adapter().fetch(ListingFetcher({LISTING: httpx.ReadTimeout("timed out")}))
@@ -283,9 +308,7 @@ def claude_client(parsed):
 
     def parse(**kwargs):
         seen.update(kwargs)
-        return SimpleNamespace(
-            stop_reason="end_turn", stop_details=None, parsed_output=parsed, usage=usage(1000, 500)
-        )
+        return SimpleNamespace(stop_reason="end_turn", stop_details=None, parsed_output=parsed, usage=usage(1000, 500))
 
     return SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(parse=parse))), seen
 

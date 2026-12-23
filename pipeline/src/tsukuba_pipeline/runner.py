@@ -69,6 +69,8 @@ class Runner:
         job_id, _ = self.repo.start_job(source_id)
         started_at = self.now()
         self.repo.commit()
+        if hasattr(adapter, "with_known_pages"):
+            adapter = adapter.with_known_pages(self.repo.open_event_pages(source_id, started_at))
         try:
             documents = adapter.fetch(self.fetcher)
         except Exception as error:

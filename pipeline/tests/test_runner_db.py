@@ -80,6 +80,11 @@ class Clock:
         return self.value
 
 
+class RealClock(Clock):
+    def __init__(self) -> None:
+        self.value = datetime.now(UTC)
+
+
 def runner(repo: Repository) -> Runner:
     return Runner(repo=repo, fetcher=None, store=MemoryStore(), today=lambda: date(2026, 12, 9), now=Clock())
 
@@ -604,6 +609,77 @@ def test_a_stale_record_is_published_again_when_its_page_is_listed_again_with_th
     assert entity(repo, "t-relisted", "lib-1")["status_text"] == "stale"
     assert r.run(adapter).changed == 0
     assert entity(repo, "t-relisted", "lib-1")["status_text"] == "published"
+
+
+@dataclass
+class KnownPagesAdapter(FakeAdapter):
+    listed: tuple[str, ...] = ("https://example.com/e/1.html",)
+    alive: tuple[str, ...] = ("https://example.com/e/1.html",)
+    known: tuple[str, ...] = ()
+
+    def with_known_pages(self, urls: Sequence[str]) -> "KnownPagesAdapter":
+        return replace(self, known=tuple(urls))
+
+    def fetch(self, fetcher) -> Sequence[FetchResult]:
+        listing = FetchResult(url=self.spec.url, status=200, content_type="", body=repr(self.listed).encode())
+        urls = [url for url in dict.fromkeys(self.listed + self.known) if url in self.alive]
+        return [listing, *(FetchResult(url=url, status=200, content_type="", body=b"page") for url in urls)]
+
+    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
+        return [record for record in self.records if record.source_url == document.url]
+
+
+def upcoming_event(**overrides) -> EventRecord:
+    day = datetime.now(JST).date() + timedelta(days=30)
+    url = "https://example.com/e/1.html"
+    data = dict(
+        kind="event",
+        external_key=url,
+        source_url=url,
+        name="一覧から外れたイベント",
+        city_slug="ami",
+        occurrences=[Occurrence(starts_on=day, ends_on=day)],
+    )
+    data.update(overrides)
+    return EventRecord(**data)
+
+
+def test_an_event_that_only_dropped_off_the_listing_stays_published_and_goes_stale_once_its_page_is_gone(repo):
+    r = replace(runner(repo), now=RealClock())
+    adapter = KnownPagesAdapter(spec("t-rolled-off", True), [upcoming_event()])
+    r.run(adapter)
+    key = "https://example.com/e/1.html"
+    for _ in range(3):
+        r.run(replace(adapter, listed=()))
+    assert entity(repo, "t-rolled-off", key)["status_text"] == "published"
+    for _ in range(2):
+        r.run(replace(adapter, listed=(), alive=()))
+    assert entity(repo, "t-rolled-off", key)["status_text"] == "stale"
+    r.run(replace(adapter, listed=()))
+    assert entity(repo, "t-rolled-off", key)["status_text"] == "published"
+
+
+def test_pages_of_ended_or_archived_events_are_not_requested_again(repo):
+    r = replace(runner(repo), now=RealClock())
+    past = datetime.now(JST).date() - timedelta(days=3)
+    urls = [f"https://example.com/e/{n}.html" for n in (1, 2, 3)]
+    events = [
+        upcoming_event(),
+        upcoming_event(
+            external_key=urls[1],
+            source_url=urls[1],
+            name="終わった講演会",
+            occurrences=[Occurrence(starts_on=past, ends_on=past)],
+        ),
+        upcoming_event(external_key=urls[2], source_url=urls[2], name="却下した行事"),
+    ]
+    adapter = KnownPagesAdapter(spec("t-known", True), events, listed=tuple(urls), alive=tuple(urls))
+    r.run(adapter)
+    with repo.conn.cursor() as cur:
+        archived = entity(repo, "t-known", urls[2])["id"]
+        cur.execute("update public.entities set status = 'archived' where id = %s", (archived,))
+    source_id = repo.upsert_source(adapter.spec)
+    assert repo.open_event_pages(source_id, datetime.now(UTC)) == [urls[0]]
 
 
 def test_a_stale_record_stays_stale_while_another_of_its_sources_still_lacks_it_so_it_does_not_flip_daily(repo):

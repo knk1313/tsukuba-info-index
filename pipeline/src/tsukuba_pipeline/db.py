@@ -230,6 +230,20 @@ class Repository:
         assert row is not None
         return str(row["id"])
 
+    def open_event_pages(self, source_id: str, now: datetime) -> list[str]:
+        rows = self._all(
+            """
+            select distinct s.source_url from public.entity_sources s
+            join public.entities e on e.id = s.entity_id
+            join public.events ev on ev.entity_id = e.id
+            where s.source_id = %s and e.status in ('published', 'stale')
+              and (ev.ends_at is null or ev.ends_at >= %s)
+            order by s.source_url
+            """,
+            (source_id, now),
+        )
+        return [row["source_url"] for row in rows]
+
     def carry_seen(self, source_id: str, previous_document_id: str, document_id: str, now: datetime) -> int:
         with self.conn.cursor() as cur:
             cur.execute(
