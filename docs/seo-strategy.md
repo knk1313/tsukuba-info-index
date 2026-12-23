@@ -31,7 +31,7 @@ SEO（検索エンジンでの見つけやすさ）の方針を決める。検�
 | つくば 図書館 | `/areas/tsukuba/facilities/library` |
 | つくば 公園 駐車場、{公園名} 駐車場 | `/areas/tsukuba/spots`と公園の詳細。駐車場の有無を一覧に、台数と有料かどうかを詳細とdescriptionに出す |
 | つくば 児童館、つくば 子育て支援センター | `/areas/tsukuba/facilities/childcare` |
-| つくば 勉強できる場所、つくば コワーキングスペース | `/areas/tsukuba/workspaces`（作業場所のページを作ってから） |
+| つくば 勉強できる場所、つくば コワーキングスペース | `/areas/tsukuba/workspaces` |
 | つくば 無料 遊び場、守谷 子供 遊び場 | `/areas/tsukuba`と`/areas/moriya`で、無料と子供向けの一覧への導線を出す |
 | 筑波大学 周辺 施設 | `/areas/tsukuba-univ`（エリアのまとめ） |
 
@@ -59,7 +59,8 @@ Schema.org（検索エンジンが共通で読む語彙）に沿った構造化�
 | 博物館・美術館の詳細 | `Museum` |
 | 観光スポット、展望スポットの詳細 | `TouristAttraction` |
 | 上の表にないカテゴリの施設とスポットの詳細 | `Place` |
-| 作業場所の詳細 | `LocalBusiness` |
+| コワーキングスペースの詳細 | `LocalBusiness` |
+| 自習スペースの詳細 | `CivicStructure` |
 | 全てのページ | `BreadcrumbList` |
 | 施設とスポットの詳細（上の型に共通） | ページの説明文（`description`）と、無料かどうか（`isAccessibleForFree`）。利用時間は自由記述で`openingHours`の書式に合わないため出さない |
 | 全ての詳細 | `WebPage`。`dateModified`に`last_verified_at`、`isBasedOn`に出典のURLを入れ、AIが日付と出典つきで引用できるようにする |

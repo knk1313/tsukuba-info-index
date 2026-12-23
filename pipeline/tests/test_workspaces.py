@@ -1,0 +1,114 @@
+import json
+from datetime import UTC, date, datetime
+from urllib.parse import urlsplit
+
+import pytest
+
+from tsukuba_pipeline.adapters.base import ExtractContext
+from tsukuba_pipeline.adapters.workspaces import WORKSPACES, parse_workspaces
+from tsukuba_pipeline.registry import RULE_ADAPTERS
+
+CONTEXT = ExtractContext(today=date(2026, 12, 23))
+RESERVATION_SITES = ("instabase.jp", "spacemarket.com", "coworking-japan.org", "co-co-po.com")
+
+
+def entry(**overrides) -> dict:
+    data = {
+        "key": "example",
+        "checked_at": "2026-12-23T10:00:00+09:00",
+        "name": "テスト作業室",
+        "city_slug": "tsukuba",
+        "category_slug": "coworking",
+        "address": "茨城県つくば市1",
+        "official_url": "https://example.com/",
+        "evidence": {"address": "つくば市1"},
+    }
+    data.update(overrides)
+    return data
+
+
+def body(*entries: dict) -> bytes:
+    return json.dumps(list(entries), ensure_ascii=False).encode()
+
+
+def published():
+    [document] = WORKSPACES.fetch(None)
+    return WORKSPACES.extract(document, CONTEXT)
+
+
+def test_is_registered_as_a_source_that_needs_no_ai():
+    assert RULE_ADAPTERS["workspaces"] is WORKSPACES
+
+
+def test_reads_the_list_kept_in_the_repository_and_sends_no_request():
+    [document] = WORKSPACES.fetch(None)
+    assert document.status == 200
+    assert json.loads(document.body)
+
+
+def test_carries_the_time_a_person_or_an_agent_looked_at_the_official_site_as_the_verified_time():
+    [record] = parse_workspaces(body(entry()))
+    assert record.verified_at == datetime(2026, 12, 23, 1, 0, tzinfo=UTC)
+
+
+def test_links_the_official_page_as_the_source_of_each_place():
+    [record] = parse_workspaces(body(entry(official_url="https://example.com/room")))
+    assert record.source_url == record.official_url == "https://example.com/room"
+
+
+@pytest.mark.parametrize("missing", ["checked_at", "official_url", "evidence", "address", "city_slug", "category_slug"])
+def test_refuses_an_entry_without_what_is_needed_to_trace_or_publish_it(missing):
+    data = entry()
+    del data[missing]
+    with pytest.raises((KeyError, ValueError)):
+        parse_workspaces(body(data))
+
+
+def test_refuses_a_misspelled_field_instead_of_dropping_the_fact_silently():
+    with pytest.raises(ValueError):
+        parse_workspaces(body(entry(hour_text="9:00〜17:00")))
+
+
+def test_refuses_a_checked_time_without_a_time_zone():
+    with pytest.raises(ValueError):
+        parse_workspaces(body(entry(checked_at="2026-12-23T10:00:00")))
+
+
+def test_refuses_two_entries_with_the_same_key():
+    with pytest.raises(ValueError):
+        parse_workspaces(body(entry(), entry(name="別の作業室")))
+
+
+def test_every_listed_place_can_be_published_without_a_review_and_has_its_own_key():
+    records = published()
+    assert all(record.kind == "workspace" and record.missing_required() == [] for record in records)
+    assert len({record.external_key for record in records}) == len(records)
+
+
+def test_every_listed_place_is_backed_by_the_operator_and_never_by_a_reservation_site():
+    for record in published():
+        host = urlsplit(record.official_url).hostname
+        assert not any(host.endswith(site) for site in RESERVATION_SITES), record.name
+
+
+def test_leaves_out_an_amenity_the_official_page_does_not_mention_instead_of_guessing_no():
+    by_key = {record.external_key: record for record in published()}
+    assert "power" not in by_key["tsuchiura-library-study-room"].amenities
+    assert by_key["tsukuba-library-study-room"].amenities["power"] == "no"
+
+
+def test_leaves_out_places_that_are_closing_closed_for_works_or_forbid_reuse_of_their_site():
+    names = " ".join(record.name for record in published())
+    for name in ("StartupSide Moriya", "守谷中央図書館", "県南生涯学習センター"):
+        assert name not in names
+
+
+def test_says_who_may_use_a_place_that_is_not_open_to_everyone():
+    by_key = {record.external_key: record for record in published()}
+    assert "高校生" in by_key["tsukuba-capio-study-space"].conditions_text
+    assert "スタートアップ" in by_key["tsukuba-startup-park"].conditions_text
+
+
+def test_the_source_is_a_hand_checked_list_and_not_open_data():
+    spec = WORKSPACES.spec
+    assert (spec.fetch_method, spec.open_data, spec.commercial_use) == ("manual", False, "allowed")

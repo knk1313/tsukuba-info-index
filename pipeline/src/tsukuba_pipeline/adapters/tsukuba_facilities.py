@@ -192,12 +192,15 @@ def _clock(text: str) -> str:
 def _by_center(lines: list[str]) -> dict[str, list[str]]:
     groups: dict[str, list[str]] = {}
     current: list[str] | None = None
+    if lines and lines[-1].startswith("詳細は"):
+        lines = lines[:-1]
     for line in lines:
         if line[0] in "〇○":
             current = []
-            groups.update({name.strip(): current for name in line[1:].split("・")})
-        elif line.startswith("詳細は"):
-            break
+            names = [name.strip() for name in line[1:].split("・")]
+            if len({*groups, *names}) != len(groups) + len(names):
+                raise ValueError(f"児童館のページに、同じ館の行が2つある: {line}")
+            groups.update(dict.fromkeys(names, current))
         elif current is None:
             raise ValueError(f"児童館のページの、館の名前の行を読み取れない: {line}")
         else:

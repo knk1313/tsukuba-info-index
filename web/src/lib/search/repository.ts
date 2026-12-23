@@ -138,7 +138,7 @@ export interface IndexableEntity {
   last_verified_at: string | null;
 }
 
-const SITEMAP_KINDS = ["event", "facility", "spot"];
+const SITEMAP_KINDS = ["event", "facility", "spot", "workspace"];
 
 export async function listIndexableEntities(pageSize = 1000): Promise<IndexableEntity[]> {
   "use cache: remote";

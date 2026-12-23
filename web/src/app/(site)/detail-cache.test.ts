@@ -3,6 +3,7 @@ import places from "../_site/PlacePages.tsx?raw";
 import event from "./events/[id]/page.tsx?raw";
 import facility from "./facilities/[id]/page.tsx?raw";
 import spot from "./spots/[id]/page.tsx?raw";
+import workspace from "./workspaces/[id]/page.tsx?raw";
 
 function section(source: string, from: string, to: string): string {
   const start = source.indexOf(from);
@@ -32,6 +33,6 @@ describe("detail pages served whole from the cache", () => {
   });
 
   it("lists the published ids at build time, and renders ids published later on their first visit", () => {
-    for (const page of [event, facility, spot]) expect(page).toContain("export async function generateStaticParams()");
+    for (const page of [event, facility, spot, workspace]) expect(page).toContain("export async function generateStaticParams()");
   });
 });

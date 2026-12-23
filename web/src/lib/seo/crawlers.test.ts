@@ -43,6 +43,7 @@ describe("llms.txt", () => {
       "https://example.org/events",
       "https://example.org/facilities",
       "https://example.org/spots",
+      "https://example.org/workspaces",
       "https://example.org/areas",
       "https://example.org/sitemap.xml",
     ]);
@@ -56,7 +57,7 @@ describe("llms.txt", () => {
   });
 
   it("does not list areas or entities by name, because they change with the data and the sitemap already lists them", () => {
-    expect(llmsText()).not.toMatch(/\/(events|facilities|spots)\/[0-9a-f]{10}/);
+    expect(llmsText()).not.toMatch(/\/(events|facilities|spots|workspaces)\/[0-9a-f]{10}/);
     expect(llmsText()).not.toMatch(/\/areas\/[a-z]/);
   });
 

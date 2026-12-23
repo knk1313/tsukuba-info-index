@@ -154,6 +154,75 @@ def test_open_data_record_is_published_with_its_source_and_history(repo):
     assert (revision["reason"], revision["actor"]) == ("created", "open_data")
 
 
+def test_a_hand_checked_place_shows_the_time_it_was_checked_and_not_the_time_it_was_loaded(repo):
+    first = datetime(2026, 12, 1, 3, 0, tzinfo=UTC)
+    later = datetime(2026, 12, 5, 3, 0, tzinfo=UTC)
+    run = runner(repo)
+    source = spec("t-checked", False)
+    run.run(FakeAdapter(source, [library(verified_at=first)]))
+    assert entity(repo, "t-checked", "lib-1")["last_verified_at"] == first
+    assert "verified_at" not in entity(repo, "t-checked", "lib-1")["field_origins"]
+
+    run.force = True
+    run.run(FakeAdapter(source, [library(verified_at=first)]))
+    assert entity(repo, "t-checked", "lib-1")["last_verified_at"] == first
+
+    run.run(FakeAdapter(source, [library(verified_at=later)], body=b"v2"))
+    assert entity(repo, "t-checked", "lib-1")["last_verified_at"] == later
+
+    run.run(FakeAdapter(source, [library(verified_at=later, hours_text="10:00〜18:00")], body=b"v3"))
+    assert entity(repo, "t-checked", "lib-1")["last_verified_at"] == later
+
+
+def test_a_corrected_fact_checked_again_moves_the_checked_time_forward(repo):
+    run = runner(repo)
+    source = spec("t-rechecked", False)
+    run.run(FakeAdapter(source, [library(verified_at=datetime(2026, 12, 1, 3, 0, tzinfo=UTC))]))
+    again = datetime(2026, 12, 8, 3, 0, tzinfo=UTC)
+    run.run(FakeAdapter(source, [library(verified_at=again, hours_text="10:00〜18:00")], body=b"v2"))
+    e = entity(repo, "t-rechecked", "lib-1")
+    assert e["last_verified_at"] == again
+
+
+def test_loading_the_list_again_never_moves_the_checked_time_back_behind_a_later_check_by_an_admin(repo):
+    run = runner(repo)
+    source = spec("t-newer", False)
+    checked = datetime(2026, 12, 1, 3, 0, tzinfo=UTC)
+    run.run(FakeAdapter(source, [library(verified_at=checked)]))
+    by_admin = datetime(2026, 12, 8, 3, 0, tzinfo=UTC)
+    entity_id = entity(repo, "t-newer", "lib-1")["id"]
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.entities set last_verified_at = %s where id = %s", (by_admin, entity_id))
+
+    run.run(FakeAdapter(source, [library(verified_at=checked)], body=b"v2"))
+    assert entity(repo, "t-newer", "lib-1")["last_verified_at"] == by_admin
+
+    run.run(FakeAdapter(source, [library(verified_at=checked, hours_text="10:00〜18:00")], body=b"v3"))
+    assert entity(repo, "t-newer", "lib-1")["last_verified_at"] == by_admin
+
+
+def test_a_check_that_disagrees_with_a_value_an_admin_set_counts_as_fetched_but_not_as_verified(repo):
+    run = runner(repo)
+    source = spec("t-disagree", False)
+    checked = datetime(2026, 12, 1, 3, 0, tzinfo=UTC)
+    run.run(FakeAdapter(source, [library(verified_at=checked)]))
+    before = entity(repo, "t-disagree", "lib-1")
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.places set hours_text = '9:00〜19:00' where entity_id = %s", (before["id"],))
+        cur.execute(
+            "update public.entities set field_origins = field_origins || %s where id = %s",
+            (Jsonb({"hours_text": {"by": "human"}}), before["id"]),
+        )
+    again = datetime(2026, 12, 8, 3, 0, tzinfo=UTC)
+    run.run(FakeAdapter(source, [library(verified_at=again)], body=b"v2"))
+    after = entity(repo, "t-disagree", "lib-1")
+    assert after["last_fetched_at"] > before["last_fetched_at"]
+    assert after["last_verified_at"] == checked
+
+    run.run(FakeAdapter(source, [library(verified_at=again, closed_days_text="月曜日")], body=b"v3"))
+    assert entity(repo, "t-disagree", "lib-1")["last_verified_at"] == checked
+
+
 def test_place_inside_an_area_is_linked_to_it(repo):
     runner(repo).run(FakeAdapter(spec("t-area", True), [library(latitude=36.0826, longitude=140.1112)]))
     e = entity(repo, "t-area", "lib-1")

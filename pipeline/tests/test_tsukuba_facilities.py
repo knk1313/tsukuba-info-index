@@ -280,6 +280,22 @@ def test_hours_the_page_no_longer_writes_in_the_known_way_are_an_error_so_wrong_
         jidokan(JIDOKAN_PAGE.replace(before, after))
 
 
+def test_a_center_written_twice_is_an_error_so_summer_hours_never_replace_the_usual_ones():
+    document = json.loads(jidokan_document(JIDOKAN_PAGE, workbook(JIDOKAN, *JIDOKAN_ROWS)))
+    document["hours"] = document["hours"] + document["hours"]
+    with pytest.raises(ValueError):
+        parse_jidokan(json.dumps(document).encode())
+
+
+def test_a_line_after_the_closing_note_is_an_error_so_an_added_closure_is_not_dropped_silently():
+    document = json.loads(jidokan_document(JIDOKAN_PAGE, workbook(JIDOKAN, *JIDOKAN_ROWS)))
+    note = "詳細は各児童館にお問い合わせください。"
+    lines = [line for line in document["closed"] if line != note]
+    parse_jidokan(json.dumps({**document, "closed": [*lines, note]}).encode())
+    with pytest.raises(ValueError):
+        parse_jidokan(json.dumps({**document, "closed": [*lines, note, "【注意】12月28日は臨時休館"]}).encode())
+
+
 def test_markup_nested_inside_a_list_item_does_not_show_the_same_hours_twice():
     nested = JIDOKAN_PAGE.replace("<li>", "<li><p>").replace("</li>", "</p></li>")
     assert jidokan(nested) == jidokan()

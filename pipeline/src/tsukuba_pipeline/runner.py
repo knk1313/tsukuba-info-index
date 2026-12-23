@@ -173,6 +173,7 @@ class Runner:
         prompt_version: str | None = None,
     ) -> str:
         now = self.now()
+        checked_at = record.verified_at if isinstance(record, PlaceRecord) else None
         extraction_id = self.repo.insert_extraction(
             document_id,
             job_id,
@@ -194,7 +195,7 @@ class Runner:
             status = "pending_review" if needs_human(reasons) else "published"
             verification = {"open_data": "open_data", "rule": "rule_extracted", "ai": "ai_extracted"}[origin]
             entity_id = self.repo.create_entity(
-                record, source_id, document_id, extraction_id, status, verification, origin, now
+                record, source_id, document_id, extraction_id, status, verification, origin, now, checked_at
             )
             created = snapshot(record)
             self.repo.add_revision(
@@ -217,7 +218,7 @@ class Runner:
         rejected = withhold_rejected_summary(plan, record.flags)
         public = existing.status in ("published", "stale")
         if plan.unchanged:
-            self.repo.touch_fetched(existing.id, verified=public, now=now)
+            self.repo.touch_fetched(existing.id, verified=public, now=now, verified_at=checked_at)
             summary.unchanged += 1
         else:
             if plan.updates:
@@ -228,10 +229,13 @@ class Runner:
                     existing.field_origins,
                     origin,
                     extraction_id,
-                    verified=False,
+                    verified=public and checked_at is not None and not plan.human_conflicts,
                     now=now,
+                    verified_at=checked_at,
                 )
                 self.repo.add_revision(existing.id, origin, "source changed", plan.changes, extraction_id)
+            else:
+                self.repo.touch_fetched(existing.id, verified=False, now=now)
             if plan.important and public:
                 self.repo.open_review(
                     existing.id,

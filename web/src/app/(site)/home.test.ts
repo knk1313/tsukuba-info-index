@@ -38,10 +38,11 @@ describe("home page top", () => {
     expect(source).toMatch(/<ul className="app__links">\s*\{weekendKids\.total > 0 && \(\s*<li>\s*<Link href="\/events\?date=weekend&category=kids">今週末の子供向けイベント<\/Link>/);
   });
 
-  it("links only the categories that have something to show, for events, facilities and spots, since a list with nothing in it is kept out of search results", () => {
+  it("links only the categories that have something to show, for events, facilities, spots and workspaces, since a list with nothing in it is kept out of search results", () => {
     expect(source).toContain("categoriesWithRecords(");
     expect(source).toContain("(await searchEvents(parseEventQuery({ category: c.slug }), now, 1)).total > 0");
     expect(source).toContain('(await searchPlaces(kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0');
     expect(source).toContain("<Link href={`/spots?category=${c.slug}`}>スポット：{c.name}</Link>");
+    expect(source).toContain("<Link href={`/workspaces?category=${c.slug}`}>作業場所：{c.name}</Link>");
   });
 });

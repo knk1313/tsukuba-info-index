@@ -127,16 +127,18 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
   const now = new Date();
   const scope = scopeFor(region);
   const summaries = summarize(await regionCounts(slug));
-  const [events, facilities, spots] = await Promise.all([
+  const [events, facilities, spots, workspaces] = await Promise.all([
     searchEvents({ ...parseEventQuery({}), ...scope }, now, SECTION_SIZE),
     searchPlaces("facility", { ...parsePlaceQuery({}), ...scope }, SECTION_SIZE),
     searchPlaces("spot", { ...parsePlaceQuery({}), ...scope }, SECTION_SIZE),
+    searchPlaces("workspace", { ...parsePlaceQuery({}), ...scope }, SECTION_SIZE),
   ]);
   const items = crumbs(region);
   const sections = [
     { summary: summaries[0], cards: events.items.map((row) => <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} layout="compact" />) },
     { summary: summaries[1], cards: facilities.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "facility")} layout="compact" />) },
     { summary: summaries[2], cards: spots.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "spot")} layout="compact" />) },
+    { summary: summaries[3], cards: workspaces.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "workspace")} layout="compact" />) },
   ];
   return (
     <>

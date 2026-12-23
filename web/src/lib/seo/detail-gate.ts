@@ -1,6 +1,6 @@
 const PUBLIC_ID = /^[0-9a-f]{10}$/;
 
-const SECTION_KINDS = { events: "event", facilities: "facility", spots: "spot" } as const;
+const SECTION_KINDS = { events: "event", facilities: "facility", spots: "spot", workspaces: "workspace" } as const;
 
 export type DetailKind = (typeof SECTION_KINDS)[keyof typeof SECTION_KINDS];
 

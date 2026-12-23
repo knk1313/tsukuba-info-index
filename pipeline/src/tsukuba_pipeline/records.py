@@ -1,7 +1,7 @@
 from datetime import date, time
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 AmenityValue = Literal["yes", "no", "unknown"]
 PlaceKind = Literal["facility", "spot", "workspace"]
@@ -72,6 +72,7 @@ class PlaceRecord(_Common):
     conditions_text: str | None = None
     access_text: str | None = None
     amenities: dict[str, AmenityValue] = Field(default_factory=dict)
+    verified_at: AwareDatetime | None = None
 
     @field_validator("amenities")
     @classmethod

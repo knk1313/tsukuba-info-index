@@ -34,11 +34,15 @@ def _rows(body: bytes) -> list[tuple]:
 
 
 def _parking(value: object) -> tuple[dict[str, AmenityValue], str | None]:
-    text = unicodedata.normalize("NFKC", _text(value) or "")
+    text = "".join(unicodedata.normalize("NFKC", _text(value) or "").split())
+    if re.fullmatch(r"\d+", text):
+        text = f"{int(text)}台"
     if text in ("無", "無し", "なし", "0台"):
         return {"parking": "no"}, None
     if text in ("有", "有り", "あり"):
         return {"parking": "yes"}, None
+    if re.match(r"(?:無し|なし|無)\(", text):
+        return {"parking": "no"}, f"駐車場：{text}"
     simple = re.fullmatch(r"([\d,]+)台(\(有料\))?", text)
     if simple:
         return {"parking": "yes"}, f"駐車場{simple[1].replace(',', '')}台{'（有料）' if simple[2] else ''}"
