@@ -251,9 +251,9 @@ describe("EventCard keeps the same size whatever the content", () => {
     }
   });
 
-  it("shortens a long audience with an ellipsis like the rows above instead of cutting a letter in half", () => {
+  it("shortens an audience wider than the card with an ellipsis, without shrinking short ones that share the row", () => {
     const chip = rule(".bu-event__audiences li");
-    for (const style of ["flex: 0 1 auto", "min-width: 0", "overflow: hidden", "text-overflow: ellipsis"]) {
+    for (const style of ["flex: none", "max-width: 100%", "overflow: hidden", "text-overflow: ellipsis"]) {
       expect(chip).toContain(style);
     }
   });
