@@ -49,19 +49,31 @@ function daysLabel({ from, to }: { from: string; to: string }): string {
   return `${dayLabel(from, true)}・${dayLabel(to, from.slice(0, 7) !== to.slice(0, 7))}`;
 }
 
+const WEEKEND_CATEGORY = "kids";
+
+function weekendLanding(query: string, phrase: string, days: string, filters: string): ListLanding {
+  return {
+    query,
+    heading: `今週末の${phrase} ${days}`,
+    title: `つくば周辺の今週末の${phrase}【${days}】`,
+    lead: `つくば市と周辺の市町村で今週末（${days}）に開かれる${phrase}`,
+    tail: `を、${filters}で探せます。出典と最終確認日時つきです。`,
+  };
+}
+
 export function listLanding(params: RawParams, { subject, categories, weekend }: LandingOptions): ListLanding | null {
   const given = conditions(params);
+  if (given.length === 2 && given.every(([, values]) => values.length === 1)) {
+    const { date, category: slug } = Object.fromEntries(given.map(([key, values]) => [key, values[0]]));
+    const kids = slug === WEEKEND_CATEGORY ? categories.find((c) => c.slug === slug) : undefined;
+    return date === "weekend" && kids && weekend && subject
+      ? weekendLanding(`date=weekend&category=${kids.slug}`, `${kids.name}の${subject}`, daysLabel(weekend), "市町村、料金")
+      : null;
+  }
   if (given.length !== 1 || given[0][1].length !== 1) return null;
   const [name, [value]] = given[0];
   if (name === "date" && value === "weekend" && weekend && subject) {
-    const days = daysLabel(weekend);
-    return {
-      query: "date=weekend",
-      heading: `今週末の${subject} ${days}`,
-      title: `つくば周辺の今週末の${subject}【${days}】`,
-      lead: `つくば市と周辺の市町村で今週末（${days}）に開かれる${subject}`,
-      tail: "を、市町村、種類、料金で探せます。出典と最終確認日時つきです。",
-    };
+    return weekendLanding("date=weekend", subject, daysLabel(weekend), "市町村、種類、料金");
   }
   const category = name === "category" ? categories.find((c) => c.slug === value) : undefined;
   if (!category) return null;
