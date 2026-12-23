@@ -229,11 +229,13 @@ class Runner:
                     existing.field_origins,
                     origin,
                     extraction_id,
-                    verified=public and checked_at is not None,
+                    verified=public and checked_at is not None and not plan.human_conflicts,
                     now=now,
                     verified_at=checked_at,
                 )
                 self.repo.add_revision(existing.id, origin, "source changed", plan.changes, extraction_id)
+            else:
+                self.repo.touch_fetched(existing.id, verified=False, now=now)
             if plan.important and public:
                 self.repo.open_review(
                     existing.id,

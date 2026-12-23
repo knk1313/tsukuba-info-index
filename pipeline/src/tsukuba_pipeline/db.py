@@ -435,7 +435,7 @@ class Repository:
               search_extra = %s,
               field_origins = %s,
               last_fetched_at = %s,
-              last_verified_at = case when %s then %s else last_verified_at end
+              last_verified_at = case when %s then greatest(last_verified_at, %s) else last_verified_at end
             where id = %s
             """,
             (
@@ -463,7 +463,7 @@ class Repository:
         self._exec(
             """
             update public.entities set last_fetched_at = %s,
-              last_verified_at = case when %s then %s else last_verified_at end
+              last_verified_at = case when %s then greatest(last_verified_at, %s) else last_verified_at end
             where id = %s
             """,
             (now, verified, verified_at or now, entity_id),
