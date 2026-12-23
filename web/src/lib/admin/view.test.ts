@@ -110,6 +110,16 @@ describe("revisions", () => {
       changes: [{ field: "会場", before: "会場A", after: "会場B" }],
     });
   });
+
+  it.each([
+    ["not found in source", "取り込み元で見つからない"],
+    ["found in source again", "取り込み元でまた見つかった"],
+    ["event ended", "イベントの終了"],
+    ["event has new dates", "新しい開催日が入った"],
+  ])("explains the status change the pipeline records as '%s' in Japanese", (reason, label) => {
+    const row = { id: "r1", actor: "system", reason, created_at: "2026-12-23T00:00:00Z", changes: {} };
+    expect(toRevision(row).reason).toBe(label);
+  });
 });
 
 describe("evidence checks only for values the AI quoted", () => {

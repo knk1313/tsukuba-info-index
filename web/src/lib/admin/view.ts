@@ -168,6 +168,9 @@ const REASONS: Record<string, string> = {
   rejected: "却下",
   "edited by admin": "管理画面での修正",
   "not found in source": "取り込み元で見つからない",
+  "found in source again": "取り込み元でまた見つかった",
+  "event ended": "イベントの終了",
+  "event has new dates": "新しい開催日が入った",
   "merged as duplicate": "重複としてまとめた",
   "created by admin": "管理画面での登録",
 };
