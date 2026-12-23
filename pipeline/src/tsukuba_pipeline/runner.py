@@ -23,6 +23,7 @@ from tsukuba_pipeline.reconcile import (
     rejected_summary_reasons,
     review_reasons_for_new,
     snapshot,
+    stated,
     withhold_rejected_summary,
 )
 from tsukuba_pipeline.records import EventRecord, PlaceRecord, Record
@@ -216,7 +217,7 @@ class Runner:
             self._link_venue(entity_id, record)
             summary.created += 1
             return entity_id
-        plan = plan_update(existing.snapshot, snapshot(record), existing.field_origins)
+        plan = plan_update(existing.snapshot, stated(record), existing.field_origins)
         rejected = withhold_rejected_summary(plan, record.flags)
         public = existing.status in ("published", "stale")
         if plan.unchanged:

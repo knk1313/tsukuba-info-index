@@ -27,6 +27,12 @@ class RolledBackRepository(Repository):
         pass
 
 
+def set_aside_events_already_in_the_database(conn) -> None:
+    conn.execute(
+        "update public.entities set status = 'archived' where kind = 'event' and status in ('published', 'stale')"
+    )
+
+
 @pytest.fixture
 def repo():
     try:
@@ -34,6 +40,7 @@ def repo():
     except psycopg.OperationalError:
         pytest.skip("local Supabase database is not running (supabase start)")
     try:
+        set_aside_events_already_in_the_database(conn)
         yield RolledBackRepository(conn)
     finally:
         conn.rollback()
@@ -683,6 +690,20 @@ def test_pages_of_ended_archived_or_undated_events_are_not_requested_so_undated_
         cur.execute("update public.events set starts_at = null, ends_at = null where entity_id = %s", (undated,))
     source_id = repo.upsert_source(adapter.spec)
     assert repo.open_event_pages(source_id, datetime.now(UTC)) == [urls[0]]
+
+
+def test_a_day_when_the_event_page_could_not_be_read_does_not_erase_what_it_said_but_a_removed_fee_is_erased(repo):
+    r = replace(runner(repo), now=RealClock())
+    source = spec("t-unread", False)
+    known = dict(fee_text="500円", is_free=False, audiences=["5歳以上"], category_slug="kids")
+    fee = "select fee_text, is_free, audiences from public.events where entity_id = %s"
+    r.run(FakeAdapter(source, [upcoming_event(**known)]))
+    event_id = entity(repo, "t-unread", "https://example.com/e/1.html")["id"]
+    r.run(FakeAdapter(source, [upcoming_event(flags=["page_unread"], venue_name="公民館")], body=b"v2"))
+    assert row(repo, fee, event_id) == {"fee_text": "500円", "is_free": False, "audiences": ["5歳以上"]}
+    assert row(repo, "select venue_name from public.events where entity_id = %s", event_id)["venue_name"] == "公民館"
+    r.run(FakeAdapter(source, [upcoming_event(venue_name="公民館")], body=b"v3"))
+    assert row(repo, fee, event_id)["fee_text"] is None
 
 
 def test_a_stale_record_stays_stale_while_another_of_its_sources_still_lacks_it_so_it_does_not_flip_daily(repo):

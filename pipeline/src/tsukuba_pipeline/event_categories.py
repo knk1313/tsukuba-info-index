@@ -1,5 +1,6 @@
 import re
 import unicodedata
+from collections.abc import Sequence
 
 NOT_AN_EVENT = re.compile(
     "健康診査|健診|予防接種|手当|現況届|交通規制|休館|パブリックコメント|協議会|"
@@ -36,6 +37,12 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         ),
     )
 )
+
+
+def category_from_city(labels: Sequence[str], name: str) -> str | None:
+    if "子ども・子育て" in labels and not NOT_AN_EVENT.search(unicodedata.normalize("NFKC", name)):
+        return "kids"
+    return None
 
 
 def classify_event(name: str) -> str | None:

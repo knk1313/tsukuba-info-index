@@ -44,6 +44,17 @@ def comparable_fields(record: Record) -> tuple[str, ...]:
     return ENTITY_FIELDS + PLACE_FIELDS
 
 
+PAGE_UNREAD = "page_unread"
+PAGE_FIELDS = frozenset({"fee_text", "is_free", "audiences", "category_slug"})
+
+
+def stated(record: Record) -> dict[str, Any]:
+    incoming = snapshot(record)
+    if PAGE_UNREAD in record.flags:
+        return {name: value for name, value in incoming.items() if name not in PAGE_FIELDS}
+    return incoming
+
+
 def snapshot(record: Record) -> dict[str, Any]:
     data = record.model_dump(mode="json")
     return {name: data.get(name) for name in comparable_fields(record)}
