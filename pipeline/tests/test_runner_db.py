@@ -1132,6 +1132,94 @@ def test_an_event_is_linked_to_the_place_named_in_its_venue_and_inherits_its_are
     assert area["slug"] == "tsukuba-station"
 
 
+def two_halls() -> list[Record]:
+    return [
+        library(external_key="hall-a", name="つちうら駅前会館"),
+        library(external_key="hall-b", name="つちうら湖畔会館", address="茨城県土浦市川口2-1", latitude=36.07),
+    ]
+
+
+def lecture(venue_name: str | None, **overrides) -> EventRecord:
+    data = dict(
+        external_key="ev-hall",
+        source_url="https://example.com/ev",
+        name="市民の講座",
+        city_slug="tsuchiura",
+        venue_name=venue_name,
+        occurrences=[Occurrence(starts_on=date(2026, 12, 20), ends_on=date(2026, 12, 20))],
+    )
+    data.update(overrides)
+    return EventRecord(**data)
+
+
+def venue_of(repo: Repository) -> dict:
+    return row(
+        repo,
+        """
+        select p.name as place, extensions.st_y(ev.location::extensions.geometry) as latitude,
+          array(select t.name from public.entity_relations r join public.entities t on t.id = r.to_id
+                where r.from_id = ev.entity_id and r.relation = 'held_at') as held_at
+        from public.events ev left join public.entities p on p.id = ev.place_id where ev.entity_id = %s
+        """,
+        entity(repo, "t-hall-event", "ev-hall")["id"],
+    )
+
+
+def test_an_event_moved_to_another_known_venue_points_to_the_new_place_and_no_longer_to_the_old_one(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-hall", True), two_halls()))
+    source = spec("t-hall-event", False, fetch_method="json")
+    r.run(FakeAdapter(source, [lecture("つちうら駅前会館 2階")]))
+    assert venue_of(repo) == {"place": "つちうら駅前会館", "latitude": 36.08, "held_at": ["つちうら駅前会館"]}
+    r.run(FakeAdapter(source, [lecture("つちうら湖畔会館")], body=b"v2"))
+    assert venue_of(repo) == {"place": "つちうら湖畔会館", "latitude": 36.07, "held_at": ["つちうら湖畔会館"]}
+
+
+@pytest.mark.parametrize("moved_to", ["だれも知らない会場", None])
+def test_an_event_moved_to_a_venue_that_is_not_a_known_place_is_linked_to_no_place(repo, moved_to):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-hall", True), two_halls()))
+    source = spec("t-hall-event", False, fetch_method="json")
+    r.run(FakeAdapter(source, [lecture("つちうら駅前会館")]))
+    r.run(FakeAdapter(source, [lecture(moved_to)], body=b"v2"))
+    assert venue_of(repo) == {"place": None, "latitude": None, "held_at": []}
+
+
+def test_a_position_given_by_the_source_stays_when_the_event_moves_to_an_unknown_venue(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-hall", True), two_halls()))
+    source = spec("t-hall-event", False, fetch_method="json")
+    position = {"latitude": 36.01, "longitude": 140.11}
+    r.run(FakeAdapter(source, [lecture("つちうら駅前会館", **position)]))
+    r.run(FakeAdapter(source, [lecture("だれも知らない会場", **position)], body=b"v2"))
+    assert venue_of(repo) == {"place": None, "latitude": 36.01, "held_at": []}
+
+
+@pytest.mark.parametrize("confirmed", ["place_id", "venue_name"])
+def test_a_venue_or_a_place_confirmed_by_a_human_keeps_its_link_when_the_source_moves_the_event(repo, confirmed):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-hall", True), two_halls()))
+    source = spec("t-hall-event", False, fetch_method="json")
+    r.run(FakeAdapter(source, [lecture("つちうら駅前会館")]))
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "update public.entities set field_origins = field_origins || %s where id = %s",
+            (Jsonb({confirmed: {"by": "human"}}), entity(repo, "t-hall-event", "ev-hall")["id"]),
+        )
+    r.run(FakeAdapter(source, [lecture("つちうら湖畔会館")], body=b"v2"))
+    assert venue_of(repo)["place"] == "つちうら駅前会館"
+
+
+def test_a_position_taken_from_the_venue_is_not_a_change_when_the_same_event_is_read_again(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-hall", True), two_halls()))
+    source = spec("t-hall-event", False, fetch_method="json")
+    r.run(FakeAdapter(source, [lecture("つちうら駅前会館")]))
+    again = r.run(FakeAdapter(source, [lecture("つちうら駅前会館")], body=b"v2"))
+    assert (again.updated, again.unchanged) == (0, 1)
+    assert venue_of(repo)["latitude"] == 36.08
+
+
 def test_an_event_page_that_times_out_is_recorded_and_keeps_its_published_event_from_going_stale(repo):
     from tests.test_extract_ai import PAGE, event_page
     from tsukuba_pipeline.adapters.ai_events import AIEventAdapter
