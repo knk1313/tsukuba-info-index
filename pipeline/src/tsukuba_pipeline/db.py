@@ -1,6 +1,6 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -58,14 +58,19 @@ def _time_text(value: time | None) -> str | None:
     return value.isoformat() if value else None
 
 
+def last_day(o: Occurrence) -> date:
+    overnight = o.starts_on == o.ends_on and o.start_time and o.end_time and o.end_time < o.start_time
+    return o.ends_on + timedelta(days=1) if overnight else o.ends_on
+
+
 def event_bounds(occurrences: list[Occurrence]) -> tuple[datetime | None, datetime | None, bool]:
     if not occurrences:
         return None, None, False
     first = min(occurrences, key=lambda o: (o.starts_on, o.start_time or time.min))
-    last = max(occurrences, key=lambda o: (o.ends_on, o.end_time or time.max))
+    last = max(occurrences, key=lambda o: (last_day(o), o.end_time or time.max))
     all_day = first.start_time is None
     starts_at = datetime.combine(first.starts_on, first.start_time or time.min, JST)
-    ends_at = datetime.combine(last.ends_on, last.end_time or time(23, 59), JST)
+    ends_at = datetime.combine(last_day(last), last.end_time or time(23, 59), JST)
     return starts_at, ends_at, all_day
 
 

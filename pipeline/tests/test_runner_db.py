@@ -445,6 +445,21 @@ def test_event_bounds_follow_the_source_dates_when_the_dates_are_not_confirmed_b
     assert (detail["starts_on"], detail["ends_on"]) == (date(2026, 12, 21), date(2026, 12, 22))
 
 
+def test_an_event_that_runs_past_midnight_is_saved_and_published_instead_of_being_refused_by_the_database(repo):
+    event = EventRecord(
+        external_key="ev-overnight",
+        source_url="https://example.com/ev",
+        name="年越しの集い",
+        city_slug="moriya",
+        occurrences=[
+            Occurrence(starts_on=date(2026, 12, 31), ends_on=date(2026, 12, 31), start_time=time(23), end_time=time(1))
+        ],
+    )
+    summary = runner(repo).run(FakeAdapter(spec("t-overnight", False, fetch_method="json"), [event]))
+    assert (summary.created, summary.errors) == (1, 0)
+    assert entity(repo, "t-overnight", "ev-overnight")["status_text"] == "published"
+
+
 @dataclass
 class FailingAdapter(FakeAdapter):
     failures: list[Exception] = field(default_factory=list)
