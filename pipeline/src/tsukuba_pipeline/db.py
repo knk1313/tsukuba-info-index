@@ -304,12 +304,12 @@ class Repository:
         if row is None:
             return None
         entity_id = str(row["id"])
+        origins = row["field_origins"] or {}
+        snapshot = self.load_snapshot(entity_id, row["kind"])
+        if row["kind"] == "event" and "latitude" not in origins:
+            snapshot |= {"latitude": None, "longitude": None}
         return ExistingEntity(
-            id=entity_id,
-            kind=row["kind"],
-            status=row["status"],
-            field_origins=row["field_origins"] or {},
-            snapshot=self.load_snapshot(entity_id, row["kind"]),
+            id=entity_id, kind=row["kind"], status=row["status"], field_origins=origins, snapshot=snapshot
         )
 
     def load_snapshot(self, entity_id: str, kind: str) -> dict[str, Any]:
@@ -662,6 +662,30 @@ class Repository:
             (event_id, place_id),
         )
         return True
+
+    def unlink_event_place(self, event_id: str) -> None:
+        row = self._one(
+            """
+            with linked as (
+              select ev.entity_id, ev.place_id, e.field_origins ? 'latitude' as located_by_source
+              from public.events ev join public.entities e on e.id = ev.entity_id
+              where ev.entity_id = %s and ev.place_id is not null
+                and coalesce(e.field_origins -> 'place_id' ->> 'by', '') <> 'human'
+            )
+            update public.events ev set place_id = null,
+              location = case when linked.located_by_source then ev.location end
+            from linked where ev.entity_id = linked.entity_id
+            returning linked.place_id
+            """,
+            (event_id,),
+        )
+        if row is None:
+            return
+        self._exec("update public.entities set field_origins = field_origins - 'place_id' where id = %s", (event_id,))
+        self._exec(
+            "delete from public.entity_relations where from_id = %s and to_id = %s and relation = 'held_at'",
+            (event_id, row["place_id"]),
+        )
 
     def duplicate_neighbours(self, entity_id: str, kind: str, meters: int) -> list[dict[str, Any]]:
         if kind == "event":

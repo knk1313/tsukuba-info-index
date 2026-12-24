@@ -259,6 +259,8 @@ class Runner:
                 existing.id, "evidence_mismatch", extraction_id, {"fields": ["summary"], "summary_rejected": rejected}
             )
         if isinstance(record, EventRecord):
+            if "venue_name" in plan.updates:
+                self.repo.unlink_event_place(existing.id)
             self._link_venue(existing.id, record)
         self.repo.mark_seen(source_id, record.external_key, document_id, now)
         return existing.id
