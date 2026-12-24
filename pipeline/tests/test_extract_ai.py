@@ -98,6 +98,53 @@ def test_a_date_whose_evidence_does_not_show_that_month_and_day_is_dropped():
     assert result.record.missing_required() == ["occurrences"]
 
 
+def on_days(evidence: str, *days: str) -> AIEventPage:
+    return event_page(
+        occurrences=[
+            AIOccurrence(starts_on=day, ends_on=day, start_time=None, end_time=None, evidence=evidence) for day in days
+        ]
+    )
+
+
+@pytest.mark.parametrize(
+    "written",
+    [
+        "1月10日（土）・17日（土）・24日（土）",
+        "令和9年1月10日、17日、24日",
+        "１月１０日(土),１７日(土),２４日(土) 各日10時から",
+    ],
+)
+def test_later_days_written_without_their_month_belong_to_the_month_before_them_so_no_session_is_dropped(written):
+    page = on_days(written, "2027-01-10", "2027-01-17", "2027-01-24")
+    result = verify(page, f"冬のおはなし会\n{written}", "https://example.com/e1", "ushiku", TODAY)
+    assert [o.starts_on.day for o in result.record.occurrences] == [10, 17, 24]
+    assert result.mismatches == ["venue_name", "fee_text", "is_free", "organizer_name"]
+
+
+def test_a_day_without_a_month_takes_the_nearest_month_before_it_and_not_another_one_on_the_page():
+    written = "12月20日・27日、1月10日・17日"
+    source = f"冬のおはなし会\n{written}"
+    right = verify(on_days(written, "2026-12-27", "2027-01-17"), source, "https://example.com/e1", "ushiku", TODAY)
+    assert len(right.record.occurrences) == 2
+    wrong = verify(on_days(written, "2026-12-17", "2027-01-27"), source, "https://example.com/e1", "ushiku", TODAY)
+    assert wrong.record.occurrences == []
+
+
+@pytest.mark.parametrize(
+    "written", ["1月10日から3日間", "1月10日（3日前までに申込）", "1月10日（申込から3日以内）", "1月10日（3日目）"]
+)
+def test_a_number_of_days_is_not_a_date(written):
+    page = on_days(written, "2027-01-03")
+    source = f"冬のおはなし会\n{written}"
+    assert verify(page, source, "https://example.com/e1", "ushiku", TODAY).record.occurrences == []
+
+
+def test_a_day_with_no_month_before_it_is_dropped():
+    page = on_days("毎月10日", "2027-01-10")
+    source = "冬のおはなし会\n毎月10日"
+    assert verify(page, source, "https://example.com/e1", "ushiku", TODAY).record.occurrences == []
+
+
 def test_evidence_matches_across_full_width_and_whitespace_differences():
     page = event_page(fee_text=EvidencedText(value="無料", evidence="参加費　無料"))
     assert verify(page, PAGE, "https://example.com/e1", "ushiku", TODAY).record.fee_text == "無料"
