@@ -2,21 +2,9 @@ import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
 import { publicClient } from "../supabase";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, eventSearchArgs, type EventSearchArgs } from "./cache";
+import { loadPage, type Page } from "./paging";
 import { PAGE_SIZE, type EventQuery, type PlaceQuery } from "./params";
 import type { EntitySourceRow, EventRow, PlaceRow } from "./mappers";
-
-export interface Page<T> {
-  items: T[];
-  total: number;
-  page: number;
-  totalPages: number;
-}
-
-function paged<T extends { total_count: number }>(rows: T[] | null, page: number): Page<T> {
-  const items = rows ?? [];
-  const total = items[0]?.total_count ?? 0;
-  return { items, total, page, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
-}
 
 function fail(what: string, error: { message: string }): never {
   throw new Error(`${what}: ${error.message}`);
@@ -34,28 +22,32 @@ export async function searchEvents(query: EventQuery, now: Date, limit = PAGE_SI
 async function loadEvents(args: EventSearchArgs, page: number): Promise<Page<EventRow>> {
   "use cache: remote";
   publicCache();
-  const { data, error } = await publicClient().rpc("search_events", args.params);
-  if (error) fail("search_events", error);
-  return paged(data as EventRow[], page);
+  return loadPage(page, args.params.p_limit, async (limit, offset) => {
+    const { data, error } = await publicClient().rpc("search_events", { ...args.params, p_limit: limit, p_offset: offset });
+    if (error) fail("search_events", error);
+    return (data ?? []) as EventRow[];
+  });
 }
 
 export async function searchPlaces(kind: string, query: PlaceQuery, limit = PAGE_SIZE): Promise<Page<PlaceRow>> {
   "use cache: remote";
   publicCache();
-  const { data, error } = await publicClient().rpc("search_places", {
-    p_kind: kind,
-    p_q: query.q,
-    p_cities: query.cities,
-    p_areas: query.areas ?? [],
-    p_categories: query.categories,
-    p_amenities: query.amenities,
-    p_free: query.fee === null ? null : query.fee === "free",
-    p_sort: query.sort,
-    p_limit: limit,
-    p_offset: (query.page - 1) * limit,
+  return loadPage(query.page, limit, async (p_limit, p_offset) => {
+    const { data, error } = await publicClient().rpc("search_places", {
+      p_kind: kind,
+      p_q: query.q,
+      p_cities: query.cities,
+      p_areas: query.areas ?? [],
+      p_categories: query.categories,
+      p_amenities: query.amenities,
+      p_free: query.fee === null ? null : query.fee === "free",
+      p_sort: query.sort,
+      p_limit,
+      p_offset,
+    });
+    if (error) fail("search_places", error);
+    return (data ?? []) as PlaceRow[];
   });
-  if (error) fail("search_places", error);
-  return paged(data as PlaceRow[], query.page);
 }
 
 export interface EntityDetail {
