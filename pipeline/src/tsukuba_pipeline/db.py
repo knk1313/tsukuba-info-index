@@ -194,7 +194,7 @@ class Repository:
     def last_document(self, source_id: str, url: str) -> dict[str, Any] | None:
         return self._one(
             """
-            select d.id, d.content_hash,
+            select d.id, d.content_hash, d.storage_path,
               exists (
                 select 1 from public.job_errors e
                 where e.document_id = d.id and e.detail @> '{"retry": true}'::jsonb

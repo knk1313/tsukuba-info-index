@@ -291,6 +291,41 @@ def test_running_the_same_content_twice_does_not_duplicate_or_reextract(repo):
     assert count["n"] == 1
 
 
+@dataclass
+class RecordingStore(MemoryStore):
+    puts: list[str] = field(default_factory=list)
+
+    def put(self, path: str, body: bytes, content_type: str | None) -> None:
+        self.puts.append(path)
+        super().put(path, body, content_type)
+
+
+class NextDayClock(Clock):
+    def next_day(self) -> None:
+        self.value += timedelta(days=1)
+
+
+def test_a_document_with_the_same_content_is_stored_once_and_later_days_point_to_that_file(repo):
+    adapter = FakeAdapter(spec("t-store", True), [library()])
+    store, clock = RecordingStore(), NextDayClock()
+    r = replace(runner(repo), store=store, now=clock)
+    r.run(adapter)
+    clock.next_day()
+    r.run(adapter)
+    clock.next_day()
+    r.run(replace(adapter, body=b"v2"))
+    assert len(store.puts) == 2
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "select d.storage_path, d.changed from public.source_documents d"
+            " join public.sources s on s.id = d.source_id where s.slug = 't-store' order by d.fetched_at"
+        )
+        documents = cur.fetchall()
+    assert [d["storage_path"] for d in documents] == [store.puts[0], store.puts[0], store.puts[1]]
+    assert [d["changed"] for d in documents] == [True, False, True]
+    assert all(d["storage_path"] in store.objects for d in documents)
+
+
 def test_minor_source_changes_update_quietly_and_address_changes_are_recorded_as_auto_approved(repo):
     r = runner(repo)
     r.run(FakeAdapter(spec("t-change", True), [library()]))
