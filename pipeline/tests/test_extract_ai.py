@@ -121,6 +121,24 @@ def test_events_that_are_entirely_past_produce_no_record():
     assert result.record is None
 
 
+def test_sessions_of_the_same_day_are_all_kept_in_the_order_they_start_and_a_repeated_one_is_kept_once():
+    def session(start: str | None, end: str | None) -> AIOccurrence:
+        quote = "12月20日（日曜日）"
+        return AIOccurrence(
+            starts_on="2026-12-20", ends_on="2026-12-20", start_time=start, end_time=end, evidence=quote
+        )
+
+    page = event_page(
+        occurrences=[session("14:00", "15:00"), session(None, None), session("10:00", "11:00"), session("10:00", None)]
+    )
+    record = verify(page, PAGE, "https://example.com/e1", "ushiku", TODAY).record
+    assert [(o.start_time, o.end_time) for o in record.occurrences] == [
+        (time(10), time(11)),
+        (time(14), time(15)),
+        (None, None),
+    ]
+
+
 def test_a_name_that_is_not_on_the_page_rejects_the_whole_page():
     page = event_page(name=EvidencedText(value="クリスマス会", evidence="クリスマス会"))
     assert verify(page, PAGE, "u", "ushiku", TODAY).record is None

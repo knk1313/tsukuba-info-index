@@ -1,7 +1,7 @@
 import os
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 
 import httpx
 import psycopg
@@ -816,6 +816,40 @@ def test_ai_extracted_events_are_published_at_once_and_record_model_and_mismatch
     assert extraction["evidence"]["venue_name"] == "会場 牛久市立中央図書館"
     event = row(repo, "select fee_text, is_free from public.events where entity_id = %s", e["id"])
     assert (event["fee_text"], event["is_free"]) == (None, True)
+
+
+def test_a_morning_and_an_afternoon_session_of_the_same_day_are_both_saved_and_reading_them_again_is_no_change(repo):
+    day = date(2036, 12, 20)
+    sessions = [
+        Occurrence(starts_on=day, ends_on=day, start_time=time(10), end_time=time(11)),
+        Occurrence(starts_on=day, ends_on=day, start_time=time(14), end_time=time(15)),
+    ]
+    event = EventRecord(
+        external_key="ev-twice",
+        source_url="https://example.com/ev",
+        name="おはなし会",
+        city_slug="ushiku",
+        occurrences=sessions,
+    )
+    r = runner(repo)
+    source = spec("t-sessions", False, fetch_method="json")
+    r.run(FakeAdapter(source, [event]))
+    public_id = entity(repo, "t-sessions", "ev-twice")["public_id"]
+    shown = row(repo, "select public.get_entity(%s) as entity", public_id)["entity"]["event"]["occurrences"]
+    assert [(o["start_time"], o["end_time"]) for o in shown] == [("10:00:00", "11:00:00"), ("14:00:00", "15:00:00")]
+    again = r.run(FakeAdapter(source, [event], body=b"v2"))
+    assert (again.updated, again.unchanged) == (0, 1)
+
+
+def test_two_sessions_of_an_event_cannot_start_at_the_same_time_or_both_lack_a_time_on_the_same_day(repo):
+    runner(repo).run(FakeAdapter(spec("t-same-start", True, fetch_method="json"), [upcoming_event()]))
+    event_id = entity(repo, "t-same-start", "https://example.com/e/1.html")["id"]
+    insert = "insert into public.event_occurrences (event_id, starts_on, ends_on, start_time) values (%s, %s, %s, %s)"
+    day = date(2036, 12, 20)
+    for start in (time(10), None):
+        repo.conn.execute(insert, (event_id, day, day, start))
+        with pytest.raises(psycopg.errors.UniqueViolation), repo.conn.transaction():
+            repo.conn.execute(insert, (event_id, day, day, start))
 
 
 def test_the_ai_summary_is_stored_with_the_event_and_an_empty_one_later_does_not_erase_it(repo):

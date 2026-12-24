@@ -1,6 +1,7 @@
 import re
 import unicodedata
 import warnings
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, time
 from importlib.resources import files
@@ -109,6 +110,13 @@ def _date_in_evidence(day: date, evidence: str) -> bool:
     return bool(month_day.search(text))
 
 
+def sessions_in_order(occurrences: Iterable[Occurrence]) -> list[Occurrence]:
+    sessions: dict[tuple[date, date, time | None], Occurrence] = {}
+    for o in occurrences:
+        sessions.setdefault((o.starts_on, o.ends_on, o.start_time), o)
+    return sorted(sessions.values(), key=lambda o: (o.starts_on, o.ends_on, o.start_time or time.max))
+
+
 @dataclass
 class Verified:
     record: EventRecord | None
@@ -149,7 +157,7 @@ def verify(page: AIEventPage, source_text: str, url: str, city_slug: str, today:
         occurrences.append(
             Occurrence(starts_on=begin, ends_on=end, start_time=_time(item.start_time), end_time=_time(item.end_time))
         )
-    future = sorted((o for o in occurrences if o.ends_on >= today), key=lambda o: (o.starts_on, o.ends_on))
+    future = sessions_in_order(o for o in occurrences if o.ends_on >= today)
     if occurrences and not future:
         return Verified(record=None, skipped_reason="all dates are past", mismatches=mismatches)
     status = page.event_status.value
