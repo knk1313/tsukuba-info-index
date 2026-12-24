@@ -50,7 +50,7 @@ export function SearchField({
         enterKeyHint="search"
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Escape" && value) {
+          if (isEscape(e) && value) {
             e.preventDefault();
             setValue("");
           }

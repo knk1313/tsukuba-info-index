@@ -11,6 +11,7 @@ export interface AdminNavItem {
   label: string;
   href: string;
   count?: number;
+  inTotal?: boolean;
 }
 
 export interface AdminNavProps {
@@ -54,7 +55,7 @@ export function AdminNav({
       ))}
     </ul>
   );
-  const total = items.reduce((sum, item) => sum + (item.count !== undefined && item.count > 0 ? item.count : 0), 0);
+  const total = items.reduce((sum, { count = 0, inTotal = true }) => sum + (inTotal && count > 0 ? count : 0), 0);
 
   return (
     <nav className={cx("bu-adminnav", `bu-adminnav--${layout}`, px !== undefined && breakpointClass("bu-adminnav", px), className)} aria-label={label}>

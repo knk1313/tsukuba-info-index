@@ -19,6 +19,7 @@ import {
 } from ".";
 import { cx } from "./cx";
 import { formatDate } from "./format";
+import { menuDismissal } from "./Menu";
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
 const doc = (node: React.ReactElement) => {
@@ -273,6 +274,12 @@ describe("Menu", () => {
     expect(m.has('aria-haspopup="menu"')).toBe(true);
     expect(m.has('aria-expanded="false"')).toBe(true);
     expect(m.has('role="menu"')).toBe(false);
+  });
+
+  it("keeps Escape to itself, and lets Tab and Shift+Tab through after putting focus back on the trigger, so the browser moves on from there", () => {
+    expect(menuDismissal("Escape")).toBe("cancel");
+    expect(menuDismissal("Tab")).toBe("leave");
+    for (const key of ["ArrowDown", "Home", "Enter", "a"]) expect(menuDismissal(key), key).toBeNull();
   });
 });
 
