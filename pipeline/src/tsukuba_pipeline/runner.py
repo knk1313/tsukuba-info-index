@@ -111,13 +111,16 @@ class Runner:
         digest = content_hash(document.body)
         previous = self.repo.last_document(source_id, document.url)
         changed = previous is None or previous["retry"] or previous["content_hash"] != digest
-        path = storage_path(spec.slug, fetched_at, digest, document.content_type)
-        try:
-            self.store.put(path, document.body, document.content_type)
-        except Exception as error:
-            summary.errors += 1
-            self.repo.record_error(job_id, source_id, "store", repr(error))
-            return
+        if previous is not None and previous["content_hash"] == digest:
+            path = previous["storage_path"]
+        else:
+            path = storage_path(spec.slug, fetched_at, digest, document.content_type)
+            try:
+                self.store.put(path, document.body, document.content_type)
+            except Exception as error:
+                summary.errors += 1
+                self.repo.record_error(job_id, source_id, "store", repr(error))
+                return
         document_id = self.repo.insert_document(
             source_id, job_id, document.url, document.status, document.content_type, digest, path, changed, fetched_at
         )
