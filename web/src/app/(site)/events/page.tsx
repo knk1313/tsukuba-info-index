@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { EventCard, FilterPanel, Pagination, SortSelect, hiddenFieldsFrom } from "@/components";
@@ -22,6 +23,7 @@ async function eventLanding(params: RawParams, now: Date): Promise<ListLanding |
 
 export async function generateMetadata({ searchParams }: PageProps<"/events">): Promise<Metadata> {
   const params = await searchParams;
+  await io();
   const now = new Date();
   const landing = await eventLanding(params, now);
   const count = landing ? (await searchEvents(parseEventQuery(params), now)).total : 0;
@@ -52,6 +54,7 @@ export default function EventsPage({ searchParams }: PageProps<"/events">) {
 
 async function EventsHeading({ searchParams }: { searchParams: Promise<RawParams> }) {
   const params = await searchParams;
+  await io();
   const landing = await eventLanding(params, new Date());
   return <h1 className="app__page-title">{landing?.heading ?? HEADING}</h1>;
 }
