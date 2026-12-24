@@ -104,8 +104,24 @@ def _time(text: str | None) -> time | None:
         return None
 
 
+MONTH_OR_DAY = re.compile(r"(?<!\d)(\d{1,2})(?:(月)|日(?!間|前|後|以内|目))")
+
+
+def _days_in_words(text: str) -> set[tuple[int, int]]:
+    days: set[tuple[int, int]] = set()
+    month: int | None = None
+    for number, is_month in MONTH_OR_DAY.findall(text):
+        if is_month:
+            month = int(number)
+        elif month is not None:
+            days.add((month, int(number)))
+    return days
+
+
 def _date_in_evidence(day: date, evidence: str) -> bool:
     text = normalize(evidence)
+    if (day.month, day.day) in _days_in_words(text):
+        return True
     month_day = re.compile(rf"(?<!\d)0?{day.month}(月|/|\.|-)0?{day.day}(?!\d)")
     return bool(month_day.search(text))
 
