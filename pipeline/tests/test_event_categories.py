@@ -1,6 +1,6 @@
 import pytest
 
-from tsukuba_pipeline.event_categories import classify_event
+from tsukuba_pipeline.event_categories import classify_event, for_children
 from tsukuba_pipeline.reconcile import plan_update
 
 
@@ -107,3 +107,88 @@ def test_a_source_that_gives_a_category_still_replaces_the_stored_one_unless_a_h
     assert plan.updates == {"category_slug": "sports"}
     kept = plan_update({"category_slug": "kids"}, {"category_slug": "sports"}, {"category_slug": {"by": "human"}})
     assert kept.updates == {} and len(kept.human_conflicts) == 1
+
+
+@pytest.mark.parametrize(
+    "audiences",
+    [
+        ["市内児童生徒とその保護者及び市民"],
+        ["町内在住の小・中学生", "保護者"],
+        ["下妻市在住の小学生とその保護者"],
+        ["小学校5・6年生の親子"],
+        ["市内在住の年中・年長児"],
+        ["未就学児"],
+        ["市内在住の3歳から小学3年生までの子ども（保護者同伴必須）"],
+        ["小学生 保護者同伴"],
+        ["阿見町在住の生後1か月～就学前の子どもとその保護者"],
+        ["小学生以上中学生以下"],
+        ["小学生、保護者同伴"],
+        ["3歳以上の未就学児とその保護者"],
+        ["0歳以上3歳以下の子ども"],
+        ["赤ちゃんとその保護者"],
+        ["0歳児とその保護者"],
+        ["小中高生"],
+        ["小・中・高校生"],
+        ["子ども1名と大人1名のペア"],
+        ["小学生とその保護者 大人1名につき子ども2名まで"],
+        ["年中児"],
+        ["小学校低学年"],
+    ],
+)
+def test_an_event_held_for_children_or_for_parents_with_them_is_for_children(audiences):
+    assert for_children(audiences)
+    assert classify_event("冬の催し", audiences) == "kids"
+
+
+@pytest.mark.parametrize(
+    "audiences",
+    [
+        [],
+        ["市民"],
+        ["5歳以上どなたでも"],
+        ["5歳以上 （注記）小学3年生以下は保護者同伴"],
+        ["小学3年生以上（小学生以下は保護者同伴） 募集人数50名"],
+        ["小学生以上"],
+        ["小さい子どもや大人"],
+        ["どなたでもお気軽にお立ち寄りください。 お子様、小中高生の来場も大歓迎です。"],
+        ["どなたでも", "小学生"],
+        ["市内在住のかた（お子さん連れ可）"],
+        ["市民 ※未就学児入場不可"],
+        ["市民。未就学児はご遠慮ください"],
+        ["市内在住・在学の高校生以上の学生"],
+        ["認知症の方、そのご家族"],
+        ["子ども会の指導者"],
+        ["全国子ども安全共済加入者"],
+        ["小学生以上 先着20名まで"],
+        ["小学生以上60歳以下"],
+        ["子どもから高齢者まで"],
+        ["誰でも 小学生は無料"],
+        ["年長以上"],
+        ["年長児以上"],
+        ["小学校区にお住まいの方"],
+        ["小学校教諭"],
+        ["生後91日以上の犬の飼い主"],
+        ["市民 年中無休"],
+        ["子どもの支援に関心のある方"],
+        ["小学生（一般も可）"],
+        ["小学生（大人の参加も可）"],
+        ["小学生の部（ほかにも条件あり）"],
+        ["中学生の保護者"],
+        ["不登校の児童生徒の保護者"],
+        ["小学生のお子さんをもつ保護者"],
+    ],
+)
+def test_an_event_that_adults_attend_by_themselves_is_not_for_children_even_if_children_are_mentioned(audiences):
+    assert not for_children(audiences)
+    assert classify_event("季節を味わう紅茶時間", audiences) is None
+
+
+def test_the_audience_wins_over_the_name_but_a_checkup_or_a_call_for_volunteers_is_still_not_an_event():
+    assert classify_event("家族で楽しむ節分クッキング", ["小学生とその保護者"]) == "kids"
+    assert classify_event("第42回美術作家展", ["どなたでも"]) == "exhibition-workshop"
+    assert classify_event("3歳5か月児健康診査", ["満3歳5か月の幼児"]) is None
+    assert classify_event("見守り塾 学生ボランティア募集", ["中学生"]) is None
+
+
+def test_a_smartphone_is_the_same_topic_whether_its_name_is_shortened_or_not():
+    assert classify_event("スマートフォン申告についての相談会") == classify_event("スマホ申告研修会") == "it-business"

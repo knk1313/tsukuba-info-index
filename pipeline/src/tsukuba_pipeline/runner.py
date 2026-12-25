@@ -13,7 +13,7 @@ from tsukuba_pipeline.dedupe import (
     name_similarity,
     place_duplicate,
 )
-from tsukuba_pipeline.event_categories import classify_event
+from tsukuba_pipeline.event_categories import classify_event, for_children
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.reconcile import (
     Change,
@@ -226,6 +226,8 @@ class Runner:
             plan.updates[change.field] = change.after
             plan.changes.append(change)
         rejected = withhold_rejected_summary(plan, record.flags)
+        if record.category_slug and record.category_slug == existing.snapshot["category_slug"]:
+            existing.field_origins.update(self.repo.confirm_category(existing.id, origin, extraction_id))
         public = existing.status in ("published", "stale")
         if plan.unchanged:
             self.repo.touch_fetched(existing.id, verified=public, now=now, verified_at=checked_at)
@@ -330,9 +332,15 @@ def expire_events(repo: Repository, today: date, now: datetime) -> tuple[int, in
 
 def classify_events(repo: Repository) -> int:
     classified = 0
-    for event in repo.uncategorized_events():
-        slug = classify_event(event["name"])
-        if slug and repo.set_event_category(str(event["id"]), slug):
+    for event in repo.events_to_classify():
+        slug = classify_event(event["name"], event["audiences"])
+        reason = "classified by audience" if for_children(event["audiences"]) else "classified by name"
+        unsupported = slug is None and event["slug"] == "kids"
+        if (
+            (slug or unsupported)
+            and slug != event["slug"]
+            and repo.set_event_category(str(event["id"]), slug, event["slug"], reason)
+        ):
             classified += 1
     repo.commit()
     return classified

@@ -120,6 +120,14 @@ describe("revisions", () => {
     const row = { id: "r1", actor: "system", reason, created_at: "2026-12-23T00:00:00Z", changes: {} };
     expect(toRevision(row).reason).toBe(label);
   });
+
+  it.each([
+    ["classified by name", "名前からの分類"],
+    ["classified by audience", "対象者からの分類"],
+  ])("explains the category the pipeline records as '%s' in Japanese", (reason, label) => {
+    const row = { id: "r1", actor: "rule", reason, created_at: "2026-12-25T00:00:00Z", changes: {} };
+    expect(toRevision(row).reason).toBe(label);
+  });
 });
 
 describe("evidence checks only for values the AI quoted", () => {

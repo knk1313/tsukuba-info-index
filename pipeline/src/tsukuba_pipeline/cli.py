@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "classify-events":
         with connect(settings.database_url) as conn:
             classified = classify_events(Repository(conn))
-        print(f"イベントを{classified}件、名前からカテゴリに分けた")
+        print(f"イベントを{classified}件、名前と対象者からカテゴリに分けた")
         return 0
 
     with ExitStack() as stack:
