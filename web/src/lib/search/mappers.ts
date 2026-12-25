@@ -69,8 +69,7 @@ export function eventSchedule(
       end: endTime ? `${endDay(startsOn, endsOn, startTime, endTime)}T${hhmm(endTime)}:00+09:00` : null,
     };
   }
-  if (startsOn !== endsOn) return { kind: "period", start: startsOn, end: endsOn };
-  return { kind: "allDay", date: startsOn };
+  return { kind: "period", start: startsOn, end: endsOn };
 }
 
 export interface OccurrenceTimes {

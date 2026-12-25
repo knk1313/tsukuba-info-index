@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { getEventStatus } from "@/components";
+import { formatEventSchedule } from "@/components/format";
 import { currentOccurrences, eventFee, eventSchedule, eventStatus, placeAmenities, toPlaceSummary, toSources, type PlaceRow } from "./mappers";
 
 describe("event schedule", () => {
@@ -22,8 +24,12 @@ describe("event schedule", () => {
     });
   });
 
-  it("uses an all-day date when no time is written", () => {
-    expect(eventSchedule("2026-12-20", "2026-12-20", null, null)).toEqual({ kind: "allDay", date: "2026-12-20" });
+  it("shows only the date when no time is written, since the source not stating a time does not mean the event runs all day", () => {
+    const schedule = eventSchedule("2026-12-20", "2026-12-20", null, null);
+    expect(formatEventSchedule(schedule)).toBe("2026/12/20(日)");
+    expect(getEventStatus({ schedule }, "2026-12-19T23:59:00+09:00")).toBe("upcoming");
+    expect(getEventStatus({ schedule }, "2026-12-20T20:00:00+09:00")).toBe("ongoing");
+    expect(getEventStatus({ schedule }, "2026-12-21T00:00:00+09:00")).toBe("ended");
   });
 });
 
