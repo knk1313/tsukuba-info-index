@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { cx } from "./cx";
 import { CloseIcon, SearchIcon } from "./icons";
+import { isEscape } from "./ime";
 import "./SearchField.css";
 
 export const SEARCH_FIELD_SIZES = ["sm", "md"] as const;
