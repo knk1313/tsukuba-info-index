@@ -1529,6 +1529,40 @@ def test_classifying_again_changes_nothing_and_leaves_events_that_have_a_categor
     assert classify_events(repo) == 0
 
 
+def test_a_category_taken_from_the_name_follows_the_audience_once_it_is_known_and_the_reason_is_recorded(repo):
+    r = runner(repo)
+    source = spec("t-cat-aud", True, fetch_method="json")
+    event = festival("ev-a", date(2036, 12, 20))
+    r.run(FakeAdapter(source, [event]))
+    e = entity(repo, "t-cat-aud", "ev-a")
+    classify_events(repo)
+    r.run(FakeAdapter(source, [event.model_copy(update={"audiences": ["小学生とその保護者"]})], body=b"v2"))
+    classify_events(repo)
+    assert category_of(repo, e["id"]) == "kids"
+    revision = row(
+        repo,
+        "select reason, changes from public.entity_revisions"
+        " where entity_id = %s and changes -> 'category_slug' ->> 'after' = 'kids'",
+        e["id"],
+    )
+    assert revision == {
+        "reason": "classified by audience",
+        "changes": {"category_slug": {"before": "festival", "after": "kids"}},
+    }
+    assert classify_events(repo) == 0
+    r.run(FakeAdapter(source, [event.model_copy(update={"audiences": ["市民"]})], body=b"v3"))
+    classify_events(repo)
+    assert category_of(repo, e["id"]) == "festival"
+
+
+def test_a_category_the_source_itself_gave_is_not_replaced_because_of_the_audience(repo):
+    source = spec("t-cat-given", True, fetch_method="json")
+    given = {"category_slug": "festival", "audiences": ["小学生とその保護者"]}
+    runner(repo).run(FakeAdapter(source, [festival("ev-g", date(2036, 12, 20)).model_copy(update=given)]))
+    classify_events(repo)
+    assert category_of(repo, entity(repo, "t-cat-given", "ev-g")["id"]) == "festival"
+
+
 def test_an_event_whose_name_points_nowhere_and_an_event_taken_off_the_site_stay_without_a_category(repo):
     source = spec("t-cat-none", True, fetch_method="json")
     plain = festival("ev-plain", date(2036, 12, 20)).model_copy(update={"name": "季節を味わう紅茶時間"})

@@ -484,9 +484,7 @@ class Repository:
         if set(updates) - {"name", "summary", "city_slug", "category_slug"}:
             self._write_detail(entity_id, record, insert=False, only=set(updates))
 
-    def touch_fetched(
-        self, entity_id: str, verified: bool, now: datetime, verified_at: datetime | None = None
-    ) -> None:
+    def touch_fetched(self, entity_id: str, verified: bool, now: datetime, verified_at: datetime | None = None) -> None:
         self._exec(
             """
             update public.entities set last_fetched_at = %s,
@@ -725,17 +723,22 @@ class Repository:
             (entity_id, meters),
         )
 
-    def uncategorized_events(self) -> list[dict[str, Any]]:
+    def events_to_classify(self) -> list[dict[str, Any]]:
         return self._all(
             """
-            select e.id, e.name from public.entities e
-            where e.kind = 'event' and e.category_id is null and e.status <> 'archived'
+            select e.id, e.name, v.audiences, g.slug from public.entities e
+            join public.events v on v.entity_id = e.id
+            left join public.categories g on g.id = e.category_id
+            where e.kind = 'event' and e.status <> 'archived'
               and coalesce(e.field_origins -> 'category_slug' ->> 'by', '') <> 'human'
+              and (e.category_id is null or e.field_origins -> 'category_slug' = '{"by": "rule"}'::jsonb)
             order by e.created_at, e.id
             """
         )
 
-    def set_event_category(self, entity_id: str, slug: str) -> bool:
+    def set_event_category(
+        self, entity_id: str, slug: str, before: str | None = None, reason: str = "classified by name"
+    ) -> bool:
         category_id = self.category_id("event", slug)
         if category_id is None:
             return False
@@ -743,15 +746,15 @@ class Repository:
             """
             update public.entities
             set category_id = %s, field_origins = field_origins || %s
-            where id = %s and kind = 'event' and category_id is null
+            where id = %s and kind = 'event' and category_id is not distinct from %s
               and coalesce(field_origins -> 'category_slug' ->> 'by', '') <> 'human'
             returning id
             """,
-            (category_id, Jsonb({"category_slug": {"by": "rule"}}), entity_id),
+            (category_id, Jsonb({"category_slug": {"by": "rule"}}), entity_id, self.category_id("event", before)),
         )
         if row is None:
             return False
-        self.add_revision(entity_id, "rule", "classified by name", [Change("category_slug", None, slug)], None)
+        self.add_revision(entity_id, "rule", reason, [Change("category_slug", before, slug)], None)
         return True
 
     def dedupe_targets(self, ids: list[str] | None = None) -> list[dict[str, Any]]:

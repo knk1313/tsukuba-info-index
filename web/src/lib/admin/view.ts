@@ -169,6 +169,8 @@ const REASONS: Record<string, string> = {
   "edited by admin": "管理画面での修正",
   "not found in source": "取り込み元で見つからない",
   "found in source again": "取り込み元でまた見つかった",
+  "classified by name": "名前からの分類",
+  "classified by audience": "対象者からの分類",
   "event ended": "イベントの終了",
   "event has new dates": "新しい開催日が入った",
   "merged as duplicate": "重複としてまとめた",

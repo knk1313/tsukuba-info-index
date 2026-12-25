@@ -14,7 +14,10 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
             "kids",
             "赤ちゃん|親子|子ども|こども|子供|乳児|幼児|園児|キッズ|児童館|おはなし|絵本|人形劇|離乳食|パパママ|おもちゃ|子育て",
         ),
-        ("it-business", "生成AI|プログラミング|パソコン|スマホ|就職|起業|創業|ビジネス|スタートアップ|startup"),
+        (
+            "it-business",
+            "生成AI|プログラミング|パソコン|スマホ|スマートフォン|就職|起業|創業|ビジネス|スタートアップ|startup",
+        ),
         ("festival", "(?<![葬司])祭(?!礼)|まつり|フェス|マルシェ|イルミネーション|花火|縁日|盆踊"),
         (
             "sports",
@@ -45,10 +48,28 @@ def category_from_city(labels: Sequence[str], name: str) -> str | None:
     return None
 
 
-def classify_event(name: str) -> str | None:
+CHILDREN = re.compile(
+    "乳児|乳幼児|幼児|園児|児童|未就学|就学前|小学|小・?中学|中学生|年中|年長|子ども|こども|子供|お子|親子|生後"
+)
+FOR_ADULTS_TOO = re.compile("どなた|大人|成人|一般|歳以上|高校生以上|指導者|支援者|加入者")
+OPEN_ENDED = re.compile("(生|学年|年)以上(?!.*(以下|まで))")
+SIDE_NOTE = re.compile("同伴|不可|遠慮|除く|歓迎|連れ|募集人数")
+
+
+def for_children(audiences: Sequence[str]) -> bool:
+    text = re.sub(r"\(.*?\)", " ", unicodedata.normalize("NFKC", " ".join(audiences)))
+    text = " ".join(part for part in re.split(r"[\s。※]+", text) if not SIDE_NOTE.search(part))
+    if FOR_ADULTS_TOO.search(text) or OPEN_ENDED.search(text):
+        return False
+    return bool(CHILDREN.search(text))
+
+
+def classify_event(name: str, audiences: Sequence[str] = ()) -> str | None:
     plain = unicodedata.normalize("NFKC", name)
     if NOT_AN_EVENT.search(plain):
         return None
+    if for_children(audiences):
+        return "kids"
     for slug, pattern in RULES:
         if pattern.search(plain):
             return slug
