@@ -5,6 +5,7 @@ from datetime import date, datetime
 from pydantic import ValidationError
 
 from tsukuba_pipeline.adapters.base import Adapter, ExtractContext, PermanentExtractError
+from tsukuba_pipeline.adapters.events import japan_today
 from tsukuba_pipeline.db import MissingCategoryError, Repository, utcnow
 from tsukuba_pipeline.dedupe import (
     PLACE_DISTANCE_METERS,
@@ -57,7 +58,7 @@ class Runner:
     repo: Repository
     fetcher: PoliteFetcher
     store: RawStore
-    today: Callable[[], date] = date.today
+    today: Callable[[], date] = japan_today
     now: Callable[[], datetime] = utcnow
     force: bool = False
 
