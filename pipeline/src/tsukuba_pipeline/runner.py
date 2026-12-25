@@ -226,6 +226,8 @@ class Runner:
             plan.updates[change.field] = change.after
             plan.changes.append(change)
         rejected = withhold_rejected_summary(plan, record.flags)
+        if record.category_slug and record.category_slug == existing.snapshot["category_slug"]:
+            existing.field_origins.update(self.repo.confirm_category(existing.id, origin, extraction_id))
         public = existing.status in ("published", "stale")
         if plan.unchanged:
             self.repo.touch_fetched(existing.id, verified=public, now=now, verified_at=checked_at)
@@ -333,7 +335,12 @@ def classify_events(repo: Repository) -> int:
     for event in repo.events_to_classify():
         slug = classify_event(event["name"], event["audiences"])
         reason = "classified by audience" if for_children(event["audiences"]) else "classified by name"
-        if slug and slug != event["slug"] and repo.set_event_category(str(event["id"]), slug, event["slug"], reason):
+        unsupported = slug is None and event["slug"] == "kids"
+        if (
+            (slug or unsupported)
+            and slug != event["slug"]
+            and repo.set_event_category(str(event["id"]), slug, event["slug"], reason)
+        ):
             classified += 1
     repo.commit()
     return classified

@@ -1555,6 +1555,46 @@ def test_a_category_taken_from_the_name_follows_the_audience_once_it_is_known_an
     assert category_of(repo, e["id"]) == "festival"
 
 
+def test_a_childrens_category_is_removed_when_neither_the_audience_nor_the_name_supports_it_any_more(repo):
+    r = runner(repo)
+    source = spec("t-cat-gone", True, fetch_method="json")
+    event = festival("ev-n", date(2036, 12, 20)).model_copy(update={"name": "季節を味わう紅茶時間"})
+    r.run(FakeAdapter(source, [event.model_copy(update={"audiences": ["小学生とその保護者"]})]))
+    e = entity(repo, "t-cat-gone", "ev-n")
+    classify_events(repo)
+    assert category_of(repo, e["id"]) == "kids"
+    r.run(FakeAdapter(source, [event.model_copy(update={"audiences": ["市民"]})], body=b"v2"))
+    classify_events(repo)
+    assert category_of(repo, e["id"]) is None
+    assert classify_events(repo) == 0
+
+
+def test_another_category_stays_when_the_name_no_longer_points_anywhere(repo):
+    r = runner(repo)
+    source = spec("t-cat-renamed", True, fetch_method="json")
+    event = festival("ev-r", date(2036, 12, 20))
+    r.run(FakeAdapter(source, [event]))
+    classify_events(repo)
+    r.run(FakeAdapter(source, [event.model_copy(update={"name": "冬の夜"})], body=b"v2"))
+    classify_events(repo)
+    assert category_of(repo, entity(repo, "t-cat-renamed", "ev-r")["id"]) == "festival"
+
+
+def test_a_category_the_source_confirms_later_becomes_the_sources_and_no_longer_follows_the_audience(repo):
+    r = runner(repo)
+    source = spec("t-cat-confirm", True, fetch_method="json")
+    event = festival("ev-s", date(2036, 12, 20)).model_copy(update={"audiences": ["小学生とその保護者"]})
+    r.run(FakeAdapter(source, [event]))
+    classify_events(repo)
+    r.run(FakeAdapter(source, [event.model_copy(update={"category_slug": "kids"})], body=b"v2"))
+    e = entity(repo, "t-cat-confirm", "ev-s")
+    assert e["field_origins"]["category_slug"]["extraction_id"]
+    open_to_all = event.model_copy(update={"category_slug": "kids", "audiences": ["どなたでも"]})
+    r.run(FakeAdapter(source, [open_to_all], body=b"v3"))
+    classify_events(repo)
+    assert category_of(repo, e["id"]) == "kids"
+
+
 def test_a_category_the_source_itself_gave_is_not_replaced_because_of_the_audience(repo):
     source = spec("t-cat-given", True, fetch_method="json")
     given = {"category_slug": "festival", "audiences": ["小学生とその保護者"]}

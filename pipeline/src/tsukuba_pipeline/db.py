@@ -736,12 +736,22 @@ class Repository:
             """
         )
 
+    def confirm_category(self, entity_id: str, origin: str, extraction_id: str) -> dict[str, Any]:
+        confirmed = {"category_slug": {"by": origin, "extraction_id": extraction_id}}
+        row = self._one(
+            """
+            update public.entities set field_origins = field_origins || %s
+            where id = %s and field_origins -> 'category_slug' = '{"by": "rule"}'::jsonb
+            returning id
+            """,
+            (Jsonb(confirmed), entity_id),
+        )
+        return confirmed if row else {}
+
     def set_event_category(
-        self, entity_id: str, slug: str, before: str | None = None, reason: str = "classified by name"
+        self, entity_id: str, slug: str | None, before: str | None = None, reason: str = "classified by name"
     ) -> bool:
         category_id = self.category_id("event", slug)
-        if category_id is None:
-            return False
         row = self._one(
             """
             update public.entities
