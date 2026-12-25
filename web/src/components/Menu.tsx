@@ -29,6 +29,11 @@ export interface MenuProps {
   container?: HTMLElement | null;
 }
 
+export function menuDismissal(key: string): "cancel" | "leave" | null {
+  if (key === "Escape") return "cancel";
+  return key === "Tab" ? "leave" : null;
+}
+
 export function Menu({
   label,
   items,
@@ -96,6 +101,15 @@ export function Menu({
   }, [open]);
 
   const onMenuKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const dismissal = menuDismissal(e.key);
+    if (dismissal) {
+      if (dismissal === "cancel") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      close(true);
+      return;
+    }
     const current = itemRefs.current.findIndex((el) => el === document.activeElement);
     const pos = enabledIndexes.indexOf(current);
     let next: number | undefined;
@@ -103,12 +117,6 @@ export function Menu({
     else if (e.key === "ArrowUp") next = enabledIndexes[(pos - 1 + enabledIndexes.length) % enabledIndexes.length];
     else if (e.key === "Home") next = enabledIndexes[0];
     else if (e.key === "End") next = enabledIndexes[enabledIndexes.length - 1];
-    else if (e.key === "Escape" || e.key === "Tab") {
-      e.preventDefault();
-      e.stopPropagation();
-      close(true);
-      return;
-    }
     if (next === undefined) return;
     e.preventDefault();
     itemRefs.current[next]?.focus();

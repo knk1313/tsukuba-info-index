@@ -66,6 +66,14 @@ describe("AdminNav", () => {
     expect(markup).toContain(">36<");
   });
 
+  it("leaves an item with inTotal={false} out of the total, for a count that is only a size and not work to do, while its own badge stays", () => {
+    const articles: AdminNavItem = { id: "articles", label: "記事", href: "/settings", count: 36, inTotal: false };
+    const markup = html(<AdminNav layout="collapsed" items={[articles, ...items]} />);
+    expect(markup).toContain('aria-label="メニューを開く（要対応 42件）"');
+    expect(markup).toContain(">36<");
+    expect(html(<AdminNav layout="collapsed" items={[articles]} />)).not.toContain("bu-adminnav__total");
+  });
+
   it("names the total with totalLabel and groups its digits", () => {
     const markup = html(<AdminNav layout="collapsed" totalLabel="未処理" items={[{ ...items[0], count: 1234 }]} />);
     expect(markup).toContain('aria-label="メニューを開く（未処理 1,234件）"');

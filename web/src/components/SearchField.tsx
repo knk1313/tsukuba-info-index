@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { cx } from "./cx";
 import { CloseIcon, SearchIcon } from "./icons";
+import { isEscape } from "./ime";
 import "./SearchField.css";
 
 export const SEARCH_FIELD_SIZES = ["sm", "md"] as const;
@@ -50,7 +51,7 @@ export function SearchField({
         enterKeyHint="search"
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === "Escape" && value) {
+          if (isEscape(e) && value) {
             e.preventDefault();
             setValue("");
           }

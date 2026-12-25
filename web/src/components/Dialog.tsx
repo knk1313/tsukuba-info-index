@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { IconButton } from "./Button";
 import { cx } from "./cx";
 import { CloseIcon } from "./icons";
+import { isEscape } from "./ime";
 import "./Dialog.css";
 
 export const DIALOG_SIZES = ["sm", "md"] as const;
@@ -68,7 +69,7 @@ export function Dialog({
   }, [open]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "Escape") {
+    if (isEscape(e)) {
       e.stopPropagation();
       onClose();
       return;
