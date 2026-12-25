@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const SYNCED_PATHS = ["src/components", "src/canvas", "src/styles", "src/theme.ts", "src/theme.test.ts"];
@@ -14,6 +14,8 @@ export function classifyChanges(paths: readonly string[]): { synced: string[]; m
     manual: paths.filter((path) => MANUAL_PATHS.includes(path)),
   };
 }
+
+const PATCH_LIMIT_BYTES = 64 * 1024 * 1024;
 
 const HOOK_CALL = /\buse[A-Z][A-Za-z]*\(/;
 const HANDLER_DEFINED = /\bon[A-Z][A-Za-z]*=\{\s*(\(|async\b|function\b)/;
@@ -78,17 +80,16 @@ function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 }
 
-function findRejects(root: string): string[] {
-  const found: string[] = [];
-  const walk = (dir: string) => {
-    for (const name of readdirSync(dir)) {
-      const path = join(dir, name);
-      if (statSync(path).isDirectory()) walk(path);
-      else if (name.endsWith(".rej")) found.push(path);
-    }
-  };
-  walk(root);
-  return found;
+function applyFile(repo: string, templateDir: string, from: string, to: string, path: string): boolean {
+  const range = ["diff", "--binary", "--no-renames", from, to, "--", path];
+  const input = execFileSync("git", range, { cwd: templateDir, maxBuffer: PATCH_LIMIT_BYTES });
+  try {
+    execFileSync("git", ["apply", "-p1", "--directory=web", "--reject", "--whitespace=nowarn"], { cwd: repo, input });
+    return true;
+  } catch {
+    rmSync(join(repo, "web", `${path}.rej`), { force: true });
+    return false;
+  }
 }
 
 function apply(templateDir: string, summaryPath: string): void {
@@ -99,25 +100,18 @@ function apply(templateDir: string, summaryPath: string): void {
   const to = git(templateDir, "rev-parse", "HEAD");
   const summary: SyncSummary = { changed: from !== to, from, to, commits: [], manual: [], rejected: [] };
   if (summary.changed) {
-    const { synced, manual } = classifyChanges(git(templateDir, "diff", "--name-only", from, to).split("\n").filter(Boolean));
+    const { synced, manual } = classifyChanges(git(templateDir, "diff", "--name-only", "--no-renames", from, to).split("\n").filter(Boolean));
     summary.manual = manual;
     summary.commits = git(templateDir, "log", "--reverse", "--format=%h %s", `${from}..${to}`).split("\n").filter(Boolean);
     const pending = synced.filter((path) => {
       const copy = join(web, path);
       const latest = join(templateDir, path);
-      if (!existsSync(copy) || !existsSync(latest)) return true;
+      if (!existsSync(copy) || !existsSync(latest)) return existsSync(copy) || existsSync(latest);
       return !sameAfterCopy(readFileSync(latest, "utf8"), readFileSync(copy, "utf8"));
     });
     if (pending.length) {
-      const patch = git(templateDir, "diff", from, to, "--", ...pending);
-      try {
-        execFileSync("git", ["apply", "-p1", "--directory=web", "--reject", "--whitespace=nowarn"], { cwd: repo, input: `${patch}\n` });
-      } catch {
-        const rejects = findRejects(join(web, "src"));
-        summary.rejected = rejects.map((path) => relative(repo, path).replace(/\.rej$/, ""));
-        for (const path of rejects) unlinkSync(path);
-      }
-      const added = git(templateDir, "diff", "--name-only", "--diff-filter=A", from, to, "--", "src/components");
+      summary.rejected = pending.filter((path) => !applyFile(repo, templateDir, from, to, path)).map((path) => join("web", path));
+      const added = git(templateDir, "diff", "--name-only", "--no-renames", "--diff-filter=A", from, to, "--", "src/components");
       for (const path of added.split("\n").filter((p) => p.endsWith(".tsx") && !p.endsWith(".test.tsx"))) {
         const target = join(web, path);
         if (existsSync(target) && needsUseClient(readFileSync(target, "utf8"))) {
