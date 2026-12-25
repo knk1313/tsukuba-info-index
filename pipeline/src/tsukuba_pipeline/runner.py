@@ -26,6 +26,7 @@ from tsukuba_pipeline.reconcile import (
     stated,
     withdrawn,
     withhold_rejected_summary,
+    withhold_unverified_facts,
 )
 from tsukuba_pipeline.records import EventRecord, PlaceRecord, Record
 from tsukuba_pipeline.storage import RawStore, content_hash, storage_path
@@ -226,11 +227,14 @@ class Runner:
             plan.updates[change.field] = change.after
             plan.changes.append(change)
         rejected = withhold_rejected_summary(plan, record.flags)
+        unverified = withhold_unverified_facts(plan, record.flags)
+        kept = {name: existing.snapshot[name] for name in unverified if name != "occurrences"}
+        record = record.model_copy(update=kept)
         if record.category_slug and record.category_slug == existing.snapshot["category_slug"]:
             existing.field_origins.update(self.repo.confirm_category(existing.id, origin, extraction_id))
         public = existing.status in ("published", "stale")
         if plan.unchanged:
-            self.repo.touch_fetched(existing.id, verified=public, now=now, verified_at=checked_at)
+            self.repo.touch_fetched(existing.id, verified=public and not unverified, now=now, verified_at=checked_at)
             summary.unchanged += 1
         else:
             if plan.updates:
@@ -263,6 +267,8 @@ class Runner:
             self.repo.open_review(
                 existing.id, "evidence_mismatch", extraction_id, {"fields": ["summary"], "summary_rejected": rejected}
             )
+        if unverified:
+            self.repo.open_review(existing.id, "evidence_mismatch", extraction_id, {"fields": unverified})
         if isinstance(record, EventRecord):
             if "venue_name" in plan.updates:
                 self.repo.unlink_event_place(existing.id)
