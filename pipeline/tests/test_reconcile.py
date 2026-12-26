@@ -4,6 +4,7 @@ from tsukuba_pipeline.reconcile import (
     plan_update,
     review_reasons_for_new,
     withhold_rejected_summary,
+    withhold_unverified_facts,
 )
 from tsukuba_pipeline.records import EventRecord, PlaceRecord
 
@@ -96,6 +97,30 @@ def test_a_summary_without_a_rejection_flag_is_not_withheld():
     plan = plan_update({"summary": "古い"}, {"summary": "新しい"}, {})
     assert withhold_rejected_summary(plan, ["summary_failed"]) == []
     assert plan.updates == {"summary": "新しい"}
+
+
+def test_a_fee_is_kept_only_when_neither_its_text_nor_whether_it_is_free_could_be_checked():
+    current = {"fee_text": "無料", "is_free": True}
+    flags = ["evidence_mismatch:fee_text"]
+    neither = plan_update(current, {"fee_text": None, "is_free": None}, {})
+    assert withhold_unverified_facts(neither, flags) == ["fee_text", "is_free"]
+    assert neither.unchanged
+    now_paid = plan_update(current, {"fee_text": None, "is_free": False}, {})
+    assert withhold_unverified_facts(now_paid, flags) == []
+    assert now_paid.updates == {"fee_text": None, "is_free": False}
+
+
+def test_dates_are_replaced_when_at_least_one_of_the_new_ones_was_checked():
+    new = [{"starts_on": "2027-01-17"}]
+    plan = plan_update({"occurrences": [{"starts_on": "2027-01-10"}]}, {"occurrences": new}, {})
+    assert withhold_unverified_facts(plan, ["evidence_mismatch:occurrences[1]"]) == []
+    assert plan.updates == {"occurrences": new}
+
+
+def test_a_value_the_page_simply_no_longer_states_is_not_kept():
+    plan = plan_update({"venue_name": "市民会館"}, {"venue_name": None}, {})
+    assert withhold_unverified_facts(plan, ["evidence_mismatch:address"]) == []
+    assert plan.updates == {"venue_name": None}
 
 
 def test_a_new_event_with_a_rejected_summary_goes_to_review_as_an_evidence_mismatch():

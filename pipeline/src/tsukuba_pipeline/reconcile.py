@@ -1,4 +1,4 @@
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, Sequence, Set
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -127,10 +127,36 @@ def rejected_summary_reasons(flags: Sequence[str]) -> list[str]:
 def withhold_rejected_summary(plan: Plan, flags: Sequence[str]) -> list[str]:
     reasons = rejected_summary_reasons(flags)
     if reasons:
-        plan.updates.pop("summary", None)
-        plan.changes = [change for change in plan.changes if change.field != "summary"]
-        plan.human_conflicts = [change for change in plan.human_conflicts if change.field != "summary"]
+        _withhold(plan, {"summary"})
     return reasons
+
+
+def _withhold(plan: Plan, fields: Set[str]) -> None:
+    plan.updates = {name: value for name, value in plan.updates.items() if name not in fields}
+    plan.changes = [change for change in plan.changes if change.field not in fields]
+    plan.human_conflicts = [change for change in plan.human_conflicts if change.field not in fields]
+
+
+EVIDENCE_MISMATCH_PREFIX = "evidence_mismatch:"
+CHECKED_TOGETHER = (("occurrences",), ("venue_name",), ("address",), ("fee_text", "is_free"), ("application_url",))
+
+
+def withhold_unverified_facts(plan: Plan, flags: Sequence[str]) -> list[str]:
+    rejected = {
+        flag.removeprefix(EVIDENCE_MISMATCH_PREFIX).split("[")[0]
+        for flag in flags
+        if flag.startswith(EVIDENCE_MISMATCH_PREFIX)
+    }
+    changed = {change.field: change.after for change in plan.changes + plan.human_conflicts}
+    withheld = [
+        name
+        for group in CHECKED_TOGETHER
+        if rejected.intersection(group) and all(changed.get(name) in (None, []) for name in group)
+        for name in group
+        if name in changed
+    ]
+    _withhold(plan, set(withheld))
+    return withheld
 
 
 AUTO_APPROVED_REASONS = frozenset({"new", "stale", "evidence_mismatch", "important_change"})
@@ -144,7 +170,7 @@ def review_reasons_for_new(record: Record, open_data: bool) -> list[str]:
     reasons: list[str] = []
     if record.missing_required():
         reasons.append("missing_required")
-    if any(flag.startswith("evidence_mismatch:") for flag in record.flags):
+    if any(flag.startswith(EVIDENCE_MISMATCH_PREFIX) for flag in record.flags):
         reasons.append("evidence_mismatch")
     if not open_data:
         reasons.append("new")
