@@ -56,6 +56,31 @@ def test_a_range_is_one_period_and_may_end_in_a_later_month_or_the_next_year():
     assert days("11/28-2/26") == [(date(2026, 11, 28), date(2027, 2, 26))]
 
 
+def test_a_list_may_mix_single_days_and_ranges_in_any_order_and_loses_none_of_them():
+    def on(first: date, last: date | None = None) -> tuple[date, date]:
+        return first, last or first
+
+    assert days("1/9-11,17\n10:00-15:00") == [on(date(2027, 1, 9), date(2027, 1, 11)), on(date(2027, 1, 17))]
+    assert days("1/9・16・23~25") == [
+        on(date(2027, 1, 9)),
+        on(date(2027, 1, 16)),
+        on(date(2027, 1, 23), date(2027, 1, 25)),
+    ]
+    assert days("12/12-13,19-20,2/6") == [
+        on(date(2026, 12, 12), date(2026, 12, 13)),
+        on(date(2026, 12, 19), date(2026, 12, 20)),
+        on(date(2027, 2, 6)),
+    ]
+
+
+def test_a_day_after_a_range_that_ends_in_the_next_month_belongs_to_that_month():
+    assert days("12/26-1/5,9") == [(date(2026, 12, 26), date(2027, 1, 5)), (date(2027, 1, 9), date(2027, 1, 9))]
+
+
+def test_a_range_written_backwards_gives_only_its_first_day():
+    assert days("1/20-15,27") == [(date(2027, 1, 20), date(2027, 1, 20)), (date(2027, 1, 27), date(2027, 1, 27))]
+
+
 def test_numbered_parts_for_several_venues_are_all_read_and_a_list_may_run_on_to_the_next_month():
     assert days("(1)小田城跡歴史ひろば案内所:\n10/10-12/6\n\n(2)谷田部郷土資料館:\n12/17-2/7\n\n9:00-16:30") == [
         (date(2026, 10, 10), date(2026, 12, 6)),

@@ -36,11 +36,9 @@ YEARS_TO_TRY = 2
 
 _DASH = r"[-‐‑–—―−ー~〜]"
 _TIME = re.compile(rf"(\d{{1,2}}):(\d{{2}})(?:\s*{_DASH}\s*(\d{{1,2}}):(\d{{2}}))?")
-_DAYS = re.compile(
-    rf"(?P<month>\d{{1,2}})/(?P<day>\d{{1,2}})"
-    rf"(?:\s*{_DASH}\s*(?:(?P<end_month>\d{{1,2}})/)?(?P<end_day>\d{{1,2}}))?"
-    r"(?P<more>(?:\s*[,、・]\s*\d{1,2}(?![/\d]))*)"
-)
+_UNTIL = rf"(?:\s*{_DASH}\s*(?:\d{{1,2}}/)?\d{{1,2}})?"
+_DAYS = re.compile(rf"(?P<month>\d{{1,2}})/(?P<days>\d{{1,2}}{_UNTIL}(?:\s*[,、・]\s*\d{{1,2}}(?![/\d]){_UNTIL})*)")
+_SPAN = re.compile(rf"(?P<day>\d{{1,2}})(?:\s*{_DASH}\s*(?:(?P<end_month>\d{{1,2}})/)?(?P<end_day>\d{{1,2}}))?")
 _NOISE = re.compile(r"\(\d+\)|\([月火水木金土日祝休・]+\)|\d{4}/(?=\d{1,2}/\d)")
 _CIRCLED = re.compile(r"[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf]")
 _AS_OF = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日現在")
@@ -105,21 +103,20 @@ def event_days(text: str, as_of: date) -> tuple[list[tuple[date, date]], time | 
         end_time = _clock(end_hour, end_minute) if end_hour else None
     spans: set[tuple[date, date]] = set()
     for match in _DAYS.finditer(_NOISE.sub(" ", _TIME.sub(" ", plain))):
-        month, day = int(match["month"]), int(match["day"])
-        begin = _near(month, day, as_of)
-        if begin is None:
-            continue
-        if match["end_day"]:
-            end_month, end_day = int(match["end_month"] or month), int(match["end_day"])
-            backwards = match["end_month"] is None and end_day < day
-            period = None if backwards else _period(month, day, end_month, end_day, as_of)
+        month, anchor = int(match["month"]), as_of
+        for span in _SPAN.finditer(match["days"]):
+            day = int(span["day"])
+            begin = _near(month, day, anchor)
+            if begin is None:
+                continue
+            period = None
+            if span["end_day"]:
+                end_month, end_day = int(span["end_month"] or month), int(span["end_day"])
+                backwards = span["end_month"] is None and end_day < day
+                period = None if backwards else _period(month, day, end_month, end_day, anchor)
             spans.add(period or (begin, begin))
-            continue
-        spans.add((begin, begin))
-        for extra in re.findall(r"\d{1,2}", match["more"]):
-            other = _near(month, int(extra), begin)
-            if other is not None:
-                spans.add((other, other))
+            anchor = (period or (begin, begin))[1]
+            month = anchor.month
     return sorted(spans), start_time, end_time
 
 
