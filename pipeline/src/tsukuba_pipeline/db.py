@@ -575,7 +575,12 @@ class Repository:
               where e.kind = 'event' and e.status in ('published', 'stale') and d.last_day < %s
                 and not (
                   latest.actor is not distinct from 'human'
-                  and (latest.created_at at time zone 'Asia/Tokyo')::date > d.last_day
+                  and exists (
+                    select 1 from public.entity_revisions off
+                    where off.entity_id = e.id and off.actor = 'system' and off.reason = %s
+                      and off.created_at < latest.created_at
+                      and (off.created_at at time zone 'Asia/Tokyo')::date > d.last_day
+                  )
                 )
               for update of e
             )
@@ -583,7 +588,7 @@ class Repository:
             from ended where e.id = ended.id
             returning e.id, ended.before
             """,
-            (shown_since,),
+            (shown_since, EVENT_ENDED_REASON),
         )
         self._record_status_changes(rows, EVENT_ENDED_REASON, "archived", now)
         return len(rows)

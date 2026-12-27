@@ -1466,6 +1466,15 @@ def test_an_ended_event_a_human_published_again_after_its_last_day_is_not_taken_
     assert entity(repo, "t-keep", "ev-k")["status_text"] == "published"
 
 
+def test_an_admin_action_while_an_ended_event_is_still_shown_does_not_keep_it_on_the_site_forever(repo):
+    runner(repo).run(FakeAdapter(spec("t-action", True, fetch_method="json"), [festival("ev-q", date(2036, 12, 20))]))
+    e = entity(repo, "t-action", "ev-q")
+    human_sets_status(repo, e["id"], "published", at(date(2036, 12, 25)))
+    taken_off = date(2037, 1, 20)
+    assert expire_events(repo, taken_off, at(taken_off)) == (1, 0)
+    assert entity(repo, "t-action", "ev-q")["status_text"] == "archived"
+
+
 def test_an_event_a_human_approved_before_its_last_day_is_still_taken_off_after_it(repo):
     runner(repo).run(FakeAdapter(spec("t-approved", True, fetch_method="json"), [festival("ev-p", date(2036, 12, 20))]))
     e = entity(repo, "t-approved", "ev-p")

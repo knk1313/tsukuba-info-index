@@ -352,6 +352,12 @@ describe("structured data", () => {
     expect(unknown).not.toHaveProperty("offers");
   });
 
+  it("offers nothing once the event is over, so the page does not advertise a ticket for a past day", () => {
+    const [over] = eventJsonLd({ ...eventBase, isFree: true, over: true, occurrences: [day("2026-12-20")] });
+    expect(over).not.toHaveProperty("offers");
+    expect(over.isAccessibleForFree).toBe(true);
+  });
+
   it("offers nothing for a cancelled event, so availability never contradicts the cancellation", () => {
     const [cancelled] = eventJsonLd({ ...eventBase, isFree: true, eventStatus: "cancelled", occurrences: [day("2026-12-20")] });
     expect(cancelled).not.toHaveProperty("offers");

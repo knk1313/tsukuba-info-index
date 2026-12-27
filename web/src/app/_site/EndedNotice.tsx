@@ -1,9 +1,9 @@
 import Link from "next/link";
 
-export function EndedNotice({ city }: { city: { slug: string; name: string } | null }) {
+export function EndedNotice({ held, city }: { held: boolean; city: { slug: string; name: string } | null }) {
   return (
     <p className="app__notice">
-      このイベントは終了しました。
+      {held ? "このイベントは終了しました。" : "このイベントの開催日は過ぎました。"}
       {city ? <Link href={`/areas/${city.slug}/events`}>{`${city.name}のこれからのイベント`}</Link> : <Link href="/events">これからのイベント</Link>}
       から探せます。
     </p>
