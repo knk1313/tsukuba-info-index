@@ -32,6 +32,17 @@ export interface KindSummary {
   categories: { slug: string; name: string; count: number }[];
 }
 
+export function regionListLabel(summary: KindSummary, categoryName?: string | null): string {
+  const { kind, total, categories } = summary;
+  const covered = categories.reduce((sum, c) => sum + c.count, 0) === total;
+  const named = categories.length > 0 && categories.length <= 2 && categories.every((c) => c.slug !== "other");
+  if (kind.kind !== "workspace" || categoryName || !covered || !named) return listLabel(kind, categoryName);
+  return [...categories]
+    .sort((a, b) => b.count - a.count)
+    .map((c) => c.name)
+    .join("・");
+}
+
 export function summarize(counts: readonly RegionCount[]): KindSummary[] {
   return REGION_KINDS.map((kind) => {
     const rows = counts.filter((c) => c.kind === kind.kind);

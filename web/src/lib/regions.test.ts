@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import eventsPage from "../app/(site)/events/page.tsx?raw";
 import placePages from "../app/_site/PlacePages.tsx?raw";
-import { REGION_KINDS, listLabel, regionKind, regionPath, regionTotal, scopeFor, summarize, withRecords } from "./regions";
+import { REGION_KINDS, listLabel, regionKind, regionListLabel, regionPath, regionTotal, scopeFor, summarize, withRecords } from "./regions";
 
 describe("regions", () => {
   it("scopes a city by municipality and an area by its drawn boundary", () => {
@@ -62,5 +62,31 @@ describe("regions", () => {
     expect(listLabel(facilities, "図書館")).toBe("図書館");
     expect(listLabel(events, null)).toBe("イベント");
     expect(listLabel(facilities, undefined)).toBe("公共施設");
+  });
+
+  it("names a region's list of study and work places by the words people type, 自習スペース and コワーキングスペース, because nobody searches for 作業場所, and puts the larger kind first", () => {
+    const workspaces = REGION_KINDS[3];
+    const coworking = { slug: "coworking", name: "コワーキングスペース", count: 3 };
+    const study = { slug: "study-room", name: "自習スペース", count: 5 };
+    expect(regionListLabel({ kind: workspaces, total: 8, categories: [coworking, study] })).toBe("自習スペース・コワーキングスペース");
+    expect(regionListLabel({ kind: workspaces, total: 5, categories: [study] })).toBe("自習スペース");
+    expect(regionListLabel({ kind: workspaces, total: 8, categories: [coworking, study] }, "自習スペース")).toBe("自習スペース");
+  });
+
+  it("falls back to 作業場所 when the two words would not cover every place on the list: a third kind, a place without a kind, その他の作業場所, or an empty list", () => {
+    const workspaces = REGION_KINDS[3];
+    const of = (slug: string, name: string, count = 2) => ({ slug, name, count });
+    const study = of("study-room", "自習スペース");
+    const cafe = of("cafe", "カフェ");
+    expect(regionListLabel({ kind: workspaces, total: 6, categories: [study, cafe, of("coworking", "コワーキングスペース")] })).toBe("作業場所");
+    expect(regionListLabel({ kind: workspaces, total: 3, categories: [study] })).toBe("作業場所");
+    expect(regionListLabel({ kind: workspaces, total: 4, categories: [study, of("other", "その他の作業場所")] })).toBe("作業場所");
+    expect(regionListLabel({ kind: workspaces, total: 0, categories: [] })).toBe("作業場所");
+  });
+
+  it("leaves the names of the event, facility and park lists as they are, since those words are already what people type", () => {
+    const library = { slug: "library", name: "図書館", count: 5 };
+    expect(regionListLabel({ kind: REGION_KINDS[1], total: 5, categories: [library] })).toBe("公共施設");
+    expect(regionListLabel({ kind: REGION_KINDS[0], total: 5, categories: [{ slug: "kids", name: "子供向け", count: 5 }] }, "子供向け")).toBe("子供向けのイベント");
   });
 });
