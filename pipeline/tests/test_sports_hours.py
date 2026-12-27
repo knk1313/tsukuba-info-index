@@ -285,11 +285,12 @@ def test_a_checked_facility_that_the_public_facility_list_no_longer_names_is_an_
     ("kind", "name", "expected"),
     [
         ("gymnasium", "谷田部総合体育館", "2026年10月1日〜2027年1月4日は空調設備設置工事のためアリーナを使用停止。"),
+        ("gymnasium", "桜総合体育館", "2027年1月5日〜2027年1月30日はLED照明化工事のためアリーナ（1月7日〜30日）、"),
         ("gymnasium", "筑波総合体育館", "2027年1月1日〜2027年3月31日は空調設備設置工事のためアリーナ、"),
         ("ground", "谷田部野球場", "2026年12月1日〜2027年3月31日は照明のLED化工事のため使用停止。年末年始"),
     ],
 )
-def test_a_sports_facility_of_tsukuba_that_is_closed_for_months_says_so_before_its_usual_closing_days(
+def test_a_sports_facility_of_tsukuba_that_is_closed_for_weeks_or_months_says_so_before_its_usual_closing_days(
     kind, name, expected
 ):
     [record] = with_checked_hours(
@@ -298,6 +299,17 @@ def test_a_sports_facility_of_tsukuba_that_is_closed_for_months_says_so_before_i
     )
     assert record.closed_days_text.startswith(expected)
     assert "年末年始" in record.closed_days_text
+
+
+def test_rooms_that_close_on_different_days_are_each_named_with_their_own_days():
+    works = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"]["gymnasium:桜総合体育館"].closure
+    rooms = dict(re.findall(r"([^、（ため]+)（([^）]+)）", works.note))
+    assert rooms == {
+        "アリーナ": "1月7日〜30日",
+        "柔剣道場と卓球場": "1月7日〜20日",
+        "会議室": "1月5日〜30日",
+        "トレーニングルーム": "1月12日〜18日",
+    }
 
 
 def test_a_closure_is_worded_with_its_two_dates_and_not_with_now_or_planned_so_it_stays_true_after_it_ends():
