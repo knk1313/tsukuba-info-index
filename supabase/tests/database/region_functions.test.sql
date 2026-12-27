@@ -2,6 +2,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(5);
 
+select set_config('test.libraries_in_' || replace(region, '-', '_'), coalesce(
+  (select count from public.region_counts(region) where kind = 'facility' and category_slug = 'library'), 0)::text, true)
+from unnest(array['tsukuba-station', 'tsukuba']) as region;
+
 insert into public.entities (id, kind, status, name, published_at, city_id, category_id) values
   ('50000000-0000-0000-0000-000000000001', 'facility', 'published', 'テスト駅前図書館', now(),
     (select id from public.cities where slug = 'tsukuba'),
@@ -29,12 +33,14 @@ select results_eq(
 
 select is(
   (select count from public.region_counts('tsukuba-station') where kind = 'facility' and category_slug = 'library'),
-  1::bigint, 'area counts include only published entities inside the area'
+  current_setting('test.libraries_in_tsukuba_station')::bigint + 1,
+  'area counts grow only by published entities inside the area, whatever is already stored'
 );
 
-select ok(
-  (select count >= 2 from public.region_counts('tsukuba') where kind = 'facility' and category_slug = 'library'),
-  'city counts include every published entity of the city'
+select is(
+  (select count from public.region_counts('tsukuba') where kind = 'facility' and category_slug = 'library'),
+  current_setting('test.libraries_in_tsukuba')::bigint + 2,
+  'city counts grow by every published entity of the city and by no unpublished one'
 );
 
 select is((select count(*)::int from public.region_counts('nowhere')), 0, 'an unknown region has no counts');
