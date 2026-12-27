@@ -1,0 +1,30 @@
+.bu-shortcuts__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bu-shortcuts__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+.bu-shortcuts__link:hover {
+  border-color: var(--color-text-muted);
+}
+.bu-shortcuts__link:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

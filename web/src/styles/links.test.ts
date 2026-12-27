@@ -55,6 +55,7 @@ const controls: [string, string][] = [
   ["../components/NavMenu.css", ".bu-navmenu__link"],
   ["../components/AdminNav.css", ".bu-adminnav__link"],
   ["../components/Tag.css", ".bu-tag"],
+  ["../components/ShortcutLinks.css", ".bu-shortcuts__link"],
   ["../components/Pagination.css", ".bu-pagination__"],
   ["../components/Menu.css", ".bu-menu__item"],
   ["../components/LinkCard.css", ".bu-linkcard"],

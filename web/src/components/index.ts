@@ -28,6 +28,7 @@ export * from "./RevisionTimeline";
 export * from "./Menu";
 export * from "./Prose";
 export * from "./SearchField";
+export * from "./ShortcutLinks";
 export * from "./SortSelect";
 export * from "./SourceAttribution";
 export * from "./StatusBadge";

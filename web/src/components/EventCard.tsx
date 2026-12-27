@@ -132,17 +132,16 @@ export function EventCard({ event, now, layout = "list", headingLevel = 3, foote
         <EventRow icon={<MapPinIcon size={15} />} label="場所" value={place} />
         {!compact && <EventRow icon={<YenIcon size={15} />} label="料金" value={fee} />}
       </dl>
-      {!compact && (
-        <div className="bu-event__audience-slot">
-          {audiences.length > 0 && (
-            <ul className="bu-event__audiences" aria-label="対象">
-              {audiences.map((audience) => (
-                <li key={audience}>{audience}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+      <div className="bu-event__audience-slot">
+        {compact && event.fee?.kind === "free" && <span className="bu-event__free">無料</span>}
+        {audiences.length > 0 && (
+          <ul className="bu-event__audiences" aria-label="対象">
+            {audiences.map((audience) => (
+              <li key={audience}>{audience}</li>
+            ))}
+          </ul>
+        )}
+      </div>
       {footer && <div className="bu-event__footer">{footer}</div>}
     </article>
   );

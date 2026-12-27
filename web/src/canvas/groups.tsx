@@ -75,6 +75,7 @@ import {
   TAG_VARIANTS,
   Tabs,
   TriStateField,
+  ShortcutLinks,
   Tag,
   TrashIcon,
 } from "../components";
@@ -243,6 +244,28 @@ export const GROUPS: readonly CanvasGroup[] = [
       examples("selected", "切り替えの状態", [
         { label: "selected=false", render: () => <TagToggleDemo label={TAG_TEXT} initial={false} /> },
         { label: "selected=true", render: () => <TagToggleDemo label={TAG_TEXT} initial /> },
+      ]),
+    ],
+  },
+  {
+    id: "shortcut-links",
+    title: "ShortcutLinks",
+    comparisons: [
+      examples("content", "中身", [
+        { label: "1本", render: () => <ShortcutLinks label="近道" links={[{ label: "公園", href: "#group-place-card" }]} /> },
+        {
+          label: "折り返す本数",
+          render: () => (
+            <ShortcutLinks
+              label="近道"
+              links={[
+                { label: "今週末の子供向けイベント", href: "#group-event-card" },
+                { label: "公園", href: "#group-place-card" },
+                { label: "図書館", href: "#group-entity-header" },
+              ]}
+            />
+          ),
+        },
       ]),
     ],
   },
