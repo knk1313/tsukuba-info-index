@@ -13,6 +13,7 @@ import { eventFacts } from "@/lib/facts";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
 import { EndedNotice } from "@/app/_site/EndedNotice";
+import { MapLink } from "@/app/_site/MapLink";
 import { NearbyParks } from "@/app/_site/NearbyParks";
 import { sourcesFirst } from "@/app/_site/detail-order";
 
@@ -170,6 +171,7 @@ async function CachedEventDetail({ id }: { id: string }) {
               <dd>
                 {row.value}
                 {row.note ? `（${row.note}）` : ""}
+                {row.term === "場所" && <MapLink name={event.venue_name} address={event.address} city={entity.city?.name ?? null} />}
                 {row.detail && <span className="app__fact-detail">{row.detail}</span>}
               </dd>
             </div>

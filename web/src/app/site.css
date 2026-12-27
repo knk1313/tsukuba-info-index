@@ -282,3 +282,17 @@
   font-size: var(--text-sm);
   white-space: pre-line;
 }
+.app__map-link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding-block: 4px;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.app__map-link:visited {
+  color: var(--color-link-visited);
+}

@@ -103,7 +103,7 @@ GA4は、環境変数`GA_MEASUREMENT_ID`を設定したときだけ、公開ペ�
 
 - タイムゾーンは日本時間、通貨は日本円、業種は「リファレンス」にした
 - 拡張計測機能（スクロール、離脱クリックなど）は、初期値のまま有効にしてある
-- 外部へ移るリンクは、公式サイトを`outbound_official`、申込・予約を`outbound_reserve`、出典を`outbound_source`のイベントで分けて送る
+- 外部へ移るリンクは、公式サイトを`outbound_official`、申込・予約を`outbound_reserve`、出典を`outbound_source`のイベントで分けて送る。地図は`outbound_map`で送り、公式サイトへの移動には数えない
 - データ共有設定は初期値のままで、「Google のプロダクトとサービス」だけ無効になっている
 
 ## 内部リンク

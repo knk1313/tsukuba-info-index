@@ -15,6 +15,7 @@ import {
   amenityLabel,
   hiddenFieldsFrom,
 } from "@/components";
+import { MapLink } from "./MapLink";
 import { NearbyParks } from "./NearbyParks";
 import { placeFilterGroups, unknownAmenityNote } from "./filters";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
@@ -288,6 +289,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
                   ) : (
                     row.value
                   )}
+                  {row.term === "住所" && <MapLink name={entity.name} address={place.address} city={entity.city?.name ?? null} />}
                 </dd>
               </div>
             ))}
