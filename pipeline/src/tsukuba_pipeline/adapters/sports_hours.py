@@ -9,7 +9,7 @@ from tsukuba_pipeline.adapters.base import PermanentExtractError
 from tsukuba_pipeline.records import PlaceRecord
 
 DATA_FILE = Path(__file__).with_name("sports_hours.json")
-READ_FROM_PAGE = ("summary", "hours_text", "closed_days_text", "fee_text", "reservation_text")
+READ_FROM_PAGE = ("summary", "hours_text", "closed_days_text", "fee_text", "reservation_text", "conditions_text")
 
 
 class CheckedHours(BaseModel):
@@ -22,7 +22,8 @@ class CheckedHours(BaseModel):
     closed_days_text: str | None = None
     fee_text: str | None = None
     reservation_text: str | None = None
-    official_url: str = Field(min_length=1)
+    conditions_text: str | None = None
+    official_url: str | None = Field(default=None, min_length=1)
     evidence: dict[str, str] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -30,6 +31,8 @@ class CheckedHours(BaseModel):
         unproven = [name for name in READ_FROM_PAGE if getattr(self, name) and not self.evidence.get(name)]
         if unproven:
             raise ValueError(f"公式ページの語句がない: {self.key} {unproven}")
+        if self.official_url is None and not self.evidence:
+            raise ValueError(f"公式ページも根拠もない: {self.key}")
         if self.checked_at > datetime.now(UTC):
             raise ValueError(f"checked_atが未来の日時になっている: {self.key}")
         return self
@@ -59,7 +62,7 @@ def _merged(record: PlaceRecord, facts: CheckedHours | None) -> PlaceRecord:
     return record.model_copy(
         update={
             **read,
-            "official_url": facts.official_url,
+            "official_url": facts.official_url or record.official_url,
             "verified_at": facts.checked_at,
             "evidence": {**record.evidence, **facts.evidence},
         }
