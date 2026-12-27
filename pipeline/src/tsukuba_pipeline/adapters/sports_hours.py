@@ -9,7 +9,7 @@ from tsukuba_pipeline.adapters.base import PermanentExtractError
 from tsukuba_pipeline.records import PlaceRecord
 
 DATA_FILE = Path(__file__).with_name("sports_hours.json")
-READ_FROM_PAGE = ("summary", "hours_text", "closed_days_text", "reservation_text")
+READ_FROM_PAGE = ("summary", "hours_text", "closed_days_text", "fee_text", "reservation_text")
 
 
 class CheckedHours(BaseModel):
@@ -20,6 +20,7 @@ class CheckedHours(BaseModel):
     summary: str | None = None
     hours_text: str | None = None
     closed_days_text: str | None = None
+    fee_text: str | None = None
     reservation_text: str | None = None
     official_url: str = Field(min_length=1)
     evidence: dict[str, str] = Field(default_factory=dict)
