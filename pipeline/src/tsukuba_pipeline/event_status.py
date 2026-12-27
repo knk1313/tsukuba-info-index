@@ -13,6 +13,7 @@ _CONDITION_OR_PART = re.compile("場合|[雨雪荒]天|悪天候|警報|雨時|�
 _SEVERAL_WORDS = re.compile(r"[\s、。・,/&+:|()\[\]【】〔〕〈〉《》「」『』]")
 _ENDS_WITH_A_PART = re.compile(r"\d\D{0,2}$|(?:[時際日回部目]|午前|午後|夜間|会場|受付|募集|申込み?)$")
 _ANOTHER_TIME = re.compile("前回|昨年|前年")
+_TAKES_THE_MARK_UP = re.compile("[→⇒]|し(?:た|ました)|に(?:な|よ|つ)|では|分の|(?:.*[はをに]|.*[→⇒】])開催")
 
 
 def _split(title: str) -> tuple[str, str]:
@@ -21,6 +22,8 @@ def _split(title: str) -> tuple[str, str]:
         return title, ""
     name, last = match["name"], match["last"]
     if last and any(sign.search(name) for sign in (_SEVERAL_WORDS, _ENDS_WITH_A_PART, _ANOTHER_TIME)):
+        return title, ""
+    if match["first"] and _TAKES_THE_MARK_UP.match(name):
         return title, ""
     return name, match["first"] + last
 

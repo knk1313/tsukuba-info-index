@@ -162,3 +162,24 @@ def test_the_name_stays_as_the_city_wrote_it_because_page_titles_and_shared_imag
 
 def test_the_mark_does_not_hide_that_two_sources_announce_the_same_event():
     assert is_duplicate_candidate("【中止】冬まつり", "冬まつり")
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "【中止】→【開催】市民まつり",
+        "【中止】パレード／市民まつりは開催",
+        "【延期】になった講演会を開催します",
+        "（中止）した講座の再募集",
+        "【延期】分のチケット払い戻しについて",
+        "【中止】ではありません 冬まつり",
+    ],
+)
+def test_a_mark_at_the_start_that_the_words_after_it_take_up_or_take_back_is_left_as_it_is(title):
+    assert status_in_title(title) is None
+    assert without_status(title) == title
+
+
+@pytest.mark.parametrize("name", ["おはなし会", "にこにこ広場", "しめ縄づくり", "分館まつり"])
+def test_a_name_that_starts_in_hiragana_after_the_mark_is_still_cancelled(name):
+    assert status_in_title(f"【中止】{name}") == "cancelled"
