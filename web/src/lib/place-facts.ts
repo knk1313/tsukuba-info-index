@@ -39,9 +39,13 @@ function sentences(text: string): string[] {
   return [...parts, current].map((part) => part.trim()).filter(Boolean);
 }
 
+const BREAK_WORDS = /[春夏秋冬昼]休み|学校休業日/g;
+const CLOSED = /休館|休業|休園|休場|休み|休、?$/;
+const OPEN = /開館|開園|開場|開けて|営業|無休|休まず|正午|\d[:：]\d{2}|\d時/;
+
 function isClosingDays(sentence: string): boolean {
-  const outside = sentence.replace(/[（(][^（）()]*[）)]/g, "");
-  return /休館|休業|休園|休場|休み|休、?$/.test(outside) && !/\d[:：]\d{2}|\d時/.test(outside);
+  const outside = sentence.replace(/[（(][^（）()]*[）)]/g, "").replace(BREAK_WORDS, "");
+  return CLOSED.test(outside) && !OPEN.test(outside);
 }
 
 export function splitHours(hours: string | null, closedDays: string | null): { hours: string | null; closed: string | null } {
@@ -65,7 +69,9 @@ function courtFacts(summary: string | null): { summary: string | null; rows: Pla
   const rows: PlaceFact[] = [];
   const rest: string[] = [];
   for (const part of (summary ?? "").split("。").filter(Boolean)) {
-    const [term, value] = part.split("：");
+    const colon = part.indexOf("：");
+    const term = part.slice(0, Math.max(colon, 0));
+    const value = part.slice(colon + 1);
     if (value && COURT_TERMS.includes(term)) rows.push({ term, value });
     else rest.push(part);
   }

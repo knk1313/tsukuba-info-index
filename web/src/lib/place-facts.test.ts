@@ -40,6 +40,13 @@ describe("closing days written inside the opening hours", () => {
     );
   });
 
+  it("keeps sentences that say when a place is open, even if they contain a word for a break, since showing them under 休み would say the opposite", () => {
+    for (const note of ["夏休み期間は毎日開館", "学校休業日は8時から", "昼休みも窓口を開けています", "年中無休", "年末年始も休まず営業", "土曜日は正午まで、日曜日は休館"]) {
+      expect(splitHours(`9:00〜17:00。${note}`, null).closed, note).toBeNull();
+    }
+    expect(splitHours("9:00〜17:00。臨時休業日あり", null).closed).toBe("臨時休業日あり");
+  });
+
   it("does not split inside brackets, nor move a sentence that also states a time, since cutting it could change what it says", () => {
     for (const text of ["月曜日〜金曜日 8:30〜18:00（学校休業日は8:00から。臨時休業日を除く）、第2土曜日 8:30〜12:00", "平日は9:00から、日曜日は休館"]) {
       expect(splitHours(text, null)).toEqual({ hours: text, closed: null });
@@ -77,6 +84,7 @@ describe("place fact rows", () => {
         { term: "照明", value: "なし" },
       ],
     });
+    expect(placeFacts({ ...input, summary: "照明：あり、料金：1時間500円" }).rows).toEqual([{ term: "照明", value: "あり、料金：1時間500円" }]);
     expect(placeFacts({ ...input, summary: "遊具等：すべり台" })).toEqual({ summary: "遊具等：すべり台", rows: [] });
   });
 

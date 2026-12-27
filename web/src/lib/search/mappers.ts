@@ -7,7 +7,6 @@ import type {
   PlaceSummary,
   Source,
 } from "@/components";
-import { splitHours } from "../place-facts";
 import { endDay, tokyoToday } from "./dates";
 
 export interface EventRow {
@@ -105,6 +104,10 @@ export function eventStatus(status: string): EventSummary["status"] {
   return "scheduled";
 }
 
+export function headingOccurrence<T extends OccurrenceTimes>(occurrences: readonly T[], status: string, now: Date): T | null {
+  return eventStatus(status) === "scheduled" ? (currentOccurrences(occurrences, now)[0] ?? null) : null;
+}
+
 export function eventPath(publicId: string): string {
   return `/events/${encodeURIComponent(publicId)}`;
 }
@@ -159,7 +162,7 @@ export function toPlaceSummary(row: Omit<PlaceRow, "last_verified_at" | "source_
     municipality: row.city_name,
     area: row.area_names?.length ? row.area_names.join("、") : null,
     address: row.address,
-    hoursSummary: splitHours(row.hours_text, null).hours,
+    hoursSummary: row.hours_text,
     feeSummary: row.fee_text ?? (row.is_free === true ? "無料" : null),
     amenities: placeAmenities(row.amenities, row.is_free),
   };

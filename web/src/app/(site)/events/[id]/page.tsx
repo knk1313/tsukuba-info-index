@@ -5,7 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { EVENT_STATUS_BADGES, EntityHeader, EventCard, SourceAttribution, formatEventFee, getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
-import { currentOccurrences, eventFee, eventPath, eventSchedule, eventStatus, placePath, toEventSummary, toSources } from "@/lib/search/mappers";
+import { currentOccurrences, eventFee, eventPath, eventSchedule, eventStatus, headingOccurrence, placePath, toEventSummary, toSources } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, eventHeading, title } from "@/lib/seo/metadata";
@@ -36,9 +36,10 @@ async function cachedEventMetadata(id: string): Promise<Metadata> {
   const dateText = next
     ? formatEventSchedule(eventSchedule(next.starts_on, next.ends_on, next.start_time, next.end_time))
     : null;
+  const dated = headingOccurrence(entity.event.occurrences, entity.event.event_status, new Date());
   return detailMetadata(
     eventPath(entity.public_id),
-    eventHeading({ name: entity.name, city: entity.city?.name ?? null, startsOn: next?.starts_on ?? null, endsOn: next?.ends_on ?? null }),
+    eventHeading({ name: entity.name, city: entity.city?.name ?? null, startsOn: dated?.starts_on ?? null, endsOn: dated?.ends_on ?? null }),
     eventDescription({
       name: entity.name,
       city: entity.city?.name ?? null,
