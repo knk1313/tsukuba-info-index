@@ -1,0 +1,126 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { EventCard, PlaceCard, ShortcutLinks } from "@/components";
+import { WEEKEND_HREF, WEEKEND_KIDS_HREF, categoryLinkGroups, homeShortcuts, type HomeCategories } from "@/lib/home";
+import { resolveDatePreset } from "@/lib/search/dates";
+import { toEventSummary, toPlaceSummary, type EventRow, type PlaceRow } from "@/lib/search/mappers";
+import type { Option } from "@/lib/search/repository";
+import { daysLabel } from "@/lib/seo/metadata";
+
+interface EventList {
+  items: EventRow[];
+  total: number;
+}
+
+export interface HomeData {
+  weekend: EventList;
+  weekendKids: EventList;
+  latest: EventList;
+  facilities: PlaceRow[];
+  spots: PlaceRow[];
+  cities: readonly Option[];
+  categories: HomeCategories;
+}
+
+function Section({ heading, more, children }: { heading: string; more?: { label: string; href: string }; children: ReactNode }) {
+  return (
+    <section className="app__section">
+      <div className="app__section-head">
+        <h2>{heading}</h2>
+        {more && <Link href={more.href}>{more.label}</Link>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function EventGrid({ events, now }: { events: EventRow[]; now: Date }) {
+  return (
+    <div className="app__event-grid">
+      {events.map((row) => (
+        <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} layout="compact" />
+      ))}
+    </div>
+  );
+}
+
+function PlaceGrid({ places, kind }: { places: PlaceRow[]; kind: "facility" | "spot" }) {
+  return (
+    <div className="app__event-grid">
+      {places.map((row) => (
+        <PlaceCard key={row.public_id} place={toPlaceSummary(row, kind)} layout="compact" />
+      ))}
+    </div>
+  );
+}
+
+export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
+  const { weekend, weekendKids, latest, facilities, spots, cities, categories } = data;
+  const days = daysLabel(resolveDatePreset("weekend", now));
+  const all = (href: string) => ({ label: "すべて見る", href });
+  const shortcuts = homeShortcuts({
+    weekend: weekend.total,
+    weekendKids: weekendKids.total,
+    facilities: categories.facility,
+    spots: categories.spot,
+  });
+  return (
+    <>
+      <ShortcutLinks label="目的から探す" links={shortcuts} />
+      <Section heading={`今週末のイベント ${days}`} more={all(WEEKEND_HREF)}>
+        {weekend.items.length === 0 ? (
+          <p className="app__empty">
+            今週末のイベントはまだありません。<Link href="/events">これからのイベント</Link>から探せます。
+          </p>
+        ) : (
+          <EventGrid events={weekend.items} now={now} />
+        )}
+      </Section>
+      {weekendKids.items.length > 0 && (
+        <Section heading={`今週末の子供向けイベント ${days}`} more={all(WEEKEND_KIDS_HREF)}>
+          <EventGrid events={weekendKids.items} now={now} />
+        </Section>
+      )}
+      <Section heading="公共施設" more={all("/facilities")}>
+        <PlaceGrid places={facilities} kind="facility" />
+      </Section>
+      <Section heading="公園・スポット" more={all("/spots")}>
+        <PlaceGrid places={spots} kind="spot" />
+      </Section>
+      <Section heading="新着のイベント" more={all("/events?sort=new")}>
+        {latest.items.length === 0 ? (
+          <p className="app__empty">
+            イベントはまだありません。<Link href="/facilities">公共施設</Link>から探せます。
+          </p>
+        ) : (
+          <EventGrid events={latest.items} now={now} />
+        )}
+      </Section>
+      <Section heading="種類から探す">
+        <div className="app__link-groups">
+          {categoryLinkGroups(categories).map((group) => (
+            <div key={group.label}>
+              <h3 className="app__link-heading">{group.label}</h3>
+              <ul className="app__links">
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href}>{link.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Section>
+      <Section heading="地域から探す" more={{ label: "すべての地域", href: "/areas" }}>
+        <ul className="app__links">
+          {cities.map((c) => (
+            <li key={c.slug}>
+              <Link href={`/areas/${c.slug}`}>{c.name}</Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    </>
+  );
+}

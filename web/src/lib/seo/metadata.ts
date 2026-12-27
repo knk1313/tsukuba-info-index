@@ -44,7 +44,7 @@ function dayLabel(isoDate: string, withMonth: boolean): string {
   return `${withMonth ? `${month}/` : ""}${day}(${weekday})`;
 }
 
-function daysLabel({ from, to }: { from: string; to: string }): string {
+export function daysLabel({ from, to }: { from: string; to: string }): string {
   if (from === to) return dayLabel(from, true);
   return `${dayLabel(from, true)}・${dayLabel(to, from.slice(0, 7) !== to.slice(0, 7))}`;
 }

@@ -80,7 +80,14 @@
   margin: 0;
   font-size: var(--text-lg);
 }
+.app__section-head h2 {
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 .app__section-head a {
+  flex: none;
+  white-space: nowrap;
   font-size: var(--text-sm);
   color: var(--color-link);
   text-decoration: underline;
@@ -218,6 +225,16 @@
 }
 .app__links a:visited {
   color: var(--color-link-visited);
+}
+.app__link-groups {
+  display: grid;
+  gap: 20px;
+}
+.app__link-heading {
+  margin: 0 0 8px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
 }
 .app__home-title {
   word-break: keep-all;
