@@ -24,6 +24,7 @@ from tsukuba_pipeline.adapters.tsukuba_library import (
     library_programs,
     with_library_program,
 )
+from tsukuba_pipeline.event_status import status_in_title, without_status
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import EventRecord, Occurrence, Record
 
@@ -178,7 +179,7 @@ def parse_tsukuba_monthly(body: bytes, today: date) -> list[EventRecord]:
             continue
         venue = _one_line(cell.get("venue"))
         page = _page_url(cell.get("page"))
-        identity = f"{name}|{spans[0][0].isoformat()}"
+        identity = f"{without_status(name)}|{spans[0][0].isoformat()}"
         key = hashlib.sha1(identity.encode()).hexdigest()[:16]
         if key in keys:
             key = hashlib.sha1(f"{identity}|{venue}".encode()).hexdigest()[:16]
@@ -188,6 +189,7 @@ def parse_tsukuba_monthly(body: bytes, today: date) -> list[EventRecord]:
                 external_key=key,
                 source_url=page or INDEX_URL,
                 name=name,
+                event_status=status_in_title(name) or "unknown",
                 city_slug="tsukuba",
                 occurrences=future,
                 venue_name=venue,

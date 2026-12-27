@@ -7,6 +7,7 @@ from urllib.parse import urljoin
 
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.adapters.event_pages import read_pages, with_page_facts
+from tsukuba_pipeline.event_status import status_in_title
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import EventRecord, Occurrence, Record
 
@@ -97,6 +98,7 @@ def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRe
                 name=title,
                 city_slug="moriya",
                 occurrences=future,
+                event_status=status_in_title(title) or "unknown",
                 venue_name=venue,
                 official_url=url,
             )
@@ -130,6 +132,7 @@ def parse_tsukuba_calendar(body: bytes, today: date) -> list[EventRecord]:
                 external_key=str(item.get("page_no") or url),
                 source_url=url,
                 name=name,
+                event_status=status_in_title(name) or "unknown",
                 city_slug="tsukuba",
                 occurrences=future,
                 official_url=url,

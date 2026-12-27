@@ -391,3 +391,39 @@ def test_the_phone_number_column_is_never_carried_into_an_event():
     body = workbook(["第19回つくばで第九", 46385, "12/29", "ノバホール", "財団", "029-856-7007", None])
     [record] = parse_tsukuba_monthly(body, date(2026, 12, 21))
     assert "029-856-7007" not in record.model_dump_json()
+
+
+def test_a_row_whose_name_gains_a_cancellation_mark_is_the_same_event_with_a_new_status():
+    def read(name: str):
+        row = [name, 46385, "12/29\n15:00", "ノバホール", None, None, None]
+        [record] = parse_tsukuba_monthly(workbook(row), date(2026, 12, 21))
+        return record
+
+    before = read("第19回つくばで第九")
+    for name, status in [
+        ("【中止】第19回つくばで第九", "cancelled"),
+        ("第19回つくばで第九（延期）", "postponed"),
+        ("第19回つくばで第九は中止となりました", "cancelled"),
+    ]:
+        after = read(name)
+        assert (after.event_status, after.external_key) == (status, before.external_key)
+        assert after.occurrences == before.occurrences
+    assert before.event_status == "unknown"
+
+
+def test_a_cancelled_row_beside_the_row_that_replaces_it_on_the_same_day_stays_a_separate_event():
+    body = workbook(
+        ["【中止】コンサート", 46385, "12/29\n15:00", "ノバホール", None, None, None],
+        ["コンサート", 46385, "12/29\n18:00", "カピオホール", None, None, None],
+    )
+    records = parse_tsukuba_monthly(body, date(2026, 12, 21))
+    assert [record.event_status for record in records] == ["cancelled", "unknown"]
+    assert len({record.external_key for record in records}) == 2
+
+
+def test_a_moved_row_with_a_new_first_day_is_another_event_as_any_row_whose_first_day_changes_is():
+    before, after = (
+        parse_tsukuba_monthly(workbook([name, None, day, None, None, None, None]), date(2026, 12, 21))[0]
+        for name, day in [("第九", "12/29"), ("【延期】第九", "1/30")]
+    )
+    assert before.external_key != after.external_key
