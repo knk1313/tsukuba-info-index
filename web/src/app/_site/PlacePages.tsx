@@ -18,10 +18,11 @@ import {
 import { NearbyParks } from "./NearbyParks";
 import { placeFilterGroups, unknownAmenityNote } from "./filters";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
+import { withRecords } from "@/lib/regions";
 import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
-import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPlaces, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPlaces, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { presentFacts } from "@/lib/facts";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, listLanding, listMetadata, placeDescription, title, type ListLanding } from "@/lib/seo/metadata";
@@ -63,7 +64,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
   const query = parsePlaceQuery(params);
   const [result, cities, categories] = await Promise.all([
     searchPlaces(config.kind, query),
-    listCities(),
+    listCities().then((all) => withRecords(all, regionCounts)),
     listCategories(config.kind),
   ]);
   const search = toSearchParams(params);

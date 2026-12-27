@@ -47,6 +47,14 @@ export function summarize(counts: readonly RegionCount[]): KindSummary[] {
   });
 }
 
+export async function withRecords<T extends { slug: string }>(
+  regions: readonly T[],
+  loadCounts: (slug: string) => Promise<RegionCount[]>,
+): Promise<(T & { total: number })[]> {
+  const totals = await Promise.all(regions.map(async (r) => regionTotal(summarize(await loadCounts(r.slug)))));
+  return regions.map((r, index) => ({ ...r, total: totals[index] })).filter((r) => r.total > 0);
+}
+
 export function regionTotal(summaries: readonly KindSummary[]): number {
   return summaries.reduce((sum, s) => sum + s.total, 0);
 }
