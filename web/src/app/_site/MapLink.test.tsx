@@ -26,6 +26,14 @@ describe("the map link beside an address", () => {
     expect(mapUrl({ name: "中央公民館", address: "守谷市百合ケ丘2-2540-1", city: "守谷市" })).toContain(encodeURIComponent("中央公民館 守谷市百合ケ丘2-2540-1"));
   });
 
+  it("leaves an address alone that already names a city or prefecture, since the city of an event is the one that announced it and the venue may lie in another", () => {
+    for (const address of ["土浦市大和町9-1", "東京都千代田区丸の内1-1", "茨城県稲敷郡阿見町中央1-1", "千葉県柏市1-1"]) {
+      expect(mapUrl({ name: "会場", address, city: "牛久市" }), address).toContain(encodeURIComponent(`会場 ${address}`));
+    }
+    expect(mapUrl({ name: "会場", address: "阿見町中央1-1", city: "阿見町" })).toContain(encodeURIComponent("会場 阿見町中央1-1"));
+    expect(mapUrl({ name: "会場", address: "中央町1-1", city: "牛久市" })).toContain(encodeURIComponent("会場 牛久市中央町1-1"));
+  });
+
   it("is not offered where the words name no single place to go to", () => {
     for (const address of ["市内各所", "つくば市内の各会場", "オンライン"]) expect(mapUrl({ name: "まつり", address, city: "つくば市" }), address).toBeNull();
     expect(mapUrl({ name: null, address: "駅前広場", city: "つくば市" })).toBeNull();
