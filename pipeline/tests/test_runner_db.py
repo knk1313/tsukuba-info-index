@@ -14,7 +14,7 @@ from tsukuba_pipeline.db import JST, Repository, connect
 from tsukuba_pipeline.extract_ai import BudgetExceeded
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
-from tsukuba_pipeline.runner import Runner, classify_events, expire_events, locate_places, scan_duplicates
+from tsukuba_pipeline.runner import Runner, classify_events, expire_events, link_venues, locate_places, scan_duplicates
 from tsukuba_pipeline.storage import MemoryStore
 
 pytestmark = pytest.mark.db
@@ -1809,3 +1809,31 @@ def test_an_event_already_linked_to_one_of_its_several_venues_is_unlinked_when_i
     assert repo.link_event_place(str(e["id"]), str(place["id"]))
     r.run(FakeAdapter(source, [event], body=b"v2"))
     assert row(repo, "select place_id from public.events where entity_id = %s", e["id"])["place_id"] is None
+
+
+def test_an_event_read_before_its_venue_was_registered_is_linked_later_without_reading_it_again(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-hall-event", False, fetch_method="json"), [lecture("つちうら駅前会館 2階")]))
+    assert venue_of(repo)["place"] is None
+    r.run(FakeAdapter(spec("t-hall", True), two_halls()))
+    assert link_venues(repo) >= 1
+    assert venue_of(repo) == {"place": "つちうら駅前会館", "latitude": 36.08, "held_at": ["つちうら駅前会館"]}
+    assert link_venues(repo) == 0
+
+
+@pytest.mark.parametrize("setup", ["human", "archived"])
+def test_linking_later_leaves_alone_a_link_a_human_decided_on_and_events_no_longer_shown(repo, setup):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-hall-event", False, fetch_method="json"), [lecture("つちうら駅前会館")]))
+    r.run(FakeAdapter(spec("t-hall", True), two_halls()))
+    event = entity(repo, "t-hall-event", "ev-hall")
+    with repo.conn.cursor() as cur:
+        if setup == "human":
+            cur.execute(
+                "update public.entities set field_origins = field_origins || %s where id = %s",
+                (Jsonb({"place_id": {"by": "human"}}), event["id"]),
+            )
+        else:
+            cur.execute("update public.entities set status = 'archived' where id = %s", (event["id"],))
+    link_venues(repo)
+    assert venue_of(repo)["place"] is None

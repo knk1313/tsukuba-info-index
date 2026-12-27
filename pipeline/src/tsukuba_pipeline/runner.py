@@ -341,6 +341,20 @@ def expire_events(repo: Repository, today: date, now: datetime) -> tuple[int, in
     return archived, restored
 
 
+def link_venues(repo: Repository) -> int:
+    places: dict[str, list[tuple[str, str]]] = {}
+    linked = 0
+    for event in repo.events_without_place():
+        city = event["city_slug"]
+        if city not in places:
+            places[city] = repo.city_places(city)
+        place_id = match_venue(event["venue_name"], places[city])
+        if place_id and repo.link_event_place(str(event["id"]), place_id):
+            linked += 1
+    repo.commit()
+    return linked
+
+
 def locate_places(repo: Repository, points: AddressPoints) -> int:
     located = 0
     for place in repo.places_to_locate():
