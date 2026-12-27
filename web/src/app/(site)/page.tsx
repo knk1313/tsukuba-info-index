@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { categoriesWithRecords } from "../_site/CategoryLinks";
 import { HomeContent } from "../_site/HomeContent";
 import { HOME_SECTION_SIZE } from "@/lib/home";
 import { withRecords } from "@/lib/regions";
@@ -27,12 +28,6 @@ export default function HomePage() {
       </Suspense>
     </main>
   );
-}
-
-async function categoriesWithRecords<T>(categories: Promise<T[]>, hasRecords: (category: T) => Promise<boolean>): Promise<T[]> {
-  const all = await categories;
-  const shown = await Promise.all(all.map(hasRecords));
-  return all.filter((_, index) => shown[index]);
 }
 
 async function HomeSections() {

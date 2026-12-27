@@ -4,6 +4,7 @@ import { io } from "next/cache";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { EventCard, FilterPanel, Pagination, SortSelect, hiddenFieldsFrom } from "@/components";
+import { LaterCategoryLinks, categoriesWithRecords } from "../../_site/CategoryLinks";
 import { eventFilterGroups } from "../../_site/filters";
 import { withRecords } from "@/lib/regions";
 import { resolveDatePreset } from "@/lib/search/dates";
@@ -114,6 +115,12 @@ async function EventResults({ searchParams }: { searchParams: Promise<RawParams>
           page={result.page}
           totalPages={result.totalPages}
           hrefFor={(page) => pageHref(LIST_PATH, params, page)}
+        />
+        <LaterCategoryLinks
+          path={LIST_PATH}
+          label="イベント"
+          current={query.categories}
+          load={() => categoriesWithRecords(Promise.resolve(categories), async (c) => (await searchEvents(parseEventQuery({ category: c.slug }), now, 1)).total > 0)}
         />
       </div>
     </div>

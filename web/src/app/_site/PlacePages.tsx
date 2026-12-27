@@ -19,6 +19,7 @@ import { MapLink } from "./MapLink";
 import { NearbyParks } from "./NearbyParks";
 import { NextStep, placeNextStep } from "./NextStep";
 import { placeFilterGroups, unknownAmenityNote } from "./filters";
+import { LaterCategoryLinks, categoriesWithRecords } from "./CategoryLinks";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { withRecords } from "@/lib/regions";
 import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
@@ -116,6 +117,12 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
           page={result.page}
           totalPages={result.totalPages}
           hrefFor={(page) => pageHref(config.path, params, page)}
+        />
+        <LaterCategoryLinks
+          path={config.path}
+          label={config.label}
+          current={query.categories}
+          load={() => categoriesWithRecords(Promise.resolve(categories), async (c) => (await searchPlaces(config.kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0)}
         />
       </div>
     </div>
