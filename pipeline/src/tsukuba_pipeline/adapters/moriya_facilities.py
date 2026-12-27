@@ -16,6 +16,7 @@ DATASET_PAGE = "https://www.city.moriya.ibaraki.jp/shisei/toukei/1005521.html"
 FACILITIES_URL = BASE + "sisetsu.xlsx"
 SPORTS_URL = BASE + "sports.xlsx"
 LISTED_IN_BOTH = frozenset({"常総運動公園"})
+OUTDATED_NOTES = frozenset({"常総運動公園"})
 
 
 def _text(value: object) -> str | None:
@@ -58,7 +59,7 @@ def parse_moriya_workbook(body: bytes, sports: bool) -> list[PlaceRecord]:
                 city_slug="moriya",
                 category_slug=category,
                 summary=None if sports else note,
-                fee_text=note if sports and note and "円" in note else None,
+                fee_text=note if sports and name not in OUTDATED_NOTES else None,
                 address=_address(values.get("住所")),
                 hours_text=values.get("業務時間等"),
             )
@@ -91,6 +92,6 @@ MORIYA_FACILITIES = MoriyaFacilitiesAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=7),
         open_data=True,
-        notes="2024年1月公開。緯度経度はない。スポーツ施設の備考は料金と予約の記載のため、料金の欄に入れる（金額のない備考は使わない）。常総運動公園は両方の一覧にあるため、スポーツ施設一覧だけから取る。スポーツ施設の利用時間は、市のページで確かめてsports_hours.jsonに手で入れる",
+        notes="2024年1月公開。緯度経度はない。スポーツ施設の備考は料金と予約の記載のため、料金の欄に入れる。常総運動公園は両方の一覧にあるため、スポーツ施設一覧だけから取り、古い備考は使わない。スポーツ施設の利用時間は、市のページで確かめてsports_hours.jsonに手で入れる",
     )
 )

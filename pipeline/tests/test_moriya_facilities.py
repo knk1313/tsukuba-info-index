@@ -1,6 +1,7 @@
 import io
 
 import openpyxl
+import pytest
 
 from tsukuba_pipeline.adapters.moriya_facilities import parse_moriya_workbook
 
@@ -50,10 +51,18 @@ def test_a_park_listed_in_both_workbooks_is_taken_only_from_the_sports_one_so_it
     assert record.external_key == "sports:常総運動公園"
 
 
-def test_a_sports_note_that_states_no_price_is_not_shown_as_the_fee():
+def test_the_outdated_note_of_the_joso_sports_park_is_not_shown_as_its_fee():
     body = workbook(SPORTS_HEADER, [1, "常総運動公園", "302-0102", "野木崎4700", "0297", "休園日 月曜日午後，火曜日"])
     [record] = parse_moriya_workbook(body, sports=True)
     assert (record.fee_text, record.summary, record.closed_days_text) == (None, None, None)
+
+
+@pytest.mark.parametrize("note", ["無料", "要予約", "1面2時間540円"])
+def test_the_note_of_any_other_sports_facility_is_kept_even_when_it_states_no_price(note):
+    [record] = parse_moriya_workbook(
+        workbook(SPORTS_HEADER, [1, "北守谷野球場", "302-0105", "薬師台六丁目", "0297", note]), sports=True
+    )
+    assert record.fee_text == note
 
 
 def test_sports_notes_are_fees_not_descriptions():
