@@ -127,11 +127,11 @@ def rejected_summary_reasons(flags: Sequence[str]) -> list[str]:
 def withhold_rejected_summary(plan: Plan, flags: Sequence[str]) -> list[str]:
     reasons = rejected_summary_reasons(flags)
     if reasons:
-        _withhold(plan, {"summary"})
+        withhold(plan, {"summary"})
     return reasons
 
 
-def _withhold(plan: Plan, fields: Set[str]) -> None:
+def withhold(plan: Plan, fields: Set[str]) -> None:
     plan.updates = {name: value for name, value in plan.updates.items() if name not in fields}
     plan.changes = [change for change in plan.changes if change.field not in fields]
     plan.human_conflicts = [change for change in plan.human_conflicts if change.field not in fields]
@@ -155,7 +155,7 @@ def withhold_unverified_facts(plan: Plan, flags: Sequence[str]) -> list[str]:
         for name in group
         if name in changed
     ]
-    _withhold(plan, set(withheld))
+    withhold(plan, set(withheld))
     return withheld
 
 

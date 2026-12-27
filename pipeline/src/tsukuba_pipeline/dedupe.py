@@ -1,6 +1,8 @@
 import re
 import unicodedata
 
+from tsukuba_pipeline.municipalities import CITIES
+
 SIMILARITY_THRESHOLD = 0.6
 PLACE_DISTANCE_METERS = 200
 CONTAINED_MIN_LENGTH = 4
@@ -90,22 +92,10 @@ VENUE_NICKNAMES = {
     "北守谷公民館": "もりりん北守谷",
     "守谷市民交流館(モリヤガーレ)": "モリヤガーレ",
 }
-MUNICIPALITIES = (
-    "つくば市",
-    "土浦市",
-    "守谷市",
-    "常総市",
-    "牛久市",
-    "龍ケ崎市",
-    "取手市",
-    "下妻市",
-    "つくばみらい市",
-    "阿見町",
-)
 
 
 def _without_municipality(key: str) -> tuple[str, str] | None:
-    for municipality in MUNICIPALITIES:
+    for municipality in CITIES.values():
         if key.startswith(municipality):
             rest = key[len(municipality) :]
             if rest.startswith(("役所", "役場", "民")):
