@@ -1,19 +1,35 @@
 import json
 import re
+import unicodedata
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta, timezone
+from itertools import pairwise
 from urllib.parse import urljoin
 
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.adapters.event_pages import read_pages, with_page_facts
+from tsukuba_pipeline.event_status import status_in_title
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
+from tsukuba_pipeline.municipalities import held_in
 from tsukuba_pipeline.records import EventRecord, Occurrence, Record
 
 SITE_FACTS_LICENSE = "公式サイト（事実とリンクだけを使う）"
 
 _TIME_PART = r"(午前|午後)?(\d{1,2})時(?:(\d{1,2})分|半)?|正午"
 _TIME_RANGE = re.compile(rf"(?P<start>{_TIME_PART})から(?P<end>{_TIME_PART})まで")
+_STATED = r"(?:(?:午前|午後)\d{1,2}時(?:\d{1,2}分|半)?|正午)"
+_STATED_END = r"(?:(?:午前|午後)?\d{1,2}時(?:\d{1,2}分|半)?|正午)"
+_STATED_RANGE = rf"(?P<start>{_STATED})(?:から|[~〜])(?P<end>{_STATED_END})(?:まで)?"
+_EACH = "(?:各[回日]:?)?"
+_ONE_RANGE = re.compile(_EACH + _STATED_RANGE)
+_ONE_START = re.compile(
+    rf"{_EACH}(?:開場:?{_STATED})?(?:(?:開演|開始):?(?P<after>{_STATED})|(?P<before>{_STATED})(?:開演|(?:試合)?開始))"
+    r"(?:(?:\(注記\))?開場は\d+分前)?"
+)
+_NUMBERED_RANGE = re.compile(rf"第\d+回:?{_STATED_RANGE}")
+
+Slot = tuple[time | None, time | None]
 
 
 def parse_japanese_time(text: str) -> time | None:
@@ -37,6 +53,49 @@ def parse_time_range(text: str) -> tuple[time | None, time | None]:
     if not match:
         return None, None
     return parse_japanese_time(match.group("start")), parse_japanese_time(match.group("end"))
+
+
+def separate_slots(slots: Sequence[Slot]) -> list[Slot]:
+    timed = [(start, end) for start, end in slots if start is not None]
+    ordered = sorted(timed, key=lambda slot: slot[0])
+    forward = all(end is None or start < end for start, end in ordered)
+    apart = all((end or start) <= later and start != later for (start, end), (later, _) in pairwise(ordered))
+    return [*ordered] if len(ordered) == len(slots) and forward and apart else []
+
+
+def _stated_range(match: re.Match[str]) -> Slot:
+    start, end = match["start"], match["end"]
+    if not end.startswith(("午前", "午後", "正午")):
+        end = ("午前" if start == "正午" else start[:2]) + end
+    return parse_japanese_time(start), parse_japanese_time(end)
+
+
+def stated_slots(text: str, one_day: bool) -> list[Slot]:
+    plain = re.sub(r"\s", "", unicodedata.normalize("NFKC", text))
+    if match := _ONE_RANGE.fullmatch(plain):
+        return separate_slots([_stated_range(match)])
+    if match := _ONE_START.fullmatch(plain):
+        return separate_slots([(parse_japanese_time(match["after"] or match["before"]), None)])
+    if one_day and not _NUMBERED_RANGE.sub("", plain):
+        return separate_slots([_stated_range(match) for match in _NUMBERED_RANGE.finditer(plain)])
+    return []
+
+
+def _moriya_slots(item: dict, one_day: bool) -> list[Slot]:
+    times = item.get("times") or []
+    if not times:
+        return stated_slots(item.get("time_texts") or "", one_day)
+    if len(times) == 1:
+        return [parse_time_range(times[0])]
+    return separate_slots([parse_time_range(text) for text in times]) if one_day else []
+
+
+def sessions(spans: Iterable[tuple[date, date]], slots: Sequence[Slot]) -> list[Occurrence]:
+    return [
+        Occurrence(starts_on=begin, ends_on=end, start_time=start_time, end_time=end_time)
+        for begin, end in spans
+        for start_time, end_time in slots or [(None, None)]
+    ]
 
 
 def _slash_date(text: str) -> date | None:
@@ -75,30 +134,30 @@ def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRe
         path = item.get("url")
         if not title or not path:
             continue
-        times = item.get("times") or []
-        start_time, end_time = parse_time_range(times[0]) if len(times) == 1 else (None, None)
         days = sorted({day for day in (_slash_date(t) for t in item.get("opendays") or []) if day})
         spans = _moriya_spans(item.get("kikandays") or [])
         if spans and (not days or set(days) == _days_in(spans)):
-            occurrences = [Occurrence(starts_on=begin, ends_on=end) for begin, end in spans]
+            occurrences = sessions(spans, [])
         else:
-            occurrences = [
-                Occurrence(starts_on=day, ends_on=day, start_time=start_time, end_time=end_time) for day in days
-            ]
+            occurrences = sessions([(day, day) for day in days], _moriya_slots(item, one_day=len(days) == 1))
         future = upcoming(occurrences, today)
         if not future:
             continue
         url = urljoin(base_url, path)
         venue = (item.get("place2") or "").strip() or None
+        city, outside = held_in("moriya", None, venue)
         records.append(
             EventRecord(
                 external_key=path,
                 source_url=url,
                 name=title,
-                city_slug="moriya",
+                city_slug=city,
+                source_city_slug="moriya",
                 occurrences=future,
+                event_status=status_in_title(title) or "unknown",
                 venue_name=venue,
                 official_url=url,
+                flags=outside,
             )
         )
     return records
@@ -130,6 +189,7 @@ def parse_tsukuba_calendar(body: bytes, today: date) -> list[EventRecord]:
                 external_key=str(item.get("page_no") or url),
                 source_url=url,
                 name=name,
+                event_status=status_in_title(name) or "unknown",
                 city_slug="tsukuba",
                 occurrences=future,
                 official_url=url,

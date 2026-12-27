@@ -40,9 +40,11 @@ describe("home page top", () => {
     expect(css).not.toContain(".app__hero");
   });
 
-  it("fetches more of this weekend's events than the six it shows, for both sections, since ended and month-long ones are moved behind the rest only after fetching", () => {
-    expect(source).toContain('searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, WEEKEND_CANDIDATES)');
-    expect(source).toContain('searchEvents(parseEventQuery({ date: "weekend" }), now, WEEKEND_CANDIDATES)');
+  it("fetches this weekend's events a hundred at a time for both sections, since ended and month-long ones are moved back and year-long programmes left out only after fetching", () => {
+    expect(source).toContain("const WEEKEND_CANDIDATES = 100;");
+    expect(source).toContain("weekendRows((page) => searchEvents({ ...parseEventQuery({ date: \"weekend\", ...filter }), page }, now, WEEKEND_CANDIDATES))");
+    expect(source).toContain("loadWeekend(),");
+    expect(source).toContain('loadWeekend({ category: "kids" }),');
   });
 
   it("links only the categories that have something to show, for events, facilities, spots and workspaces, since a list with nothing in it is kept out of search results", () => {

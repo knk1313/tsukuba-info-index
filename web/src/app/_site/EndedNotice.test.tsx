@@ -29,7 +29,7 @@ describe("the page of an event that is over", () => {
   it("takes the place of the warning about old information, and drops the application button, since neither helps once it is over", () => {
     expect(eventPage).toContain("{!ended && entity.status === \"stale\" && (");
     expect(eventPage).toContain("reservationUrl={applicationUrl}");
-    expect(eventPage).toContain("const applicationUrl = ended ? null : event.application_url;");
+    expect(eventPage).toContain("const applicationUrl = openApplicationUrl({ url: event.application_url, ended, status: summary.status });");
     expect(eventPage).toContain("sourcesFirst(event.official_url, applicationUrl)");
   });
 });

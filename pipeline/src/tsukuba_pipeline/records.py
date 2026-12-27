@@ -104,6 +104,7 @@ class EventRecord(_Common):
     audiences: list[str] = Field(default_factory=list)
     organizer_name: str | None = None
     application_url: str | None = None
+    source_city_slug: str | None = Field(default=None, exclude=True)
 
     def missing_required(self) -> list[str]:
         missing = [field for field in ("city_slug",) if getattr(self, field) is None]

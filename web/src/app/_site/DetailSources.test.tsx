@@ -23,6 +23,6 @@ describe("where the sources stand on a detail page", () => {
   });
 
   it("gives an event without a date no status badge, rather than one that says 不明, but still says when it is cancelled or moved", () => {
-    expect(eventPage).toContain('status={status === "unknown" ? null : EVENT_STATUS_BADGES[status]}');
+    expect(eventPage).toContain('status={status === "unknown" ? null : eventBadge(summary, now)}');
   });
 });

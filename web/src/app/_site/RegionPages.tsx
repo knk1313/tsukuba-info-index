@@ -5,8 +5,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { Breadcrumb, EventCard, Pagination, PlaceCard, SortSelect, hiddenFieldsFrom } from "@/components";
 import {
-  listLabel,
   regionKind,
+  regionListLabel,
   regionPath,
   regionTotal,
   scopeFor,
@@ -196,12 +196,13 @@ export async function regionListMetadata(
   const counts = summarize(await regionCounts(slug)).find((s) => s.kind.segment === segment);
   const categoryInfo = category ? counts?.categories.find((c) => c.slug === category) : null;
   if (category && !categoryInfo) return { title: title("ページが見つかりません"), robots: { index: false } };
-  const label = listLabel(kind, categoryInfo?.name);
+  const label = counts ? regionListLabel(counts, categoryInfo?.name) : kind.label;
   const count = categoryInfo ? categoryInfo.count : (counts?.total ?? 0);
+  const subject = kind.kind === "workspace" ? `${region.name}で勉強や仕事に使える${label}` : `${region.name}の${label}`;
   return regionMetadata(
     regionPath(slug, segment, category),
     `${regionPrefix(region)}の${label}一覧`,
-    `${region.name}の${label}を${count}件まとめています。出典と最終確認日時つきで、公式サイトの情報を確かめられます。`,
+    `${subject}を${count}件まとめています。出典と最終確認日時つきで、公式サイトの情報を確かめられます。`,
     regionListIndexable({ regionType: region.region_type, kind: kind.kind, category, count }),
     await searchParams,
   );
@@ -253,7 +254,7 @@ async function RegionList({ params, searchParams }: { params: Promise<ListParams
     cards = result.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, kind.kind)} headingLevel={2} />);
     sortValue = query.sort;
   }
-  const label = listLabel(kind, categoryInfo?.name);
+  const label = counts ? regionListLabel(counts, categoryInfo?.name) : kind.label;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, path)) }} />
