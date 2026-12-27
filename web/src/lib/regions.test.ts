@@ -64,21 +64,25 @@ describe("regions", () => {
     expect(listLabel(facilities, undefined)).toBe("公共施設");
   });
 
-  it("names a region's list of study and work places by the words people type, 自習スペース and コワーキングスペース, because nobody searches for 作業場所, and puts the larger kind first", () => {
+  it("names a region's list of study and work places by the words people type, 自習スペース and コワーキングスペース, because nobody searches for 作業場所, and always puts 自習スペース first, so the title does not flip when the counts change or are equal", () => {
     const workspaces = REGION_KINDS[3];
     const coworking = { slug: "coworking", name: "コワーキングスペース", count: 3 };
     const study = { slug: "study-room", name: "自習スペース", count: 5 };
-    expect(regionListLabel({ kind: workspaces, total: 8, categories: [coworking, study] })).toBe("自習スペース・コワーキングスペース");
+    const both = "自習スペース・コワーキングスペース";
+    expect(regionListLabel({ kind: workspaces, total: 8, categories: [coworking, study] })).toBe(both);
+    expect(regionListLabel({ kind: workspaces, total: 14, categories: [{ ...coworking, count: 9 }, study] })).toBe(both);
+    expect(regionListLabel({ kind: workspaces, total: 6, categories: [coworking, { ...study, count: 3 }] })).toBe(both);
     expect(regionListLabel({ kind: workspaces, total: 5, categories: [study] })).toBe("自習スペース");
     expect(regionListLabel({ kind: workspaces, total: 8, categories: [coworking, study] }, "自習スペース")).toBe("自習スペース");
   });
 
-  it("falls back to 作業場所 when the two words would not cover every place on the list: a third kind, a place without a kind, その他の作業場所, or an empty list", () => {
+  it("falls back to 作業場所 when the two words would not cover every place on the list: another kind, a place without a kind, その他の作業場所, or an empty list", () => {
     const workspaces = REGION_KINDS[3];
     const of = (slug: string, name: string, count = 2) => ({ slug, name, count });
     const study = of("study-room", "自習スペース");
     const cafe = of("cafe", "カフェ");
     expect(regionListLabel({ kind: workspaces, total: 6, categories: [study, cafe, of("coworking", "コワーキングスペース")] })).toBe("作業場所");
+    expect(regionListLabel({ kind: workspaces, total: 4, categories: [study, cafe] })).toBe("作業場所");
     expect(regionListLabel({ kind: workspaces, total: 3, categories: [study] })).toBe("作業場所");
     expect(regionListLabel({ kind: workspaces, total: 4, categories: [study, of("other", "その他の作業場所")] })).toBe("作業場所");
     expect(regionListLabel({ kind: workspaces, total: 0, categories: [] })).toBe("作業場所");
