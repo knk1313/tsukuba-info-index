@@ -128,11 +128,11 @@
       "key": "新治地区公民館",
       "checked_at": "2026-12-28T01:20:00+09:00",
       "hours_text": "9:00〜17:00（夜間の利用がある日は22:00まで）",
-      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）、点検清掃日",
       "official_url": "https://www.city.tsuchiura.lg.jp/kurashi-tetsuzuki/kokyoshisetsu/bunka-shogaigakushunoshisetsu/chikukominkan/page004856.html",
       "evidence": {
         "hours_text": "9時から17時まで／※夜間利用がある場合は、22時まで",
-        "closed_days_text": "毎週月曜日（当該日が国民の祝日に当たるときは、その翌日も休館日です。）／祝日（国民の祝日に関する法律（昭和23年法律第178号）に定める日）／年末年始（12月29日～翌年の1月3日まで）"
+        "closed_days_text": "毎週月曜日（当該日が国民の祝日に当たるときは、その翌日も休館日です。）／祝日（国民の祝日に関する法律（昭和23年法律第178号）に定める日）／年末年始（12月29日～翌年の1月3日まで）／※「年末年始」と「点検清掃日」以外は"
       }
     },
     {
@@ -161,11 +161,11 @@
       "key": "土浦市立図書館 都和分館",
       "checked_at": "2026-10-23T18:39:00+09:00",
       "hours_text": "10:00〜17:00",
-      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始、特別整理日",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始、1月4日、特別整理日",
       "official_url": "https://www.t-lib.jp/facility/annex.html",
       "evidence": {
         "hours_text": "午前10時から午後5時",
-        "closed_days_text": "月曜日（祝日の場合は翌日も休館）、祝日、年末年始、特別整理日"
+        "closed_days_text": "月曜日（祝日の場合は翌日も休館）、祝日、年末年始、特別整理日／土浦市立図書館分館は、1月4日、図書整理期間等も休館（市の公民館のページ page000122）"
       }
     },
     {
@@ -183,11 +183,11 @@
       "key": "土浦市立図書館 新治地区分館",
       "checked_at": "2026-10-23T18:39:00+09:00",
       "hours_text": "10:00〜17:00",
-      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始、特別整理日",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始、1月4日、特別整理日",
       "official_url": "https://www.t-lib.jp/facility/annex.html",
       "evidence": {
         "hours_text": "午前10時から午後5時",
-        "closed_days_text": "月曜日（祝日の場合は翌日も休館）、祝日、年末年始、特別整理日"
+        "closed_days_text": "月曜日（祝日の場合は翌日も休館）、祝日、年末年始、特別整理日／土浦市立図書館分館は、1月4日、図書整理期間等も休館（市の公民館のページ page004856）"
       }
     },
     {
