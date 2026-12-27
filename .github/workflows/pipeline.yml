@@ -13,6 +13,10 @@ on:
         description: "AIで抽出する情報源も動かす"
         type: boolean
         default: true
+      force:
+        description: "中身が前回と同じページも読み直す（情報源を1つ指定したときだけ効く）"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -45,9 +49,10 @@ jobs:
       - run: uv sync --frozen
       - name: Run one source
         if: github.event_name == 'workflow_dispatch' && inputs.source != ''
-        run: uv run pipeline run --source "$SOURCE"
+        run: if [ "$FORCE" = "true" ]; then set -- --force; fi; uv run pipeline run --source "$SOURCE" "$@"
         env:
           SOURCE: ${{ inputs.source }}
+          FORCE: ${{ inputs.force }}
       - name: Run all sources
         if: github.event_name != 'workflow_dispatch' || inputs.source == ''
         run: >-
