@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.sports_hours import sports_hours, with_hours_checked_by_name
 from tsukuba_pipeline.adapters.standard_facilities import (
     StandardFacilityOptions,
     parse_standard_facilities,
@@ -24,7 +25,8 @@ class StandardFacilityAdapter:
         return [fetcher.get(self.download_url)]
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
-        return parse_standard_facilities(document.body, self.options)
+        records = parse_standard_facilities(document.body, self.options)
+        return with_hours_checked_by_name(records, sports_hours(self.options.city_slug))
 
 
 def _spec(slug: str, name: str, url: str, attribution: str, notes: str) -> SourceSpec:
@@ -49,7 +51,7 @@ TSUCHIURA_FACILITIES = StandardFacilityAdapter(
         "土浦市 公共施設一覧（オープンデータ）",
         "https://www.city.tsuchiura.lg.jp/opendata.php",
         "土浦市「公共施設一覧」（CC BY 4.0）を加工して作成",
-        "2024年4月更新。緯度経度と利用時間つき",
+        "2024年4月更新。緯度経度と利用時間つき。利用時間と休みは、市のページで確かめてsports_hours.jsonに手で入れたものを優先する",
     ),
     download_url="https://www.city.tsuchiura.lg.jp/opendata_download.php?code=51",
     options=StandardFacilityOptions(

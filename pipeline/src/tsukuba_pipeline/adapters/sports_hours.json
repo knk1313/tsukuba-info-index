@@ -1,4 +1,229 @@
 {
+  "tsuchiura": [
+    {
+      "key": "川口運動公園（陸上競技場）",
+      "checked_at": "2026-12-28T01:20:00+09:00",
+      "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sports/taiikushisetsu/ichiran/page005963.html",
+      "evidence": {
+        "closed_days_text": "月曜日（祝日の場合はその翌日）及び12月29日から1月3日まで"
+      }
+    },
+    {
+      "key": "川口運動公園（野球場）",
+      "checked_at": "2026-12-28T01:20:00+09:00",
+      "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sports/taiikushisetsu/ichiran/page005963.html",
+      "evidence": {
+        "closed_days_text": "月曜日（祝日の場合はその翌日）及び12月29日から1月3日まで"
+      }
+    },
+    {
+      "key": "川口運動公園（テニスコート）",
+      "checked_at": "2026-12-28T01:20:00+09:00",
+      "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sports/taiikushisetsu/ichiran/page005963.html",
+      "evidence": {
+        "closed_days_text": "月曜日（祝日の場合はその翌日）及び12月29日から1月3日まで"
+      }
+    },
+    {
+      "key": "乙戸ファミリースポーツ公園テニス場",
+      "checked_at": "2026-12-28T01:20:00+09:00",
+      "closed_days_text": "月曜日（祝日の場合はその翌日も）、祝日、年末年始（12月29日〜1月3日）、定期清掃日",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sports/taiikushisetsu/ichiran/page005970.html",
+      "evidence": {
+        "closed_days_text": "毎週月曜日（当該日が国民の祝日に当たるときは、その翌日も休館日です。）／祝日（国民の祝日に関する法律（昭和23年法律第178号）に定める日）／年末年始（12月29日から翌年の1月3日まで）／定期清掃日"
+      }
+    },
+    {
+      "key": "水郷テニスコート（霞ヶ浦総合公園内）",
+      "checked_at": "2026-12-28T01:20:00+09:00",
+      "hours_text": "9:00〜21:00",
+      "closed_days_text": "月曜日（祝日の場合は翌平日）、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/suigotennis-court/page001070.html",
+      "evidence": {
+        "hours_text": "9時00分～21時00分",
+        "closed_days_text": "月曜日（祝日の場合は翌平日），年末年始（12月29日～1月3日）"
+      }
+    },
+    {
+      "key": "一中地区公民館",
+      "checked_at": "2026-12-18T16:48:00+09:00",
+      "hours_text": "9:00〜17:00（夜間の利用がある日は22:00まで）",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）、定期清掃日",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kurashi-tetsuzuki/kokyoshisetsu/bunka-shogaigakushunoshisetsu/chikukominkan/page000116.html",
+      "evidence": {
+        "hours_text": "9時から17時まで／※夜間利用がある場合は，22時まで",
+        "closed_days_text": "毎週月曜日（当該日が「国民の祝日」に当たるときは，翌日も休館となります）／祝日（「国民の祝日に関する法律」に定める日）／年末年始（12月29日～翌年の1月3日まで）／定期清掃日"
+      }
+    },
+    {
+      "key": "二中地区公民館",
+      "checked_at": "2026-11-08T20:16:00+09:00",
+      "hours_text": "9:00〜17:00（夜間の利用がある日は22:00まで）",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）、定期清掃日（奇数月の第1月曜日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kurashi-tetsuzuki/kokyoshisetsu/bunka-shogaigakushunoshisetsu/chikukominkan/page000117.html",
+      "evidence": {
+        "hours_text": "9時から17時まで／※夜間利用がある場合は，22時まで",
+        "closed_days_text": "毎週月曜日（当該日が「国民の祝日」に当たるときは，翌日も休館となります）／祝日（「国民の祝日に関する法律」に定める日）／年末年始（12月29日～翌年の1月3日まで）／定期清掃日（奇数月の第1月曜日）"
+      }
+    },
+    {
+      "key": "三中地区公民館",
+      "checked_at": "2026-11-29T10:48:00+09:00",
+      "hours_text": "9:00〜17:00（夜間の利用がある日は22:00まで）",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）、定期清掃日",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kurashi-tetsuzuki/kokyoshisetsu/bunka-shogaigakushunoshisetsu/chikukominkan/page000118.html",
+      "evidence": {
+        "hours_text": "9時から17時まで／※夜間利用がある日は、22時まで",
+        "closed_days_text": "毎週月曜日（当該日が国民の祝日に当たるときは、その翌日も休館日です。）／祝日（国民の祝日に関する法律（昭和23年法律第178号）に定める日）／年末年始（12月29日から翌年の1月3日まで）／定期清掃日"
+      }
+    },
+    {
+      "key": "四中地区公民館",
+      "checked_at": "2026-12-28T01:20:00+09:00",
+      "hours_text": "9:00〜17:00（夜間の利用がある日は22:00まで）",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）、定期清掃日",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kurashi-tetsuzuki/kokyoshisetsu/bunka-shogaigakushunoshisetsu/chikukominkan/page000119.html",
+      "evidence": {
+        "hours_text": "9時から17時まで／※夜間利用がある場合は、22時まで",
+        "closed_days_text": "毎週月曜日（当該日が「国民の祝日」に当たるときは、翌日も休館となります）／祝日（「国民の祝日に関する法律」に定める日）／年末年始（12月29日～翌年の1月3日まで）／定期清掃日"
+      }
+    },
+    {
+      "key": "上大津公民館",
+      "checked_at": "2026-10-09T23:58:00+09:00",
+      "hours_text": "9:00〜17:00（夜間は、事前に公民館へ確認すれば22:00まで）",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）、定期清掃日",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kurashi-tetsuzuki/kokyoshisetsu/bunka-shogaigakushunoshisetsu/chikukominkan/page000120.html",
+      "evidence": {
+        "hours_text": "9時00分から17時00分まで／※夜間利用希望の場合は，事前に公民館へご確認お願いいたします。22時まで利用可能です。",
+        "closed_days_text": "毎週月曜日（当該日が「国民の祝日」に当たるときは，翌日も休館となります）／祝日（「国民の祝日に関する法律」に定める日）／年末年始（12月29日～翌年の1月3日）／定期清掃日"
+      }
+    },
+    {
+      "key": "六中地区公民館",
+      "checked_at": "2026-12-28T01:20:00+09:00",
+      "hours_text": "9:00〜17:00（夜間の利用がある日は22:00まで）",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）、定期清掃日（奇数月の第1月曜日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kurashi-tetsuzuki/kokyoshisetsu/bunka-shogaigakushunoshisetsu/chikukominkan/page000121.html",
+      "evidence": {
+        "hours_text": "9時から17時まで／※夜間利用がある場合は，22時まで",
+        "closed_days_text": "毎週月曜日（当該日が「国民の祝日」に当たるときは，翌日も休館となります）／祝日（「国民の祝日に関する法律」に定める日）／年末年始（12月29日～翌年の1月3日まで）／定期清掃日（奇数月の第1月曜日）"
+      }
+    },
+    {
+      "key": "都和公民館",
+      "checked_at": "2026-12-28T01:20:00+09:00",
+      "hours_text": "9:00〜17:00（夜間の利用がある日は22:00まで）",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）、定期清掃日（奇数月の第1月曜日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kurashi-tetsuzuki/kokyoshisetsu/bunka-shogaigakushunoshisetsu/chikukominkan/page000122.html",
+      "evidence": {
+        "hours_text": "9時から17時まで／※夜間利用がある場合は，22時まで",
+        "closed_days_text": "毎週月曜日（当該日が「国民の祝日」に当たるときは，翌日も休館となります）／祝日（「国民の祝日に関する法律」に定める日）／年末年始（12月29日～翌年の1月3日まで）／定期清掃日（奇数月の第1月曜日）"
+      }
+    },
+    {
+      "key": "新治地区公民館",
+      "checked_at": "2026-12-28T01:20:00+09:00",
+      "hours_text": "9:00〜17:00（夜間の利用がある日は22:00まで）",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）、点検清掃日",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kurashi-tetsuzuki/kokyoshisetsu/bunka-shogaigakushunoshisetsu/chikukominkan/page004856.html",
+      "evidence": {
+        "hours_text": "9時から17時まで／※夜間利用がある場合は、22時まで",
+        "closed_days_text": "毎週月曜日（当該日が国民の祝日に当たるときは、その翌日も休館日です。）／祝日（国民の祝日に関する法律（昭和23年法律第178号）に定める日）／年末年始（12月29日～翌年の1月3日まで）／※「年末年始」と「点検清掃日」以外は"
+      }
+    },
+    {
+      "key": "土浦市立図書館",
+      "checked_at": "2026-12-28T01:20:00+09:00",
+      "hours_text": "平日 10:00〜20:00、土・日曜日と祝日 10:00〜18:00",
+      "closed_days_text": "月曜日（第1月曜日と祝日を除く）、年末年始、特別整理日",
+      "official_url": "https://www.t-lib.jp/facility/guide.html",
+      "evidence": {
+        "hours_text": "平日 午前10時から午後8時／土曜日・日曜日・祝日 午前10時から午後6時",
+        "closed_days_text": "月曜日（第1月曜日・祝日を除く）、年末年始、特別整理日"
+      }
+    },
+    {
+      "key": "土浦市立図書館 三中地区分館",
+      "checked_at": "2026-10-23T18:39:00+09:00",
+      "hours_text": "10:00〜17:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始、特別整理日",
+      "official_url": "https://www.t-lib.jp/facility/annex.html",
+      "evidence": {
+        "hours_text": "午前10時から午後5時",
+        "closed_days_text": "月曜日（祝日の場合は翌日も休館）、祝日、年末年始、特別整理日"
+      }
+    },
+    {
+      "key": "土浦市立図書館 都和分館",
+      "checked_at": "2026-10-23T18:39:00+09:00",
+      "hours_text": "10:00〜17:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始、1月4日、特別整理日",
+      "official_url": "https://www.t-lib.jp/facility/annex.html",
+      "evidence": {
+        "hours_text": "午前10時から午後5時",
+        "closed_days_text": "月曜日（祝日の場合は翌日も休館）、祝日、年末年始、特別整理日／土浦市立図書館分館は、1月4日、図書整理期間等も休館（市の公民館のページ page000122）"
+      }
+    },
+    {
+      "key": "土浦市立図書館 神立地区分館",
+      "checked_at": "2026-10-23T18:39:00+09:00",
+      "hours_text": "10:00〜17:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始、特別整理日",
+      "official_url": "https://www.t-lib.jp/facility/annex.html",
+      "evidence": {
+        "hours_text": "午前10時から午後5時",
+        "closed_days_text": "月曜日（祝日の場合は翌日も休館）、祝日、年末年始、特別整理日"
+      }
+    },
+    {
+      "key": "土浦市立図書館 新治地区分館",
+      "checked_at": "2026-10-23T18:39:00+09:00",
+      "hours_text": "10:00〜17:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始、1月4日、特別整理日",
+      "official_url": "https://www.t-lib.jp/facility/annex.html",
+      "evidence": {
+        "hours_text": "午前10時から午後5時",
+        "closed_days_text": "月曜日（祝日の場合は翌日も休館）、祝日、年末年始、特別整理日／土浦市立図書館分館は、1月4日、図書整理期間等も休館（市の公民館のページ page004856）"
+      }
+    },
+    {
+      "key": "ふれあいセンター「ながみね」",
+      "checked_at": "2026-12-28T01:20:00+09:00",
+      "hours_text": "9:00〜21:00（最終入場は20:30）",
+      "closed_days_text": "月曜日（祝日の場合も）、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.nagamine-tsuchiura.com/info/",
+      "evidence": {
+        "hours_text": "9:00～21:00（最終入場は20:30）",
+        "closed_days_text": "毎週月曜日（月曜日が祝日の場合も休館となります。）／年末年始（12月29日～1月3日）"
+      }
+    },
+    {
+      "key": "博物館",
+      "checked_at": "2026-12-20T13:55:00+09:00",
+      "hours_text": "9:00〜16:30",
+      "closed_days_text": "月曜日（祝日の場合は開館）、祝日の翌日、年末年始、展示替えなどの臨時休館日",
+      "official_url": "https://www.city.tsuchiura.lg.jp/tsuchiurashiritsuhakubutsukan/index.html",
+      "evidence": {
+        "hours_text": "9時から16時30分",
+        "closed_days_text": "月曜日（※祝日の場合は開館）、祝日の翌日、年末年始、展示替えに伴う臨時休館など"
+      }
+    },
+    {
+      "key": "上高津貝塚ふるさと歴史の広場（考古資料館）",
+      "checked_at": "2026-10-28T20:25:00+09:00",
+      "hours_text": "9:00〜16:30",
+      "closed_days_text": "月曜日、祝日の翌日（土・日曜日に当たる場合は開館）、年末年始、臨時休館日",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kamitakatsukaizuka/shisetsu-gaiyo/page000526.html",
+      "evidence": {
+        "hours_text": "9時00分～16時30分",
+        "closed_days_text": "毎週月曜日、祝日の翌日（ただし、祝日の翌日が土・日曜日の場合は開館します）、年末年始、臨時休館日"
+      }
+    }
+  ],
   "tsukuba": [
     {
       "key": "gymnasium:谷田部総合体育館",

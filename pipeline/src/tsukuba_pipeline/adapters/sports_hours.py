@@ -1,4 +1,7 @@
 import json
+import re
+import unicodedata
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -102,6 +105,31 @@ def _merged(record: PlaceRecord, facts: CheckedHours | None) -> PlaceRecord:
     )
 
 
+def _plain(name: str) -> str:
+    return re.sub(r"\s", "", unicodedata.normalize("NFKC", name))
+
+
+def _without_listed_closing_days(record: PlaceRecord, facts: CheckedHours | None) -> PlaceRecord:
+    if facts is None or facts.closed_days_text is None or record.hours_text is None:
+        return record
+    return record.model_copy(update={"hours_text": re.sub("。[^。]*休$", "", record.hours_text)})
+
+
+def with_hours_checked_by_name(
+    records: Sequence[PlaceRecord], checked: Mapping[str, CheckedHours]
+) -> list[PlaceRecord]:
+    listed = defaultdict(list)
+    for record in records:
+        listed[_plain(record.name)].append(record.external_key)
+    unmatched = sorted(name for name in checked if len(listed[_plain(name)]) != 1)
+    if unmatched:
+        raise LookupError(f"sports_hours.jsonの施設が一覧にないか、同じ名前が2つある: {unmatched}")
+    by_key = {listed[_plain(name)][0]: facts for name, facts in checked.items()}
+    return with_checked_hours(
+        [_without_listed_closing_days(record, by_key.get(record.external_key)) for record in records], by_key
+    )
+
+
 def sports_hours(city_slug: str, kind: str = "") -> dict[str, CheckedHours]:
-    checked = parse_sports_hours(DATA_FILE.read_bytes())[city_slug]
+    checked = parse_sports_hours(DATA_FILE.read_bytes()).get(city_slug, {})
     return {key: facts for key, facts in checked.items() if key.startswith(kind)}

@@ -215,7 +215,7 @@ def test_the_verified_time_is_when_the_page_was_read_and_not_when_the_spreadshee
 
 
 def test_hours_of_another_city_are_not_used_for_a_place_with_the_same_key():
-    assert set(parse_sports_hours(DATA_FILE.read_bytes())) == {"tsukuba", "moriya"}
+    assert set(parse_sports_hours(DATA_FILE.read_bytes())) == {"tsuchiura", "tsukuba", "moriya"}
     assert parse_sports_hours(body(entry())).get("moriya") is None
 
 
@@ -379,8 +379,8 @@ def test_every_entry_points_to_its_city_or_its_known_operator_and_names_a_place_
         "tennis:洞峰公園": "www.doho-park.com",
     }
     prefixes = {"tsukuba": r"(gymnasium|tennis|ground|pool):\S+", "moriya": r"(sports|facility):\S+"}
-    for city, checked in parse_sports_hours(DATA_FILE.read_bytes()).items():
-        for key, facts in checked.items():
+    for city in hosts:
+        for key, facts in parse_sports_hours(DATA_FILE.read_bytes())[city].items():
             assert re.fullmatch(prefixes[city], key)
             if facts.closure:
                 assert urlsplit(facts.closure.official_page).hostname == hosts[city]
