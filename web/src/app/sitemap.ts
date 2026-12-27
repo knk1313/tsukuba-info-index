@@ -5,7 +5,7 @@ import { eventPath, placePath } from "@/lib/search/mappers";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
 import { PLACE_KINDS } from "@/lib/places";
 import { listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
-import { INDEX_THRESHOLDS, absoluteUrl, meetsThreshold } from "@/lib/seo/config";
+import { INDEX_THRESHOLDS, absoluteUrl, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
 
 async function regionUrls(): Promise<string[]> {
   const urls: string[] = [];
@@ -13,11 +13,11 @@ async function regionUrls(): Promise<string[]> {
     const summaries = summarize(await regionCounts(region.slug));
     if (meetsThreshold(regionTotal(summaries), INDEX_THRESHOLDS.areaSummary)) urls.push(regionPath(region.slug));
     for (const summary of summaries) {
-      if (meetsThreshold(summary.total, INDEX_THRESHOLDS.areaKindList)) {
+      if (regionListIndexable({ regionType: region.region_type, kind: summary.kind.kind, count: summary.total })) {
         urls.push(regionPath(region.slug, summary.kind.segment));
       }
       for (const category of summary.categories) {
-        if (meetsThreshold(category.count, INDEX_THRESHOLDS.areaKindList)) {
+        if (regionListIndexable({ regionType: region.region_type, kind: summary.kind.kind, category: category.slug, count: category.count })) {
           urls.push(regionPath(region.slug, summary.kind.segment, category.slug));
         }
       }

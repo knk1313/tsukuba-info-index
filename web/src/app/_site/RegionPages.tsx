@@ -25,7 +25,7 @@ import {
   type RawParams,
 } from "@/lib/search/params";
 import { listRegions, regionCounts, searchEvents, searchPlaces, type Region } from "@/lib/search/repository";
-import { INDEX_THRESHOLDS, meetsThreshold } from "@/lib/seo/config";
+import { INDEX_THRESHOLDS, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata, title } from "@/lib/seo/metadata";
 
@@ -202,7 +202,7 @@ export async function regionListMetadata(
     regionPath(slug, segment, category),
     `${regionPrefix(region)}の${label}一覧`,
     `${region.name}の${label}を${count}件まとめています。出典と最終確認日時つきで、公式サイトの情報を確かめられます。`,
-    meetsThreshold(count, INDEX_THRESHOLDS.areaKindList),
+    regionListIndexable({ regionType: region.region_type, kind: kind.kind, category, count }),
     await searchParams,
   );
 }
