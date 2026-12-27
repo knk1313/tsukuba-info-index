@@ -160,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
                     f"unchanged={summary.unchanged} errors={summary.errors}"
                 )
                 failed = failed or summary.status == "failed"
-            print(f"イベントを{link_venues(runner.repo)}件、会場の施設に結び付けた")
+            print(f"イベントを{link_venues(runner.repo)}件、会場の施設に結び付け直した")
         if budget is not None:
             print(f"AI documents used: {budget.used}/{budget.limit}, cost ${budget.spent_usd:.4f}")
         if isinstance(model, ExportPageModel):

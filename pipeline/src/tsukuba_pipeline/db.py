@@ -645,13 +645,13 @@ class Repository:
         )
         return [(str(row["id"]), row["name"]) for row in rows]
 
-    def events_without_place(self) -> list[dict[str, Any]]:
+    def events_to_link(self) -> list[dict[str, Any]]:
         return self._all(
             """
-            select e.id, ev.venue_name, c.slug as city_slug
+            select e.id, ev.venue_name, ev.place_id, c.slug as city_slug
             from public.events ev join public.entities e on e.id = ev.entity_id
-            join public.cities c on c.id = e.city_id
-            where ev.place_id is null and ev.venue_name is not null and e.status <> 'archived'
+            left join public.cities c on c.id = e.city_id
+            where (ev.place_id is not null or ev.venue_name is not null) and e.status <> 'archived'
               and coalesce(e.field_origins -> 'place_id' ->> 'by', '') <> 'human'
             order by e.created_at, e.id
             """

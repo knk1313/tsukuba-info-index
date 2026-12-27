@@ -231,7 +231,8 @@ class Runner:
             plan.changes.append(change)
         rejected = withhold_rejected_summary(plan, record.flags)
         unverified = withhold_unverified_facts(plan, record.flags)
-        kept = {name: existing.snapshot[name] for name in unverified if name != "occurrences"}
+        corrected = [change.field for change in plan.human_conflicts if change.field in ("venue_name", "address")]
+        kept = {name: existing.snapshot[name] for name in [*unverified, *corrected] if name != "occurrences"}
         record = record.model_copy(update=kept)
         if record.category_slug and record.category_slug == existing.snapshot["category_slug"]:
             existing.field_origins.update(self.repo.confirm_category(existing.id, origin, extraction_id))
@@ -346,17 +347,24 @@ def expire_events(repo: Repository, today: date, now: datetime) -> tuple[int, in
 
 
 def link_venues(repo: Repository) -> int:
-    places: dict[str, list[tuple[str, str]]] = {}
-    linked = 0
-    for event in repo.events_without_place():
+    places: dict[str | None, list[tuple[str, str]]] = {}
+    changed = 0
+    for event in repo.events_to_link():
         city = event["city_slug"]
         if city not in places:
             places[city] = repo.city_places(city)
-        place_id = match_venue(event["venue_name"], places[city])
-        if place_id and repo.link_event_place(str(event["id"]), place_id):
-            linked += 1
+        linked = str(event["place_id"]) if event["place_id"] else None
+        still_named = match_venue(event["venue_name"], [place for place in places[city] if place[0] == linked])
+        place_id = match_venue(event["venue_name"], places[city]) or still_named
+        if place_id == linked:
+            continue
+        if linked:
+            repo.unlink_event_place(str(event["id"]))
+        if place_id:
+            repo.link_event_place(str(event["id"]), place_id)
+        changed += 1
     repo.commit()
-    return linked
+    return changed
 
 
 def locate_places(repo: Repository, points: AddressPoints) -> int:
