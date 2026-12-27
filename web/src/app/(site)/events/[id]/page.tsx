@@ -15,6 +15,7 @@ import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/
 import { EndedNotice } from "@/app/_site/EndedNotice";
 import { NearbyParks } from "@/app/_site/NearbyParks";
 import { sourcesFirst } from "@/app/_site/detail-order";
+import { RELATED_CANDIDATES, notYetOver, relatedRows } from "@/app/_site/related";
 
 export async function generateStaticParams() {
   return staticIds(await listIndexableEntities(), "event");
@@ -77,9 +78,7 @@ async function CachedEventDetail({ id }: { id: string }) {
   if (!entity || entity.kind !== "event" || !entity.event) notFound();
   const now = new Date().toISOString();
   const others = entity.city
-    ? (await searchEvents({ ...parseEventQuery({}), cities: [entity.city.slug] }, new Date(now), 7)).items
-        .filter((row) => row.public_id !== entity.public_id)
-        .slice(0, 6)
+    ? relatedRows(notYetOver((await searchEvents({ ...parseEventQuery({}), cities: [entity.city.slug] }, new Date(now), RELATED_CANDIDATES)).items, now), entity.public_id)
     : [];
   const parks = await nearbyPlaces(entity.public_id, "park");
   const event = entity.event;
