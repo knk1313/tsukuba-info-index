@@ -16,7 +16,7 @@ import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/
 import { EndedNotice } from "@/app/_site/EndedNotice";
 import { MapLink } from "@/app/_site/MapLink";
 import { NearbyParks } from "@/app/_site/NearbyParks";
-import { NextStep, eventNextStep } from "@/app/_site/NextStep";
+import { NextStep, eventNextStep, openApplicationUrl } from "@/app/_site/NextStep";
 import { sourcesFirst } from "@/app/_site/detail-order";
 import { RELATED_CANDIDATES, notYetOver, relatedRows } from "@/app/_site/related";
 
@@ -143,7 +143,7 @@ async function CachedEventDetail({ id }: { id: string }) {
   ];
 
   const status = getEventStatus(summary, now);
-  const applicationUrl = ended ? null : event.application_url;
+  const applicationUrl = openApplicationUrl({ url: event.application_url, ended, status: summary.status });
   const leadWithSources = sourcesFirst(event.official_url, applicationUrl);
   const sources = <SourceAttribution sources={toSources(entity.sources)} checkedAt={entity.last_verified_at} now={now} />;
 
@@ -179,7 +179,7 @@ async function CachedEventDetail({ id }: { id: string }) {
             </div>
           ))}
         </dl>
-        <NextStep step={eventNextStep({ officialUrl: event.official_url, applicationUrl, ended, asPlanned: summary.status === "scheduled" })} />
+        <NextStep step={eventNextStep({ officialUrl: event.official_url, applicationUrl, ended })} />
         {event.place_public_id && event.place_kind && (
           <p>
             <Link href={placePath(event.place_kind, event.place_public_id)}>会場の情報を見る</Link>
