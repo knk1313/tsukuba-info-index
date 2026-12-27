@@ -117,6 +117,17 @@ def test_the_yearly_inspection_in_june_is_among_the_closed_days_of_the_wellness_
         assert "6月" in facts[key].closed_days_text
 
 
+def test_the_joso_sports_park_shows_what_its_operator_says_now_and_not_the_old_note_of_the_city():
+    note = "屋外プール（夏季のみ） 休園日 月曜日午後，火曜日"
+    record = moriya([1, "常総運動公園", "302-0102", "野木崎4700", "0297", note])
+    assert record.fee_text is None
+    assert record.hours_text == "9:00〜21:00（屋外施設は6〜9月のみ6:00から）"
+    assert record.closed_days_text.startswith("火曜日（祝日の場合は開園")
+    assert "月曜日" not in record.closed_days_text
+    assert "野球場は改修工事のため2026年9月から利用休止" in record.summary
+    assert "屋外プールは閉場" in record.summary
+
+
 def test_october_at_the_tennis_courts_of_moriya_is_left_to_the_city_because_its_two_pages_disagree():
     hours = parse_sports_hours(DATA_FILE.read_bytes())["moriya"]
     for key in ("sports:松ケ丘公園テニスコート", "sports:立沢公園テニスコート"):
@@ -142,8 +153,8 @@ def test_refuses_an_entry_that_cannot_be_traced(missing):
         parse_sports_hours(body(data))
 
 
-@pytest.mark.parametrize("field", ["hours_text", "closed_days_text"])
-def test_refuses_hours_or_closed_days_without_the_words_of_the_official_page(field):
+@pytest.mark.parametrize("field", ["hours_text", "closed_days_text", "summary", "reservation_text"])
+def test_refuses_a_fact_without_the_words_of_the_official_page(field):
     with pytest.raises(ValueError):
         parse_sports_hours(body(entry(**{field: "9:00〜17:00", "evidence": {}})))
 
@@ -155,10 +166,11 @@ def test_refuses_a_misspelled_field_a_repeated_key_and_a_checked_time_in_the_fut
             parse_sports_hours(body(*entries))
 
 
-def test_every_entry_points_to_its_city_and_names_a_place_the_way_the_spreadsheets_do():
+def test_every_entry_points_to_its_city_or_its_known_operator_and_names_a_place_the_way_the_spreadsheets_do():
     hosts = {"tsukuba": "www.city.tsukuba.lg.jp", "moriya": "www.city.moriya.ibaraki.jp"}
     prefixes = {"tsukuba": r"(gymnasium|tennis|ground|pool):\S+", "moriya": r"sports:\S+"}
     for city, checked in parse_sports_hours(DATA_FILE.read_bytes()).items():
         for key, facts in checked.items():
             assert re.fullmatch(prefixes[city], key)
-            assert urlsplit(facts.official_url).hostname == hosts[city]
+            operator = "www.joso-sportspark.com" if key == "sports:常総運動公園" else hosts[city]
+            assert urlsplit(facts.official_url).hostname == operator
