@@ -1,4 +1,4 @@
-import { ExternalIcon, isHttpUrl } from "@/components";
+import { ExternalIcon, isHttpUrl, type EventSummary } from "@/components";
 import { cx } from "@/components/cx";
 
 export interface Step {
@@ -17,9 +17,13 @@ export function placeNextStep(officialUrl: string | null, terms: readonly string
   return official("公式サイトでくわしく見る");
 }
 
-export function eventNextStep({ officialUrl, applicationUrl, ended, asPlanned }: { officialUrl: string | null; applicationUrl: string | null; ended: boolean; asPlanned: boolean }): Step | null {
+export function openApplicationUrl({ url, ended, status }: { url: string | null; ended: boolean; status: EventSummary["status"] }): string | null {
+  return !ended && status === "scheduled" ? url : null;
+}
+
+export function eventNextStep({ officialUrl, applicationUrl, ended }: { officialUrl: string | null; applicationUrl: string | null; ended: boolean }): Step | null {
   if (ended) return null;
-  if (asPlanned && isHttpUrl(applicationUrl)) return { href: applicationUrl, label: "申込・予約のページへ進む", outbound: "reserve" };
+  if (isHttpUrl(applicationUrl)) return { href: applicationUrl, label: "申込・予約のページへ進む", outbound: "reserve" };
   if (isHttpUrl(officialUrl)) return { href: officialUrl, label: "最新の開催情報を公式サイトで確認", outbound: "official" };
   return null;
 }

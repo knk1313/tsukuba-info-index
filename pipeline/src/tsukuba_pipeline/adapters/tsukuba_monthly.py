@@ -8,6 +8,7 @@ import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 from typing import Any
 from urllib.parse import urljoin
 
@@ -16,7 +17,7 @@ import openpyxl
 from tsukuba_pipeline.adapters.ai_events import led_elsewhere
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.adapters.event_pages import PageFacts, page_facts, read_pages, with_facts
-from tsukuba_pipeline.adapters.events import japan_today, upcoming
+from tsukuba_pipeline.adapters.events import Slot, japan_today, separate_slots, sessions, upcoming
 from tsukuba_pipeline.adapters.tsukuba_library import (
     LIBRARY_EVENTS_URL,
     Program,
@@ -24,8 +25,9 @@ from tsukuba_pipeline.adapters.tsukuba_library import (
     library_programs,
     with_library_program,
 )
+from tsukuba_pipeline.event_status import status_in_title, without_status
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
-from tsukuba_pipeline.records import EventRecord, Occurrence, Record
+from tsukuba_pipeline.records import EventRecord, Record
 
 log = logging.getLogger(__name__)
 
@@ -36,10 +38,19 @@ YEARS_TO_TRY = 2
 
 _DASH = r"[-‐‑–—―−ー~〜]"
 _TIME = re.compile(rf"(\d{{1,2}}):(\d{{2}})(?:\s*{_DASH}\s*(\d{{1,2}}):(\d{{2}}))?")
+_NOT_THE_START = re.compile(
+    rf"(?:受付|開場|集合)\D{{0,4}}{_TIME.pattern}|"
+    rf"{_TIME.pattern}\s*(?:から|より)?\s*(?:受付|開場|集合|頃|ごろ)"
+)
+_BEFORE_AN_END = re.compile(rf"(?:(?<![ァ-ヶ]){_DASH}|(?:終了|閉)\D{{0,4}})\s*$")
+_AFTER_AN_END = re.compile(r"\s*(?:まで|迄|終了|閉)")
+_DOORS = re.compile(r"\(各?(?:回|公演|上映)?\d+分前(?:に)?開場\)")
+_SESSION_WORDS = re.compile(r"(?:第\d+[回部]|開演|(?:上映)?開始|[\s,、・/])*")
 _UNTIL = rf"(?:\s*{_DASH}\s*(?:\d{{1,2}}/)?\d{{1,2}})?"
 _DAYS = re.compile(rf"(?P<month>\d{{1,2}})/(?P<days>\d{{1,2}}{_UNTIL}(?:\s*[,、・]\s*\d{{1,2}}(?![/\d]){_UNTIL})*)")
 _SPAN = re.compile(rf"(?P<day>\d{{1,2}})(?:\s*{_DASH}\s*(?:(?P<end_month>\d{{1,2}})/)?(?P<end_day>\d{{1,2}}))?")
-_NOISE = re.compile(r"\(\d+\)|\([月火水木金土日祝休・]+\)|\d{4}/(?=\d{1,2}/\d)")
+_WEEKDAYS = re.compile(r"\([月火水木金土日祝休・]+\)|\d{4}/(?=\d{1,2}/\d)")
+_NOISE = re.compile(rf"\(\d+\)|{_WEEKDAYS.pattern}")
 _CIRCLED = re.compile(r"[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf]")
 _AS_OF = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日現在")
 _REIWA_YEAR = re.compile(r"令和(\d+)年")
@@ -93,14 +104,36 @@ def _clock(hour: str, minute: str) -> time | None:
     return time(int(hour), int(minute)) if int(hour) < 24 and int(minute) < 60 else None
 
 
-def event_days(text: str, as_of: date) -> tuple[list[tuple[date, date]], time | None, time | None]:
-    plain = _plain(text)
+def _only_an_end(text: str, found: re.Match[str]) -> bool:
+    before, after = text[: found.start()], text[found.end() :]
+    return found[3] is None and bool(_BEFORE_AN_END.search(before) or _AFTER_AN_END.match(after))
+
+
+def _may_be_one_range(text: str, first: re.Match[str], second: re.Match[str]) -> bool:
+    return not text[first.end() : second.start()].strip() and None in (first[3], second[3])
+
+
+def _slots(cell: str, spans: list[tuple[date, date]]) -> list[Slot]:
+    plain = _DOORS.sub(" ", _plain(cell))
     times = list(_TIME.finditer(plain))
-    start_time = end_time = None
-    if len(times) == 1:
-        hour, minute, end_hour, end_minute = times[0].groups()
-        start_time = _clock(hour, minute)
-        end_time = _clock(end_hour, end_minute) if end_hour else None
+    if not times or _NOT_THE_START.search(plain) or any(_only_an_end(plain, found) for found in times):
+        return []
+    if any(_may_be_one_range(plain, first, second) for first, second in pairwise(times)):
+        return []
+    slots = [
+        (_clock(h, m), _clock(end_h, end_m) if end_h else None) for h, m, end_h, end_m in (t.groups() for t in times)
+    ]
+    if len(slots) == 1:
+        return slots if slots[0][0] else []
+    one_day = len(spans) == 1 and spans[0][0] == spans[0][1]
+    words = _DAYS.sub(" ", _WEEKDAYS.sub(" ", _TIME.sub(" ", plain)))
+    if not one_day or _CIRCLED.search(cell) or not _SESSION_WORDS.fullmatch(words):
+        return []
+    return separate_slots(slots)
+
+
+def event_days(cell: object, as_of: date) -> tuple[list[tuple[date, date]], list[Slot]]:
+    plain = _plain(cell)
     spans: set[tuple[date, date]] = set()
     for match in _DAYS.finditer(_NOISE.sub(" ", _TIME.sub(" ", plain))):
         month, anchor = int(match["month"]), as_of
@@ -117,7 +150,7 @@ def event_days(text: str, as_of: date) -> tuple[list[tuple[date, date]], time | 
             spans.add(period or (begin, begin))
             anchor = (period or (begin, begin))[1]
             month = anchor.month
-    return sorted(spans), start_time, end_time
+    return sorted(spans), _slots(str(cell), sorted(spans))
 
 
 def _first_day(value: object, as_of: date) -> date | None:
@@ -166,19 +199,18 @@ def parse_tsukuba_monthly(body: bytes, today: date) -> list[EventRecord]:
         name = _one_line(cell.get("name"))
         if not name:
             continue
-        spans, start_time, end_time = event_days(_plain(cell.get("days")), as_of)
+        spans, slots = event_days(cell.get("days"), as_of)
         if not spans:
             first = _first_day(cell.get("first"), as_of)
-            spans, start_time, end_time = ([(first, first)] if first else []), None, None
+            spans, slots = ([(first, first)] if first else []), []
         if not spans:
             continue
-        days = [Occurrence(starts_on=a, ends_on=b, start_time=start_time, end_time=end_time) for a, b in spans]
-        future = upcoming(days, today)
+        future = upcoming(sessions(spans, slots), today)
         if not future:
             continue
         venue = _one_line(cell.get("venue"))
         page = _page_url(cell.get("page"))
-        identity = f"{name}|{spans[0][0].isoformat()}"
+        identity = f"{without_status(name)}|{spans[0][0].isoformat()}"
         key = hashlib.sha1(identity.encode()).hexdigest()[:16]
         if key in keys:
             key = hashlib.sha1(f"{identity}|{venue}".encode()).hexdigest()[:16]
@@ -188,6 +220,7 @@ def parse_tsukuba_monthly(body: bytes, today: date) -> list[EventRecord]:
                 external_key=key,
                 source_url=page or INDEX_URL,
                 name=name,
+                event_status=status_in_title(name) or "unknown",
                 city_slug="tsukuba",
                 occurrences=future,
                 venue_name=venue,

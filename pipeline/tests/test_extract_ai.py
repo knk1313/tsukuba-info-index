@@ -186,6 +186,30 @@ def test_sessions_of_the_same_day_are_all_kept_in_the_order_they_start_and_a_rep
     ]
 
 
+def test_an_event_held_in_another_covered_city_belongs_to_that_city_and_not_to_the_site_that_announced_it():
+    source = PAGE.replace("牛久市立中央図書館 2階", "会議室（茨城県龍ヶ崎市3710番地）")
+    address = EvidencedText(value="茨城県龍ヶ崎市3710番地", evidence="茨城県龍ヶ崎市3710番地")
+    page = event_page(venue_name=EvidencedText(value="会議室", evidence="会場 会議室"), address=address)
+    assert verify(page, source, "https://example.com/e1", "ushiku", TODAY).record.city_slug == "ryugasaki"
+
+
+def test_an_address_that_is_not_on_the_page_does_not_move_the_event_to_another_city():
+    page = event_page(address=EvidencedText(value="土浦市大和町1-1", evidence="土浦市大和町1-1"))
+    record = verify(page, PAGE, "https://example.com/e1", "ushiku", TODAY).record
+    assert (record.city_slug, record.address) == ("ushiku", None)
+
+
+def test_an_event_outside_the_covered_cities_is_flagged_beside_the_facts_that_failed_the_check():
+    source = PAGE.replace("牛久市立中央図書館 2階", "水戸市民会館").replace("無料", "500円")
+    page = event_page(
+        venue_name=EvidencedText(value="水戸市民会館", evidence="会場 水戸市民会館"),
+        is_free=EvidencedBool(value=None, evidence=None),
+    )
+    record = verify(page, source, "https://example.com/e1", "ushiku", TODAY).record
+    assert record.city_slug == "ushiku"
+    assert record.flags == ["evidence_mismatch:fee_text", "outside_covered_cities:水戸市"]
+
+
 def test_a_name_that_is_not_on_the_page_rejects_the_whole_page():
     page = event_page(name=EvidencedText(value="クリスマス会", evidence="クリスマス会"))
     assert verify(page, PAGE, "u", "ushiku", TODAY).record is None

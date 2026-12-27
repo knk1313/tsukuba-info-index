@@ -2,9 +2,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { categoriesWithRecords } from "../_site/CategoryLinks";
 import { HomeContent } from "../_site/HomeContent";
-import { HOME_SECTION_SIZE } from "@/lib/home";
+import { HOME_SECTION_SIZE, weekendRows } from "@/lib/home";
 import { withRecords } from "@/lib/regions";
-import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
+import { parseEventQuery, parsePlaceQuery, type RawParams } from "@/lib/search/params";
 import { listCategories, listCities, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { serializeJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 
@@ -35,9 +35,11 @@ async function HomeSections() {
   const now = new Date();
   const placeCategories = (kind: "facility" | "spot" | "workspace") =>
     categoriesWithRecords(listCategories(kind), async (c) => (await searchPlaces(kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0);
+  const loadWeekend = (filter: RawParams = {}) =>
+    weekendRows((page) => searchEvents({ ...parseEventQuery({ date: "weekend", ...filter }), page }, now, WEEKEND_CANDIDATES));
   const [weekend, weekendKids, latest, facilities, spots, cities, event, facility, spot, workspace] = await Promise.all([
-    searchEvents(parseEventQuery({ date: "weekend" }), now, WEEKEND_CANDIDATES),
-    searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, WEEKEND_CANDIDATES),
+    loadWeekend(),
+    loadWeekend({ category: "kids" }),
     searchEvents(parseEventQuery({ sort: "new" }), now, HOME_SECTION_SIZE),
     searchPlaces("facility", parsePlaceQuery({ sort: "new" }), HOME_SECTION_SIZE),
     searchPlaces("spot", parsePlaceQuery({}), HOME_SECTION_SIZE),
