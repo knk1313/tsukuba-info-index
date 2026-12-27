@@ -83,6 +83,28 @@ def place_duplicate(a: str, b: str, distance: float | None, addresses: tuple[str
 
 
 VENUE_MIN_LENGTH = 4
+VENUE_NICKNAMES = {
+    "中央公民館": "もりりん中央",
+    "郷州公民館": "もりりん郷州",
+    "高野公民館": "もりりん高野",
+    "北守谷公民館": "もりりん北守谷",
+}
+MUNICIPAL_NAME = re.compile(r"^(?P<municipality>.+?[市町村])立(?P<short>.+)$")
+
+
+def _matched_length(venue: str, name: str) -> int:
+    text, key = normalize_name(venue), normalize_name(name)
+    if len(key) >= VENUE_MIN_LENGTH and key in text:
+        return len(key)
+    nickname = VENUE_NICKNAMES.get(key)
+    if nickname and nickname in text:
+        return len(nickname)
+    municipal = MUNICIPAL_NAME.match(key)
+    if municipal and len(municipal["short"]) >= VENUE_MIN_LENGTH:
+        before = rf"(?:^|\W|{re.escape(municipal['municipality'])})"
+        if re.search(before + re.escape(municipal["short"]), unicodedata.normalize("NFKC", venue).lower()):
+            return len(municipal["short"])
+    return 0
 
 
 def names_several_venues(venue: str | None) -> bool:
@@ -95,12 +117,10 @@ def names_several_venues(venue: str | None) -> bool:
 def match_venue(venue: str | None, places: list[tuple[str, str]]) -> str | None:
     if not venue or names_several_venues(venue):
         return None
-    text = normalize_name(venue)
     hits: dict[str, int] = {}
     for place_id, name in places:
-        key = normalize_name(name)
-        if len(key) >= VENUE_MIN_LENGTH and key in text:
-            hits[place_id] = max(hits.get(place_id, 0), len(key))
+        if length := _matched_length(venue, name):
+            hits[place_id] = max(hits.get(place_id, 0), length)
     if not hits:
         return None
     best = max(hits.values())
