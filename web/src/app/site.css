@@ -168,6 +168,16 @@
   margin: 0;
   white-space: pre-line;
 }
+.app__detail .app__next-step {
+  align-self: flex-start;
+  height: auto;
+  min-height: 48px;
+  margin-top: 8px;
+  padding-block: 10px;
+  line-height: var(--leading-normal);
+  white-space: normal;
+  text-decoration: none;
+}
 @media (max-width: 960px) {
   .app__events {
     grid-template-columns: minmax(0, 1fr);

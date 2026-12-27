@@ -15,6 +15,7 @@ import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cach
 import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
 import { EndedNotice } from "@/app/_site/EndedNotice";
 import { NearbyParks } from "@/app/_site/NearbyParks";
+import { NextStep, eventNextStep } from "@/app/_site/NextStep";
 import { sourcesFirst } from "@/app/_site/detail-order";
 
 export async function generateStaticParams() {
@@ -177,6 +178,7 @@ async function CachedEventDetail({ id }: { id: string }) {
             </div>
           ))}
         </dl>
+        <NextStep step={eventNextStep({ officialUrl: event.official_url, applicationUrl, ended, asPlanned: summary.status === "scheduled" })} />
         {event.place_public_id && event.place_kind && (
           <p>
             <Link href={placePath(event.place_kind, event.place_public_id)}>会場の情報を見る</Link>

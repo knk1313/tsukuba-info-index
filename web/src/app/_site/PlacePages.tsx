@@ -16,6 +16,7 @@ import {
   hiddenFieldsFrom,
 } from "@/components";
 import { NearbyParks } from "./NearbyParks";
+import { NextStep, placeNextStep } from "./NextStep";
 import { placeFilterGroups, unknownAmenityNote } from "./filters";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { withRecords } from "@/lib/regions";
@@ -292,6 +293,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
               </div>
             ))}
           </dl>
+          <NextStep step={placeNextStep(place.official_url, rows.map((row) => row.term))} />
         </section>
       )}
       {leadWithSources && sources}
