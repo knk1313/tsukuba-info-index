@@ -1,0 +1,502 @@
+[
+  {
+    "key": "tsukuba-central-library",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "つくば市立中央図書館",
+    "city_slug": "tsukuba",
+    "category_slug": "library",
+    "address": "茨城県つくば市吾妻2-8",
+    "summary": "つくば文化会館アルスの中にある市の図書館。約29万冊の図書がある。",
+    "hours_text": "9:30〜19:00（特別開館日は9:30〜17:00）",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始、館内整理日、特別整理期間",
+    "access_text": "つくばセンター・TXつくば駅から徒歩3分。駐車場は南2・北2駐車場（2時間分無料、駐車券を持参）",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002775.html",
+    "evidence": {
+      "address": "茨城県つくば市吾妻2-8",
+      "hours_text": "【通常】9：30～19：00",
+      "parking": "2時間分駐車無料の機械処理をいたします"
+    }
+  },
+  {
+    "key": "ars-hall",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "アルスホール",
+    "city_slug": "tsukuba",
+    "category_slug": "culture",
+    "address": "茨城県つくば市吾妻2-8",
+    "summary": "つくば文化会館アルスの中にある多目的ホール。音楽会や講演会に使われる。",
+    "hours_text": "9:00〜12:00、13:00〜17:00、18:00〜22:00（貸し出しの区分）",
+    "closed_days_text": "月曜日（祝日の場合は翌日）、祝日、年末年始（12月28日〜1月4日）",
+    "access_text": "つくばセンター・TXつくば駅から徒歩3分",
+    "amenities": {
+      "parking": "no"
+    },
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002776.html",
+    "evidence": {
+      "address": "茨城県つくば市吾妻2-8",
+      "closed_days_text": "年末年始（12月28日～1月4日）",
+      "parking": "専用の駐車場はありません"
+    }
+  },
+  {
+    "key": "tsukuba-capio",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "つくばカピオ",
+    "city_slug": "tsukuba",
+    "category_slug": "culture",
+    "address": "茨城県つくば市竹園一丁目10番地1",
+    "summary": "アリーナ、劇場（384席）、リハーサル室、会議室がある複合文化施設。",
+    "hours_text": "9:00〜22:00",
+    "access_text": "つくばセンターバス乗り場から徒歩10分",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002777.html",
+    "evidence": {
+      "address": "茨城県つくば市竹園一丁目10番地1",
+      "hours_text": "午前9時～午後10時",
+      "parking": "駐車場 あり"
+    }
+  },
+  {
+    "key": "nova-hall",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "ノバホール",
+    "city_slug": "tsukuba",
+    "category_slug": "culture",
+    "address": "茨城県つくば市吾妻一丁目10番地1",
+    "summary": "つくばセンタービルにある1,000席の音楽ホール。小ホールもある。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002778.html",
+    "evidence": {
+      "address": "茨城県つくば市吾妻一丁目10番地1",
+      "hours_text": "午前9時～午後10時",
+      "closed_days_text": "年末年始（12月29日から翌年1月3日まで）"
+    }
+  },
+  {
+    "key": "tsukuba-city-hall-community",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "つくば市役所コミュニティ棟",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市研究学園一丁目1番地1",
+    "summary": "会議室6室、オープンスペース、キッズスペースがある。",
+    "hours_text": "キッズスペース・オープンスペース 8:30〜22:00、会議室 9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "reservation_text": "会議室は予約が必要",
+    "access_text": "TX研究学園駅から徒歩7分。駐車場は2時間まで無料、以後1時間ごとに100円、当日最大800円",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1007121.html",
+    "evidence": {
+      "address": "茨城県つくば市研究学園一丁目1番地1",
+      "hours_text": "キッズスペース 午前8時30分から午後10時",
+      "parking": "2時間まで無料、以後1時間毎に100円、当日最大800円"
+    }
+  },
+  {
+    "key": "tsukuba-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "筑波交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市北条5060",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市北条5060",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "oho-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "大穂交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市筑穂1-10-4",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市筑穂1-10-4",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "yoshinuma-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "吉沼交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市吉沼790",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市吉沼790",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "toyosato-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "豊里交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市高野1197-20",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市高野1197-20",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "yatabe-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "谷田部交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市谷田部4774-18",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市谷田部4774-18",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "matsushiro-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "松代交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市松代4-16-3",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市松代4-16-3",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "ninomiya-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "二の宮交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市二の宮4-6-2",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市二の宮4-6-2",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "kasuga-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "春日交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市春日2-36-1",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市春日2-36-1",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "shimana-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "島名交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市島名784-30",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市島名784-30",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "onogawa-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "小野川交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市館野477-1",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市館野477-1",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "sakura-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "桜交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市松塚1036-2",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市松塚1036-2",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "kurihara-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "栗原交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市栗原5386-2",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市栗原5386-2",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "takezono-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "竹園交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市竹園3-19-2",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市竹園3-19-2",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "namiki-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "並木交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市並木4-2-1",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市並木4-2-1",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "hirooka-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "広岡交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市下広岡410-167",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市下広岡410-167",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "kukizaki-exchange-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "茎崎交流センター",
+    "city_slug": "tsukuba",
+    "category_slug": "community-center",
+    "address": "茨城県つくば市小茎318",
+    "summary": "市民の交流と生涯学習のための地域交流センター。図書の貸し出しもしている。",
+    "hours_text": "9:00〜22:00（別館は9:00〜17:00）",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1002767.html",
+    "evidence": {
+      "address": "茨城県つくば市小茎318",
+      "hours_text": "午前9時から午後10時まで"
+    }
+  },
+  {
+    "key": "oho-health-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "大穂保健センター",
+    "city_slug": "tsukuba",
+    "category_slug": "other",
+    "address": "茨城県つくば市筑穂一丁目10番地4",
+    "summary": "子育て支援や健康づくりの活動をする市の保健センター。授乳スペースがある。",
+    "hours_text": "8:45〜16:30",
+    "closed_days_text": "土曜日、日曜日、祝日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kenko/1002856.html",
+    "evidence": {
+      "address": "茨城県つくば市筑穂一丁目10番地4",
+      "hours_text": "午前8時45分から午後4時30分まで",
+      "summary": "授乳スペース あり"
+    }
+  },
+  {
+    "key": "sakura-health-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "桜保健センター",
+    "city_slug": "tsukuba",
+    "category_slug": "other",
+    "address": "茨城県つくば市流星台61番地1",
+    "summary": "子育て支援や健康づくりの活動をする市の保健センター。授乳スペースがある。",
+    "hours_text": "8:45〜16:30",
+    "closed_days_text": "土曜日、日曜日、祝日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kenko/1002856.html",
+    "evidence": {
+      "address": "茨城県つくば市流星台61番地1",
+      "hours_text": "午前8時45分から午後4時30分まで",
+      "summary": "授乳スペース あり"
+    }
+  },
+  {
+    "key": "yatabe-health-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "谷田部保健センター",
+    "city_slug": "tsukuba",
+    "category_slug": "other",
+    "address": "茨城県つくば市谷田部4774番地18",
+    "summary": "子育て支援や健康づくりの活動をする市の保健センター。授乳スペースがある。",
+    "hours_text": "8:45〜16:30",
+    "closed_days_text": "土曜日、日曜日、祝日",
+    "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kenko/1002856.html",
+    "evidence": {
+      "address": "茨城県つくば市谷田部4774番地18",
+      "hours_text": "午前8時45分から午後4時30分まで",
+      "summary": "授乳スペース あり"
+    }
+  },
+  {
+    "key": "moriya-health-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "守谷市保健センター",
+    "city_slug": "moriya",
+    "category_slug": "other",
+    "address": "茨城県守谷市本町631番地の1",
+    "summary": "乳幼児健診、両親学級、健康相談などを行う市の保健センター。おむつ替えの設備がある。",
+    "hours_text": "9:00〜16:00（貸館は9:00〜21:00）",
+    "closed_days_text": "土曜日、日曜日、祝日、年末年始（貸館は祝日と年末年始）",
+    "official_url": "https://www.city.moriya.ibaraki.jp/shisetsu/shiyakusho/1004217/1004219.html",
+    "evidence": {
+      "address": "茨城県守谷市本町631番地の1",
+      "hours_text": "業務時間午前9時分から午後4時（「9時分」は原文のまま。9時と読んだ）"
+    }
+  },
+  {
+    "key": "moriya-citizens-plaza",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "守谷市市民交流プラザ",
+    "city_slug": "moriya",
+    "category_slug": "community-center",
+    "address": "茨城県守谷市御所ケ丘五丁目25番地1",
+    "summary": "北守谷児童センター（キ・ターレ）、市民ギャラリー、市民活動支援センターなどが入る施設。",
+    "official_url": "https://www.city.moriya.ibaraki.jp/shisetsu/bunka/1004244.html",
+    "evidence": {
+      "address": "茨城県守谷市御所ケ丘五丁目25番地1",
+      "summary": "5つの施設で構成されています"
+    }
+  },
+  {
+    "key": "moriya-log-house",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "国際交流研修センター（ログハウス）",
+    "city_slug": "moriya",
+    "category_slug": "community-center",
+    "address": "茨城県守谷市緑二丁目1番地1",
+    "summary": "国際交流と社会教育のための施設。大ホールと小ホールがある。",
+    "hours_text": "9:00〜22:00（使用の申請がない場合は17:00に閉館）",
+    "closed_days_text": "火曜日、年末年始（12月28日〜1月4日）",
+    "access_text": "駐車場は15台程度",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.moriya.ibaraki.jp/shisetsu/bunka/1004243.html",
+    "evidence": {
+      "address": "守谷市緑二丁目1番地1",
+      "hours_text": "午前9時から午後10時まで",
+      "closed_days_text": "毎週火曜 年末年始（12月28日から1月4日まで）",
+      "parking": "15台程度"
+    }
+  },
+  {
+    "key": "moriya-garre",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "守谷市民交流館（モリヤガーレ）",
+    "city_slug": "moriya",
+    "category_slug": "community-center",
+    "address": "茨城県守谷市大木966番地の1",
+    "summary": "展示や会議に使える市民の交流の拠点。多目的ホールと和室がある。",
+    "hours_text": "9:00〜22:00（使用の申請がない場合は17:00に閉館）",
+    "closed_days_text": "木曜日、年末年始（12月28日〜1月3日）",
+    "access_text": "駐車場は約26台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.moriya.ibaraki.jp/shisetsu/bunka/1004245.html",
+    "evidence": {
+      "address": "守谷市大木966番地の1",
+      "hours_text": "午前9時から午後10時まで",
+      "closed_days_text": "毎週木曜 年末年始（12月28日から1月3日まで）",
+      "parking": "約26台"
+    }
+  },
+  {
+    "key": "ami-health-welfare-center",
+    "checked_at": "2026-12-27T15:59:00+09:00",
+    "name": "総合保健福祉会館",
+    "city_slug": "ami",
+    "category_slug": "other",
+    "address": "茨城県稲敷郡阿見町阿見4671-1",
+    "summary": "町の健康づくりとおやこ支援の窓口がある会館。",
+    "hours_text": "8:30〜17:15",
+    "closed_days_text": "土曜日、日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "official_url": "https://www.town.ami.lg.jp/0000001583.html",
+    "evidence": {
+      "address": "阿見町阿見4671－1",
+      "hours_text": "午前8時30分～午後5時15分",
+      "closed_days_text": "年末年始（12月29日～1月3日）"
+    }
+  }
+]

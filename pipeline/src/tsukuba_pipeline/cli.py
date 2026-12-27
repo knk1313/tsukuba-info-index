@@ -21,7 +21,7 @@ from tsukuba_pipeline.offline_ai import (
     prepare_offline_directory,
 )
 from tsukuba_pipeline.registry import ALL_SLUGS, RULE_ADAPTERS, build_adapters
-from tsukuba_pipeline.runner import Runner, classify_events, expire_events, locate_places, scan_duplicates
+from tsukuba_pipeline.runner import Runner, classify_events, expire_events, link_venues, locate_places, scan_duplicates
 from tsukuba_pipeline.storage import SupabaseStore
 from tsukuba_pipeline.summarize import ClaudeSummaryModel
 
@@ -160,6 +160,7 @@ def main(argv: list[str] | None = None) -> int:
                     f"unchanged={summary.unchanged} errors={summary.errors}"
                 )
                 failed = failed or summary.status == "failed"
+            print(f"イベントを{link_venues(runner.repo)}件、会場の施設に結び付けた")
         if budget is not None:
             print(f"AI documents used: {budget.used}/{budget.limit}, cost ${budget.spent_usd:.4f}")
         if isinstance(model, ExportPageModel):
