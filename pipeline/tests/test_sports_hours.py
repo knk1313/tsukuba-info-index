@@ -108,6 +108,12 @@ def test_the_gymnasium_of_doho_park_states_what_an_evening_reservation_costs():
     assert "夜間は1時間ごとに半面1,090円、全面2,180円" in fee
 
 
+def test_no_summary_has_a_full_stop_inside_brackets_because_the_page_splits_it_there_into_fields():
+    for checked in parse_sports_hours(DATA_FILE.read_bytes()).values():
+        for key, facts in checked.items():
+            assert not re.search(r"（[^）]*。[^）]*）", facts.summary or ""), key
+
+
 def test_the_tennis_court_of_yukari_no_mori_follows_the_city_regulation_where_summer_is_only_july_and_august():
     facts = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"]["tennis:豊里ゆかりの森テニスコート"]
     assert facts.hours_text == "9:00〜17:00（7・8月は19:00まで）"
