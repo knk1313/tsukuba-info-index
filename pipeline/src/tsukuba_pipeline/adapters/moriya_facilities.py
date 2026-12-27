@@ -6,6 +6,7 @@ from datetime import timedelta
 import openpyxl
 
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.sports_hours import sports_hours, with_checked_hours
 from tsukuba_pipeline.adapters.standard_facilities import classify_facility
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import PlaceRecord, Record
@@ -72,7 +73,9 @@ class MoriyaFacilitiesAdapter:
         return [fetcher.get(FACILITIES_URL), fetcher.get(SPORTS_URL)]
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
-        return parse_moriya_workbook(document.body, sports=document.url == SPORTS_URL)
+        sports = document.url == SPORTS_URL
+        records = parse_moriya_workbook(document.body, sports=sports)
+        return with_checked_hours(records, sports_hours("moriya")) if sports else records
 
 
 MORIYA_FACILITIES = MoriyaFacilitiesAdapter(
@@ -87,6 +90,6 @@ MORIYA_FACILITIES = MoriyaFacilitiesAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=7),
         open_data=True,
-        notes="2024年1月公開。緯度経度はない。スポーツ施設の備考は料金と予約の記載のため、料金の欄に入れる",
+        notes="2024年1月公開。緯度経度はない。スポーツ施設の備考は料金と予約の記載のため、料金の欄に入れる。スポーツ施設の利用時間は、市のページで確かめてsports_hours.jsonに手で入れる",
     )
 )
