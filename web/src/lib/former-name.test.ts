@@ -5,7 +5,7 @@ import { formerName, nameForSearch } from "./former-name";
 
 describe("the ceremony that used to be called 成人式", () => {
   it("is known by its former name, since cities renamed it when adulthood moved to 18 but people still search for 成人式", () => {
-    for (const name of ["二十歳のつどい", "令和9年 土浦市二十歳の集い", "20歳を祝う会", "２０歳の式典", "はたちの集い", "ハタチのつどい", "20才のつどい", "二十歳の記念式典"]) {
+    for (const name of ["二十歳のつどい", "令和9年 土浦市二十歳の集い", "20歳を祝う会", "２０歳の式典", "はたちの集い", "ハタチのつどい", "20才のつどい", "二十歳の記念式典", "二十歳（はたち）のつどい", "二十歳の門出を祝う会", "二十歳のつどい2027", "二十歳のつどい（第1部）"]) {
       expect(formerName(name), name).toBe("成人式");
       expect(nameForSearch(name), name).toBe(`${name}（成人式）`);
     }
@@ -17,8 +17,8 @@ describe("the ceremony that used to be called 成人式", () => {
     expect(nameForSearch(name)).toBe(name);
   });
 
-  it("is not read into what goes on around the ceremony, nor into gatherings that only mention the age, since the two words must stand together as the name of the ceremony", () => {
-    for (const name of ["二十歳のつどい実行委員募集", "二十歳のつどい前撮り会", "20歳以上限定 日本酒を楽しむ集い", "20歳代・30歳代の子育てのつどい", "20歳からのワイン好きの集い", "二十歳の献血の集い"]) {
+  it("is not read into what goes on around the ceremony, nor into gatherings that only mention the age, since the ceremony must be what the name ends with", () => {
+    for (const name of ["二十歳のつどい実行委員募集", "二十歳のつどい前撮り会", "20歳以上限定 日本酒を楽しむ集い", "20歳代・30歳代の子育てのつどい", "20歳からのワイン好きの集い", "二十歳の献血の集い", "二十歳のつどい実行委員会", "二十歳のつどいリハーサル", "二十歳のつどい振袖展示会", "二十歳のつどい着付け相談", "二十歳のつどい 記念写真展", "二十歳のつどい（実行委員募集）", "百二十歳を祝う会"]) {
       expect(formerName(name), name).toBeNull();
     }
   });
