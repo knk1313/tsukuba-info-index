@@ -8,6 +8,7 @@ from pathlib import Path
 import httpx
 
 from tsukuba_pipeline.adapters.ai_events import AI_EVENT_ADAPTERS
+from tsukuba_pipeline.address_points import load_address_points
 from tsukuba_pipeline.ai_usage import AIUsageLedger
 from tsukuba_pipeline.config import load_settings
 from tsukuba_pipeline.db import JST, Repository, connect, utcnow
@@ -20,7 +21,7 @@ from tsukuba_pipeline.offline_ai import (
     prepare_offline_directory,
 )
 from tsukuba_pipeline.registry import ALL_SLUGS, RULE_ADAPTERS, build_adapters
-from tsukuba_pipeline.runner import Runner, classify_events, expire_events, scan_duplicates
+from tsukuba_pipeline.runner import Runner, classify_events, expire_events, locate_places, scan_duplicates
 from tsukuba_pipeline.storage import SupabaseStore
 from tsukuba_pipeline.summarize import ClaudeSummaryModel
 
@@ -51,6 +52,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("expire-events", help=expire_help, description=expire_help)
     classify_help = "カテゴリのないイベントに、名前からカテゴリを付ける"
     sub.add_parser("classify-events", help=classify_help, description=classify_help)
+    locate_help = "位置のない場所に、住所から求めたおおよその位置を付ける"
+    locate = sub.add_parser("locate-places", help=locate_help, description=locate_help)
+    locate.add_argument("--points", type=Path, required=True, help="国土交通省の街区レベル位置参照情報（茨城県のCSV）")
     run = sub.add_parser("run", help="情報源を取得して取り込む")
     target = run.add_mutually_exclusive_group(required=True)
     target.add_argument("--source", choices=ALL_SLUGS)
@@ -93,7 +97,17 @@ def main(argv: list[str] | None = None) -> int:
         now = utcnow()
         with connect(settings.database_url) as conn:
             archived, restored = expire_events(Repository(conn), japan_today(now), now)
-        print(f"終了したイベントを{archived}件、公開から外した。新しい開催日が入ったイベントを{restored}件、公開に戻した")
+        print(
+            f"終了したイベントを{archived}件、公開から外した。新しい開催日が入ったイベントを{restored}件、公開に戻した"
+        )
+        return 0
+
+    if args.command == "locate-places":
+        with args.points.open(encoding="cp932", newline="") as file:
+            points = load_address_points(file)
+        with connect(settings.database_url) as conn:
+            located = locate_places(Repository(conn), points)
+        print(f"場所を{located}件、住所から位置を付け直した")
         return 0
 
     if args.command == "classify-events":

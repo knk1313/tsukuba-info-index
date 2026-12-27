@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
-import { currentOccurrences, eventFee, eventSchedule, eventStatus, placeAmenities, toPlaceSummary, toSources, type PlaceRow } from "./mappers";
+import { currentOccurrences, distanceLabel, eventFee, eventSchedule, eventStatus, placeAmenities, toPlaceSummary, toSources, type PlaceRow } from "./mappers";
 
 describe("event schedule", () => {
   it("uses a timed schedule in Japan time when a one-day event has a start time", () => {
@@ -91,6 +91,20 @@ describe("place amenities", () => {
 
   it("leaves out free entry when the fee is unknown", () => {
     expect(placeAmenities({}, null)).toEqual([]);
+  });
+});
+
+describe("distance to a nearby place", () => {
+  it("rounds to 100 metres, since the points are the middle of a lot and not the entrance", () => {
+    expect(distanceLabel(0)).toBe("約100m以内");
+    expect(distanceLabel(149)).toBe("約100m以内");
+    expect(distanceLabel(151)).toBe("約200m");
+    expect(distanceLabel(949)).toBe("約900m");
+  });
+
+  it("changes to kilometres from 1km", () => {
+    expect(distanceLabel(951)).toBe("約1.0km");
+    expect(distanceLabel(1949)).toBe("約1.9km");
   });
 });
 

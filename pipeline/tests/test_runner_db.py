@@ -14,7 +14,7 @@ from tsukuba_pipeline.db import JST, Repository, connect
 from tsukuba_pipeline.extract_ai import BudgetExceeded
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
-from tsukuba_pipeline.runner import Runner, classify_events, expire_events, scan_duplicates
+from tsukuba_pipeline.runner import Runner, classify_events, expire_events, locate_places, scan_duplicates
 from tsukuba_pipeline.storage import MemoryStore
 
 pytestmark = pytest.mark.db
@@ -1664,3 +1664,84 @@ def test_a_category_the_database_does_not_have_is_an_error_and_the_place_keeps_t
     summary = runner(repo).run(adapter)
     assert summary.errors == 1
     assert category_of(repo, entity_id) == "library"
+
+
+class FakePoints:
+    def __init__(self, points):
+        self.points = points
+
+    def locate(self, address):
+        return self.points.get(address)
+
+
+HERE, THERE = "茨城県土浦市大和町1-1", "茨城県土浦市大和町9-1"
+POINTS = FakePoints({HERE: (36.08, 140.2), THERE: (36.09, 140.21)})
+
+
+def location_of(repo: Repository, entity_id):
+    found = row(
+        repo,
+        "select extensions.st_y(location::extensions.geometry) as lat, extensions.st_x(location::extensions.geometry)"
+        " as lng from public.places where entity_id = %s",
+        entity_id,
+    )
+    return None if found["lat"] is None else (found["lat"], found["lng"])
+
+
+def unlocated(**overrides) -> PlaceRecord:
+    return library(latitude=None, longitude=None, **overrides)
+
+
+def test_a_place_without_a_location_gets_the_point_of_its_address_marked_as_derived_and_keeps_it_on_later_runs(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-loc", True), [unlocated()]))
+    e = entity(repo, "t-loc", "lib-1")
+    assert locate_places(repo, POINTS) >= 1
+    assert location_of(repo, e["id"]) == (36.08, 140.2)
+    derived = {"by": "rule", "matched": "address"}
+    origins = entity(repo, "t-loc", "lib-1")["field_origins"]
+    assert (origins["latitude"], origins["longitude"]) == (derived, derived)
+    assert locate_places(repo, POINTS) == 0
+    summary = r.run(FakeAdapter(spec("t-loc", True), [unlocated(hours_text="9:00〜20:00")], body=b"v2"))
+    assert summary.updated == 1
+    assert location_of(repo, e["id"]) == (36.08, 140.2)
+    assert "important_change" not in open_reviews(repo, e["id"])
+
+
+def test_a_new_address_drops_the_derived_point_at_once_and_the_next_run_places_it_again(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-loc-move", True), [unlocated()]))
+    e = entity(repo, "t-loc-move", "lib-1")
+    locate_places(repo, POINTS)
+    r.run(FakeAdapter(spec("t-loc-move", True), [unlocated(address=THERE)], body=b"v2"))
+    assert location_of(repo, e["id"]) is None
+    assert "latitude" not in entity(repo, "t-loc-move", "lib-1")["field_origins"]
+    locate_places(repo, POINTS)
+    assert location_of(repo, e["id"]) == (36.09, 140.21)
+
+
+def test_a_point_from_the_source_replaces_the_derived_one_and_is_never_replaced_by_it(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-loc-own", True), [unlocated()]))
+    e = entity(repo, "t-loc-own", "lib-1")
+    locate_places(repo, POINTS)
+    r.run(FakeAdapter(spec("t-loc-own", True), [library(latitude=36.0801, longitude=140.2)], body=b"v2"))
+    assert location_of(repo, e["id"]) == (36.0801, 140.2)
+    locate_places(repo, POINTS)
+    assert location_of(repo, e["id"]) == (36.0801, 140.2)
+
+
+def test_a_location_a_human_set_or_cleared_is_left_alone(repo):
+    runner(repo).run(FakeAdapter(spec("t-loc-human", True), [unlocated()]))
+    e = entity(repo, "t-loc-human", "lib-1")
+    mark_human(repo, e["id"], "latitude", "longitude")
+    locate_places(repo, POINTS)
+    assert location_of(repo, e["id"]) is None
+
+
+def test_a_derived_point_is_removed_when_newer_address_data_no_longer_has_the_lot(repo):
+    runner(repo).run(FakeAdapter(spec("t-loc-gone", True), [unlocated()]))
+    e = entity(repo, "t-loc-gone", "lib-1")
+    locate_places(repo, POINTS)
+    assert locate_places(repo, FakePoints({THERE: (36.09, 140.21)})) >= 1
+    assert location_of(repo, e["id"]) is None

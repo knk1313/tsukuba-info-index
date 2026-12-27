@@ -50,6 +50,13 @@ GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、�
 
 取り込みは、前回と中身が同じファイルを読み直さない。読み取り方を変えたときは、マイグレーション、`main`へのマージの順に出してから、変えた情報源を同じコマンドに`--force`を付けて1回ずつ動かす。順番が前後して、カテゴリがDBにないまま取り込んだときは、エラーを記録し、カテゴリが入るまで次回も同じファイルを読み直す。
 
+## 住所からの位置
+
+座標のない場所には、国土交通省の街区レベル位置参照情報から、おおよその位置を付ける。利用約款を読んでから、茨城県のCSV（約110MB。リポジトリには入れない）を手元に置き、`pipeline/`で`uv run --env-file .env.production.local pipeline locate-places --points <CSV>`を実行する。
+
+- 番地まで当たり、代表点が細かい場所だけに付ける（基準と理由は`tests/test_address_points.py`）。取り込みで住所が変わると、その場所の位置は外れる。場所が増えたときと、年に1回の更新のときに動かす
+- 新しい年度のデータを使ったら、`web/src/app/_site/NearbyParks.tsx`の出典の年も直す
+
 ## テンプレートの取り込み
 
 GitHub Actionsのワークフロー（`.github/workflows/template-sync.yml`）が、6時間ごとにテンプレートの`main`を見る。前回取り込んだコミット（`web/template-version`）から変わっていれば、取り込みのPRを作る。手で動かすこともできる。

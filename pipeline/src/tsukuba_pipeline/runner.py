@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from tsukuba_pipeline.adapters.base import Adapter, ExtractContext, PermanentExtractError
 from tsukuba_pipeline.adapters.events import japan_today
+from tsukuba_pipeline.address_points import AddressPoints
 from tsukuba_pipeline.db import MissingCategoryError, Repository, utcnow
 from tsukuba_pipeline.dedupe import (
     PLACE_DISTANCE_METERS,
@@ -335,6 +336,19 @@ def expire_events(repo: Repository, today: date, now: datetime) -> tuple[int, in
     archived = repo.archive_ended_events(today, now)
     repo.commit()
     return archived, restored
+
+
+def locate_places(repo: Repository, points: AddressPoints) -> int:
+    located = 0
+    for place in repo.places_to_locate():
+        found = points.locate(place["address"])
+        point = (round(found[0], 6), round(found[1], 6)) if found else None
+        current = None if place["latitude"] is None else (round(place["latitude"], 6), round(place["longitude"], 6))
+        if point != current:
+            repo.set_derived_location(place, point)
+            located += 1
+    repo.commit()
+    return located
 
 
 def classify_events(repo: Repository) -> int:

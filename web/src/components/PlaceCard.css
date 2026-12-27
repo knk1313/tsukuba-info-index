@@ -35,6 +35,10 @@
   font-weight: var(--font-weight-bold);
 }
 
+.bu-place__distance {
+  margin-left: auto;
+}
+
 .bu-place__title {
   margin: -4px;
   padding: 4px;

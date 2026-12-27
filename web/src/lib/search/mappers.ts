@@ -138,7 +138,18 @@ export function placeAmenities(amenities: Record<string, string> | null, isFree:
   return list;
 }
 
-export function toPlaceSummary(row: PlaceRow, kind: string): PlaceSummary {
+export interface NearbyPlaceRow extends Omit<PlaceRow, "last_verified_at" | "source_names" | "total_count"> {
+  kind: string;
+  distance_m: number;
+}
+
+export function distanceLabel(meters: number): string {
+  const hundreds = Math.max(1, Math.round(meters / 100));
+  if (hundreds >= 10) return `約${(hundreds / 10).toFixed(1)}km`;
+  return hundreds === 1 ? "約100m以内" : `約${hundreds * 100}m`;
+}
+
+export function toPlaceSummary(row: Omit<PlaceRow, "last_verified_at" | "source_names" | "total_count">, kind: string): PlaceSummary {
   return {
     id: row.public_id,
     name: row.name,

@@ -24,6 +24,7 @@ export interface PlaceSummary {
   category?: string | null;
   municipality?: string | null;
   area?: string | null;
+  distance?: string | null;
   address?: string | null;
   hoursSummary?: string | null;
   feeSummary?: string | null;
@@ -94,6 +95,7 @@ export function PlaceCard({ place, layout = "list", headingLevel = 3, footer, cl
       <div className="bu-place__top">
         {place.category && <span className="bu-place__category">{place.category}</span>}
         {area && <span className="bu-place__area">{area}</span>}
+        {place.distance && <span className="bu-place__distance">{place.distance}</span>}
       </div>
       <Heading className="bu-place__title">
         <a href={place.href}>{place.name}</a>

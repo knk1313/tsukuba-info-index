@@ -15,12 +15,13 @@ import {
   amenityLabel,
   hiddenFieldsFrom,
 } from "@/components";
+import { NearbyParks } from "./NearbyParks";
 import { placeFilterGroups, unknownAmenityNote } from "./filters";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
-import { getEntity, listCategories, listCities, listIndexableEntities, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPlaces, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { presentFacts } from "@/lib/facts";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, listLanding, listMetadata, placeDescription, title, type ListLanding } from "@/lib/seo/metadata";
@@ -175,8 +176,9 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
   if (!entity || entity.kind !== config.kind || !entity.place) notFound();
   const now = new Date().toISOString();
   const place = entity.place;
-  const [events, nearby] = await Promise.all([
+  const [events, parks, nearby] = await Promise.all([
     searchEvents({ ...parseEventQuery({}), place: entity.public_id }, new Date(now), 6),
+    nearbyPlaces(entity.public_id, "park"),
     entity.city
       ? searchPlaces(
           config.kind,
@@ -278,6 +280,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
           </div>
         </section>
       )}
+      <NearbyParks parks={parks} heading="近くの公園" />
       {related.length > 0 && entity.city && (
         <section className="app__detail">
           <div className="app__section-head">
