@@ -56,6 +56,7 @@ export interface EventLdInput {
   address: string | null;
   city: string | null;
   isFree: boolean | null;
+  over?: boolean;
   officialUrl: string | null;
 }
 
@@ -93,7 +94,7 @@ export function eventJsonLd(input: EventLdInput): Json[] {
       eventStatus: EVENT_STATUS[input.eventStatus],
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       isAccessibleForFree: input.isFree ?? undefined,
-      offers: input.isFree && input.eventStatus !== "cancelled"
+      offers: input.isFree && !input.over && input.eventStatus !== "cancelled"
         ? { "@type": "Offer", price: 0, priceCurrency: "JPY", availability: "https://schema.org/InStock", url: absoluteUrl(input.path) }
         : undefined,
       sameAs: input.officialUrl,

@@ -81,14 +81,14 @@ export interface OccurrenceTimes {
   end_time: string | null;
 }
 
-function isOver(o: OccurrenceTimes, now: Date): boolean {
+function hasEnded(o: OccurrenceTimes, now: Date): boolean {
   const schedule = eventSchedule(o.starts_on, o.ends_on, o.start_time, o.end_time);
   if (schedule.kind === "timed" && schedule.end) return Date.parse(schedule.end) <= now.getTime();
   return o.ends_on < tokyoToday(now);
 }
 
 export function currentOccurrences<T extends OccurrenceTimes>(occurrences: readonly T[], now: Date): T[] {
-  const open = occurrences.filter((o) => !isOver(o, now));
+  const open = occurrences.filter((o) => !hasEnded(o, now));
   return open.length ? open : occurrences.filter((o) => o.ends_on >= tokyoToday(now));
 }
 
@@ -104,8 +104,48 @@ export function eventStatus(status: string): EventSummary["status"] {
   return "scheduled";
 }
 
-export function headingOccurrence<T extends OccurrenceTimes>(occurrences: readonly T[], status: string, now: Date): T | null {
-  return eventStatus(status) === "scheduled" ? (currentOccurrences(occurrences, now)[0] ?? null) : null;
+export function isOver(occurrences: readonly OccurrenceTimes[], now: Date): boolean {
+  return occurrences.length > 0 && occurrences.every((o) => hasEnded(o, now));
+}
+
+const SHOWN_OCCURRENCES = 10;
+
+export interface ShownOccurrences<T> {
+  shown: T[];
+  extra: number;
+  main: T | null;
+}
+
+export function shownOccurrences<T extends OccurrenceTimes>(occurrences: readonly T[], now: Date): ShownOccurrences<T> {
+  if (isOver(occurrences, now)) {
+    const shown = [...occurrences].sort((a, b) => a.ends_on.localeCompare(b.ends_on)).slice(-SHOWN_OCCURRENCES);
+    return { shown, extra: 0, main: shown.at(-1) ?? null };
+  }
+  const current = currentOccurrences(occurrences, now);
+  const shown = current.slice(0, SHOWN_OCCURRENCES);
+  return { shown, extra: Math.max(0, current.length - SHOWN_OCCURRENCES), main: shown[0] ?? null };
+}
+
+export interface HeadingDate {
+  startsOn: string;
+  endsOn: string;
+  ended: boolean;
+}
+
+export function headingDate(occurrences: readonly OccurrenceTimes[], status: string, now: Date): HeadingDate | null {
+  const { main } = shownOccurrences(occurrences, now);
+  if (eventStatus(status) !== "scheduled" || !main) return null;
+  return { startsOn: main.starts_on, endsOn: main.ends_on, ended: isOver(occurrences, now) };
+}
+
+export interface ListedEntity {
+  kind: string;
+  events: { event_occurrences: { ends_on: string }[] }[];
+}
+
+export function isListed(entity: ListedEntity, now: Date): boolean {
+  const days = entity.events.flatMap((event) => event.event_occurrences);
+  return days.length === 0 || days.some((day) => day.ends_on >= tokyoToday(now));
 }
 
 export function eventPath(publicId: string): string {

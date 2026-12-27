@@ -558,7 +558,7 @@ class Repository:
         self._record_status_changes(rows, FOUND_AGAIN_REASON, "published", now)
         return len(rows)
 
-    def archive_ended_events(self, today: date, now: datetime) -> int:
+    def archive_ended_events(self, shown_since: date, now: datetime) -> int:
         rows = self._all(
             """
             with ended as (
@@ -575,7 +575,12 @@ class Repository:
               where e.kind = 'event' and e.status in ('published', 'stale') and d.last_day < %s
                 and not (
                   latest.actor is not distinct from 'human'
-                  and (latest.created_at at time zone 'Asia/Tokyo')::date > d.last_day
+                  and exists (
+                    select 1 from public.entity_revisions off
+                    where off.entity_id = e.id and off.actor = 'system' and off.reason = %s
+                      and off.created_at < latest.created_at
+                      and (off.created_at at time zone 'Asia/Tokyo')::date > d.last_day
+                  )
                 )
               for update of e
             )
@@ -583,12 +588,12 @@ class Repository:
             from ended where e.id = ended.id
             returning e.id, ended.before
             """,
-            (today,),
+            (shown_since, EVENT_ENDED_REASON),
         )
         self._record_status_changes(rows, EVENT_ENDED_REASON, "archived", now)
         return len(rows)
 
-    def restore_rescheduled_events(self, today: date, now: datetime) -> int:
+    def restore_rescheduled_events(self, shown_since: date, now: datetime) -> int:
         rows = self._all(
             """
             with back as (
@@ -611,7 +616,7 @@ class Repository:
             from back where e.id = back.id
             returning e.id, 'archived' as before, back.earlier as after
             """,
-            (EVENT_ENDED_REASON, today),
+            (EVENT_ENDED_REASON, shown_since),
         )
         for row in rows:
             self._record_status_changes([row], EVENT_RESCHEDULED_REASON, row["after"], now)

@@ -264,6 +264,7 @@ describe("detail titles", () => {
     const event = { name: "おはなし会", city: "つくば市" };
     expect(eventHeading({ ...event, startsOn: "2027-01-10", endsOn: "2027-01-10" })).toBe("おはなし会（つくば市・1/10）");
     expect(eventHeading({ ...event, startsOn: "2026-11-28", endsOn: "2027-02-26" })).toBe("おはなし会（つくば市・11/28〜2/26）");
+    expect(eventHeading({ ...event, startsOn: "2026-12-10", endsOn: "2026-12-20", ended: true })).toBe("おはなし会（つくば市・12/20終了）");
     expect(eventHeading({ ...event, startsOn: null, endsOn: null })).toBe("おはなし会（つくば市）");
   });
 });
@@ -349,6 +350,12 @@ describe("structured data", () => {
     expect(paid).not.toHaveProperty("offers");
     const [unknown] = eventJsonLd({ ...eventBase, isFree: null, occurrences: [day("2026-12-20")] });
     expect(unknown).not.toHaveProperty("offers");
+  });
+
+  it("offers nothing once the event is over, so the page does not advertise a ticket for a past day", () => {
+    const [over] = eventJsonLd({ ...eventBase, isFree: true, over: true, occurrences: [day("2026-12-20")] });
+    expect(over).not.toHaveProperty("offers");
+    expect(over.isAccessibleForFree).toBe(true);
   });
 
   it("offers nothing for a cancelled event, so availability never contradicts the cancellation", () => {

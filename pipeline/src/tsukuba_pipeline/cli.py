@@ -98,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
         with connect(settings.database_url) as conn:
             archived, restored = expire_events(Repository(conn), japan_today(now), now)
         print(
-            f"終了したイベントを{archived}件、公開から外した。新しい開催日が入ったイベントを{restored}件、公開に戻した"
+            f"終了から30日を過ぎたイベントを{archived}件、公開から外した。公開から外していたイベントを{restored}件、公開に戻した"
         )
         return 0
 
