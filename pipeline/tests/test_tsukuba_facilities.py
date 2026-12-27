@@ -394,16 +394,18 @@ def test_an_added_column_does_not_change_which_kind_of_place_a_sheet_holds():
     assert (record.name, record.external_key) == ("大穂体育館", "gymnasium:大穂体育館")
 
 
-def test_a_sheet_that_lost_a_column_it_needs_is_an_error_so_its_places_are_not_taken_for_gone():
-    with pytest.raises(PermanentExtractError):
+def test_a_sheet_that_lost_a_column_it_needs_is_an_error_tried_again_each_run_so_no_place_goes_stale():
+    with pytest.raises(LookupError) as no_name:
         parse_tsukuba_facilities(
             workbook([None, "名称", "所在地", "施設の内容"], [None, "大穂体育館", "つくば市筑穂1-10-4", "アリーナ"]),
             "gymnasium",
         )
-    with pytest.raises(PermanentExtractError):
+    with pytest.raises(LookupError) as no_address:
         parse_tsukuba_facilities(
             workbook([None, "施設名", "施設の内容"], [None, "大穂体育館", "アリーナ"]), "gymnasium"
         )
+    for raised in (no_name, no_address):
+        assert not isinstance(raised.value, PermanentExtractError)
 
 
 def test_the_spreadsheets_are_the_excel_links_of_each_page():

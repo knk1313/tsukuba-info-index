@@ -5,7 +5,6 @@ from pathlib import Path
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from tsukuba_pipeline.adapters.base import PermanentExtractError
 from tsukuba_pipeline.records import PlaceRecord
 
 DATA_FILE = Path(__file__).with_name("sports_hours.json")
@@ -51,7 +50,7 @@ def parse_sports_hours(body: bytes) -> dict[str, dict[str, CheckedHours]]:
 def with_checked_hours(records: Sequence[PlaceRecord], checked: Mapping[str, CheckedHours]) -> list[PlaceRecord]:
     unmatched = sorted(set(checked) - {record.external_key for record in records})
     if unmatched:
-        raise PermanentExtractError(f"sports_hours.jsonの施設が一覧にない: {unmatched}")
+        raise LookupError(f"sports_hours.jsonの施設が一覧にない: {unmatched}")
     return [_merged(record, checked.get(record.external_key)) for record in records]
 
 
