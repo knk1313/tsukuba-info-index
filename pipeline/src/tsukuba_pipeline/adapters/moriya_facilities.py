@@ -77,7 +77,7 @@ class MoriyaFacilitiesAdapter:
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
         sports = document.url == SPORTS_URL
         records = parse_moriya_workbook(document.body, sports=sports)
-        return with_checked_hours(records, sports_hours("moriya")) if sports else records
+        return with_checked_hours(records, sports_hours("moriya", "sports:" if sports else "facility:"))
 
 
 MORIYA_FACILITIES = MoriyaFacilitiesAdapter(
@@ -92,6 +92,6 @@ MORIYA_FACILITIES = MoriyaFacilitiesAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=7),
         open_data=True,
-        notes="2024年1月公開。緯度経度はない。スポーツ施設の備考は料金と予約の記載のため、料金の欄に入れる。常総運動公園は両方の一覧にあるため、スポーツ施設一覧だけから取り、古い備考は使わない。スポーツ施設の利用時間は、市のページで確かめてsports_hours.jsonに手で入れる",
+        notes="2024年1月公開。緯度経度はない。スポーツ施設の備考は料金と予約の記載のため、料金の欄に入れる。常総運動公園は両方の一覧にあるため、スポーツ施設一覧だけから取り、古い備考は使わない。スポーツ施設の利用時間と、工事などの長い休館は、市のページで確かめてsports_hours.jsonに手で入れる",
     )
 )

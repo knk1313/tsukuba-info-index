@@ -6,6 +6,14 @@
       "hours_text": "9:00〜22:00",
       "closed_days_text": "第1・第3月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18629.html",
+      "closure": {
+        "starts_on": "2026-10-01",
+        "ends_on": "2027-01-04",
+        "note": "空調設備設置工事のためアリーナを使用停止",
+        "official_page": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/18308.html",
+        "words": "10月1日（木曜日）から1月4日（月曜日）まで",
+        "checked_at": "2026-12-28T01:05:00+09:00"
+      },
       "evidence": {
         "hours_text": "午前9時から午後10時まで",
         "closed_days_text": "毎月第1・3月曜日（祝日の場合はその翌日）、年末年始（12月28日から1月4日）"
@@ -28,6 +36,14 @@
       "hours_text": "9:00〜22:00",
       "closed_days_text": "第1・第3月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18663.html",
+      "closure": {
+        "starts_on": "2027-01-01",
+        "ends_on": "2027-03-31",
+        "note": "空調設備設置工事のためアリーナ、柔剣道場、更衣室、館内のトイレを使用停止",
+        "official_page": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/18308.html",
+        "words": "1月1日（金曜日）から3月31日（水曜日）まで",
+        "checked_at": "2026-12-28T01:05:00+09:00"
+      },
       "evidence": {
         "hours_text": "午前9時から午後10時まで",
         "closed_days_text": "毎月第1・3月曜日（祝日の場合はその翌日）、年末年始（12月28日から1月4日）"
@@ -493,6 +509,14 @@
       "hours_text": "8:30〜21:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002849.html",
+      "closure": {
+        "starts_on": "2026-12-01",
+        "ends_on": "2027-03-31",
+        "note": "照明のLED化工事のため使用停止",
+        "official_page": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/18308.html",
+        "words": "令和8年12月1日（火曜日）から令和9年3月31日（水曜日）まで",
+        "checked_at": "2026-12-28T01:05:00+09:00"
+      },
       "evidence": {
         "hours_text": "午前8時半から午後9時まで",
         "closed_days_text": "年末年始（12月28日から1月4日）"
@@ -664,6 +688,25 @@
         "fee_text": "室内温水プール 一般個人使用400 小中学生個人使用120／テニスコート1面 1時間につき400／陸上競技場 一般個人使用 1時間につき150 小中学生 1時間につき100／総合体育館 全面5,000（6,000）、（ ）書きの使用料は7月〜9月に適用／未就学児は、温水プール使用料は無料（圏域内が過半数を占める場合の表 https://joso-sportspark.com/images/about-flow/pdf01.png ）／圏域内が過半数に満たない場合の表は、テニスコート800、総合体育館 全面10,000（12,000）、プールの個人使用400と120（ pdf02.png ）／興行、営利又は宣伝を目的とした場合の表は、テニスコート1,600、総合体育館 全面20,000（24,000）、プールの個人使用400と120（ pdf03.png ）／旧水海道区域、取手市、守谷市、つくばみらい市に在住、在学し、又は勤務する方（組合 http://www.jyouso-koiki.or.jp/undo/gaiyo.html ）"
       },
       "fee_text": "屋内プール 一般400円、小中学生120円、未就学児無料。テニスコート 1面1時間400円。陸上競技場 1時間 一般150円、小中学生100円。体育館 全面5,000円（9時・13時・17時からの4時間ごと。7〜9月は6,000円）。利用者の過半数が圏域内（守谷市、取手市、つくばみらい市、旧水海道区域に在住・在学・在勤）の場合の料金で、過半数に満たない場合は2倍、興行、営利、宣伝が目的の場合は4倍（プールの個人利用は同じ料金）"
+    },
+    {
+      "key": "facility:守谷中央図書館",
+      "checked_at": "2026-12-28T01:05:00+09:00",
+      "hours_text": "9:00〜19:00",
+      "closed_days_text": "第1月曜日、年末年始、特別整理期間、ほかに臨時の休館日",
+      "official_url": "https://www.city.moriya.ibaraki.jp/shisetsu/bunka/1004241.html",
+      "closure": {
+        "starts_on": "2025-08-25",
+        "ends_on": "2027-01-31",
+        "note": "大規模改修工事のため休館",
+        "official_page": "https://www.city.moriya.ibaraki.jp/library/aboutus/notice/1010206.html",
+        "words": "2025年8月25日（月曜）から 2027年1月末まで（予定）／大規模改修工事のため休館している守谷中央図書館が、2027年2月1日（月曜）にリニューアルオープンします（https://www.city.moriya.ibaraki.jp/library/aboutus/notice/1013072.html）",
+        "checked_at": "2026-12-28T01:05:00+09:00"
+      },
+      "evidence": {
+        "hours_text": "午前9時から午後7時まで（https://www.city.moriya.ibaraki.jp/library/annai/1003920.html）",
+        "closed_days_text": "第1月曜日、年末年始、特別整理期間、このほか、特別に休館する日があります（市のページにはないため、守谷市のオープンデータ「公共施設一覧」から）"
+      }
     }
   ]
 }
