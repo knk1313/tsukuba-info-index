@@ -22,6 +22,7 @@ import { placeFilterGroups, unknownAmenityNote } from "./filters";
 import { LaterCategoryLinks, categoriesWithRecords } from "./CategoryLinks";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { withRecords } from "@/lib/regions";
+import { AreaLinks } from "./AreaLinks";
 import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
@@ -291,7 +292,9 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
               <div key={row.term}>
                 <dt>{row.term}</dt>
                 <dd>
-                  {row.term === "予約" && desk ? (
+                  {row.term === "地域" ? (
+                    <AreaLinks areas={entity.areas} segment={config.path.slice(1)} />
+                  ) : row.term === "予約" && desk ? (
                     <>
                       申込先：<Link href={desk.href}>{desk.name}</Link>
                     </>
