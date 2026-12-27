@@ -356,7 +356,9 @@ class TsukubaFacilitiesAdapter:
         if dataset.key == "jidokan":
             return parse_jidokan(document.body)
         records = parse_tsukuba_facilities(document.body, dataset.key)
-        return with_checked_hours(records, sports_hours("tsukuba")) if dataset.page == PAGES[0] else records
+        if dataset.page != PAGES[0]:
+            return records
+        return with_checked_hours(records, sports_hours("tsukuba", f"{dataset.key}:"))
 
 
 TSUKUBA_FACILITIES = TsukubaFacilitiesAdapter(

@@ -90,28 +90,40 @@
     },
     {
       "key": "gymnasium:洞峰公園体育館",
-      "checked_at": "2026-12-27T17:35:00+09:00",
-      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002827.html"
+      "checked_at": "2026-12-27T17:44:00+09:00",
+      "closed_days_text": "第1水曜日、12月31日〜1月1日（公園の休館日。施設ごとの時間と休みは公園管理事務所に確認）",
+      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002827.html",
+      "evidence": {
+        "closed_days_text": "毎月第一水曜日、12月31日から1月1日まで"
+      }
     },
     {
       "key": "pool:洞峰公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
-      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002827.html"
+      "checked_at": "2026-12-27T17:44:00+09:00",
+      "closed_days_text": "第1水曜日、12月31日〜1月1日（公園の休館日。施設ごとの時間と休みは公園管理事務所に確認）",
+      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002827.html",
+      "evidence": {
+        "closed_days_text": "毎月第一水曜日、12月31日から1月1日まで"
+      }
     },
     {
       "key": "tennis:洞峰公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
-      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002827.html"
+      "checked_at": "2026-12-27T17:44:00+09:00",
+      "closed_days_text": "第1水曜日、12月31日〜1月1日（公園の休館日。施設ごとの時間と休みは公園管理事務所に確認）",
+      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002827.html",
+      "evidence": {
+        "closed_days_text": "毎月第一水曜日、12月31日から1月1日まで"
+      }
     },
     {
       "key": "pool:つくばウェルネスパーク",
-      "checked_at": "2026-12-27T17:35:00+09:00",
+      "checked_at": "2026-12-27T17:44:00+09:00",
       "hours_text": "平日 10:00〜22:00、土日祝 9:00〜22:00（つくばウェルネスパーク全体の時間）",
-      "closed_days_text": "第1・第3木曜日、12月31日、1月1日",
+      "closed_days_text": "第1・第3木曜日、12月31日、1月1日、6月の定期点検の期間（日程は公式サイトで確認）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1003184.html",
       "evidence": {
         "hours_text": "平日 10:00～22:00 土日祝 9:00～22:00",
-        "closed_days_text": "毎月第1木曜日及び第3木曜日、12月31日、1月1日"
+        "closed_days_text": "毎月第1木曜日及び第3木曜日、12月31日、1月1日／毎年6月はサステナスクエアの定期点検により蒸気の供給が停止するため、ヘルスプラザの定期点検も併せて実施しております。このため、定期点検期間は休館とさせていただきます"
       }
     },
     {
@@ -431,11 +443,13 @@
     },
     {
       "key": "ground:セキショウ・チャレンジスタジアム(フットボールスタジアムつくば)",
-      "checked_at": "2026-12-27T17:35:00+09:00",
+      "checked_at": "2026-12-27T17:44:00+09:00",
       "hours_text": "9:00〜22:00",
+      "closed_days_text": "12月31日、1月1日（ほかの休みは、つくばウェルネスパークの受付に確認）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002839.html",
       "evidence": {
-        "hours_text": "午前9時から午後10時まで"
+        "hours_text": "午前9時から午後10時まで",
+        "closed_days_text": "令和8年12月31日（木曜日）及び令和9年1月1日（金曜日）は全施設休館となります（つくばウェルネスパークのページ 1003184.html）"
       }
     },
     {
@@ -507,6 +521,17 @@
       "key": "ground:花畑近隣公園",
       "checked_at": "2026-12-27T17:35:00+09:00",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html"
+    },
+    {
+      "key": "ground:つくばウェルネスパーク",
+      "checked_at": "2026-12-27T17:44:00+09:00",
+      "hours_text": "平日 10:00〜22:00、土日祝 9:00〜22:00、多目的広場は9:00〜17:00",
+      "closed_days_text": "第1・第3木曜日、12月31日、1月1日。プールや温浴施設は6月の定期点検の期間、多目的広場は芝生の養生日も休み（日程は施設に確認）",
+      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1003184.html",
+      "evidence": {
+        "hours_text": "平日 10:00～22:00 土日祝 9:00～22:00／多目的広場「スポーツフィールド」利用時間：午前9時から午後5時",
+        "closed_days_text": "毎月第1木曜日及び第3木曜日、12月31日、1月1日／毎年6月はサステナスクエアの定期点検により蒸気の供給が停止するため、ヘルスプラザの定期点検も併せて実施しております。このため、定期点検期間は休館とさせていただきます／天然芝のため、養生日を設けております"
+      }
     }
   ],
   "moriya": [

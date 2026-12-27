@@ -6,6 +6,7 @@ import openpyxl
 import pytest
 
 from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError
+from tsukuba_pipeline.adapters.sports_hours import sports_hours
 from tsukuba_pipeline.adapters.tsukuba_facilities import (
     PAGES,
     TSUKUBA_FACILITIES,
@@ -468,7 +469,8 @@ def test_a_known_spreadsheet_missing_from_its_page_is_an_error_so_a_change_of_th
 
 
 def test_each_document_is_read_as_the_kind_its_file_name_says_and_an_unknown_file_is_an_error():
-    body = workbook(GYM, [None, "大穂体育館", "つくば市筑穂1-10-4", "アリーナ", "大穂交流センター", None, None])
+    keys = [key for key in sports_hours("tsukuba") if key.startswith("gymnasium:")]
+    body = workbook(GYM, *([None, key.removeprefix("gymnasium:"), "つくば市1-1"] for key in keys))
     context = ExtractContext(today=date(2026, 12, 22))
     known = FetchResult(
         url="https://www.city.tsukuba.lg.jp/material/files/group/41/gymnasium.xlsx",
@@ -476,7 +478,7 @@ def test_each_document_is_read_as_the_kind_its_file_name_says_and_an_unknown_fil
         content_type="x",
         body=body,
     )
-    assert [r.external_key for r in TSUKUBA_FACILITIES.extract(known, context)] == ["gymnasium:大穂体育館"]
+    assert [r.external_key for r in TSUKUBA_FACILITIES.extract(known, context)] == keys
     unknown = FetchResult(
         url="https://www.city.tsukuba.lg.jp/files/other.xlsx", status=200, content_type="x", body=body
     )

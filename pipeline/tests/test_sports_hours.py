@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from tests.test_tsukuba_facilities import GYM, POOL, workbook
-from tsukuba_pipeline.adapters.base import ExtractContext
+from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError
 from tsukuba_pipeline.adapters.moriya_facilities import MORIYA_FACILITIES, SPORTS_URL
 from tsukuba_pipeline.adapters.sports_hours import DATA_FILE, parse_sports_hours, with_checked_hours
 from tsukuba_pipeline.adapters.tsukuba_facilities import TSUKUBA_FACILITIES
@@ -38,14 +38,31 @@ def place(**overrides) -> PlaceRecord:
     return PlaceRecord(**{**data, **overrides})
 
 
-def tsukuba(file: str, *rows) -> list[PlaceRecord]:
+def names(city: str, kind: str) -> list[str]:
+    keys = parse_sports_hours(DATA_FILE.read_bytes())[city]
+    return [key.split(":", 1)[1] for key in keys if key.startswith(f"{kind}:")]
+
+
+def tsukuba(file: str, kind: str, header: list, row: list, without: str | None = None) -> PlaceRecord:
+    others = [[None, name, "つくば市1-1"] for name in names("tsukuba", kind) if name not in (row[1], without)]
     url = f"https://www.city.tsukuba.lg.jp/material/files/group/41/{file}"
-    document = FetchResult(url=url, status=200, content_type="x", body=workbook(*rows))
-    return list(TSUKUBA_FACILITIES.extract(document, CONTEXT))
+    document = FetchResult(url=url, status=200, content_type="x", body=workbook(header, row, *others))
+    [record] = [r for r in TSUKUBA_FACILITIES.extract(document, CONTEXT) if r.external_key == f"{kind}:{row[1]}"]
+    return record
+
+
+def moriya(row: list, without: str | None = None) -> PlaceRecord:
+    header = ["№", "施設名", "郵便番号", "住所", "電話", "備考"]
+    others = [[2, name, "302-0100", "本町1"] for name in names("moriya", "sports") if name not in (row[1], without)]
+    document = FetchResult(url=SPORTS_URL, status=200, content_type="x", body=workbook(header, row, *others))
+    [record] = [r for r in MORIYA_FACILITIES.extract(document, CONTEXT) if r.external_key == f"sports:{row[1]}"]
+    return record
 
 
 def test_a_gymnasium_of_the_spreadsheet_gets_the_hours_and_closed_days_read_on_its_official_page():
-    [record] = tsukuba("gymnasium.xlsx", GYM, [None, "大穂体育館", "つくば市筑穂1-10-4", "アリーナ", "", "", ""])
+    record = tsukuba(
+        "gymnasium.xlsx", "gymnasium", GYM, [None, "大穂体育館", "つくば市筑穂1-10-4", "アリーナ", "", "", ""]
+    )
     assert record.hours_text == "9:00〜22:00"
     assert record.closed_days_text == "第1・第3月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）"
     assert record.official_url.endswith("/18623.html")
@@ -53,31 +70,51 @@ def test_a_gymnasium_of_the_spreadsheet_gets_the_hours_and_closed_days_read_on_i
 
 
 def test_the_time_of_day_a_pool_is_open_replaces_the_bare_months_of_the_spreadsheet():
-    [record] = tsukuba(
-        "swimmingpoolnew.xlsx", POOL, [None, "二の宮公園", "つくば市二の宮1-15", "25m", "7・8月", "", ""]
+    record = tsukuba(
+        "swimmingpoolnew.xlsx", "pool", POOL, [None, "二の宮公園", "つくば市二の宮1-15", "25m", "7・8月", "", ""]
     )
     assert record.hours_text == "7月1日〜8月31日 9:30〜11:30、13:00〜15:00、15:30〜17:30"
 
 
-def test_a_place_whose_page_gives_no_hours_keeps_what_the_spreadsheet_says_and_only_gets_the_link():
-    [record] = tsukuba("swimmingpoolnew.xlsx", POOL, [None, "洞峰公園", "つくば市二の宮2-20", "屋内", "通年", "", ""])
-    assert (record.hours_text, record.closed_days_text) == ("通年", None)
+def test_a_place_whose_page_gives_closed_days_but_no_hours_keeps_the_hours_of_the_spreadsheet():
+    row = [None, "洞峰公園", "つくば市二の宮2-20", "屋内", "通年", "", ""]
+    record = tsukuba("swimmingpoolnew.xlsx", "pool", POOL, row)
+    assert record.hours_text == "通年"
+    assert record.closed_days_text.startswith("第1水曜日、12月31日〜1月1日")
     assert record.official_url.endswith("/1002827.html")
 
 
 def test_a_place_that_was_not_checked_is_left_as_the_spreadsheet_has_it():
     row = [None, "あたらしい体育館", "つくば市1-1", "アリーナ", "窓口", None, None]
-    [record] = tsukuba("gymnasium.xlsx", GYM, row)
+    record = tsukuba("gymnasium.xlsx", "gymnasium", GYM, row)
     assert (record.hours_text, record.official_url, record.verified_at) == (None, None, None)
 
 
 def test_a_ball_field_in_moriya_gets_its_hours_and_keeps_its_fee():
-    header = ["№", "施設名", "郵便番号", "住所", "電話", "備考"]
-    sheet = workbook(header, [1, "北守谷野球場", "302-0105", "薬師台六丁目", "0297", "1面2時間540円"])
-    document = FetchResult(url=SPORTS_URL, status=200, content_type="x", body=sheet)
-    [record] = MORIYA_FACILITIES.extract(document, CONTEXT)
+    record = moriya([1, "北守谷野球場", "302-0105", "薬師台六丁目", "0297", "1面2時間540円"])
     assert record.hours_text == "4〜10月 8:00〜18:00、11〜3月 8:00〜16:00"
     assert record.fee_text == "1面2時間540円"
+
+
+def test_a_checked_place_that_its_spreadsheet_no_longer_names_is_an_error_so_a_rename_does_not_drop_its_hours():
+    gym = [None, "桜総合体育館", "つくば市流星台63", "アリーナ", "", "", ""]
+    with pytest.raises(PermanentExtractError, match="大穂体育館"):
+        tsukuba("gymnasium.xlsx", "gymnasium", GYM, gym, without="大穂体育館")
+    with pytest.raises(PermanentExtractError, match="北守谷野球場"):
+        moriya([1, "みずき野野球場", "302-0121", "みずき野", "0297", ""], without="北守谷野球場")
+
+
+def test_a_stadium_whose_own_page_is_silent_shows_the_new_year_closing_the_park_it_belongs_to_announces():
+    facts = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"]
+    [stadium] = [value for key, value in facts.items() if key.startswith("ground:セキショウ")]
+    assert stadium.closed_days_text.startswith("12月31日、1月1日")
+    assert "1003184.html" in stadium.evidence["closed_days_text"]
+
+
+def test_the_yearly_inspection_in_june_is_among_the_closed_days_of_the_wellness_park():
+    facts = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"]
+    for key in ("pool:つくばウェルネスパーク", "ground:つくばウェルネスパーク"):
+        assert "6月" in facts[key].closed_days_text
 
 
 def test_october_at_the_tennis_courts_of_moriya_is_left_to_the_city_because_its_two_pages_disagree():
