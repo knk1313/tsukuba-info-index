@@ -56,6 +56,7 @@ def test_follows_the_same_rules_as_the_workspaces_for_entries_that_cannot_be_tra
         ("moriya", "保健センター（守谷市本町631番地の1）", "moriya-health-center"),
         ("moriya", "市民ギャラリー[守谷市市民交流プラザ]", "moriya-citizens-plaza"),
         ("moriya", "国際交流研修センター（ログハウス） 大ホール", "moriya-log-house"),
+        ("moriya", "モリヤガーレ 多目的ホール", "moriya-garre"),
         ("ami", "総合保健福祉会館「さわやかセンター」", "ami-health-welfare-center"),
     ],
 )

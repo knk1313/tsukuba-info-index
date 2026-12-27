@@ -88,23 +88,41 @@ VENUE_NICKNAMES = {
     "郷州公民館": "もりりん郷州",
     "高野公民館": "もりりん高野",
     "北守谷公民館": "もりりん北守谷",
+    "守谷市民交流館(モリヤガーレ)": "モリヤガーレ",
 }
-MUNICIPAL_NAME = re.compile(r"^(?P<municipality>.+?[市町村])立(?P<short>.+)$")
+MUNICIPALITIES = (
+    "つくば市",
+    "土浦市",
+    "守谷市",
+    "常総市",
+    "牛久市",
+    "龍ケ崎市",
+    "取手市",
+    "下妻市",
+    "つくばみらい市",
+    "阿見町",
+)
+
+
+def _without_municipality(key: str) -> tuple[str, str] | None:
+    for municipality in MUNICIPALITIES:
+        if key.startswith(municipality):
+            rest = key[len(municipality) :]
+            if rest.startswith(("役所", "役場", "民")):
+                rest = municipality[-1] + rest
+            return municipality, rest.removeprefix("立")
+    return None
 
 
 def _matched_length(venue: str, name: str) -> int:
     text, key = normalize_name(venue), normalize_name(name)
-    if len(key) >= VENUE_MIN_LENGTH and key in text:
-        return len(key)
-    nickname = VENUE_NICKNAMES.get(key)
-    if nickname and nickname in text:
-        return len(nickname)
-    municipal = MUNICIPAL_NAME.match(key)
-    if municipal and len(municipal["short"]) >= VENUE_MIN_LENGTH:
-        before = rf"(?:^|\W|{re.escape(municipal['municipality'])})"
-        if re.search(before + re.escape(municipal["short"]), unicodedata.normalize("NFKC", venue).lower()):
-            return len(municipal["short"])
-    return 0
+    anywhere = (key, re.sub(r"\([^()]*\)$", "", key), VENUE_NICKNAMES.get(key, ""))
+    lengths = [len(alias) for alias in anywhere if len(alias) >= VENUE_MIN_LENGTH and alias in text]
+    if municipal := _without_municipality(key):
+        municipality, short = municipal
+        if len(short) >= VENUE_MIN_LENGTH and text.startswith((short, municipality + short)):
+            lengths.append(len(short))
+    return max(lengths, default=0)
 
 
 def names_several_venues(venue: str | None) -> bool:

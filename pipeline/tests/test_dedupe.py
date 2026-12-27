@@ -168,3 +168,38 @@ def test_the_nicknames_of_the_community_centers_in_moriya_are_known():
     venue = "もりりん中央（守谷市百合ケ丘二丁目2540番地の1）2階 集会室"
     assert match_venue(venue, PLACES) == "p1"
     assert match_venue("もりりん北守谷", [("1", "北守谷公民館"), ("2", "中央公民館")]) == "1"
+
+
+@pytest.mark.parametrize(
+    ("venue", "name"),
+    [
+        ("筑波大学 中央図書館", "つくば市立中央図書館"),
+        ("土浦市 中央公民館", "阿見町立中央公民館"),
+        ("取手市保健センター", "守谷市保健センター"),
+        ("つくばみらい市 保健センター", "守谷市保健センター"),
+        ("茨城県立医療大学（中央図書館）", "阿見町立中央図書館"),
+        ("児童公園", "田町児童公園"),
+    ],
+)
+def test_a_short_name_is_only_trusted_at_the_start_or_right_after_its_own_municipality(venue, name):
+    assert match_venue(venue, [("1", name)]) is None
+
+
+@pytest.mark.parametrize(
+    ("venue", "name"),
+    [
+        ("保健センター 2階", "守谷市保健センター"),
+        ("守谷市 保健センター", "守谷市保健センター"),
+        ("市民交流プラザ", "守谷市市民交流プラザ"),
+        ("市役所コミュニティ棟", "つくば市役所コミュニティ棟"),
+        ("国際交流研修センター 大ホール", "国際交流研修センター（ログハウス）"),
+        ("守谷市民交流館", "守谷市民交流館（モリヤガーレ）"),
+        ("モリヤガーレ 多目的ホール", "守谷市民交流館（モリヤガーレ）"),
+    ],
+)
+def test_a_venue_written_without_the_city_the_brackets_or_by_its_nickname_is_found(venue, name):
+    assert match_venue(venue, [("1", name)]) == "1"
+
+
+def test_a_park_is_not_taken_for_the_hall_whose_nickname_is_part_of_its_name():
+    assert match_venue("ログハウス公園", [("1", "国際交流研修センター（ログハウス）")]) is None
