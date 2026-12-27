@@ -96,12 +96,76 @@ def test_numbered_parts_for_several_venues_are_all_read_and_a_list_may_run_on_to
     ]
 
 
-def test_a_time_is_kept_only_when_the_cell_gives_exactly_one_so_no_time_is_guessed_for_days_that_differ():
-    assert event_days("12/8\n18:30", AS_OF)[1:] == (time(18, 30), None)
-    assert event_days("12/13\n14:00ｰ16:00", AS_OF)[1:] == (time(14, 0), time(16, 0))
-    assert event_days("12/18,24\n10:30-10:50,\n11:00-11:20", AS_OF)[1:] == (None, None)
-    assert event_days("12/11-20\n平日15:00-22:00,\n土日11:00-22:00", AS_OF)[1:] == (None, None)
-    assert event_days("11/28-2/26", AS_OF)[1:] == (None, None)
+def times(text: str) -> list[tuple[time | None, time | None]]:
+    return event_days(text, AS_OF)[1]
+
+
+def test_the_only_time_of_a_cell_is_the_time_of_every_day_in_it():
+    assert times("12/8\n18:30") == [(time(18, 30), None)]
+    assert times("12/13\n14:00ｰ16:00") == [(time(14, 0), time(16, 0))]
+    assert times("12/5,12,19\n15:00-15:30") == [(time(15, 0), time(15, 30))]
+
+
+def test_two_separate_times_on_a_single_day_are_two_sessions_of_that_day():
+    assert times("1/10\n10:00-12:00,\n13:00-15:00") == [(time(10), time(12)), (time(13), time(15))]
+    assert times("1/30\n第1回10:00上映開始\n第2回14:00上映開始\n（各上映30分前開場）") == [
+        (time(10), None),
+        (time(14), None),
+    ]
+    assert times("1/10(日)\n13:00-15:00、10:00-12:00") == [(time(10), time(12)), (time(13), time(15))]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "12/18,24\n10:30-10:50,\n11:00-11:20",
+        "12/11-20\n平日15:00-22:00,\n土日11:00-22:00",
+        "1/10\n10:00-12:00,\n11:00-15:00",
+        "1/10\n12:00-10:00,\n13:00-15:00",
+        "1/10\n(1)10:00-12:00\n(2)13:00-15:00",
+        "1/10\n①10:00-12:00\n②13:00-15:00",
+        "1/10\n小学生10:00-12:00\n中学生13:00-15:00",
+        "1/10\n受付9:30-10:00,\n10:00-12:00",
+        "1/10\n開場13:30\n開演14:00",
+        "1/10\n25:00-26:00,\n13:00-15:00",
+        "11/28-2/26",
+    ],
+)
+def test_several_times_stay_empty_when_the_days_the_groups_or_the_places_they_belong_to_can_be_read_differently(text):
+    assert times(text) == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "1/10\n受付9:30-",
+        "1/10\n受付 9:30",
+        "1/10\n9:30受付開始",
+        "1/10\n9:30から受付",
+        "1/10\n開場13:30",
+        "1/10\n10:00頃",
+    ],
+)
+def test_the_only_time_of_a_cell_is_not_used_when_it_is_the_time_of_the_reception_or_the_doors_or_is_approximate(text):
+    assert times(text) == []
+
+
+def test_a_word_about_the_reception_that_names_no_time_does_not_hide_the_time_of_the_event():
+    assert times("1/10\n14:00-16:00\n（30分前受付）") == [(time(14), time(16))]
+
+
+def test_a_row_with_two_times_on_one_day_becomes_one_event_with_two_sessions_and_keeps_its_key():
+    def read(cell: str):
+        row = ["給食はかせ", 46032, cell, "つくば市立中央図書館アルスホール", None, None, None]
+        [record] = parse_tsukuba_monthly(workbook(row), date(2026, 12, 21))
+        return record
+
+    twice = read("1/10\n10:00-12:00,\n13:00-15:00")
+    assert [(o.starts_on, o.start_time, o.end_time) for o in twice.occurrences] == [
+        (date(2027, 1, 10), time(10), time(12)),
+        (date(2027, 1, 10), time(13), time(15)),
+    ]
+    assert twice.external_key == read("1/10").external_key
 
 
 def test_text_without_a_month_and_day_and_impossible_days_give_no_days():
