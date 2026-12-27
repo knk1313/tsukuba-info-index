@@ -177,10 +177,21 @@ function monthDay(date: string): string {
   return `${month}/${day}`;
 }
 
+function yearOf(date: string): string {
+  return date.slice(0, 4);
+}
+
+function datedText(name: string, startsOn: string, endsOn: string): string {
+  const withinAYear = endsOn < `${Number(yearOf(startsOn)) + 1}${startsOn.slice(4)}`;
+  const named = name.normalize("NFKC").includes(yearOf(startsOn)) && withinAYear;
+  const dated = (date: string) => (named ? monthDay(date) : `${yearOf(date)}/${monthDay(date)}`);
+  if (startsOn === endsOn) return dated(startsOn);
+  return `${dated(startsOn)}〜${yearOf(startsOn) === yearOf(endsOn) ? monthDay(endsOn) : dated(endsOn)}`;
+}
+
 export function eventHeading({ name, city, startsOn, endsOn, ended = false }: EventHeading): string {
-  if (ended && endsOn) return headingPlace(name, [city ?? "つくば周辺", `${monthDay(endsOn)}終了`]);
-  const date = startsOn ? [startsOn, ...(endsOn && endsOn !== startsOn ? [endsOn] : [])].map(monthDay).join("〜") : null;
-  return headingPlace(name, [city ?? "つくば周辺", date]);
+  if (ended && endsOn) return headingPlace(name, [city ?? "つくば周辺", `${datedText(name, endsOn, endsOn)}終了`]);
+  return headingPlace(name, [city ?? "つくば周辺", startsOn ? datedText(name, startsOn, endsOn ?? startsOn) : null]);
 }
 
 export interface PlaceFacts {

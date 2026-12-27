@@ -260,12 +260,28 @@ describe("detail titles", () => {
     expect(placeHeading({ name: "広場", city: null, hours: " " })).toBe("広場（つくば周辺）");
   });
 
-  it("puts the next date in an event title, so events with the same name differ and a searcher sees whether it is still to come", () => {
+  it("puts the next date in an event title, so events with the same name differ and a searcher sees whether it is still to come, with the year, since more than half of the searches that show an event name one, as in 「成人式 2027」", () => {
     const event = { name: "おはなし会", city: "つくば市" };
-    expect(eventHeading({ ...event, startsOn: "2027-01-10", endsOn: "2027-01-10" })).toBe("おはなし会（つくば市・1/10）");
-    expect(eventHeading({ ...event, startsOn: "2026-11-28", endsOn: "2027-02-26" })).toBe("おはなし会（つくば市・11/28〜2/26）");
-    expect(eventHeading({ ...event, startsOn: "2026-12-10", endsOn: "2026-12-20", ended: true })).toBe("おはなし会（つくば市・12/20終了）");
+    expect(eventHeading({ ...event, startsOn: "2027-01-10", endsOn: "2027-01-10" })).toBe("おはなし会（つくば市・2027/1/10）");
+    expect(eventHeading({ ...event, startsOn: "2026-12-10", endsOn: "2026-12-20", ended: true })).toBe("おはなし会（つくば市・2026/12/20終了）");
     expect(eventHeading({ ...event, startsOn: null, endsOn: null })).toBe("おはなし会（つくば市）");
+  });
+
+  it("writes the second year of a period only when it differs, to keep the title short", () => {
+    const event = { name: "作品展", city: "つくば市" };
+    expect(eventHeading({ ...event, startsOn: "2027-01-10", endsOn: "2027-02-01" })).toBe("作品展（つくば市・2027/1/10〜2/1）");
+    expect(eventHeading({ ...event, startsOn: "2026-11-28", endsOn: "2027-02-26" })).toBe("作品展（つくば市・2026/11/28〜2027/2/26）");
+  });
+
+  it("does not repeat the year when the name already has it in the same digits, but does for an era name such as 令和9年, since people type 2027", () => {
+    const period = { city: "つくば市", startsOn: "2026-11-28", endsOn: "2027-02-26" };
+    expect(eventHeading({ ...period, name: "駅前イルミネーション2026" })).toBe("駅前イルミネーション2026（つくば市・11/28〜2/26）");
+    expect(eventHeading({ name: "作品展２０２６", city: "つくば市", startsOn: "2026-12-10", endsOn: "2026-12-20", ended: true })).toBe("作品展２０２６（つくば市・12/20終了）");
+    expect(eventHeading({ name: "令和9年二十歳の記念式典", city: "守谷市", startsOn: "2027-01-10", endsOn: "2027-01-10" })).toBe("令和9年二十歳の記念式典（守谷市・2027/1/10）");
+  });
+
+  it("keeps the years of a period of a year or more even when the name has the first one, since the months alone would read as a few weeks", () => {
+    expect(eventHeading({ name: "企画展2026", city: "つくば市", startsOn: "2026-11-28", endsOn: "2027-12-26" })).toBe("企画展2026（つくば市・2026/11/28〜2027/12/26）");
   });
 });
 
