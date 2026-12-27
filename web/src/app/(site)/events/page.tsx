@@ -67,7 +67,7 @@ async function EventResults({ searchParams }: { searchParams: Promise<RawParams>
   const now = new Date();
   const [result, cities, categories] = await Promise.all([
     searchEvents(query, now),
-    listCities().then((all) => withRecords(all, regionCounts)),
+    listCities().then((all) => withRecords(all, regionCounts, query.cities)),
     listCategories("event"),
   ]);
   const search = toSearchParams(params);

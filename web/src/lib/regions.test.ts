@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import eventsPage from "../app/(site)/events/page.tsx?raw";
+import placePages from "../app/_site/PlacePages.tsx?raw";
 import { REGION_KINDS, listLabel, regionKind, regionPath, regionTotal, scopeFor, summarize, withRecords } from "./regions";
 
 describe("regions", () => {
@@ -42,6 +44,15 @@ describe("regions", () => {
       { slug: "tsukuba", name: "tsukuba", total: 3 },
       { slug: "moriya", name: "moriya", total: 1 },
     ]);
+  });
+
+  it("keeps a region already chosen in the URL even without a record, so the filter panel still shows why the list is empty and does not drop the condition on the next submit", async () => {
+    const regions = [{ slug: "tsukuba" }, { slug: "tsukubamirai" }, { slug: "joso" }];
+    expect(await withRecords(regions, async () => [], ["tsukubamirai"])).toEqual([{ slug: "tsukubamirai", total: 0 }]);
+  });
+
+  it("passes the chosen cities to the filter panels of the event and place lists", () => {
+    for (const source of [eventsPage, placePages]) expect(source).toContain("withRecords(all, regionCounts, query.cities)");
   });
 
   it("names a category list of events with the word for events, so 子供向け reads as 子供向けのイベント and 地域イベント is not doubled", () => {

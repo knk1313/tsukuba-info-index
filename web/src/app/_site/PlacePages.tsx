@@ -64,7 +64,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
   const query = parsePlaceQuery(params);
   const [result, cities, categories] = await Promise.all([
     searchPlaces(config.kind, query),
-    listCities().then((all) => withRecords(all, regionCounts)),
+    listCities().then((all) => withRecords(all, regionCounts, query.cities)),
     listCategories(config.kind),
   ]);
   const search = toSearchParams(params);
