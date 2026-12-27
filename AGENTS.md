@@ -51,21 +51,22 @@ Before opening a PR, review the diff in a fresh context (in Claude Code, `/code-
 
 `permissions` in `.claude/settings.json` decide what git commands run; where this text and the settings disagree, the settings win. Do not work around a rule with another spelling such as `git -C`.
 
-- Allowed, no prompt: `status`, `diff`, `log`, `branch`, `add`, `commit`, `checkout`, `switch`, `clone`, `stash`. Commit in small units, one kind of change per commit
-- Asked, a human approves each time: `push`, `fetch`, `pull` (content from a remote enters here), `reset`, `rebase`, `merge`, `clean`, `submodule`, `branch -D`, `stash drop`, `stash clear`, and `gh` (including creating a PR)
-- Denied: force push, deleting remote branches, pushing to `main` or `master`, `checkout --`, `checkout <rev> -- <path>`, and `checkout .` (they discard changes)
+- Allowed, no prompt: `status`, `diff`, `log`, `branch`, `add`, `commit`, `checkout -b`, `switch`, `clone`, `stash`. Use `switch` to change branches. Commit in small units, one kind of change per commit
+- Asked in Manual and auto mode alike, a human approves each time: `branch` with `-D`, `-d`, `--delete`, `-f`, `--force`, `-m`, or `-M` right after it, `stash drop`, and `stash clear`. An unattended run stops here, so leave these to a human
+- Left to the permission mode (Manual asks a human, auto lets the classifier review it): other forms of `checkout`, `push` to a working branch, `fetch`, `pull`, `reset`, `rebase`, `merge`, `clean`, `submodule`, and `gh`
+- Denied: force push, deleting remote branches, pushing to `main` or `master`, `checkout --`, `checkout <rev> -- <path>`, `checkout .`, `checkout` with `-f` or `--force`, and `switch` with `-f`, `--force`, or `--discard-changes` (they discard changes)
 
-Do not push or create a PR unless a human asks.
+Do not push or create a PR unless a human asks; a request to finish the work up to a PR is that request. Do not merge a PR unless a human asks for that PR.
 
 ## Permissions
 
-`permissions` and `sandbox` in `.claude/settings.json` decide what is denied, asked, allowed, and confined. The model does not decide. A human changes the settings.
+`permissions` and `sandbox` in `.claude/settings.json` decide what is denied, asked, allowed, and confined. A command no rule names is left to the permission mode: Manual asks a human, auto lets the classifier review it. A human changes the settings.
 
 The sandbox confines every Bash command and its child processes at the OS level.
 
-- Writes stay in the repository and the temp directory, and `.claude` settings cannot be written
+- Writes stay in the repository, the temp directory, and the uv and npm caches (`~/.cache/uv`, `~/.npm`), and `.claude` settings cannot be written
 - No `.env` or `.env.*` file can be read except `.env.example` (`.envrc` stays readable), and the `Read` denies also block shell reads, so `head`, `less`, or a script cannot open those files either
-- Network goes only to the hosts in `sandbox.network.allowedDomains`; any other host is asked in the default mode and refused in auto mode
+- Network goes only to the hosts in `sandbox.network.allowedDomains`; any other host is asked in Manual mode and reviewed by the classifier in auto mode. On macOS, commands can also listen on local ports and connect to any service on localhost
 - It does not cover the Write and Edit tools, which follow the rules
 
 The rules name each risky program once, in its usual spelling (`python3 -c`, `cat *.env`). Other spellings (`/usr/bin/python3 -c`, `bash -lc`) are left to the sandbox rather than listed one by one.
@@ -73,11 +74,15 @@ The rules name each risky program once, in its usual spelling (`python3 -c`, `ca
 Neither stops the following.
 
 - In `bypassPermissions` mode, `ask` is skipped. Do not use it
-- Other spellings such as `git -C . push` do not match a rule and fall back to the default prompt
+- Other spellings such as `git -C . push` do not match a rule, so the permission mode decides them and the `main` and force denies do not apply
+- Bundled or shortened options such as `git switch -qf` pass the force denies and discard uncommitted changes. Do not use them
+- Code planted in the uv and npm caches (`~/.cache/uv`, `~/.npm`), which later runs outside the sandbox when a human or another project uses it
+- `supabase` runs outside the sandbox, so it can read `.env` and write anywhere; the permission mode decides each call
+- `git push` or `git push origin HEAD` while on `main` does not name the branch, so no deny matches. Work on a branch, and protect `main` on GitHub
 - The contents of project code that tests or checks run, within the repository
 - Secret files under other names than `.env` and `.env.*` (`.env.local` is covered; `secrets.json` is listed for the tools). Keep real secrets out of the repository
 - Where the sandbox cannot start (native Windows), commands run unsandboxed and only the rules apply, so other spellings, `curl`, and `wget` go unchecked. Use WSL2 there
-- The commands in `sandbox.excludedCommands` (git, `gh`, `ssh` and the like) run outside the sandbox only when run alone. Chained with other commands (`&&`), they stay inside, and git can leave files half switched with exit 0. Run them alone
+- The commands in `sandbox.excludedCommands` (git, `gh`, `ssh`, `supabase` and the like) run outside the sandbox only when run alone. Chained with other commands (`&&`), they stay inside, and git can leave files half switched with exit 0. Run them alone
 - In an untrusted workspace, `allow` is ignored. Open the repository once and trust it
 
 ## Documentation
