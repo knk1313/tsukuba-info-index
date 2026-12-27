@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import { applicationDesk, parkingSpaces, placeFacts, splitHours, type PlaceFactsInput } from "./place-facts";
+
+const input: PlaceFactsInput = {
+  summary: null, address: null, areas: [], hours: null, closedDays: null, fee: null, isFree: null, reservation: null, conditions: null, access: null, amenities: [],
+};
+const row = (over: Partial<PlaceFactsInput>, term: string) => placeFacts({ ...input, ...over }).rows.find((r) => r.term === term)?.value;
+
+describe("closing days written inside the opening hours", () => {
+  it("moves whole sentences about closing days out of the hours, keeping the source wording", () => {
+    expect(splitHours("09:00〜22:00。年末年始は休館", null)).toEqual({ hours: "09:00〜22:00", closed: "年末年始は休館" });
+    expect(splitHours("9:00〜22:00。祝日（月曜日が祝日の場合翌日も）、年末・年始休", null)).toEqual({
+      hours: "9:00〜22:00",
+      closed: "祝日（月曜日が祝日の場合翌日も）、年末・年始休",
+    });
+  });
+
+  it("puts each sentence on its own line and keeps notes about reception and early closing with the hours", () => {
+    expect(
+      splitHours(
+        "9:00〜21:00（火水木金土日）。月曜日、祝日（祝日が月曜日の場合は翌火曜日も）、年末年始（12月29日～1月3日）は休館;窓口、電話受付は9時～17時;19時以降の施設利用がない場合は19時に閉館",
+        null,
+      ),
+    ).toEqual({
+      hours: "9:00〜21:00（火水木金土日）\n窓口、電話受付は9時～17時\n19時以降の施設利用がない場合は19時に閉館",
+      closed: "月曜日、祝日（祝日が月曜日の場合は翌火曜日も）、年末年始（12月29日～1月3日）は休館",
+    });
+  });
+
+  it("splits at the word 休館日 when the source runs it on after the hours", () => {
+    expect(splitHours("午前9時から午後5時まで 休館日 毎月第2水曜日、年末年始。 ※公民館図書室は、第1月曜日も休館です。", null)).toEqual({
+      hours: "午前9時から午後5時まで",
+      closed: "毎月第2水曜日、年末年始\n※公民館図書室は、第1月曜日も休館です",
+    });
+  });
+
+  it("still sees closing days when a note in brackets follows them", () => {
+    expect(splitHours("10:00〜20:00。特別整理日、年末・年始休、（月曜日でも第1月曜、祝日は開館）", null).closed).toBe(
+      "特別整理日、年末・年始休、（月曜日でも第1月曜、祝日は開館）",
+    );
+  });
+
+  it("does not split inside brackets, nor move a sentence that also states a time, since cutting it could change what it says", () => {
+    for (const text of ["月曜日〜金曜日 8:30〜18:00（学校休業日は8:00から。臨時休業日を除く）、第2土曜日 8:30〜12:00", "平日は9:00から、日曜日は休館"]) {
+      expect(splitHours(text, null)).toEqual({ hours: text, closed: null });
+    }
+  });
+
+  it("leaves both alone when the source already gives the closing days separately, or gives no hours at all", () => {
+    expect(splitHours("9:00〜17:00。月曜日休館", "月曜日")).toEqual({ hours: "9:00〜17:00。月曜日休館", closed: "月曜日" });
+    expect(splitHours("月曜日休館", null)).toEqual({ hours: "月曜日休館", closed: null });
+    expect(splitHours(null, null)).toEqual({ hours: null, closed: null });
+  });
+});
+
+describe("place fact rows", () => {
+  it("names the row 駐車場 when the access text is only a number of parking spaces, and does not list parking again under 設備", () => {
+    const facts = placeFacts({ ...input, access: "駐車場76台（有料）", amenities: ["駐車場", "遊具"] });
+    expect(facts.rows).toEqual([
+      { term: "駐車場", value: "76台（有料）" },
+      { term: "設備", value: "遊具" },
+    ]);
+  });
+
+  it("keeps any other access text as アクセス, since it may describe only one of several lots", () => {
+    const facts = placeFacts({ ...input, access: "駅から徒歩3分。駐車場20台", amenities: ["駐車場"] });
+    expect(facts.rows.map((r) => r.term)).toEqual(["アクセス", "設備"]);
+    expect(parkingSpaces("臨時駐車場20台（イベント時のみ）")).toBeNull();
+  });
+
+  it("turns the court details in a summary into rows and leaves the rest as the summary", () => {
+    expect(placeFacts({ ...input, summary: "コート：ハード。面数：5面。照明：なし。県営" })).toEqual({
+      summary: "県営",
+      rows: [
+        { term: "コート", value: "ハード" },
+        { term: "面数", value: "5面" },
+        { term: "照明", value: "なし" },
+      ],
+    });
+    expect(placeFacts({ ...input, summary: "遊具等：すべり台" })).toEqual({ summary: "遊具等：すべり台", rows: [] });
+  });
+
+  it("shows 無料 only when the place is known to be free and gives no fee text", () => {
+    expect(row({ isFree: true }, "料金")).toBe("無料");
+    expect(row({ isFree: true, fee: "無料（一部有料）" }, "料金")).toBe("無料（一部有料）");
+    expect(row({ isFree: false }, "料金")).toBeUndefined();
+  });
+});
+
+describe("the place that takes applications", () => {
+  it("reads the name only when the reservation text is nothing but that name", () => {
+    expect(applicationDesk("申込先：東光台体育館")).toBe("東光台体育館");
+    for (const text of ["申込先：豊里ゆかりの森昆虫館。ネット予約は不可", "予約不要", null]) expect(applicationDesk(text)).toBeNull();
+  });
+});

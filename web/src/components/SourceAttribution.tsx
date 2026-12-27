@@ -45,9 +45,9 @@ export function getFreshness(checkedAt: string | null | undefined, now: string |
   return at.getTime() - checked.getTime() > staleAfterDays * DAY_MS ? "stale" : "fresh";
 }
 
-function ExternalLink({ href, children }: { href: string; children: string }) {
+function ExternalLink({ href, outbound, children }: { href: string; outbound?: "source"; children: string }) {
   return (
-    <a href={href} target="_blank" rel="noopener">
+    <a href={href} target="_blank" rel="noopener" data-outbound={outbound}>
       {children}
       <ExternalIcon size={13} />
       <span className="bu-source__sr">（新しいタブで開きます）</span>
@@ -121,7 +121,7 @@ export function SourceAttribution({
           {sources.map((source, i) => (
             <li key={`${i}-${source.name}`} className="bu-source__item">
               <span className="bu-source__name">
-                {isHttpUrl(source.url) ? <ExternalLink href={source.url}>{source.name}</ExternalLink> : source.name}
+                {isHttpUrl(source.url) ? <ExternalLink href={source.url} outbound="source">{source.name}</ExternalLink> : source.name}
               </span>
               {readable(source.retrievedAt) && (
                 <span className="bu-source__retrieved">

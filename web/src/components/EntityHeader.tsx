@@ -19,9 +19,11 @@ export interface EntityHeaderProps {
   className?: string;
 }
 
-function ExternalButton({ href, label, variant }: { href: string; label: string; variant: "primary" | "secondary" }) {
+type Outbound = "reserve" | "official";
+
+function ExternalButton({ href, label, variant, outbound }: { href: string; label: string; variant: "primary" | "secondary"; outbound: Outbound }) {
   return (
-    <a className={cx("bu-btn", `bu-btn--${variant}`, "bu-btn--md", "bu-entity__button")} href={href} target="_blank" rel="noopener">
+    <a className={cx("bu-btn", `bu-btn--${variant}`, "bu-btn--md", "bu-entity__button")} href={href} target="_blank" rel="noopener" data-outbound={outbound}>
       <span className="bu-btn__label">{label}</span>
       <ExternalIcon size={16} />
       <span className="bu-entity__sr">（新しいタブで開きます）</span>
@@ -62,8 +64,8 @@ export function EntityHeader({
       {summary && <p className="bu-entity__summary">{summary}</p>}
       {(reservation || official) && (
         <div className="bu-entity__actions">
-          {reservation && <ExternalButton href={reservation} label={reservationLabel} variant="primary" />}
-          {official && <ExternalButton href={official} label="公式サイト" variant="secondary" />}
+          {reservation && <ExternalButton href={reservation} label={reservationLabel} variant="primary" outbound="reserve" />}
+          {official && <ExternalButton href={official} label="公式サイト" variant="secondary" outbound="official" />}
         </div>
       )}
     </header>

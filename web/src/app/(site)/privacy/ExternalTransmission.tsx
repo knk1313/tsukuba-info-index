@@ -23,7 +23,7 @@ export function ExternalTransmission({ analytics }: { analytics: boolean }) {
           </tr>
           <tr>
             <th scope="row">送る情報</th>
-            <td>閲覧したページのURL、参照元、ブラウザと端末の種類、おおよその地域、Cookieなどの識別子</td>
+            <td>閲覧したページのURL、参照元、ページ内で押した外部リンクのURL、ブラウザと端末の種類、おおよその地域、Cookieなどの識別子</td>
           </tr>
           <tr>
             <th scope="row">目的</th>

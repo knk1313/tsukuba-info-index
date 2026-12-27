@@ -1,3 +1,4 @@
+import { parkingSpaces } from "../place-facts";
 import type { Metadata } from "next";
 import { OG_IMAGE, SITE_NAME } from "./config";
 import type { RawParams } from "../search/params";
@@ -159,35 +160,88 @@ export function eventDescription(facts: EventFacts): string {
   return `${lead}${parts.join("。")}${parts.length ? "。" : ""}出典と最終確認日時を確かめられます。`;
 }
 
+function headingPlace(name: string, details: readonly (string | null)[]): string {
+  return `${name}（${details.filter(Boolean).join("・")}）`;
+}
+
+export interface EventHeading {
+  name: string;
+  city: string | null;
+  startsOn: string | null;
+  endsOn: string | null;
+}
+
+function monthDay(date: string): string {
+  const [, month, day] = date.split("-").map(Number);
+  return `${month}/${day}`;
+}
+
+export function eventHeading({ name, city, startsOn, endsOn }: EventHeading): string {
+  const date = startsOn ? [startsOn, ...(endsOn && endsOn !== startsOn ? [endsOn] : [])].map(monthDay).join("〜") : null;
+  return headingPlace(name, [city ?? "つくば周辺", date]);
+}
+
 export interface PlaceFacts {
   name: string;
   city: string | null;
   category: string | null;
   address: string | null;
   hours: string | null;
+  closed?: string | null;
+  fee?: string | null;
+  reservation?: string | null;
   parking?: string | null;
   access?: string | null;
   play?: { playground?: string; sandbox?: string } | null;
 }
 
+const HEADING_FACTS = 3;
+
+export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "hours" | "closed" | "fee" | "reservation" | "parking">): string {
+  const known = [
+    facts.hours?.trim() ? "利用時間" : null,
+    facts.closed?.trim() ? "休み" : null,
+    facts.fee?.trim() ? "料金" : null,
+    facts.reservation?.trim() ? "予約" : null,
+    facts.parking === "yes" ? "駐車場" : null,
+  ].filter(Boolean);
+  const heading = headingPlace(facts.name, [facts.city ?? "つくば周辺"]);
+  return known.length ? `${heading}の${known.slice(0, HEADING_FACTS).join("・")}` : heading;
+}
+
 function parkingText(parking: string | null | undefined, access: string | null | undefined): string | null {
   if (parking === "no") return "なし";
   if (parking !== "yes") return null;
-  return /^駐車場(\d+台(?:（有料）)?)$/.exec(access ?? "")?.[1] ?? "あり";
+  return parkingSpaces(access) ?? "あり";
+}
+
+const DESCRIPTION_LENGTH = 160;
+const FACT_LENGTH = 60;
+
+function shortened(text: string | null | undefined): string | null {
+  const line = text?.trim().replace(/。?\n/g, "、").replace(/。$/, "");
+  if (!line) return null;
+  return line.length > FACT_LENGTH ? `${line.slice(0, FACT_LENGTH - 1)}…` : line;
 }
 
 export function placeDescription(facts: PlaceFacts): string {
-  const kind = facts.category ?? "施設";
-  const parking = parkingText(facts.parking, facts.access);
   const play = [facts.play?.playground === "yes" ? "遊具" : null, facts.play?.sandbox === "yes" ? "砂場" : null].filter(Boolean);
-  const parts = [
-    facts.address ? `住所：${facts.address}` : null,
-    play.length ? `遊び場：${play.join("、")}` : null,
-    parking ? `駐車場：${parking}` : null,
-    facts.hours ? `利用時間：${facts.hours}` : null,
-  ].filter(Boolean);
-  const lead = `${facts.city ?? "つくば周辺"}の${kind}「${facts.name}」の情報。`;
-  return `${lead}${parts.join("。")}${parts.length ? "。" : ""}`.slice(0, 160);
+  const parts: [string, string | null | undefined][] = [
+    ["利用時間", facts.hours],
+    ["休み", facts.closed],
+    ["料金", facts.fee],
+    ["予約", facts.reservation],
+    ["駐車場", parkingText(facts.parking, facts.access)],
+    ["遊び場", play.join("、")],
+    ["住所", facts.address],
+  ];
+  let text = `${facts.city ?? "つくば周辺"}の${facts.category ?? "施設"}「${facts.name}」の情報。`;
+  for (const [term, value] of parts) {
+    const fact = shortened(value);
+    const sentence = fact ? `${term}：${fact}。` : "";
+    if (text.length + sentence.length <= DESCRIPTION_LENGTH) text += sentence;
+  }
+  return text;
 }
 
 export function regionMetadata(

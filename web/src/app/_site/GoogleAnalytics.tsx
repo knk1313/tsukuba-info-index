@@ -9,7 +9,11 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string | und
         {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', '${measurementId}');`}
+gtag('config', '${measurementId}');
+document.addEventListener('click', function(event){
+  var link = event.target.closest && event.target.closest('a[data-outbound]');
+  if (link) gtag('event', 'outbound_' + link.getAttribute('data-outbound'), { link_url: link.href });
+});`}
       </Script>
     </>
   );

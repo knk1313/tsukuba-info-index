@@ -52,6 +52,11 @@ describe("SourceAttribution full", () => {
     expect(full({ headingLevel: 3 })).toContain('<h3 class="bu-source__title">');
   });
 
+  it("marks the source link for counting clicks but not the licence link, which says nothing about where readers go next", () => {
+    expect(full().match(/data-outbound="source"/g)).toHaveLength(2);
+    expect(full()).not.toMatch(/data-outbound="source"[^>]*creativecommons|creativecommons[^>]*data-outbound/);
+  });
+
   it("shows the last check time in Japan time inside a time element that keeps the ISO value", () => {
     expect(full()).toContain('最終確認 <time dateTime="2026-12-01T10:00:00+09:00">2026/12/1 10:00</time>');
   });
@@ -93,7 +98,7 @@ describe("SourceAttribution full", () => {
   });
 
   it("links each source name to its URL in a new tab with rel=noopener", () => {
-    expect(full()).toMatch(/<a href="https:\/\/example.com\/opendata\/events.csv" target="_blank" rel="noopener">浜松市オープンデータ/);
+    expect(full()).toMatch(/<a href="https:\/\/example.com\/opendata\/events.csv" target="_blank" rel="noopener"[^>]*>浜松市オープンデータ/);
   });
 
   it("shows each retrieval time that is known", () => {

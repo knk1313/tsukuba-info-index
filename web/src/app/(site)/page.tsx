@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { HomeContent } from "../_site/HomeContent";
+import { HOME_SECTION_SIZE } from "@/lib/home";
 import { withRecords } from "@/lib/regions";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
 import { listCategories, listCities, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
@@ -9,7 +10,7 @@ import { serializeJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 
 export const metadata = { alternates: { canonical: "/" } };
 
-const SECTION_SIZE = 6;
+const WEEKEND_CANDIDATES = 100;
 
 export default function HomePage() {
   return (
@@ -40,11 +41,11 @@ async function HomeSections() {
   const placeCategories = (kind: "facility" | "spot" | "workspace") =>
     categoriesWithRecords(listCategories(kind), async (c) => (await searchPlaces(kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0);
   const [weekend, weekendKids, latest, facilities, spots, cities, event, facility, spot, workspace] = await Promise.all([
-    searchEvents(parseEventQuery({ date: "weekend" }), now, SECTION_SIZE),
-    searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, SECTION_SIZE),
-    searchEvents(parseEventQuery({ sort: "new" }), now, SECTION_SIZE),
-    searchPlaces("facility", parsePlaceQuery({ sort: "new" }), SECTION_SIZE),
-    searchPlaces("spot", parsePlaceQuery({}), SECTION_SIZE),
+    searchEvents(parseEventQuery({ date: "weekend" }), now, WEEKEND_CANDIDATES),
+    searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, WEEKEND_CANDIDATES),
+    searchEvents(parseEventQuery({ sort: "new" }), now, HOME_SECTION_SIZE),
+    searchPlaces("facility", parsePlaceQuery({ sort: "new" }), HOME_SECTION_SIZE),
+    searchPlaces("spot", parsePlaceQuery({}), HOME_SECTION_SIZE),
     listCities().then((all) => withRecords(all, regionCounts)),
     categoriesWithRecords(listCategories("event"), async (c) => (await searchEvents(parseEventQuery({ category: c.slug }), now, 1)).total > 0),
     placeCategories("facility"),

@@ -22,10 +22,11 @@ import { withRecords } from "@/lib/regions";
 import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
-import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPlaces, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
-import { presentFacts } from "@/lib/facts";
+import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPlaces, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
-import { detailMetadata, listLanding, listMetadata, placeDescription, title, type ListLanding } from "@/lib/seo/metadata";
+import { applicationDesk, placeFacts, splitHours } from "@/lib/place-facts";
+import { sourcesFirst } from "./detail-order";
+import { detailMetadata, listLanding, listMetadata, placeDescription, placeHeading, title, type ListLanding, type PlaceFacts } from "@/lib/seo/metadata";
 
 const FILTER_NAMES = ["city", "category", "amenity", "fee"];
 
@@ -127,6 +128,38 @@ export async function placeStaticParams(kind: string): Promise<{ id: string }[]>
   return staticIds(await listIndexableEntities(), kind);
 }
 
+function describedFacts(entity: EntityDetail, place: NonNullable<EntityDetail["place"]>): PlaceFacts {
+  const { hours, closed } = splitHours(place.hours_text, place.closed_days_text);
+  return {
+    name: entity.name,
+    city: entity.city?.name ?? null,
+    category: entity.category?.name ?? null,
+    address: place.address,
+    hours,
+    closed,
+    fee: place.fee_text ?? (place.is_free === true ? "無料" : null),
+    reservation: place.reservation_text,
+    parking: place.amenities?.parking,
+    play: place.amenities,
+    access: place.access_text,
+  };
+}
+
+async function applicationDeskLink(entity: EntityDetail): Promise<{ name: string; href: string } | null> {
+  const name = applicationDesk(entity.place?.reservation_text ?? null);
+  if (!name || !entity.city) return null;
+  const query = { ...parsePlaceQuery({ q: name }), cities: [entity.city.slug] };
+  const found = await Promise.all(
+    (["facility", "spot"] as const).map(async (kind) =>
+      (await searchPlaces(kind, query)).items
+        .filter((row) => row.name === name && row.public_id !== entity.public_id)
+        .map((row) => placePath(kind, row.public_id)),
+    ),
+  );
+  const [href] = found.flat();
+  return href ? { name, href } : null;
+}
+
 async function cachedPlaceMetadata(kind: PlaceKindConfig["kind"], id: string): Promise<Metadata> {
   "use cache";
   cacheLife(PUBLIC_CACHE_LIFE);
@@ -136,21 +169,8 @@ async function cachedPlaceMetadata(kind: PlaceKindConfig["kind"], id: string): P
   if (!entity || entity.kind !== config.kind || !entity.place) {
     return { title: title(`${config.label}が見つかりません`), robots: { index: false } };
   }
-  return detailMetadata(
-    placePath(config.kind, entity.public_id),
-    `${entity.name}（${entity.city?.name ?? "つくば周辺"}）`,
-    placeDescription({
-      name: entity.name,
-      city: entity.city?.name ?? null,
-      category: entity.category?.name ?? null,
-      address: entity.place.address,
-      hours: entity.place.hours_text,
-      parking: entity.place.amenities?.parking,
-      play: entity.place.amenities,
-      access: entity.place.access_text,
-    }),
-    false,
-  );
+  const facts = describedFacts(entity, entity.place);
+  return detailMetadata(placePath(config.kind, entity.public_id), placeHeading(facts), placeDescription(facts), false);
 }
 
 export function PlaceDetailPage({ config, params }: { config: PlaceKindConfig; params: Promise<{ id: string }> }) {
@@ -192,18 +212,22 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
   const regionList = entity.city
     ? `/areas/${entity.city.slug}${config.path}${entity.category ? `/${entity.category.slug}` : ""}`
     : null;
-  const amenities = placeAmenities(place.amenities, place.is_free).map((a) => amenityLabel(a.key, a.value));
-  const rows = presentFacts([
-    { term: "住所", value: place.address },
-    { term: "地域", value: entity.areas.length ? entity.areas.map((a) => a.name).join("、") : null },
-    { term: "利用時間", value: place.hours_text },
-    { term: "休み", value: place.closed_days_text },
-    { term: "料金", value: place.fee_text ?? (place.is_free === true ? "無料" : null) },
-    { term: "予約", value: place.reservation_text },
-    { term: "利用条件", value: place.conditions_text },
-    { term: "アクセス", value: place.access_text },
-    { term: "設備", value: amenities.length ? amenities.join("、") : null },
-  ]);
+  const { summary, rows } = placeFacts({
+    summary: entity.summary,
+    address: place.address,
+    areas: entity.areas.map((a) => a.name),
+    hours: place.hours_text,
+    closedDays: place.closed_days_text,
+    fee: place.fee_text,
+    isFree: place.is_free,
+    reservation: place.reservation_text,
+    conditions: place.conditions_text,
+    access: place.access_text,
+    amenities: placeAmenities(place.amenities, place.is_free).map((a) => amenityLabel(a.key, a.value)),
+  });
+  const desk = await applicationDeskLink(entity);
+  const leadWithSources = sourcesFirst(place.official_url);
+  const sources = <SourceAttribution sources={toSources(entity.sources)} checkedAt={entity.last_verified_at} now={now} />;
   const breadcrumbs = [
     { label: "ホーム", href: "/" },
     { label: config.label, href: config.path },
@@ -211,16 +235,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
     { label: entity.name },
   ];
   const path = placePath(config.kind, entity.public_id);
-  const description = placeDescription({
-    name: entity.name,
-    city: entity.city?.name ?? null,
-    category: entity.category?.name ?? null,
-    address: place.address,
-    hours: place.hours_text,
-    parking: place.amenities?.parking,
-    play: place.amenities,
-    access: place.access_text,
-  });
+  const description = placeDescription(describedFacts(entity, place));
   const structured = [
     breadcrumbJsonLd(breadcrumbs, path),
     webPageJsonLd({
@@ -252,7 +267,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
         category={entity.category?.name}
         title={entity.name}
         municipality={entity.city?.name}
-        summary={entity.summary}
+        summary={summary}
         officialUrl={place.official_url}
       />
       {entity.status === "stale" && (
@@ -265,12 +280,21 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
             {rows.map((row) => (
               <div key={row.term}>
                 <dt>{row.term}</dt>
-                <dd>{row.value}</dd>
+                <dd>
+                  {row.term === "予約" && desk ? (
+                    <>
+                      申込先：<Link href={desk.href}>{desk.name}</Link>
+                    </>
+                  ) : (
+                    row.value
+                  )}
+                </dd>
               </div>
             ))}
           </dl>
         </section>
       )}
+      {leadWithSources && sources}
       {events.items.length > 0 && (
         <section className="app__detail">
           <h2>ここで開かれるイベント</h2>
@@ -297,7 +321,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
           </div>
         </section>
       )}
-      <SourceAttribution sources={toSources(entity.sources)} checkedAt={entity.last_verified_at} now={now} />
+      {!leadWithSources && sources}
     </>
   );
 }

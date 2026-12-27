@@ -40,8 +40,9 @@ describe("home page top", () => {
     expect(css).not.toContain(".app__hero");
   });
 
-  it("fetches a full section of this weekend's children's events, not just their count, since they are shown as cards", () => {
-    expect(source).toContain('searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, SECTION_SIZE)');
+  it("fetches more of this weekend's events than the six it shows, for both sections, since ended and month-long ones are moved behind the rest only after fetching", () => {
+    expect(source).toContain('searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, WEEKEND_CANDIDATES)');
+    expect(source).toContain('searchEvents(parseEventQuery({ date: "weekend" }), now, WEEKEND_CANDIDATES)');
   });
 
   it("links only the categories that have something to show, for events, facilities, spots and workspaces, since a list with nothing in it is kept out of search results", () => {

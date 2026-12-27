@@ -45,6 +45,21 @@ describe("HomeContent", () => {
     expect(headings(render({}, new Date("2026-12-27T09:00:00+09:00")))[0]).toBe("今週末のイベント 12/27(日)");
   });
 
+  it("shows this weekend's own events first, then ones that run longer than a month, then ones already over, and keeps six", () => {
+    const dated = (id: string, from: string, to: string, end: string | null = null): EventRow => ({
+      ...event(id, id), next_starts_on: from, next_ends_on: to, next_start_time: end ? "10:00:00" : null, next_end_time: end,
+    });
+    const items = [
+      dated("long", "2026-04-01", "2027-03-31"),
+      dated("over", "2026-12-26", "2026-12-26", "11:00:00"),
+      ...["a", "b", "c", "d"].map((id) => dated(id, "2026-12-26", "2026-12-27")),
+      dated("month", "2026-12-01", "2026-12-31"),
+    ];
+    const markup = render({ weekend: { items, total: 7 } }, new Date("2026-12-26T15:00:00+09:00"));
+    const section = markup.slice(0, markup.indexOf("今週末の子供向けイベント 12"));
+    expect([...section.matchAll(/href="\/events\/(\w+)"/g)].map((m) => m[1])).toEqual(["a", "b", "c", "d", "month", "long"]);
+  });
+
   it("links the children's section to the whole list of this weekend's children's events", () => {
     expect(render()).toContain('<h2>今週末の子供向けイベント 12/26(土)・27(日)</h2><a href="/events?date=weekend&amp;category=kids">すべて見る</a>');
   });

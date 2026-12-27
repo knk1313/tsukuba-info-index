@@ -7,6 +7,7 @@ import type {
   PlaceSummary,
   Source,
 } from "@/components";
+import { splitHours } from "../place-facts";
 import { endDay, tokyoToday } from "./dates";
 
 export interface EventRow {
@@ -158,7 +159,7 @@ export function toPlaceSummary(row: Omit<PlaceRow, "last_verified_at" | "source_
     municipality: row.city_name,
     area: row.area_names?.length ? row.area_names.join("、") : null,
     address: row.address,
-    hoursSummary: row.hours_text,
+    hoursSummary: splitHours(row.hours_text, null).hours,
     feeSummary: row.fee_text ?? (row.is_free === true ? "無料" : null),
     amenities: placeAmenities(row.amenities, row.is_free),
   };
