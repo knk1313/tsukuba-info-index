@@ -25,14 +25,14 @@ _NAMES_A_PLACE = rf"(?=[\s(),、・」]|$|[^\s()]*(?:\d|{_BUILDING}))"
 _ADDRESS = {slug: re.compile(name + _NOT_THE_SITE) for slug, name in CITIES.items()}
 _VENUE = {slug: re.compile(name + _NOT_THE_SITE + _NAMES_A_PLACE) for slug, name in CITIES.items()}
 _OUTSIDE = re.compile(rf"(?:{OUTSIDE_CITIES}){_NOT_THE_SITE}|(?:^|(?<=[県郡]))(?:{OUTSIDE_TOWNS})")
-_PEOPLE = "主催|共催|後援|協力|協賛|問い?合|申し?込|事務局"
-_PEOPLE_IN_BRACKETS = re.compile(rf"\([^()]*(?:{_PEOPLE})[^()]*\)")
+_NOT_THE_VENUE = "主催|共催|後援|協力|協賛|講師|出店|受付|問い?合|申し?込|事務局|雨天|荒天"
+_OTHERS_IN_BRACKETS = re.compile(rf"\([^()]*(?:{_NOT_THE_VENUE})[^()]*\)")
 
 
 def _place(text: str | None) -> str:
     text = re.sub("[龍竜][ケヶガが]崎", "龍ケ崎", unicodedata.normalize("NFKC", text or ""))
-    text = _PEOPLE_IN_BRACKETS.sub(" ", text)
-    return "" if re.search(_PEOPLE, text) else text
+    text = _OTHERS_IN_BRACKETS.sub(" ", text)
+    return "" if re.search(_NOT_THE_VENUE, text) else text
 
 
 def held_in(source_city: str, address: str | None, venue: str | None) -> tuple[str, list[str]]:

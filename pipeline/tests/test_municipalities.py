@@ -160,3 +160,18 @@ def test_an_event_of_the_moriya_calendar_held_in_another_city_belongs_to_that_ci
     body = f"events: {json.dumps(items, ensure_ascii=False)}".encode()
     records = parse_moriya_events(body, "https://www.city.moriya.ibaraki.jp/", date(2026, 12, 28))
     assert [record.city_slug for record in records] == ["toride", "moriya", "moriya"]
+
+
+@pytest.mark.parametrize(
+    "venue",
+    [
+        "つくば駅前（土浦市 ○○店 出店）",
+        "もりや学びの里（講師：取手市 医師会病院 院長）",
+        "講師 つくば市立図書館長",
+        "市民ホールやたべ、雨天の場合は土浦市 霞ヶ浦総合公園",
+        "雨天時：土浦市立真鍋小学校体育館",
+        "洞峰公園（受付 土浦市役所）",
+    ],
+)
+def test_a_city_of_a_teacher_a_stall_a_reception_desk_or_a_rainy_day_venue_does_not_say_where_it_is_held(venue):
+    assert held_in("joso", None, venue) == ("joso", [])
