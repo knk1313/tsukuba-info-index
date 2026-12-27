@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { retryingFetch } from "./retrying-fetch";
 
 let client: SupabaseClient | null = null;
 
@@ -9,6 +10,10 @@ export function publicClient(): SupabaseClient {
   if (!url || !key) {
     throw new Error("NEXT_PUBLIC_SUPABASE_URL と NEXT_PUBLIC_SUPABASE_ANON_KEY を設定してください（.env.example を参照）");
   }
-  client = createClient(url, key, { auth: { persistSession: false } });
+  client = createClient(url, key, {
+    auth: { persistSession: false },
+    db: { retry: false },
+    global: { fetch: retryingFetch() },
+  });
   return client;
 }
