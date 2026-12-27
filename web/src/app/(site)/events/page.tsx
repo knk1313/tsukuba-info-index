@@ -5,10 +5,11 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { EventCard, FilterPanel, Pagination, SortSelect, hiddenFieldsFrom } from "@/components";
 import { eventFilterGroups } from "../../_site/filters";
+import { withRecords } from "@/lib/regions";
 import { resolveDatePreset } from "@/lib/search/dates";
 import { toEventSummary } from "@/lib/search/mappers";
 import { EVENT_SORTS, pageHref, parseEventQuery, toSearchParams, type RawParams } from "@/lib/search/params";
-import { listCategories, listCities, searchEvents } from "@/lib/search/repository";
+import { listCategories, listCities, regionCounts, searchEvents } from "@/lib/search/repository";
 import { listLanding, listMetadata, type ListLanding } from "@/lib/seo/metadata";
 
 const HEADING = "イベントを探す";
@@ -66,7 +67,7 @@ async function EventResults({ searchParams }: { searchParams: Promise<RawParams>
   const now = new Date();
   const [result, cities, categories] = await Promise.all([
     searchEvents(query, now),
-    listCities(),
+    listCities().then((all) => withRecords(all, regionCounts, query.cities)),
     listCategories("event"),
   ]);
   const search = toSearchParams(params);

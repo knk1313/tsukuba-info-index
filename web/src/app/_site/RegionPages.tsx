@@ -11,6 +11,7 @@ import {
   regionTotal,
   scopeFor,
   summarize,
+  withRecords,
   type RegionKind,
 } from "@/lib/regions";
 import { toEventSummary, toPlaceSummary } from "@/lib/search/mappers";
@@ -60,11 +61,10 @@ export function RegionIndexPage() {
 
 async function RegionIndex() {
   await connection();
-  const regions = await listRegions();
-  const totals = await Promise.all(regions.map(async (r) => regionTotal(summarize(await regionCounts(r.slug)))));
+  const regions = await withRecords(await listRegions(), regionCounts);
   const groups = [
-    { label: "市町村", items: regions.map((r, i) => ({ ...r, total: totals[i] })).filter((r) => r.region_type === "city") },
-    { label: "エリア", items: regions.map((r, i) => ({ ...r, total: totals[i] })).filter((r) => r.region_type === "area") },
+    { label: "市町村", items: regions.filter((r) => r.region_type === "city") },
+    { label: "エリア", items: regions.filter((r) => r.region_type === "area") },
   ];
   return (
     <>

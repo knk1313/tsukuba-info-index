@@ -15,6 +15,7 @@ import navDisclosure from "./NavDisclosure.tsx?raw";
 import navMenu from "./NavMenu.tsx?raw";
 import pagination from "./Pagination.tsx?raw";
 import placeCard from "./PlaceCard.tsx?raw";
+import shortcutLinks from "./ShortcutLinks.tsx?raw";
 import sortSelect from "./SortSelect.tsx?raw";
 import sourceAttribution from "./SourceAttribution.tsx?raw";
 import statusBadge from "./StatusBadge.tsx?raw";
@@ -36,6 +37,7 @@ const sources: Record<string, string> = {
   NavMenu: navMenu,
   Pagination: pagination,
   PlaceCard: placeCard,
+  ShortcutLinks: shortcutLinks,
   SortSelect: sortSelect,
   SourceAttribution: sourceAttribution,
   StatusBadge: statusBadge,

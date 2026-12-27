@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { REGION_KINDS, listLabel, regionKind, regionPath, regionTotal, scopeFor, summarize } from "./regions";
+import eventsPage from "../app/(site)/events/page.tsx?raw";
+import placePages from "../app/_site/PlacePages.tsx?raw";
+import { REGION_KINDS, listLabel, regionKind, regionPath, regionTotal, scopeFor, summarize, withRecords } from "./regions";
 
 describe("regions", () => {
   it("scopes a city by municipality and an area by its drawn boundary", () => {
@@ -32,6 +34,25 @@ describe("regions", () => {
     ]);
     expect(summaries[1].categories).toEqual([{ slug: "library", name: "図書館", count: 3 }]);
     expect(regionTotal(summaries)).toBe(12);
+  });
+
+  it("keeps only the regions that have a published record, with their totals and in the same order, so a city we do not cover such as つくばみらい市 is never offered", async () => {
+    const counts: Record<string, number> = { tsukuba: 3, tsukubamirai: 0, moriya: 1 };
+    const regions = Object.keys(counts).map((slug) => ({ slug, name: slug }));
+    const load = async (slug: string) => (counts[slug] ? [{ kind: "event", category_slug: null, category_name: null, count: counts[slug] }] : []);
+    expect(await withRecords(regions, load)).toEqual([
+      { slug: "tsukuba", name: "tsukuba", total: 3 },
+      { slug: "moriya", name: "moriya", total: 1 },
+    ]);
+  });
+
+  it("keeps a region already chosen in the URL even without a record, so the filter panel still shows why the list is empty and does not drop the condition on the next submit", async () => {
+    const regions = [{ slug: "tsukuba" }, { slug: "tsukubamirai" }, { slug: "joso" }];
+    expect(await withRecords(regions, async () => [], ["tsukubamirai"])).toEqual([{ slug: "tsukubamirai", total: 0 }]);
+  });
+
+  it("passes the chosen cities to the filter panels of the event and place lists", () => {
+    for (const source of [eventsPage, placePages]) expect(source).toContain("withRecords(all, regionCounts, query.cities)");
   });
 
   it("names a category list of events with the word for events, so 子供向け reads as 子供向けのイベント and 地域イベント is not doubled", () => {

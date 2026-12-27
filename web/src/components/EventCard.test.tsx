@@ -132,14 +132,27 @@ describe("EventCard", () => {
     expect(markup).toMatch(/<ul class="bu-event__audiences" aria-label="対象"><li>小学生以上<\/li><li>親子<\/li><\/ul>/);
   });
 
-  it("keeps only the status, title, date and municipality in the compact layout", () => {
+  it("keeps the status, title, date, municipality, 無料 and the audiences in the compact layout, so a parent can tell whether an event fits before opening it", () => {
     const markup = html(<EventCard event={event} now={NOW} layout="compact" />);
     expect(markup).toContain("2026/12/12(土) 18:00〜20:00");
     expect(markup).toContain(">浜松市<");
+    expect(markup).toContain(
+      '<div class="bu-event__audience-slot"><span class="bu-event__free">無料</span><ul class="bu-event__audiences" aria-label="対象"><li>小学生以上</li><li>親子</li></ul></div>',
+    );
     expect(markup).not.toContain("市民天文台");
-    expect(markup).not.toContain("無料");
-    expect(markup).not.toContain("bu-event__audiences");
     expect(markup).not.toContain("bu-event__category");
+  });
+
+  it("says nothing about the fee in the compact layout unless the event is free, since a paid note is too long for a chip and an unknown fee is never shown as 不明", () => {
+    for (const fee of [null, { kind: "paid", amount: 1500, note: "高校生以下無料" }] as const) {
+      const markup = html(<EventCard event={{ ...event, fee }} now={NOW} layout="compact" />);
+      expect(markup).not.toContain("bu-event__free");
+      expect(markup).not.toMatch(/無料|有料|不明/);
+    }
+  });
+
+  it("does not repeat 無料 as a chip in the list layout, which already has a fee row", () => {
+    expect(html(<EventCard event={event} now={NOW} />)).not.toContain("bu-event__free");
   });
 
   it("labels each meta line for screen readers, since the icons carry no text", () => {
@@ -258,8 +271,10 @@ describe("EventCard keeps the same size whatever the content", () => {
     }
   });
 
-  it("reserves the audience row in the list layout even when there are no audiences", () => {
-    expect(html(<EventCard event={sparse} />)).toContain('<div class="bu-event__audience-slot"></div>');
+  it("reserves the audience row in both layouts even when there is nothing to put in it", () => {
+    for (const layout of ["list", "compact"] as const) {
+      expect(html(<EventCard event={sparse} layout={layout} />), layout).toContain('<div class="bu-event__audience-slot"></div>');
+    }
     expect(rule(".bu-event__audience-slot")).toContain("height: 24px");
     expect(rule(".bu-event__audiences")).toContain("flex-wrap: nowrap");
   });

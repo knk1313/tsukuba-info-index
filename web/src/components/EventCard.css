@@ -107,12 +107,16 @@
 }
 
 .bu-event__audience-slot {
+  display: flex;
+  gap: 6px;
   height: 24px;
   margin-top: 2px;
   overflow: hidden;
 }
 .bu-event__audiences {
   display: flex;
+  flex: 1;
+  min-width: 0;
   flex-wrap: nowrap;
   gap: 6px;
   margin: 0;
@@ -129,6 +133,16 @@
   border-radius: var(--radius-sm);
   background: var(--color-surface-muted);
   font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
+.bu-event__free {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-success-soft);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
   line-height: var(--leading-normal);
 }
 
