@@ -7,7 +7,6 @@
       "Bash(git branch *)",
       "Bash(git add *)",
       "Bash(git commit *)",
-      "Bash(git checkout *)",
       "Bash(git switch *)",
       "Bash(git clone *)",
       "Bash(git stash *)",
@@ -26,7 +25,8 @@
       "Bash(pnpm lint *)",
       "Bash(yarn test *)",
       "Bash(yarn lint *)",
-      "Bash(bun test *)"
+      "Bash(bun test *)",
+      "Bash(git checkout -b *)"
     ],
     "ask": [
       "Bash(git branch -D *)",
@@ -144,7 +144,17 @@
       "Bash(rg *.env)",
       "Bash(rg */.ssh/*)",
       "Bash(rg */.aws/*)",
-      "Bash(rg *.netrc)"
+      "Bash(rg *.netrc)",
+      "Bash(git checkout -f*)",
+      "Bash(git checkout * -f*)",
+      "Bash(git checkout --force*)",
+      "Bash(git checkout * --force*)",
+      "Bash(git switch -f*)",
+      "Bash(git switch * -f*)",
+      "Bash(git switch --force*)",
+      "Bash(git switch * --force*)",
+      "Bash(git switch --discard-changes*)",
+      "Bash(git switch * --discard-changes*)"
     ]
   },
   "sandbox": {
@@ -164,7 +174,8 @@
       "ssh *",
       "scp *",
       "rsync *",
-      "sftp *"
+      "sftp *",
+      "supabase *"
     ],
     "network": {
       "allowedDomains": [
@@ -173,7 +184,8 @@
         "registry.npmjs.org",
         "pypi.org",
         "files.pythonhosted.org"
-      ]
+      ],
+      "allowLocalBinding": true
     },
     "filesystem": {
       "denyRead": [
@@ -182,6 +194,10 @@
       ],
       "allowRead": [
         "**/.env.example"
+      ],
+      "allowWrite": [
+        "~/.cache/uv",
+        "~/.npm"
       ]
     }
   }
