@@ -19,19 +19,25 @@ OUTSIDE_CITIES = (
 )
 OUTSIDE_TOWNS = "茨城町|大洗町|城里町|東海村|大子町|美浦村|河内町|八千代町|五霞町|境町|利根町"
 
-_NOT_THE_SITE = r"(?!場|駅|から|・?[^\s、。()]*(?:主催|共催))"
-_COVERED = {slug: re.compile(name + _NOT_THE_SITE) for slug, name in CITIES.items()}
+_NOT_THE_SITE = "(?!場|駅|から|産(?!業))"
+_BUILDING = "[館所場園校庁役室院寺階棟店]|センター|ホール|プラザ|スタジアム|コート|グラウンド|ビル|神社|教会"
+_NAMES_A_PLACE = rf"(?=[\s(),、・」]|$|[^\s()]*(?:\d|{_BUILDING}))"
+_ADDRESS = {slug: re.compile(name + _NOT_THE_SITE) for slug, name in CITIES.items()}
+_VENUE = {slug: re.compile(name + _NOT_THE_SITE + _NAMES_A_PLACE) for slug, name in CITIES.items()}
 _OUTSIDE = re.compile(rf"(?:{OUTSIDE_CITIES}){_NOT_THE_SITE}|(?:^|(?<=[県郡]))(?:{OUTSIDE_TOWNS})")
+_PEOPLE = "主催|共催|後援|協力|協賛|問い?合|申し?込|事務局"
+_PEOPLE_IN_BRACKETS = re.compile(rf"\([^()]*(?:{_PEOPLE})[^()]*\)")
 
 
-def _plain(text: str) -> str:
-    text = re.sub(r"\s", "", unicodedata.normalize("NFKC", text))
-    return re.sub("[龍竜][ケヶガが]崎", "龍ケ崎", text)
+def _place(text: str | None) -> str:
+    text = re.sub("[龍竜][ケヶガが]崎", "龍ケ崎", unicodedata.normalize("NFKC", text or ""))
+    text = _PEOPLE_IN_BRACKETS.sub(" ", text)
+    return "" if re.search(_PEOPLE, text) else text
 
 
-def held_in(source_city: str, *texts: str | None) -> tuple[str, list[str]]:
-    written = [_plain(text) for text in texts if text]
-    covered = {slug for slug, name in _COVERED.items() if any(name.search(text) for text in written)}
-    outside = sorted({name for text in written for name in _OUTSIDE.findall(text)})
+def held_in(source_city: str, address: str | None, venue: str | None) -> tuple[str, list[str]]:
+    address, venue = _place(address), _place(venue)
+    covered = {slug for slug in CITIES if _ADDRESS[slug].search(address) or _VENUE[slug].search(venue)}
+    outside = sorted({name for text in (address, venue) for name in _OUTSIDE.findall(re.sub(r"\s", "", text))})
     city = covered.pop() if len(covered) == 1 and not outside else source_city
     return city, [f"outside_covered_cities:{name}" for name in outside]

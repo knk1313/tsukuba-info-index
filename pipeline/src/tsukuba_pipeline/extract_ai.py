@@ -188,6 +188,7 @@ def verify(page: AIEventPage, source_text: str, url: str, city_slug: str, today:
         source_url=url,
         name=name,
         city_slug=city,
+        source_city_slug=city_slug,
         occurrences=future,
         event_status=status,
         venue_name=venue,

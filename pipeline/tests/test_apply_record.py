@@ -139,6 +139,20 @@ def test_a_checked_address_still_moves_the_event_when_the_venue_could_not_be_che
     assert updated(repo) == {"city_slug": "tsuchiura"}
 
 
+def test_a_new_address_and_a_kept_venue_in_two_other_cities_return_the_event_to_the_city_of_the_source():
+    published = {"venue_name": "取手市民会館", "city_slug": "toride"}
+    answer = page(venue_evidence="会場は中央生涯学習センター", address=fact("土浦市大和町1-1"))
+    repo = apply(answer, f"{TEXT} 住所 土浦市大和町1-1", published=published)
+    assert updated(repo) == {"address": "土浦市大和町1-1", "city_slug": "ushiku"}
+    repo.city_places.assert_called_once_with("ushiku")
+
+
+def test_the_city_of_the_source_is_only_used_to_decide_and_is_never_written_down():
+    record = read(page(address=fact("土浦市大和町1-1")), f"{TEXT} 住所 土浦市大和町1-1")
+    assert (record.source_city_slug, record.city_slug) == ("ushiku", "tsuchiura")
+    assert "source_city_slug" not in record.model_dump()
+
+
 def test_a_city_an_admin_chose_is_not_changed_by_the_address():
     repo = apply(page(address=fact("土浦市大和町1-1")), f"{TEXT} 住所 土浦市大和町1-1", corrected={"city_slug": "ami"})
     assert updated(repo) == {"address": "土浦市大和町1-1"}

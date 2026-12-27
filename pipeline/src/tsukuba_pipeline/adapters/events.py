@@ -91,13 +91,14 @@ def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRe
             continue
         url = urljoin(base_url, path)
         venue = (item.get("place2") or "").strip() or None
-        city, outside = held_in("moriya", venue)
+        city, outside = held_in("moriya", None, venue)
         records.append(
             EventRecord(
                 external_key=path,
                 source_url=url,
                 name=title,
                 city_slug=city,
+                source_city_slug="moriya",
                 occurrences=future,
                 venue_name=venue,
                 official_url=url,

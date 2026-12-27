@@ -236,11 +236,14 @@ class Runner:
         corrected = [change.field for change in plan.human_conflicts if change.field in ("venue_name", "address")]
         kept = {name: existing.snapshot[name] for name in [*unverified, *corrected] if name != "occurrences"}
         record = record.model_copy(update=kept)
-        if isinstance(record, EventRecord) and kept:
-            city, _ = held_in(str(record.city_slug), record.address, record.venue_name)
-            if city == existing.snapshot["city_slug"]:
-                withhold(plan, {"city_slug"})
-                record = record.model_copy(update={"city_slug": city})
+        if isinstance(record, EventRecord) and record.source_city_slug and kept:
+            city, _ = held_in(record.source_city_slug, record.address, record.venue_name)
+            record = record.model_copy(update={"city_slug": city})
+            withhold(plan, {"city_slug"})
+            moved = plan_update(existing.snapshot, {"city_slug": city}, existing.field_origins)
+            plan.updates |= moved.updates
+            plan.changes += moved.changes
+            plan.human_conflicts += moved.human_conflicts
         if record.category_slug and record.category_slug == existing.snapshot["category_slug"]:
             existing.field_origins.update(self.repo.confirm_category(existing.id, origin, extraction_id))
         public = existing.status in ("published", "stale")

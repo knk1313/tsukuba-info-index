@@ -70,6 +70,52 @@ def test_a_market_a_station_a_host_or_a_starting_point_that_carries_a_city_name_
 
 
 @pytest.mark.parametrize(
+    "venue",
+    [
+        "中央公民館（協力：取手市）",
+        "主催：土浦市　会場：中央公民館",
+        "土浦市、守谷市共催 中央公民館",
+        "中央公民館 主催 土浦市",
+        "中央公民館 後援・取手市",
+        "中央公民館（申込先：取手市役所）",
+        "中央公民館 問い合わせ 取手市役所",
+    ],
+)
+def test_a_city_written_beside_a_word_for_the_people_who_run_the_event_does_not_say_where_it_is_held(venue):
+    assert held_in("ami", None, venue) == ("ami", [])
+    assert held_in("ami", venue, None) == ("ami", [])
+
+
+def test_a_host_in_brackets_does_not_hide_the_venue_before_it_but_a_host_outside_them_leaves_the_text_unread():
+    assert held_in("ami", None, "取手市民会館（主催：土浦市）") == ("toride", [])
+    assert held_in("ami", None, "主催：土浦市　会場：取手市民会館") == ("ami", [])
+
+
+@pytest.mark.parametrize(
+    "venue",
+    [
+        "牛久市産ワインの会 もりりん中央",
+        "牛久市民限定 もりりん中央",
+        "土浦市長杯 総合体育館",
+        "土浦市在住の方 中央公民館",
+    ],
+)
+def test_a_city_name_in_a_venue_counts_only_when_a_building_or_a_house_number_follows_in_the_same_word(venue):
+    assert held_in("moriya", None, venue) == ("moriya", [])
+
+
+@pytest.mark.parametrize(
+    "venue", ["中央公民館（土浦市）", "土浦市", "土浦市産業文化ホール", "土浦市 大和町1-1", "土浦市大和町1-1"]
+)
+def test_a_city_name_that_stands_alone_or_starts_the_name_of_a_building_or_an_address_says_where_the_event_is(venue):
+    assert held_in("ami", None, venue) == ("tsuchiura", [])
+
+
+def test_a_building_of_a_city_under_a_name_without_a_known_word_is_missed_and_stays_with_the_source():
+    assert held_in("ami", None, "土浦市りんりんポート") == ("ami", [])
+
+
+@pytest.mark.parametrize(
     ("address", "venue"),
     [
         ("土浦市真鍋5-17-26", "阿見町役場"),
