@@ -35,6 +35,16 @@
   font-weight: var(--font-weight-bold);
 }
 
+.bu-place__area {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bu-place__distance {
+  flex: none;
+  margin-left: auto;
+}
+
 .bu-place__title {
   margin: -4px;
   padding: 4px;

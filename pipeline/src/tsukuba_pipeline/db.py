@@ -18,6 +18,7 @@ EVENT_ENDED_REASON = "event ended"
 EVENT_RESCHEDULED_REASON = "event has new dates"
 FOUND_AGAIN_REASON = "found in source again"
 POINT = "extensions.st_setsrid(extensions.st_makepoint(%s, %s), 4326)::extensions.geography"
+DERIVED_LOCATION = {"by": "rule", "matched": "address"}
 PLACE_COLUMNS = (
     "address",
     "hours_text",
@@ -311,7 +312,7 @@ class Repository:
         entity_id = str(row["id"])
         origins = row["field_origins"] or {}
         snapshot = self.load_snapshot(entity_id, row["kind"])
-        if row["kind"] == "event" and "latitude" not in origins:
+        if (row["kind"] == "event" and "latitude" not in origins) or origins.get("latitude") == DERIVED_LOCATION:
             snapshot |= {"latitude": None, "longitude": None}
         return ExistingEntity(
             id=entity_id, kind=row["kind"], status=row["status"], field_origins=origins, snapshot=snapshot
@@ -449,6 +450,10 @@ class Repository:
         verified_at: datetime | None = None,
     ) -> None:
         new_origins = dict(origins)
+        moved = "address" in updates and "latitude" not in updates and origins.get("latitude") == DERIVED_LOCATION
+        if moved:
+            self._exec("update public.places set location = null where entity_id = %s", (entity_id,))
+            new_origins = {k: v for k, v in origins.items() if k not in ("latitude", "longitude")}
         for name in updates:
             new_origins[name] = {"by": origin, "extraction_id": extraction_id}
         entity_updates = {k: v for k, v in updates.items() if k in ("name", "summary", "city_slug", "category_slug")}
@@ -706,22 +711,60 @@ class Repository:
             )
         return self._all(
             """
-            select e.id, e.name, theirs.address,
-              case when mine.location is not null and theirs.location is not null
-                then extensions.st_distance(theirs.location, mine.location) end as distance
-            from public.places mine
-            join public.entities me on me.id = mine.entity_id
-            join public.places theirs on theirs.entity_id <> mine.entity_id
-            join public.entities e on e.id = theirs.entity_id
-            where mine.entity_id = %s and e.status <> 'archived'
+            with located as (
+              select p.entity_id, p.address, x.city_id, x.name, x.status,
+                case when x.field_origins -> 'latitude' ->> 'matched' is distinct from 'address'
+                  then p.location end as location
+              from public.places p join public.entities x on x.id = p.entity_id
+            )
+            select theirs.entity_id as id, theirs.name, theirs.address,
+              extensions.st_distance(theirs.location, mine.location) as distance
+            from located mine
+            join located theirs on theirs.entity_id <> mine.entity_id
+            where mine.entity_id = %s and theirs.status <> 'archived'
               and (
-                (mine.location is not null and theirs.location is not null
-                  and extensions.st_dwithin(theirs.location, mine.location, %s))
-                or ((mine.location is null or theirs.location is null) and e.city_id is not distinct from me.city_id)
+                extensions.st_dwithin(theirs.location, mine.location, %s)
+                or ((mine.location is null or theirs.location is null)
+                  and theirs.city_id is not distinct from mine.city_id)
               )
             """,
             (entity_id, meters),
         )
+
+    def places_to_locate(self) -> list[dict[str, Any]]:
+        return self._all(
+            """
+            select e.id, p.address, extensions.st_y(p.location::extensions.geometry) as latitude,
+              extensions.st_x(p.location::extensions.geometry) as longitude
+            from public.entities e join public.places p on p.entity_id = e.id
+            where e.status <> 'archived'
+              and coalesce(e.field_origins -> 'latitude' ->> 'by', '') <> 'human'
+              and (p.location is null or e.field_origins -> 'latitude' = %s)
+            order by e.created_at, e.id
+            for update of e
+            """,
+            (Jsonb(DERIVED_LOCATION),),
+        )
+
+    def set_derived_location(self, place: dict[str, Any], point: tuple[float, float] | None) -> None:
+        latitude, longitude = point or (None, None)
+        self._exec(
+            f"""
+            update public.places set location = case when %s::float8 is null then null else {POINT} end
+            where entity_id = %s
+            """,
+            (latitude, longitude, latitude, place["id"]),
+        )
+        origins = {"latitude": DERIVED_LOCATION, "longitude": DERIVED_LOCATION} if point else {}
+        self._exec(
+            "update public.entities set field_origins = (field_origins - 'latitude' - 'longitude') || %s where id = %s",
+            (Jsonb(origins), place["id"]),
+        )
+        changes = [
+            Change("latitude", place["latitude"], latitude),
+            Change("longitude", place["longitude"], longitude),
+        ]
+        self.add_revision(str(place["id"]), "rule", "located by address", changes, None)
 
     def events_to_classify(self) -> list[dict[str, Any]]:
         return self._all(

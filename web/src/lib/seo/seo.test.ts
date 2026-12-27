@@ -209,6 +209,16 @@ describe("descriptions are built from facts only", () => {
     }
   });
 
+  it("says which play equipment a park is known to have, and nothing when it is not known", () => {
+    const park = { name: "つつじ公園", city: "守谷市", category: "公園", address: "茨城県守谷市御所ケ丘二丁目6番地", hours: null };
+    expect(placeDescription({ ...park, play: { playground: "yes", sandbox: "yes" } })).toBe(
+      "守谷市の公園「つつじ公園」の情報。住所：茨城県守谷市御所ケ丘二丁目6番地。遊び場：遊具、砂場。",
+    );
+    expect(placeDescription({ ...park, play: { sandbox: "yes" } })).toContain("遊び場：砂場。");
+    expect(placeDescription({ ...park, play: { playground: "no", sandbox: "unknown" } })).not.toContain("遊び場");
+    expect(placeDescription(park)).not.toContain("遊び場");
+  });
+
   it("says nothing about parking when it is not known", () => {
     const park = { name: "さくら公園", city: "つくば市", category: "公園", address: null, hours: null };
     expect(placeDescription(park)).not.toContain("駐車場");

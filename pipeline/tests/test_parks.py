@@ -169,3 +169,26 @@ def test_standard_tourism_rows_map_parking_access_and_fees():
     )
     assert first.amenities == {"parking": "yes"}
     assert (second.is_free, second.amenities) == (True, {"parking": "no"})
+
+
+@pytest.mark.parametrize(
+    ("note", "amenities"),
+    [
+        (
+            "遊具等：一方向ぶらんこ，複合系遊具，サンドボックス型砂場 健康器具：ぶら下がり系",
+            {"playground": "yes", "sandbox": "yes"},
+        ),
+        ("遊具等：複合系遊具 健康器具：ぶら下がり系", {"playground": "yes"}),
+        ("遊具等：サンドピット型砂場", {"sandbox": "yes"}),
+        ("健康器具：ぶら下がり系，ベンチ系", {}),
+        ("春は，桜がきれいです。砂場のような広場と遊具が近くの公園にあります。", {}),
+    ],
+)
+def test_a_moriya_park_has_play_equipment_or_a_sandbox_only_when_the_city_lists_it_and_is_otherwise_unknown(
+    note, amenities
+):
+    body = workbook(
+        ["№", "名称", "郵便番号", "住所", "備考"], [1, "つつじ公園", "302", "守谷市御所ケ丘二丁目6番地", note]
+    )
+    [record] = parse_moriya_parks(body)
+    assert (record.amenities, record.summary) == (amenities, note)

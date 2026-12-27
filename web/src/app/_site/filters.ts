@@ -31,6 +31,11 @@ export function eventFilterGroups(cities: Option[], categories: Option[]): Filte
   ];
 }
 
+export function unknownAmenityNote(config: PlaceKindConfig, amenities: readonly string[]): string | null {
+  const labels = PLACE_AMENITY_FILTERS.filter((a) => amenities.includes(a.value)).map((a) => `「${a.label.replace(/あり$|できる$/, "")}」`);
+  return labels.length ? `${labels.join("")}の情報がない${config.label}は、結果に含めていません。` : null;
+}
+
 export function placeFilterGroups(cities: Option[], categories: Option[], config: PlaceKindConfig): FilterGroup[] {
   const groups: FilterGroup[] = [
     { type: "checkbox", name: "city", label: "市町村", options: cities.map((c) => ({ value: c.slug, label: c.name })) },

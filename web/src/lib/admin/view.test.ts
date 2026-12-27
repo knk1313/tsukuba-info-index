@@ -124,6 +124,7 @@ describe("revisions", () => {
   it.each([
     ["classified by name", "名前からの分類"],
     ["classified by audience", "対象者からの分類"],
+    ["located by address", "住所からの位置"],
   ])("explains the category the pipeline records as '%s' in Japanese", (reason, label) => {
     const row = { id: "r1", actor: "rule", reason, created_at: "2026-12-25T00:00:00Z", changes: {} };
     expect(toRevision(row).reason).toBe(label);

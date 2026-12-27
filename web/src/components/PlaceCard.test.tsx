@@ -39,6 +39,18 @@ describe("PlaceCard", () => {
     expect(markup).toMatch(/<span class="bu-place__sr">料金<\/span><\/dt><dd>無料</);
   });
 
+  it("shows the distance in both layouts only when it is given", () => {
+    for (const layout of ["list", "compact"] as const) {
+      expect(html(<PlaceCard layout={layout} place={{ ...place, distance: "約300m" }} />)).toContain('class="bu-place__distance">約300m<');
+      expect(html(<PlaceCard layout={layout} place={place} />)).not.toContain("bu-place__distance");
+    }
+  });
+
+  it("never cuts off the distance: the area text gives way first", () => {
+    expect(css).toMatch(/\.bu-place__distance \{[^}]*flex: none/);
+    expect(css).toMatch(/\.bu-place__area \{[^}]*min-width: 0;[^}]*text-overflow: ellipsis/);
+  });
+
   it("gives every amenity a wording for each of yes, no and unknown, and no two of them alike", () => {
     for (const key of PLACE_AMENITIES) {
       const words = (["yes", "no", "unknown"] as const).map((value) => amenityLabel(key, value));

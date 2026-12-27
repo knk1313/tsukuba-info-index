@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(18);
 
 select is((select count(*)::int from public.cities), 10, 'seeds the ten target municipalities');
 select is((select count(*)::int from public.areas), 3, 'seeds the three hand-defined areas');
@@ -14,6 +14,20 @@ select is(
   (select name from public.categories where kind = 'facility' and slug = 'childcare'),
   '児童館・子育て支援',
   'children''s centers and childcare support bases have a category of their own, so parents do not have to look through the other facilities'
+);
+
+insert into public.entities (id, kind, name) values ('00000000-0000-0000-0000-0000000000a1', 'spot', '遊具のある公園');
+insert into public.places (entity_id, kind) values ('00000000-0000-0000-0000-0000000000a1', 'spot');
+select lives_ok(
+  $$ insert into public.place_amenities (place_id, amenity, value) values
+       ('00000000-0000-0000-0000-0000000000a1', 'playground', 'yes'), ('00000000-0000-0000-0000-0000000000a1', 'sandbox', 'yes') $$,
+  'a park can say that it has play equipment and a sandbox, so parents can search for them'
+);
+select throws_ok(
+  $$ insert into public.place_amenities (place_id, amenity, value) values ('00000000-0000-0000-0000-0000000000a1', 'sauna', 'yes') $$,
+  '23514',
+  null,
+  'an amenity that the site does not know is refused'
 );
 
 insert into public.sources (slug, name, url, fetch_method, license, attribution, commercial_use, permission_required)

@@ -89,6 +89,17 @@ def parse_tsukuba_parks(body: bytes) -> list[PlaceRecord]:
     return records
 
 
+def _play(note: str) -> dict[str, AmenityValue]:
+    listed = re.search(r"(?:^|\s)遊具等[：:]\s*(\S+)", note)
+    items = re.split("[，,、]", listed[1]) if listed else []
+    found: dict[str, AmenityValue] = {}
+    if any("砂場" not in item for item in items if item):
+        found["playground"] = "yes"
+    if any("砂場" in item for item in items):
+        found["sandbox"] = "yes"
+    return found
+
+
 def parse_moriya_parks(body: bytes) -> list[PlaceRecord]:
     rows = _rows(body)
     header = [_text(cell) or "" for cell in rows[0]]
@@ -111,6 +122,7 @@ def parse_moriya_parks(body: bytes) -> list[PlaceRecord]:
                 category_slug="park",
                 summary=note,
                 address=address,
+                amenities=_play(note),
             )
         )
     return records

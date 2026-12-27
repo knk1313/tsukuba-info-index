@@ -11,7 +11,8 @@ import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@
 import { detailMetadata, eventDescription, title } from "@/lib/seo/metadata";
 import { eventFacts } from "@/lib/facts";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
-import { getEntity, listIndexableEntities, searchEvents } from "@/lib/search/repository";
+import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
+import { NearbyParks } from "@/app/_site/NearbyParks";
 
 export async function generateStaticParams() {
   return staticIds(await listIndexableEntities(), "event");
@@ -77,6 +78,7 @@ async function CachedEventDetail({ id }: { id: string }) {
         .filter((row) => row.public_id !== entity.public_id)
         .slice(0, 6)
     : [];
+  const parks = await nearbyPlaces(entity.public_id, "park");
   const event = entity.event;
   const occurrences = currentOccurrences(event.occurrences, new Date(now));
   const shown = (occurrences.length ? occurrences : event.occurrences).slice(0, UPCOMING_LIMIT);
@@ -172,6 +174,7 @@ async function CachedEventDetail({ id }: { id: string }) {
           </p>
         )}
       </section>
+      <NearbyParks parks={parks} heading="会場の近くの公園" />
       {others.length > 0 && entity.city && (
         <section className="app__detail">
           <div className="app__section-head">

@@ -4,7 +4,7 @@ import { publicClient } from "../supabase";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, eventSearchArgs, type EventSearchArgs } from "./cache";
 import { loadPage, type Page } from "./paging";
 import { PAGE_SIZE, type EventQuery, type PlaceQuery } from "./params";
-import type { EntitySourceRow, EventRow, PlaceRow } from "./mappers";
+import type { EntitySourceRow, EventRow, NearbyPlaceRow, PlaceRow } from "./mappers";
 
 function fail(what: string, error: { message: string }): never {
   throw new Error(`${what}: ${error.message}`);
@@ -48,6 +48,14 @@ export async function searchPlaces(kind: string, query: PlaceQuery, limit = PAGE
     if (error) fail("search_places", error);
     return (data ?? []) as PlaceRow[];
   });
+}
+
+export async function nearbyPlaces(publicId: string, category: string, limit = 6): Promise<NearbyPlaceRow[]> {
+  "use cache: remote";
+  publicCache();
+  const { data, error } = await publicClient().rpc("nearby_places", { p_public_id: publicId, p_category: category, p_limit: limit });
+  if (error) fail("nearby_places", error);
+  return (data ?? []) as NearbyPlaceRow[];
 }
 
 export interface EntityDetail {

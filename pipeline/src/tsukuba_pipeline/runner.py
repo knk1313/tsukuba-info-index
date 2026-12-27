@@ -6,12 +6,14 @@ from pydantic import ValidationError
 
 from tsukuba_pipeline.adapters.base import Adapter, ExtractContext, PermanentExtractError
 from tsukuba_pipeline.adapters.events import japan_today
+from tsukuba_pipeline.address_points import AddressPoints
 from tsukuba_pipeline.db import MissingCategoryError, Repository, utcnow
 from tsukuba_pipeline.dedupe import (
     PLACE_DISTANCE_METERS,
     SIMILARITY_THRESHOLD,
     match_venue,
     name_similarity,
+    names_several_venues,
     place_duplicate,
 )
 from tsukuba_pipeline.event_categories import classify_event, for_children
@@ -287,6 +289,8 @@ class Runner:
         place_id = match_venue(record.venue_name, self.repo.city_places(record.city_slug))
         if place_id:
             self.repo.link_event_place(entity_id, place_id)
+        elif names_several_venues(record.venue_name):
+            self.repo.unlink_event_place(entity_id)
 
     def _mark_missing(self, source_id: str, started_at: datetime) -> None:
         for row in self.repo.mark_missing(source_id, started_at, self.now()):
@@ -335,6 +339,19 @@ def expire_events(repo: Repository, today: date, now: datetime) -> tuple[int, in
     archived = repo.archive_ended_events(today, now)
     repo.commit()
     return archived, restored
+
+
+def locate_places(repo: Repository, points: AddressPoints) -> int:
+    located = 0
+    for place in repo.places_to_locate():
+        found = points.locate(place["address"])
+        point = (round(found[0], 6), round(found[1], 6)) if found else None
+        current = None if place["latitude"] is None else (round(place["latitude"], 6), round(place["longitude"], 6))
+        if point != current and (point or points.covers(place["address"])):
+            repo.set_derived_location(place, point)
+            located += 1
+    repo.commit()
+    return located
 
 
 def classify_events(repo: Repository) -> int:

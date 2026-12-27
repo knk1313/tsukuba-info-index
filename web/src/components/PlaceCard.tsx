@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { cx } from "./cx";
-import { ClockIcon, CupIcon, DoorIcon, MapPinIcon, ParkingIcon, PlugIcon, WifiIcon, YenIcon } from "./icons";
+import { BucketIcon, ClockIcon, CupIcon, DoorIcon, MapPinIcon, ParkingIcon, PlugIcon, SwingIcon, WifiIcon, YenIcon } from "./icons";
 import "./PlaceCard.css";
 
 export const PLACE_CARD_LAYOUTS = ["list", "compact"] as const;
 export type PlaceCardLayout = (typeof PLACE_CARD_LAYOUTS)[number];
 
-export const PLACE_AMENITIES = ["wifi", "power", "parking", "food", "privateRoom", "free"] as const;
+export const PLACE_AMENITIES = ["wifi", "power", "parking", "food", "privateRoom", "playground", "sandbox", "free"] as const;
 export type PlaceAmenityKey = (typeof PLACE_AMENITIES)[number];
 
 export const AMENITY_AVAILABILITIES = ["yes", "no", "unknown"] as const;
@@ -24,6 +24,7 @@ export interface PlaceSummary {
   category?: string | null;
   municipality?: string | null;
   area?: string | null;
+  distance?: string | null;
   address?: string | null;
   hoursSummary?: string | null;
   feeSummary?: string | null;
@@ -44,6 +45,8 @@ const AMENITY_LABELS: Record<PlaceAmenityKey, Record<AmenityAvailability, string
   parking: { yes: "駐車場", no: "駐車場なし", unknown: "駐車場不明" },
   food: { yes: "飲食可", no: "飲食不可", unknown: "飲食不明" },
   privateRoom: { yes: "個室", no: "個室なし", unknown: "個室不明" },
+  playground: { yes: "遊具", no: "遊具なし", unknown: "遊具不明" },
+  sandbox: { yes: "砂場", no: "砂場なし", unknown: "砂場不明" },
   free: { yes: "無料", no: "有料", unknown: "料金不明" },
 };
 
@@ -53,6 +56,8 @@ const AMENITY_ICONS: Record<PlaceAmenityKey, (props: { size: number }) => ReactN
   parking: ParkingIcon,
   food: CupIcon,
   privateRoom: DoorIcon,
+  playground: SwingIcon,
+  sandbox: BucketIcon,
   free: YenIcon,
 };
 
@@ -90,6 +95,7 @@ export function PlaceCard({ place, layout = "list", headingLevel = 3, footer, cl
       <div className="bu-place__top">
         {place.category && <span className="bu-place__category">{place.category}</span>}
         {area && <span className="bu-place__area">{area}</span>}
+        {place.distance && <span className="bu-place__distance">{place.distance}</span>}
       </div>
       <Heading className="bu-place__title">
         <a href={place.href}>{place.name}</a>

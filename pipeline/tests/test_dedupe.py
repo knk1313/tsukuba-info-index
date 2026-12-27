@@ -134,3 +134,13 @@ def test_places_without_a_location_and_without_an_address_are_never_flagged_on_t
 def test_a_facility_inside_a_park_at_the_same_address_is_not_a_duplicate():
     same = ("茨城県守谷市薬師台四丁目3番地", "茨城県守谷市薬師台四丁目3番地")
     assert not place_duplicate("板戸井公園", "板戸井公園野球場", distance=None, addresses=same)
+
+
+def test_an_event_held_at_several_numbered_venues_is_linked_to_none_of_them():
+    places = [("1", "みどりのプール"), ("2", "豊里体育館")]
+    assert match_venue("(1)大穂交流センター (2)みどりのプール (3)市役所コミュニティ棟", places) is None
+    assert match_venue("①大穂交流センター②みどりのプール", places) is None
+    assert match_venue("⑴大穂交流センター ⑵みどりのプール", places) is None
+    assert match_venue("( 1 )大穂交流センター ( 2 )みどりのプール", places) is None
+    assert match_venue("みどりのプール(2階)", places) == "1"
+    assert match_venue("みどりのプール 会議室(2)", places) == "1"

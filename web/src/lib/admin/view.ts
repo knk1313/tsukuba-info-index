@@ -171,6 +171,7 @@ const REASONS: Record<string, string> = {
   "found in source again": "取り込み元でまた見つかった",
   "classified by name": "名前からの分類",
   "classified by audience": "対象者からの分類",
+  "located by address": "住所からの位置",
   "event ended": "イベントの終了",
   "event has new dates": "新しい開催日が入った",
   "merged as duplicate": "重複としてまとめた",

@@ -198,6 +198,22 @@ export function ParkingIcon(props: IconProps) {
   );
 }
 
+export function SwingIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 20.5 6.5 4h11l3 16.5M9.5 4v10.5M14.5 4v10.5M8.5 14.5h7" />
+    </Icon>
+  );
+}
+
+export function BucketIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 10h14l-2 10.5H7L5 10ZM6.5 10a5.5 5.5 0 0 1 11 0" />
+    </Icon>
+  );
+}
+
 export function CupIcon(props: IconProps) {
   return (
     <Icon {...props}>
