@@ -1,7 +1,8 @@
 import type { ShortcutLink } from "@/components";
-import { getEventStatus } from "@/components/EventCard";
+import { getEventStatus, heldDaysUnknown } from "@/components/EventCard";
 import { REGION_KINDS, type RegionKind } from "./regions";
 import { toEventSummary, type EventRow } from "./search/mappers";
+import type { Page } from "./search/paging";
 import type { Option } from "./search/repository";
 
 export type HomeCategories = Record<RegionKind["kind"], readonly Option[]>;
@@ -47,10 +48,23 @@ export const HOME_SECTION_SIZE = 6;
 const LONG_RUN_DAYS = 31;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+function withKnownDays(rows: readonly EventRow[]): EventRow[] {
+  return rows.filter((row) => !heldDaysUnknown(toEventSummary(row).schedule));
+}
+
+export async function weekendRows(load: (page: number) => Promise<Pick<Page<EventRow>, "items" | "totalPages">>): Promise<{ items: EventRow[] }> {
+  const items: EventRow[] = [];
+  for (let page = 1; ; page += 1) {
+    const result = await load(page);
+    items.push(...result.items);
+    if (page >= result.totalPages || withKnownDays(items).length >= HOME_SECTION_SIZE) return { items };
+  }
+}
+
 export function weekendPicks(rows: readonly EventRow[], now: Date): EventRow[] {
   const rank = (row: EventRow) => {
     if (getEventStatus(toEventSummary(row), now.toISOString()) === "ended") return 2;
     return (Date.parse(row.next_ends_on) - Date.parse(row.next_starts_on)) / DAY_MS > LONG_RUN_DAYS ? 1 : 0;
   };
-  return [...rows].sort((a, b) => rank(a) - rank(b)).slice(0, HOME_SECTION_SIZE);
+  return withKnownDays(rows).sort((a, b) => rank(a) - rank(b)).slice(0, HOME_SECTION_SIZE);
 }

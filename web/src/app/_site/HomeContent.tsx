@@ -9,7 +9,6 @@ import { daysLabel } from "@/lib/seo/metadata";
 
 interface EventList {
   items: EventRow[];
-  total: number;
 }
 
 export interface HomeData {
@@ -58,9 +57,11 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
   const { weekend, weekendKids, latest, facilities, spots, cities, categories } = data;
   const days = daysLabel(resolveDatePreset("weekend", now));
   const all = (href: string) => ({ label: "すべて見る", href });
+  const weekendEvents = weekendPicks(weekend.items, now);
+  const weekendKidsEvents = weekendPicks(weekendKids.items, now);
   const shortcuts = homeShortcuts({
-    weekend: weekend.total,
-    weekendKids: weekendKids.total,
+    weekend: weekendEvents.length,
+    weekendKids: weekendKidsEvents.length,
     facilities: categories.facility,
     spots: categories.spot,
   });
@@ -68,17 +69,17 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
     <>
       <ShortcutLinks label="目的から探す" links={shortcuts} />
       <Section heading={`今週末のイベント ${days}`} more={all(WEEKEND_HREF)}>
-        {weekend.items.length === 0 ? (
+        {weekendEvents.length === 0 ? (
           <p className="app__empty">
             今週末のイベントはまだありません。<Link href="/events">これからのイベント</Link>から探せます。
           </p>
         ) : (
-          <EventGrid events={weekendPicks(weekend.items, now)} now={now} />
+          <EventGrid events={weekendEvents} now={now} />
         )}
       </Section>
-      {weekendKids.items.length > 0 && (
+      {weekendKidsEvents.length > 0 && (
         <Section heading={`今週末の子供向けイベント ${days}`} more={all(WEEKEND_KIDS_HREF)}>
-          <EventGrid events={weekendPicks(weekendKids.items, now)} now={now} />
+          <EventGrid events={weekendKidsEvents} now={now} />
         </Section>
       )}
       <Section heading="公共施設" more={all("/facilities")}>

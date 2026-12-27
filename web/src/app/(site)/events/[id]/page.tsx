@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
-import { EVENT_STATUS_BADGES, EntityHeader, EventCard, SourceAttribution, formatEventFee, getEventStatus } from "@/components";
+import { EntityHeader, EventCard, SourceAttribution, eventBadge, formatEventFee, getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
 import { eventFee, eventPath, eventSchedule, eventStatus, headingDate, isOver, placePath, shownOccurrences, toEventSummary, toSources, type OccurrenceTimes } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, eventHeading, title } from "@/lib/seo/metadata";
-import { eventFacts } from "@/lib/facts";
+import { eventFacts, heldDaysNote } from "@/lib/facts";
 import { formerName, nameForSearch } from "@/lib/former-name";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
@@ -96,6 +96,7 @@ async function CachedEventDetail({ id }: { id: string }) {
   const fee = eventFee(event.is_free, event.fee_text);
   const rows = eventFacts({
     schedules,
+    scheduleNote: heldDaysNote({ schedule: summary.schedule, officialUrl: event.official_url, open: !ended && summary.status === "scheduled" }),
     extraCount: extra,
     place,
     fee: fee ? formatEventFee(fee.kind === "paid" ? { ...fee, note: null } : fee) : null,
@@ -155,7 +156,7 @@ async function CachedEventDetail({ id }: { id: string }) {
         category={entity.category?.name}
         title={entity.name}
         municipality={entity.city?.name}
-        status={status === "unknown" ? null : EVENT_STATUS_BADGES[status]}
+        status={status === "unknown" ? null : eventBadge(summary, now)}
         summary={entity.summary}
         officialUrl={event.official_url}
         reservationUrl={applicationUrl}
