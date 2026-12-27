@@ -94,7 +94,9 @@ security invoker
 set search_path = ''
 as $$
   with origin as (
-    select e.id, coalesce(p.location, ev.location, venue.location) as location
+    select e.id, coalesce(
+      p.location, case when e.field_origins ? 'latitude' then ev.location end, venue.location, ev.location
+    ) as location
     from public.entities e
     left join public.places p on p.entity_id = e.id
     left join public.events ev on ev.entity_id = e.id
@@ -124,3 +126,29 @@ $$;
 
 revoke execute on function public.nearby_places from public;
 grant execute on function public.nearby_places to anon, authenticated;
+
+create function private.drop_location_of_old_address()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.address is distinct from old.address
+    and new.location is not distinct from old.location
+    and exists (
+      select 1 from public.entities e
+      where e.id = new.entity_id and e.field_origins -> 'latitude' ->> 'matched' = 'address'
+    )
+  then
+    new.location := null;
+  end if;
+  return new;
+end;
+$$;
+
+revoke execute on function private.drop_location_of_old_address from public, anon, authenticated;
+
+create trigger drop_location_of_old_address
+before update of address on public.places
+for each row execute function private.drop_location_of_old_address();

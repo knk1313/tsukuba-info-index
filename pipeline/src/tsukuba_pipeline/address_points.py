@@ -27,7 +27,8 @@ CITY = re.compile(
 
 
 def _plain(text: str) -> str:
-    return re.sub(r"\s", "", unicodedata.normalize("NFKC", text)).replace("ヶ", "ケ")
+    plain = re.sub(r"\s", "", unicodedata.normalize("NFKC", text)).replace("ヶ", "ケ")
+    return re.sub(r"(?<=\d)[‐‑–—−ー](?=\d)", "-", plain)
 
 
 def _kanji(number: int) -> str:
@@ -62,13 +63,17 @@ def _town_and_lot(rest: str, towns: Iterable[str]) -> tuple[str, str] | None:
         town = f"{chome[1]}{_kanji(int(chome[2]))}丁目"
         if town in towns:
             return town, chome[3]
-    plain = re.match(r"(\D+)(\d+)", rest)
+    plain = re.match(r"(\D+)(\d+)(?!\d|丁目)", rest)
     return (plain[1], plain[2]) if plain and plain[1] in towns else None
 
 
 @dataclass(frozen=True)
 class AddressPoints:
     lots: Mapping[str, Mapping[str, Mapping[str, Sequence[Point]]]]
+
+    def covers(self, address: str | None) -> bool:
+        city = CITY.match(_plain(address or ""))
+        return bool(city) and city[1] in self.lots
 
     def locate(self, address: str | None) -> Point | None:
         text = _plain(address or "")
@@ -98,4 +103,6 @@ def load_address_points(lines: Iterable[str]) -> AddressPoints:
             continue
         point = (float(row["緯度"]), float(row["経度"]))
         lots[city[1]][_town(row["大字・丁目名"])][_plain(row["街区符号・地番"])].append(point)
+    if not lots:
+        raise ValueError("街区レベル位置参照情報に、対象の市町村の行がない")
     return AddressPoints(lots)

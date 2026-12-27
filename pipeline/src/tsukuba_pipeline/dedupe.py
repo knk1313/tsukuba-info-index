@@ -83,11 +83,17 @@ def place_duplicate(a: str, b: str, distance: float | None, addresses: tuple[str
 
 
 VENUE_MIN_LENGTH = 4
-SECOND_VENUE = re.compile("[(（][2２][)）]|②")
+
+
+def names_several_venues(venue: str | None) -> bool:
+    if not venue:
+        return False
+    text = re.sub(r"\s", "", unicodedata.normalize("NFKC", venue))
+    return ("①" in venue and "②" in venue) or ("(1)" in text and "(2)" in text)
 
 
 def match_venue(venue: str | None, places: list[tuple[str, str]]) -> str | None:
-    if not venue or SECOND_VENUE.search(venue):
+    if not venue or names_several_venues(venue):
         return None
     text = normalize_name(venue)
     hits: dict[str, int] = {}

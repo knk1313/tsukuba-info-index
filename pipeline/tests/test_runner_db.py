@@ -1673,6 +1673,9 @@ class FakePoints:
     def locate(self, address):
         return self.points.get(address)
 
+    def covers(self, address):
+        return address in self.points or address == HERE
+
 
 HERE, THERE = "茨城県土浦市大和町1-1", "茨城県土浦市大和町9-1"
 POINTS = FakePoints({HERE: (36.08, 140.2), THERE: (36.09, 140.21)})
@@ -1745,3 +1748,64 @@ def test_a_derived_point_is_removed_when_newer_address_data_no_longer_has_the_lo
     locate_places(repo, POINTS)
     assert locate_places(repo, FakePoints({THERE: (36.09, 140.21)})) >= 1
     assert location_of(repo, e["id"]) is None
+
+
+def test_a_derived_point_stays_when_the_address_data_does_not_cover_its_city(repo):
+    runner(repo).run(FakeAdapter(spec("t-loc-city", True), [unlocated(address=THERE)]))
+    e = entity(repo, "t-loc-city", "lib-1")
+    locate_places(repo, POINTS)
+    locate_places(repo, FakePoints({}))
+    assert location_of(repo, e["id"]) == (36.09, 140.21)
+
+
+def test_an_address_corrected_outside_the_pipeline_also_drops_the_point_of_the_old_address(repo):
+    runner(repo).run(FakeAdapter(spec("t-loc-admin", True), [unlocated()]))
+    e = entity(repo, "t-loc-admin", "lib-1")
+    locate_places(repo, POINTS)
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.places set hours_text = '10:00〜' where entity_id = %s", (e["id"],))
+        assert location_of(repo, e["id"]) == (36.08, 140.2)
+        cur.execute("update public.places set address = %s where entity_id = %s", (THERE, e["id"]))
+    assert location_of(repo, e["id"]) is None
+    locate_places(repo, POINTS)
+    assert location_of(repo, e["id"]) == (36.09, 140.21)
+
+
+def test_a_point_from_the_source_stays_when_only_the_address_is_corrected(repo):
+    runner(repo).run(FakeAdapter(spec("t-loc-keep", True), [library()]))
+    e = entity(repo, "t-loc-keep", "lib-1")
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.places set address = %s where entity_id = %s", (THERE, e["id"]))
+    assert location_of(repo, e["id"]) == (36.08, 140.2)
+
+
+def test_places_with_a_derived_point_are_compared_by_address_since_the_point_can_be_too_far_off(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-loc-dup-a", True), [library(latitude=36.083, longitude=140.2, name="大和町ホール")]))
+    r.run(FakeAdapter(spec("t-loc-dup-b", True), [unlocated(name="大和町ホール")]))
+    with repo.conn.cursor() as cur:
+        cur.execute("delete from public.duplicate_candidates")
+    locate_places(repo, POINTS)
+    scan_duplicates(repo)
+    pair = [entity(repo, slug, "lib-1")["id"] for slug in ("t-loc-dup-a", "t-loc-dup-b")]
+    found = row(
+        repo,
+        "select count(*) as n from public.duplicate_candidates where entity_a = any(%s) and entity_b = any(%s)",
+        pair,
+        pair,
+    )
+    assert found["n"] == 1
+
+
+def test_an_event_already_linked_to_one_of_its_several_venues_is_unlinked_when_it_is_read_again(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-venues-place", True), [library(name="みどりのテストプール")]))
+    place = entity(repo, "t-venues-place", "lib-1")
+    several = "(1)大穂交流センター (2)みどりのテストプール"
+    event = festival("ev-v", date(2036, 12, 20)).model_copy(update={"venue_name": several, "city_slug": "tsuchiura"})
+    source = spec("t-venues", True, fetch_method="json")
+    r.run(FakeAdapter(source, [event]))
+    e = entity(repo, "t-venues", "ev-v")
+    assert repo.link_event_place(str(e["id"]), str(place["id"]))
+    r.run(FakeAdapter(source, [event], body=b"v2"))
+    assert row(repo, "select place_id from public.events where entity_id = %s", e["id"])["place_id"] is None

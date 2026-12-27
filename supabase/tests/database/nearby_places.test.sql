@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(8);
 
 insert into public.entities (id, public_id, kind, status, name, published_at, category_id, field_origins) values
   ('60000000-0000-0000-0000-000000000001', 'f000000001', 'facility', 'published', '中心の図書館', now(),
@@ -57,5 +57,12 @@ select isnt(
 );
 
 reset role;
+update public.events set location = extensions.st_makepoint(141.0, 37.03)::extensions.geography
+  where entity_id = '60000000-0000-0000-0000-000000000006';
+select results_eq(
+  $$ select name from public.nearby_places('f000000006', 'park', 1) $$,
+  $$ values ('近い公園'::text) $$,
+  'an old copy of the venue location kept in the event is not used while the venue has a location'
+);
 select * from finish();
 rollback;

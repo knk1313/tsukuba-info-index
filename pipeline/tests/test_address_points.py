@@ -26,6 +26,9 @@ def lot(city, town, number, latitude, longitude, before="0", after="0") -> str:
         "茨城県つくば市二の宮2-20",
         "茨城県つくば市二の宮2-20-3 管理棟1階",
         "つくば市二の宮２丁目２０番３号",
+        "茨城県つくば市二の宮2−20",
+        "茨城県つくば市二の宮2‐20",
+        "茨城県つくば市二の宮2ー20",
     ],
 )
 def test_an_address_is_placed_at_its_lot_however_the_numbers_are_written(address):
@@ -75,8 +78,26 @@ def test_outside_the_numbered_blocks_a_point_is_used_only_while_it_stands_for_th
 
 
 def test_a_lot_the_ministry_marks_as_removed_is_not_used():
-    assert points(lot("つくば市", "二の宮二丁目", "20", 36.06, 140.12, after="3")).locate("つくば市二の宮2-20") is None
-    assert points(lot("つくば市", "二の宮二丁目", "20", 36.06, 140.12, before="3")).locate("つくば市二の宮2-20") is None
+    kept = lot("つくば市", "二の宮二丁目", "21", 36.07, 140.12)
+    for removed in ({"after": "3"}, {"before": "3"}):
+        found = points(kept, lot("つくば市", "二の宮二丁目", "20", 36.06, 140.12, **removed))
+        assert found.locate("つくば市二の宮2-20") is None
+        assert found.locate("つくば市二の宮2-21") == (36.07, 140.12)
+
+
+def test_the_number_of_an_unknown_block_is_not_taken_for_a_lot_of_the_town_with_the_same_name():
+    found = points(lot("つくば市", "北条", "3", 36.17, 140.09))
+    assert found.locate("茨城県つくば市北条3丁目5番地") is None
+    assert found.locate("茨城県つくば市北条3丁目") is None
+    assert found.locate("茨城県つくば市北条3番地") == (36.17, 140.09)
+
+
+def test_a_file_tells_which_cities_it_covers_and_one_without_any_of_them_is_refused():
+    found = points(lot("つくば市", "北条", "3", 36.17, 140.09))
+    assert found.covers("茨城県つくば市二の宮1-1")
+    assert not found.covers("茨城県守谷市本町1")
+    with pytest.raises(ValueError):
+        points(lot("水戸市", "中央一丁目", "4", 36.36, 140.47))
 
 
 def test_a_file_in_another_layout_is_refused():

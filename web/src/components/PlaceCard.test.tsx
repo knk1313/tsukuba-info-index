@@ -46,6 +46,11 @@ describe("PlaceCard", () => {
     }
   });
 
+  it("never cuts off the distance: the area text gives way first", () => {
+    expect(css).toMatch(/\.bu-place__distance \{[^}]*flex: none/);
+    expect(css).toMatch(/\.bu-place__area \{[^}]*min-width: 0;[^}]*text-overflow: ellipsis/);
+  });
+
   it("gives every amenity a wording for each of yes, no and unknown, and no two of them alike", () => {
     for (const key of PLACE_AMENITIES) {
       const words = (["yes", "no", "unknown"] as const).map((value) => amenityLabel(key, value));

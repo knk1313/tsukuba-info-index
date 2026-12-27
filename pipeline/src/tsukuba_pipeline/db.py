@@ -711,18 +711,21 @@ class Repository:
             )
         return self._all(
             """
-            select e.id, e.name, theirs.address,
-              case when mine.location is not null and theirs.location is not null
-                then extensions.st_distance(theirs.location, mine.location) end as distance
-            from public.places mine
-            join public.entities me on me.id = mine.entity_id
-            join public.places theirs on theirs.entity_id <> mine.entity_id
-            join public.entities e on e.id = theirs.entity_id
-            where mine.entity_id = %s and e.status <> 'archived'
+            with located as (
+              select p.entity_id, p.address, x.city_id, x.name, x.status,
+                case when x.field_origins -> 'latitude' ->> 'matched' is distinct from 'address'
+                  then p.location end as location
+              from public.places p join public.entities x on x.id = p.entity_id
+            )
+            select theirs.entity_id as id, theirs.name, theirs.address,
+              extensions.st_distance(theirs.location, mine.location) as distance
+            from located mine
+            join located theirs on theirs.entity_id <> mine.entity_id
+            where mine.entity_id = %s and theirs.status <> 'archived'
               and (
-                (mine.location is not null and theirs.location is not null
-                  and extensions.st_dwithin(theirs.location, mine.location, %s))
-                or ((mine.location is null or theirs.location is null) and e.city_id is not distinct from me.city_id)
+                extensions.st_dwithin(theirs.location, mine.location, %s)
+                or ((mine.location is null or theirs.location is null)
+                  and theirs.city_id is not distinct from mine.city_id)
               )
             """,
             (entity_id, meters),
@@ -738,6 +741,7 @@ class Repository:
               and coalesce(e.field_origins -> 'latitude' ->> 'by', '') <> 'human'
               and (p.location is null or e.field_origins -> 'latitude' = %s)
             order by e.created_at, e.id
+            for update of e
             """,
             (Jsonb(DERIVED_LOCATION),),
         )

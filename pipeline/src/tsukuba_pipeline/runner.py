@@ -13,6 +13,7 @@ from tsukuba_pipeline.dedupe import (
     SIMILARITY_THRESHOLD,
     match_venue,
     name_similarity,
+    names_several_venues,
     place_duplicate,
 )
 from tsukuba_pipeline.event_categories import classify_event, for_children
@@ -288,6 +289,8 @@ class Runner:
         place_id = match_venue(record.venue_name, self.repo.city_places(record.city_slug))
         if place_id:
             self.repo.link_event_place(entity_id, place_id)
+        elif names_several_venues(record.venue_name):
+            self.repo.unlink_event_place(entity_id)
 
     def _mark_missing(self, source_id: str, started_at: datetime) -> None:
         for row in self.repo.mark_missing(source_id, started_at, self.now()):
@@ -344,7 +347,7 @@ def locate_places(repo: Repository, points: AddressPoints) -> int:
         found = points.locate(place["address"])
         point = (round(found[0], 6), round(found[1], 6)) if found else None
         current = None if place["latitude"] is None else (round(place["latitude"], 6), round(place["longitude"], 6))
-        if point != current:
+        if point != current and (point or points.covers(place["address"])):
             repo.set_derived_location(place, point)
             located += 1
     repo.commit()
