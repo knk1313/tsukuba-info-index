@@ -15,17 +15,22 @@ import {
   amenityLabel,
   hiddenFieldsFrom,
 } from "@/components";
+import { MapLink } from "./MapLink";
 import { NearbyParks } from "./NearbyParks";
+import { NextStep, placeNextStep } from "./NextStep";
 import { placeFilterGroups, unknownAmenityNote } from "./filters";
+import { LaterCategoryLinks, categoriesWithRecords } from "./CategoryLinks";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { withRecords } from "@/lib/regions";
+import { AreaLinks } from "./AreaLinks";
 import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPlaces, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
-import { applicationDesk, placeFacts, splitHours } from "@/lib/place-facts";
+import { applicationDesk, feeValue, placeFacts, splitHours } from "@/lib/place-facts";
 import { sourcesFirst } from "./detail-order";
+import { RELATED_CANDIDATES, relatedRows } from "./related";
 import { detailMetadata, listLanding, listMetadata, placeDescription, placeHeading, title, type ListLanding, type PlaceFacts } from "@/lib/seo/metadata";
 
 const FILTER_NAMES = ["city", "category", "amenity", "fee"];
@@ -114,6 +119,12 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
           totalPages={result.totalPages}
           hrefFor={(page) => pageHref(config.path, params, page)}
         />
+        <LaterCategoryLinks
+          path={config.path}
+          label={config.label}
+          current={query.categories}
+          load={() => categoriesWithRecords(Promise.resolve(categories), async (c) => (await searchPlaces(config.kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0)}
+        />
       </div>
     </div>
   );
@@ -137,7 +148,7 @@ function describedFacts(entity: EntityDetail, place: NonNullable<EntityDetail["p
     address: place.address,
     hours,
     closed,
-    fee: place.fee_text ?? (place.is_free === true ? "無料" : null),
+    fee: place.fee_text || place.is_free ? feeValue(place.fee_text, place.is_free) : null,
     reservation: place.reservation_text,
     parking: place.amenities?.parking,
     play: place.amenities,
@@ -204,11 +215,11 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
       ? searchPlaces(
           config.kind,
           { ...parsePlaceQuery({}), cities: [entity.city.slug], categories: entity.category ? [entity.category.slug] : [] },
-          7,
+          RELATED_CANDIDATES,
         )
       : Promise.resolve(null),
   ]);
-  const related = (nearby?.items ?? []).filter((row) => row.public_id !== entity.public_id).slice(0, 6);
+  const related = relatedRows(nearby?.items ?? [], entity.public_id);
   const regionList = entity.city
     ? `/areas/${entity.city.slug}${config.path}${entity.category ? `/${entity.category.slug}` : ""}`
     : null;
@@ -281,17 +292,21 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
               <div key={row.term}>
                 <dt>{row.term}</dt>
                 <dd>
-                  {row.term === "予約" && desk ? (
+                  {row.term === "地域" ? (
+                    <AreaLinks areas={entity.areas} segment={config.path.slice(1)} />
+                  ) : row.term === "予約" && desk ? (
                     <>
                       申込先：<Link href={desk.href}>{desk.name}</Link>
                     </>
                   ) : (
                     row.value
                   )}
+                  {row.term === "住所" && <MapLink name={entity.name} address={place.address} city={entity.city?.name ?? null} />}
                 </dd>
               </div>
             ))}
           </dl>
+          <NextStep step={placeNextStep(place.official_url, rows.map((row) => row.term))} />
         </section>
       )}
       {leadWithSources && sources}

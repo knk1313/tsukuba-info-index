@@ -10,11 +10,15 @@ import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, eventHeading, title } from "@/lib/seo/metadata";
 import { eventFacts } from "@/lib/facts";
+import { formerName, nameForSearch } from "@/lib/former-name";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
 import { EndedNotice } from "@/app/_site/EndedNotice";
+import { MapLink } from "@/app/_site/MapLink";
 import { NearbyParks } from "@/app/_site/NearbyParks";
+import { NextStep, eventNextStep } from "@/app/_site/NextStep";
 import { sourcesFirst } from "@/app/_site/detail-order";
+import { RELATED_CANDIDATES, notYetOver, relatedRows } from "@/app/_site/related";
 
 export async function generateStaticParams() {
   return staticIds(await listIndexableEntities(), "event");
@@ -42,9 +46,9 @@ async function cachedEventMetadata(id: string): Promise<Metadata> {
   const dated = headingDate(entity.event.occurrences, entity.event.event_status, new Date());
   return detailMetadata(
     eventPath(entity.public_id),
-    eventHeading({ name: entity.name, city: entity.city?.name ?? null, startsOn: dated?.startsOn ?? null, endsOn: dated?.endsOn ?? null, ended: dated?.ended }),
+    eventHeading({ name: nameForSearch(entity.name), city: entity.city?.name ?? null, startsOn: dated?.startsOn ?? null, endsOn: dated?.endsOn ?? null, ended: dated?.ended }),
     eventDescription({
-      name: entity.name,
+      name: nameForSearch(entity.name),
       city: entity.city?.name ?? null,
       dateText,
       venue: entity.event.venue_name,
@@ -77,9 +81,7 @@ async function CachedEventDetail({ id }: { id: string }) {
   if (!entity || entity.kind !== "event" || !entity.event) notFound();
   const now = new Date().toISOString();
   const others = entity.city
-    ? (await searchEvents({ ...parseEventQuery({}), cities: [entity.city.slug] }, new Date(now), 7)).items
-        .filter((row) => row.public_id !== entity.public_id)
-        .slice(0, 6)
+    ? relatedRows(notYetOver((await searchEvents({ ...parseEventQuery({}), cities: [entity.city.slug] }, new Date(now), RELATED_CANDIDATES)).items, now), entity.public_id)
     : [];
   const parks = await nearbyPlaces(entity.public_id, "park");
   const event = entity.event;
@@ -99,6 +101,7 @@ async function CachedEventDetail({ id }: { id: string }) {
     fee: fee ? formatEventFee(fee.kind === "paid" ? { ...fee, note: null } : fee) : null,
     feeText: event.fee_text,
     audiences: event.audiences,
+    formerName: formerName(entity.name),
   });
 
   const breadcrumbs = [
@@ -109,7 +112,7 @@ async function CachedEventDetail({ id }: { id: string }) {
   ];
   const path = eventPath(entity.public_id);
   const description = eventDescription({
-    name: entity.name,
+    name: nameForSearch(entity.name),
     city: entity.city?.name ?? null,
     venue: event.venue_name,
     dateText: main ? occurrenceText(main) : null,
@@ -170,11 +173,13 @@ async function CachedEventDetail({ id }: { id: string }) {
               <dd>
                 {row.value}
                 {row.note ? `（${row.note}）` : ""}
+                {row.term === "場所" && <MapLink name={event.venue_name} address={event.address} city={entity.city?.name ?? null} />}
                 {row.detail && <span className="app__fact-detail">{row.detail}</span>}
               </dd>
             </div>
           ))}
         </dl>
+        <NextStep step={eventNextStep({ officialUrl: event.official_url, applicationUrl, ended, asPlanned: summary.status === "scheduled" })} />
         {event.place_public_id && event.place_kind && (
           <p>
             <Link href={placePath(event.place_kind, event.place_public_id)}>会場の情報を見る</Link>
