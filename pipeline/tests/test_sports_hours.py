@@ -103,6 +103,11 @@ def test_the_gymnasium_of_doho_park_closes_early_on_winter_weekends():
     assert hours == "8:30〜21:00（12〜3月の土日祝は17:00まで）"
 
 
+def test_the_gymnasium_of_doho_park_states_what_an_evening_reservation_costs():
+    fee = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"]["gymnasium:洞峰公園体育館"].fee_text
+    assert "夜間は1時間ごとに半面1,090円、全面2,180円" in fee
+
+
 def test_the_tennis_court_of_yukari_no_mori_follows_the_city_regulation_where_summer_is_only_july_and_august():
     facts = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"]["tennis:豊里ゆかりの森テニスコート"]
     assert facts.hours_text == "9:00〜17:00（7・8月は19:00まで）"
@@ -178,7 +183,7 @@ def test_hours_of_another_city_are_not_used_for_a_place_with_the_same_key():
     assert parse_sports_hours(body(entry())).get("moriya") is None
 
 
-@pytest.mark.parametrize("missing", ["key", "checked_at", "official_url"])
+@pytest.mark.parametrize("missing", ["key", "checked_at"])
 def test_refuses_an_entry_that_cannot_be_traced(missing):
     data = entry()
     del data[missing]
@@ -192,6 +197,26 @@ def test_refuses_an_entry_that_cannot_be_traced(missing):
 def test_refuses_a_fact_without_the_words_of_the_official_page(field):
     with pytest.raises(ValueError):
         parse_sports_hours(body(entry(**{field: "9:00〜17:00", "evidence": {}})))
+
+
+def test_a_regulation_is_evidence_and_not_the_official_site_so_the_link_is_left_out():
+    facts = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"]["tennis:豊里ゆかりの森テニスコート"]
+    assert facts.official_url is None
+    assert "g-reiki.net" in facts.evidence["hours_text"]
+
+
+def test_refuses_an_entry_with_neither_an_official_page_nor_any_evidence():
+    data = entry(hours_text=None, evidence={})
+    del data["official_url"]
+    with pytest.raises(ValueError):
+        parse_sports_hours(body(data))
+
+
+def test_a_place_without_an_official_page_keeps_the_link_it_already_has():
+    data = entry()
+    del data["official_url"]
+    [record] = with_checked_hours([place(official_url="https://a.jp/old")], parse_sports_hours(body(data))["tsukuba"])
+    assert (record.hours_text, record.official_url) == ("9:00〜22:00", "https://a.jp/old")
 
 
 def test_refuses_a_misspelled_field_a_repeated_key_and_a_checked_time_in_the_future():
@@ -208,10 +233,11 @@ def test_every_entry_points_to_its_city_or_its_known_operator_and_names_a_place_
         "gymnasium:洞峰公園体育館": "www.doho-park.com",
         "pool:洞峰公園": "www.doho-park.com",
         "tennis:洞峰公園": "www.doho-park.com",
-        "tennis:豊里ゆかりの森テニスコート": "www1.g-reiki.net",
     }
     prefixes = {"tsukuba": r"(gymnasium|tennis|ground|pool):\S+", "moriya": r"sports:\S+"}
     for city, checked in parse_sports_hours(DATA_FILE.read_bytes()).items():
         for key, facts in checked.items():
             assert re.fullmatch(prefixes[city], key)
+            if facts.official_url is None:
+                continue
             assert urlsplit(facts.official_url).hostname == operators.get(key, hosts[city])
