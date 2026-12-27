@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { presentFacts } from "./facts";
+import eventPage from "../app/(site)/events/[id]/page.tsx?raw";
+import { eventFacts, heldDaysNote, presentFacts } from "./facts";
 
 describe("fact rows on detail pages", () => {
   it("drops rows with no value instead of showing 記載なし, so pages carry only what the source states", () => {
@@ -75,5 +76,35 @@ describe("event fact rows", () => {
     const feeText = "【前売券】 大人　2,000円\n【当日券】 大人　2,500円";
     const [fee] = eventFacts({ ...base, fee: "有料", feeText });
     expect(fee.detail).toBe(feeText);
+  });
+});
+
+describe("the note under the date of a programme whose held days are not known", () => {
+  const year = { kind: "period", start: "2026-04-01", end: "2027-03-31" } as const;
+  const OFFICIAL = "https://www.city.moriya.ibaraki.jp/a.html";
+
+  it("says it may not be held every day, and sends the reader to the official site only when the page links to one", () => {
+    expect(heldDaysNote({ schedule: year, officialUrl: OFFICIAL, open: true })).toBe("期間中の毎日に開かれるとは限りません。開催日は公式サイトで確かめてください。");
+    for (const officialUrl of [null, "", "javascript:alert(1)"]) {
+      expect(heldDaysNote({ schedule: year, officialUrl, open: true })).toBe("期間中の毎日に開かれるとは限りません。");
+    }
+  });
+
+  it("is left out for a season-long event, a single day, and an event without a date", () => {
+    const others = [{ kind: "period", start: "2026-11-28", end: "2027-02-26" }, { kind: "timed", start: "2026-12-27T10:00:00+09:00" }, null] as const;
+    for (const schedule of others) expect(heldDaysNote({ schedule, officialUrl: OFFICIAL, open: true })).toBeNull();
+  });
+
+  it("is left out once the programme is over, called off or put off, since there is no day left to check", () => {
+    expect(heldDaysNote({ schedule: year, officialUrl: OFFICIAL, open: false })).toBeNull();
+    expect(eventPage).toContain('heldDaysNote({ schedule: summary.schedule, officialUrl: event.official_url, open: !ended && summary.status === "scheduled" })');
+  });
+
+  it("stands below the date in its own line, and without it the date row stays as it was", () => {
+    const base = { schedules: ["2026/4/1(水)〜2027/3/31(水)"], extraCount: 0, place: "", fee: null, feeText: null, audiences: [] };
+    expect(eventFacts({ ...base, scheduleNote: "期間中の毎日に開かれるとは限りません。" })).toEqual([
+      { term: "日時", value: "2026/4/1(水)〜2027/3/31(水)", note: null, detail: "期間中の毎日に開かれるとは限りません。" },
+    ]);
+    expect(eventFacts(base)[0].detail).toBeNull();
   });
 });

@@ -148,19 +148,99 @@ def test_moriya_skips_events_that_are_entirely_past():
     assert parse_moriya_events(body, "https://www.city.moriya.ibaraki.jp/", TODAY) == []
 
 
-def test_moriya_does_not_guess_times_when_several_time_texts_are_given():
-    body = moriya_js(
-        [
-            {
-                "eventtitle": "二部制",
-                "url": "/c.html",
-                "opendays": ["2026/12/20"],
-                "times": ["午前10時00分から正午まで", "午後1時00分から午後3時00分まで"],
-            }
-        ]
-    )
-    [record] = parse_moriya_events(body, "https://www.city.moriya.ibaraki.jp/", TODAY)
-    assert record.occurrences[0].start_time is None
+def moriya_sessions(*opendays: str, **fields) -> list[tuple]:
+    item = {"eventtitle": "催し", "url": "/c.html", "opendays": list(opendays)} | fields
+    [record] = parse_moriya_events(moriya_js([item]), "https://www.city.moriya.ibaraki.jp/", TODAY)
+    return [(o.starts_on.day, o.start_time, o.end_time) for o in record.occurrences]
+
+
+MORNING_AND_AFTERNOON = ["午前10時00分から午前11時30分まで", "午後1時30分から午後3時00分まで"]
+
+
+def test_moriya_two_separate_times_on_the_only_day_are_two_sessions_of_that_day_in_the_order_they_start():
+    sessions = [(20, time(10, 0), time(11, 30)), (20, time(13, 30), time(15, 0))]
+    assert moriya_sessions("2026/12/20", times=MORNING_AND_AFTERNOON, time_texts="各回90分程度") == sessions
+    assert moriya_sessions("2026/12/20", times=MORNING_AND_AFTERNOON[::-1]) == sessions
+
+
+def test_moriya_several_times_for_several_days_stay_empty_because_each_day_may_have_its_own_time():
+    assert moriya_sessions("2026/12/20", "2026/12/21", times=MORNING_AND_AFTERNOON) == [
+        (20, None, None),
+        (21, None, None),
+    ]
+    assert moriya_sessions("2026/12/01", "2026/12/21", times=MORNING_AND_AFTERNOON) == [(21, None, None)]
+
+
+@pytest.mark.parametrize(
+    "times",
+    [
+        ["午前10時00分から正午まで", "午前11時00分から午後3時00分まで"],
+        ["午前10時00分から正午まで", "随時"],
+        ["午前10時00分から正午まで", "午前10時00分から正午まで"],
+    ],
+)
+def test_moriya_several_times_that_overlap_or_cannot_all_be_read_stay_empty(times):
+    assert moriya_sessions("2026/12/20", times=times) == [(20, None, None)]
+
+
+@pytest.mark.parametrize(
+    ("text", "start", "end"),
+    [
+        ("午前10時15分　から　11時45分　まで", time(10, 15), time(11, 45)),
+        ("各回　午後2時から午後4時まで", time(14, 0), time(16, 0)),
+        ("午前11時～正午", time(11, 0), time(12, 0)),
+        ("午後2時開演", time(14, 0), None),
+        ("各日午後6時　試合開始", time(18, 0), None),
+        ("開場：午後1時30分\n開演：午後2時", time(14, 0), None),
+        ("開演：午後1時30分（注記）開場は30分前", time(13, 30), None),
+    ],
+)
+def test_moriya_a_time_written_as_free_text_is_used_when_it_can_be_read_in_one_way(text, start, end):
+    assert moriya_sessions("2026/12/20", "2026/12/21", time_texts=text) == [(20, start, end), (21, start, end)]
+
+
+def test_moriya_numbered_times_in_free_text_are_sessions_only_when_there_is_one_day():
+    text = "第1回　午前10時～午前11時\n第2回　午後2時～午後3時"
+    assert moriya_sessions("2026/12/20", time_texts=text) == [
+        (20, time(10, 0), time(11, 0)),
+        (20, time(14, 0), time(15, 0)),
+    ]
+    assert moriya_sessions("2026/12/20", "2026/12/21", time_texts=text) == [(20, None, None), (21, None, None)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "（受付時間）10時00分～（開始時間）10時15分～",
+        "受付：午前9時から午前9時30分　競技説明：午前9時40分から",
+        "オープニング：午後12時50分から　式典：午後1時から午後2時30分まで　受付：午前11時から12時15分まで",
+        "受付開始　午前10時15分から",
+        "午前10時受付開始",
+        "午後1時30分　開場",
+        "午前9時　集合",
+        "午後2時頃から午後4時頃まで",
+        "尺八クラブ：午前9時30分から午前10時30分お筝クラブ：午前10時40分から午前11時40分",
+        "令和8年12月20日（日曜）：午前9時30分から午後9時まで",
+        "各店舗の営業時間に準じます。",
+        "午前11時から2時まで",
+        "2時から4時まで",
+    ],
+)
+def test_moriya_a_free_text_that_gives_a_reception_time_or_has_more_than_one_reading_leaves_the_time_empty(text):
+    assert moriya_sessions("2026/12/20", time_texts=text) == [(20, None, None)]
+
+
+def test_moriya_notes_beside_the_time_the_city_registered_never_replace_it():
+    for note in ("受付：午前9時30分から", "午後1時30分　開場", "（注記）正午から午後1時を除く", None):
+        times = ["午前10時00分から午後3時00分まで"]
+        assert moriya_sessions("2026/12/20", times=times, time_texts=note) == [(20, time(10, 0), time(15, 0))]
+
+
+def test_moriya_a_period_of_several_days_carries_no_time_because_its_first_and_last_day_often_differ():
+    period = [{"from": "2026/12/20", "to": "2026/12/22", "term": 3}]
+    note = "（注記）初日は午前11時から、最終日は午後3時まで"
+    days = {"opendays": [], "kikandays": period, "times": ["午前9時00分から午後5時00分まで"], "time_texts": note}
+    assert moriya_sessions(**days) == [(20, None, None)]
 
 
 def test_tsukuba_calendar_maps_date_ranges_and_page_numbers():

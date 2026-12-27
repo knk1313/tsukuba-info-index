@@ -18,6 +18,7 @@ from tsukuba_pipeline.adapters.event_pages import (
     text_lines,
     with_facts,
 )
+from tsukuba_pipeline.event_status import without_status
 from tsukuba_pipeline.records import EventRecord
 
 LIBRARY_EVENTS_URL = "https://www.city.tsukuba.lg.jp/library/information/event/index.html"
@@ -120,14 +121,15 @@ def _shortened(name: str, title: str) -> bool:
 
 
 def _same_event(record: EventRecord, program: Program) -> bool:
+    listed = without_status(record.name)
     round_brackets = r"\(.*?\)"
     if program["regular"]:
-        same = name_key(record.name) == name_key(program["title"])
-        same = same or _without(round_brackets, record.name) == _without(round_brackets, program["title"])
+        same = name_key(listed) == name_key(program["title"])
+        same = same or _without(round_brackets, listed) == _without(round_brackets, program["title"])
         return same and LIBRARY in (record.venue_name or "")
     if not {o.starts_on.isoformat() for o in record.occurrences} <= set(program["days"]):
         return False
-    name, title = name_key(record.name), _without(r"\(.*?\)|~.*?~", program["title"])
+    name, title = name_key(listed), _without(r"\(.*?\)|~.*?~", program["title"])
     if len(title) >= MIN_NAME_CHARS and title in name or name == title:
         return True
     venue = name_key(record.venue_name or "")

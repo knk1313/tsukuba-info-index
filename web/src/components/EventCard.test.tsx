@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { EVENT_STATUSES, EventCard, formatEventFee, getEventStatus, type EventSummary } from ".";
+import { EVENT_STATUSES, EventCard, eventBadge, formatEventFee, getEventStatus, heldDaysUnknown, type EventSummary } from ".";
 import css from "./EventCard.css?raw";
 import { formatDateTime, formatEventSchedule } from "./format";
 
@@ -113,6 +113,52 @@ describe("getEventStatus", () => {
 
   it("covers exactly six statuses", () => {
     expect(EVENT_STATUSES).toEqual(["upcoming", "ongoing", "ended", "cancelled", "rescheduled", "unknown"]);
+  });
+});
+
+describe("a programme whose held days are not known", () => {
+  const span = (start: string, end: string) => ({ kind: "period", start, end }) as const;
+
+  it("is one span of 180 days or more, counting both its first and its last day", () => {
+    expect(heldDaysUnknown(span("2026-07-01", "2026-12-26"))).toBe(false);
+    expect(heldDaysUnknown(span("2026-07-01", "2026-12-27"))).toBe(true);
+  });
+
+  it("draws the line at 180 because the year programmes in the live data of 2026-12-27 last 238 to 365 days, while the longest event truly open every day lasts 91, so both sides have room", () => {
+    expect(heldDaysUnknown(span("2026-04-01", "2027-03-31"))).toBe(true);
+    expect(heldDaysUnknown(span("2026-05-02", "2027-03-20"))).toBe(true);
+    expect(heldDaysUnknown(span("2026-07-11", "2027-03-05"))).toBe(true);
+    expect(heldDaysUnknown(span("2026-11-28", "2027-02-26"))).toBe(false);
+  });
+
+  it("is judged by the length alone, and never for a single day or a date that is missing or unreadable", () => {
+    expect(heldDaysUnknown(event.schedule)).toBe(false);
+    expect(heldDaysUnknown({ kind: "allDay", date: "2026-12-12" })).toBe(false);
+    expect(heldDaysUnknown(null)).toBe(false);
+    expect(heldDaysUnknown(span("2026-04-01", "未定"))).toBe(false);
+  });
+
+  it("gets the quiet badge 期間中 instead of 開催中 while the span runs, since it may not be held today, on its first and last day too", () => {
+    const programme = { ...event, schedule: span("2026-04-01", "2027-03-31") };
+    for (const now of ["2026-04-01T00:00:00+09:00", "2026-12-27T12:00:00+09:00", "2027-03-31T23:59:00+09:00"]) {
+      expect(eventBadge(programme, now)).toEqual({ label: "期間中", tone: "neutral" });
+    }
+    const markup = html(<EventCard event={programme} now="2026-12-27T12:00:00+09:00" />);
+    expect(markup).toMatch(/bu-status--neutral[^>]*>期間中</);
+    expect(markup).not.toContain("開催中");
+  });
+
+  it("keeps the badges of every other event outside and inside its span, and says 中止 or 日程変更 first", () => {
+    const programme = { ...event, schedule: span("2026-04-01", "2027-03-31") };
+    expect(eventBadge(programme, "2026-03-31T12:00:00+09:00").label).toBe("開催前");
+    expect(eventBadge(programme, "2027-04-01T00:00:00+09:00").label).toBe("終了");
+    expect(eventBadge({ ...programme, status: "cancelled" }, "2026-12-27T12:00:00+09:00").label).toBe("中止");
+    expect(eventBadge({ ...programme, status: "rescheduled" }, "2026-12-27T12:00:00+09:00").label).toBe("日程変更");
+    expect(eventBadge({ ...event, schedule: span("2026-11-28", "2027-02-26") }, "2026-12-27T12:00:00+09:00")).toEqual({ label: "開催中", tone: "success" });
+  });
+
+  it("is still ongoing as a status, since 期間中 only words the badge and the product spec keeps six statuses", () => {
+    expect(getEventStatus({ schedule: span("2026-04-01", "2027-03-31") }, "2026-12-27T12:00:00+09:00")).toBe("ongoing");
   });
 });
 

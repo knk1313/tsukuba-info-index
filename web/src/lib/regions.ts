@@ -32,6 +32,16 @@ export interface KindSummary {
   categories: { slug: string; name: string; count: number }[];
 }
 
+const SEARCHED_WORKSPACES = ["study-room", "coworking"];
+
+export function regionListLabel(summary: KindSummary, categoryName?: string | null): string {
+  const { kind, total, categories } = summary;
+  const searched = SEARCHED_WORKSPACES.flatMap((slug) => categories.filter((c) => c.slug === slug));
+  const covered = total > 0 && searched.reduce((sum, c) => sum + c.count, 0) === total;
+  if (kind.kind !== "workspace" || categoryName || !covered) return listLabel(kind, categoryName);
+  return searched.map((c) => c.name).join("・");
+}
+
 export function summarize(counts: readonly RegionCount[]): KindSummary[] {
   return REGION_KINDS.map((kind) => {
     const rows = counts.filter((c) => c.kind === kind.kind);

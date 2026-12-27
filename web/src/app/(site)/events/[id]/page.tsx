@@ -3,20 +3,20 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
-import { EVENT_STATUS_BADGES, EntityHeader, EventCard, SourceAttribution, formatEventFee, getEventStatus } from "@/components";
+import { EntityHeader, EventCard, SourceAttribution, eventBadge, formatEventFee, getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
 import { eventFee, eventPath, eventSchedule, eventStatus, headingDate, isOver, placePath, shownOccurrences, toEventSummary, toSources, type OccurrenceTimes } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, eventHeading, title } from "@/lib/seo/metadata";
-import { eventFacts } from "@/lib/facts";
+import { eventFacts, heldDaysNote } from "@/lib/facts";
 import { formerName, nameForSearch } from "@/lib/former-name";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
 import { EndedNotice } from "@/app/_site/EndedNotice";
 import { MapLink } from "@/app/_site/MapLink";
 import { NearbyParks } from "@/app/_site/NearbyParks";
-import { NextStep, eventNextStep } from "@/app/_site/NextStep";
+import { NextStep, eventNextStep, openApplicationUrl } from "@/app/_site/NextStep";
 import { sourcesFirst } from "@/app/_site/detail-order";
 import { RELATED_CANDIDATES, notYetOver, relatedRows } from "@/app/_site/related";
 
@@ -96,6 +96,7 @@ async function CachedEventDetail({ id }: { id: string }) {
   const fee = eventFee(event.is_free, event.fee_text);
   const rows = eventFacts({
     schedules,
+    scheduleNote: heldDaysNote({ schedule: summary.schedule, officialUrl: event.official_url, open: !ended && summary.status === "scheduled" }),
     extraCount: extra,
     place,
     fee: fee ? formatEventFee(fee.kind === "paid" ? { ...fee, note: null } : fee) : null,
@@ -143,7 +144,7 @@ async function CachedEventDetail({ id }: { id: string }) {
   ];
 
   const status = getEventStatus(summary, now);
-  const applicationUrl = ended ? null : event.application_url;
+  const applicationUrl = openApplicationUrl({ url: event.application_url, ended, status: summary.status });
   const leadWithSources = sourcesFirst(event.official_url, applicationUrl);
   const sources = <SourceAttribution sources={toSources(entity.sources)} checkedAt={entity.last_verified_at} now={now} />;
 
@@ -155,7 +156,7 @@ async function CachedEventDetail({ id }: { id: string }) {
         category={entity.category?.name}
         title={entity.name}
         municipality={entity.city?.name}
-        status={status === "unknown" ? null : EVENT_STATUS_BADGES[status]}
+        status={status === "unknown" ? null : eventBadge(summary, now)}
         summary={entity.summary}
         officialUrl={event.official_url}
         reservationUrl={applicationUrl}
@@ -179,7 +180,7 @@ async function CachedEventDetail({ id }: { id: string }) {
             </div>
           ))}
         </dl>
-        <NextStep step={eventNextStep({ officialUrl: event.official_url, applicationUrl, ended, asPlanned: summary.status === "scheduled" })} />
+        <NextStep step={eventNextStep({ officialUrl: event.official_url, applicationUrl, ended })} />
         {event.place_public_id && event.place_kind && (
           <p>
             <Link href={placePath(event.place_kind, event.place_public_id)}>会場の情報を見る</Link>

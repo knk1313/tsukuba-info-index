@@ -91,6 +91,12 @@ def test_a_regular_story_time_gets_its_ages_the_free_entry_and_a_link_to_its_pla
     assert (baby.audiences, baby.official_url) == (["0歳から"], LIBRARY_EVENTS_URL + "#2")
 
 
+def test_a_cancelled_story_time_keeps_the_ages_and_the_link_it_had_before_its_name_gained_the_mark():
+    [story] = events([listed("【中止】おはなし会", "1/10,17")])
+    assert (story.event_status, story.audiences) == ("cancelled", ["3歳から小学校低学年向け"])
+    assert story.official_url == LIBRARY_EVENTS_URL + "#1"
+
+
 def test_a_one_time_event_is_matched_by_its_day_and_name_although_the_two_lists_word_the_name_differently():
     lunch, movie = events(
         [
