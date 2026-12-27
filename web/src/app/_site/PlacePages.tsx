@@ -24,7 +24,7 @@ import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPlaces, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
-import { applicationDesk, placeFacts, splitHours } from "@/lib/place-facts";
+import { applicationDesk, feeValue, placeFacts, splitHours } from "@/lib/place-facts";
 import { sourcesFirst } from "./detail-order";
 import { detailMetadata, listLanding, listMetadata, placeDescription, placeHeading, title, type ListLanding, type PlaceFacts } from "@/lib/seo/metadata";
 
@@ -137,7 +137,7 @@ function describedFacts(entity: EntityDetail, place: NonNullable<EntityDetail["p
     address: place.address,
     hours,
     closed,
-    fee: place.fee_text ?? (place.is_free === true ? "無料" : null),
+    fee: place.fee_text || place.is_free ? feeValue(place.fee_text, place.is_free) : null,
     reservation: place.reservation_text,
     parking: place.amenities?.parking,
     play: place.amenities,

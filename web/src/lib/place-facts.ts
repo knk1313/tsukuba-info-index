@@ -21,6 +21,7 @@ export interface PlaceFact {
 
 const COURT_TERMS = ["コート", "面数", "照明"];
 const PARKING_LABEL = "駐車場";
+const FEE_LABELS = ["無料", "有料"];
 
 function sentences(text: string): string[] {
   const parts: string[] = [];
@@ -78,11 +79,24 @@ function courtFacts(summary: string | null): { summary: string | null; rows: Pla
   return rows.length ? { summary: rest.join("。") || null, rows } : { summary, rows };
 }
 
+function feeLabel(isFree: boolean | null): string | null {
+  if (isFree === null) return null;
+  return isFree ? "無料" : "有料";
+}
+
+export function feeValue(fee: string | null, isFree: boolean | null): string | null {
+  const label = feeLabel(isFree);
+  if (!fee || !label) return fee ?? label;
+  const agrees = isFree ? fee.includes(label) : fee.includes(label) || /[\d０-９千万]\s*円|[¥￥]/.test(fee);
+  return agrees ? fee : `${label}（${fee}）`;
+}
+
 export function placeFacts(input: PlaceFactsInput): { summary: string | null; rows: PlaceFact[] } {
   const { hours, closed } = splitHours(input.hours, input.closedDays);
   const court = courtFacts(input.summary);
   const spaces = parkingSpaces(input.access);
-  const amenities = spaces ? input.amenities.filter((label) => label !== PARKING_LABEL) : input.amenities;
+  const shownElsewhere = spaces ? [PARKING_LABEL, ...FEE_LABELS] : FEE_LABELS;
+  const amenities = input.amenities.filter((label) => !shownElsewhere.includes(label));
   return {
     summary: court.summary,
     rows: presentFacts([
@@ -90,7 +104,7 @@ export function placeFacts(input: PlaceFactsInput): { summary: string | null; ro
       { term: "地域", value: input.areas.join("、") },
       { term: "利用時間", value: hours },
       { term: "休み", value: closed },
-      { term: "料金", value: input.fee ?? (input.isFree === true ? "無料" : null) },
+      { term: "料金", value: feeValue(input.fee, input.isFree) },
       { term: "予約", value: input.reservation },
       { term: "利用条件", value: input.conditions },
       ...court.rows,
