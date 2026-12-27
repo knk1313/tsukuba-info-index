@@ -79,14 +79,17 @@ def test_a_park_of_moriya_links_to_its_page_and_never_to_the_page_of_a_park_of_t
     assert sakura.official_url is None
 
 
-def test_a_community_center_and_a_sports_ground_of_moriya_link_to_their_pages_though_the_pages_use_other_names():
+def test_a_community_center_of_moriya_links_to_its_page_though_the_page_uses_its_nickname():
     facilities = moriya(FACILITIES_URL, FACILITY_HEADER, "中央公民館", "守谷中央図書館")
     assert facilities["facility:中央公民館"].official_url.endswith("/1004236/1004237.html")
     assert facilities["facility:中央公民館"].evidence == {"official_url": "もりりん中央（中央公民館）"}
+
+
+def test_a_sports_park_whose_only_page_is_about_its_lawn_gets_no_link_because_the_page_covers_a_part_of_the_place():
     hours = parse_sports_hours(HOURS_FILE.read_bytes())["moriya"]
     names = [key.removeprefix("sports:") for key in hours if key.startswith("sports:")]
     sports = moriya(SPORTS_URL, SPORTS_HEADER, "大利根運動公園", *names)
-    assert sports["sports:大利根運動公園"].official_url.endswith("/sports/1004312.html")
+    assert sports["sports:大利根運動公園"].official_url is None
 
 
 def test_names_match_whatever_their_spaces_and_the_width_of_their_brackets_are():
