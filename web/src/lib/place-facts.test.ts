@@ -88,10 +88,23 @@ describe("place fact rows", () => {
     expect(placeFacts({ ...input, summary: "遊具等：すべり台" })).toEqual({ summary: "遊具等：すべり台", rows: [] });
   });
 
-  it("shows 無料 only when the place is known to be free and gives no fee text", () => {
+  it("says 無料 or 有料 in the fee row when only that much is known, and keeps the wording of the source when there is one", () => {
     expect(row({ isFree: true }, "料金")).toBe("無料");
     expect(row({ isFree: true, fee: "無料（一部有料）" }, "料金")).toBe("無料（一部有料）");
-    expect(row({ isFree: false }, "料金")).toBeUndefined();
+    expect(row({ isFree: false }, "料金")).toBe("有料");
+    expect(row({ isFree: false, fee: "大人210円" }, "料金")).toBe("大人210円");
+    expect(row({ isFree: null }, "料金")).toBeUndefined();
+    expect(row({ isFree: null, fee: "大人210円" }, "料金")).toBe("大人210円");
+  });
+
+  it("puts 無料 or 有料 in front of a fee text that does not say it, since the text alone would read as the opposite", () => {
+    expect(row({ isFree: true, fee: "会議室は1時間500円" }, "料金")).toBe("無料（会議室は1時間500円）");
+    expect(row({ isFree: false, fee: "65歳以上は無料" }, "料金")).toBe("有料（65歳以上は無料）");
+  });
+
+  it("does not list 無料 or 有料 under 設備, since a fee is not equipment and has its own row", () => {
+    expect(row({ isFree: false, fee: "大人210円", amenities: ["Wi-Fi", "駐車場なし", "有料"] }, "設備")).toBe("Wi-Fi、駐車場なし");
+    expect(row({ isFree: true, amenities: ["無料"] }, "設備")).toBeUndefined();
   });
 });
 
