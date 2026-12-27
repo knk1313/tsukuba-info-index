@@ -321,7 +321,7 @@ def parse_tsukuba_facilities(body: bytes, key: str) -> list[PlaceRecord]:
             if record is not None:
                 records.append(record)
         return records
-    raise PermanentExtractError(f"つくば市の施設の表（{key}）に、要る列が見つからない")
+    raise LookupError(f"つくば市の施設の表（{key}）に、要る列が見つからない")
 
 
 def spreadsheet_urls(html: str) -> list[str]:

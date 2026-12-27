@@ -132,12 +132,14 @@ def test_a_ball_field_in_moriya_gets_its_hours_and_keeps_its_fee():
     assert record.fee_text == "1面2時間540円"
 
 
-def test_a_checked_place_that_its_spreadsheet_no_longer_names_is_an_error_so_a_rename_does_not_drop_its_hours():
+def test_a_checked_place_that_its_spreadsheet_no_longer_names_is_an_error_tried_again_each_run_so_no_place_goes_stale():
     gym = [None, "桜総合体育館", "つくば市流星台63", "アリーナ", "", "", ""]
-    with pytest.raises(PermanentExtractError, match="大穂体育館"):
+    with pytest.raises(LookupError, match="大穂体育館") as tsukuba_error:
         tsukuba("gymnasium.xlsx", "gymnasium", GYM, gym, without="大穂体育館")
-    with pytest.raises(PermanentExtractError, match="北守谷野球場"):
+    with pytest.raises(LookupError, match="北守谷野球場") as moriya_error:
         moriya([1, "みずき野野球場", "302-0121", "みずき野", "0297", ""], without="北守谷野球場")
+    for raised in (tsukuba_error, moriya_error):
+        assert not isinstance(raised.value, PermanentExtractError)
 
 
 def test_a_stadium_whose_own_page_is_silent_shows_the_new_year_closing_the_park_it_belongs_to_announces():
