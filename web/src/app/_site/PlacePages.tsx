@@ -28,6 +28,7 @@ import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPla
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { applicationDesk, feeValue, placeFacts, splitHours } from "@/lib/place-facts";
 import { sourcesFirst } from "./detail-order";
+import { RELATED_CANDIDATES, relatedRows } from "./related";
 import { detailMetadata, listLanding, listMetadata, placeDescription, placeHeading, title, type ListLanding, type PlaceFacts } from "@/lib/seo/metadata";
 
 const FILTER_NAMES = ["city", "category", "amenity", "fee"];
@@ -206,11 +207,11 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
       ? searchPlaces(
           config.kind,
           { ...parsePlaceQuery({}), cities: [entity.city.slug], categories: entity.category ? [entity.category.slug] : [] },
-          7,
+          RELATED_CANDIDATES,
         )
       : Promise.resolve(null),
   ]);
-  const related = (nearby?.items ?? []).filter((row) => row.public_id !== entity.public_id).slice(0, 6);
+  const related = relatedRows(nearby?.items ?? [], entity.public_id);
   const regionList = entity.city
     ? `/areas/${entity.city.slug}${config.path}${entity.category ? `/${entity.category.slug}` : ""}`
     : null;
