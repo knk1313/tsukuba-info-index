@@ -1,0 +1,63 @@
+import json
+from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+
+from tsukuba_pipeline.records import PlaceRecord
+
+DATA_FILE = Path(__file__).with_name("sports_hours.json")
+READ_FROM_PAGE = ("hours_text", "closed_days_text")
+
+
+class CheckedHours(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    key: str = Field(min_length=1)
+    checked_at: AwareDatetime
+    hours_text: str | None = None
+    closed_days_text: str | None = None
+    official_url: str = Field(min_length=1)
+    evidence: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def _traceable(self) -> "CheckedHours":
+        unproven = [name for name in READ_FROM_PAGE if getattr(self, name) and not self.evidence.get(name)]
+        if unproven:
+            raise ValueError(f"公式ページの語句がない: {self.key} {unproven}")
+        if self.checked_at > datetime.now(UTC):
+            raise ValueError(f"checked_atが未来の日時になっている: {self.key}")
+        return self
+
+
+def parse_sports_hours(body: bytes) -> dict[str, dict[str, CheckedHours]]:
+    cities: dict[str, dict[str, CheckedHours]] = {}
+    for city, entries in json.loads(body).items():
+        checked = [CheckedHours.model_validate(entry) for entry in entries]
+        cities[city] = {facts.key: facts for facts in checked}
+        if len(cities[city]) != len(checked):
+            raise ValueError(f"同じkeyの施設がある: {city}")
+    return cities
+
+
+def with_checked_hours(records: Sequence[PlaceRecord], checked: Mapping[str, CheckedHours]) -> list[PlaceRecord]:
+    return [_merged(record, checked.get(record.external_key)) for record in records]
+
+
+def _merged(record: PlaceRecord, facts: CheckedHours | None) -> PlaceRecord:
+    if facts is None:
+        return record
+    read = {name: getattr(facts, name) for name in READ_FROM_PAGE if getattr(facts, name)}
+    return record.model_copy(
+        update={
+            **read,
+            "official_url": facts.official_url,
+            "verified_at": facts.checked_at,
+            "evidence": {**record.evidence, **facts.evidence},
+        }
+    )
+
+
+def sports_hours(city_slug: str) -> dict[str, CheckedHours]:
+    return parse_sports_hours(DATA_FILE.read_bytes())[city_slug]

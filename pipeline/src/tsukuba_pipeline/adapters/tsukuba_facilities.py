@@ -12,6 +12,7 @@ import openpyxl
 from bs4 import BeautifulSoup
 
 from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError, SourceSpec
+from tsukuba_pipeline.adapters.sports_hours import sports_hours, with_checked_hours
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import REGION_LATITUDE, REGION_LONGITUDE, PlaceRecord, Record
 
@@ -354,7 +355,8 @@ class TsukubaFacilitiesAdapter:
             raise PermanentExtractError(f"つくば市の施設の表ではない: {document.url}")
         if dataset.key == "jidokan":
             return parse_jidokan(document.body)
-        return parse_tsukuba_facilities(document.body, dataset.key)
+        records = parse_tsukuba_facilities(document.body, dataset.key)
+        return with_checked_hours(records, sports_hours("tsukuba")) if dataset.page == PAGES[0] else records
 
 
 TSUKUBA_FACILITIES = TsukubaFacilitiesAdapter(
@@ -369,6 +371,6 @@ TSUKUBA_FACILITIES = TsukubaFacilitiesAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=7),
         open_data=True,
-        notes="体育館、テニスコート、グラウンド、プール、児童館、地域子育て支援拠点のExcelを使う。児童館の利用時間と休館日は、児童館のページの文章から読む。電話番号と出張子育て広場は使わない",
+        notes="体育館、テニスコート、グラウンド、プール、児童館、地域子育て支援拠点のExcelを使う。児童館の利用時間と休館日は、児童館のページの文章から読む。スポーツ施設の利用時間と休みは、市の各施設のページで確かめてsports_hours.jsonに手で入れる。電話番号と出張子育て広場は使わない",
     )
 )
