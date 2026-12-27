@@ -5,13 +5,14 @@ import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { EVENT_STATUS_BADGES, EntityHeader, EventCard, SourceAttribution, formatEventFee, getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
-import { currentOccurrences, eventFee, eventPath, eventSchedule, eventStatus, headingOccurrence, placePath, toEventSummary, toSources } from "@/lib/search/mappers";
+import { currentOccurrences, eventFee, eventPath, eventSchedule, eventStatus, headingDate, placePath, shownOccurrences, toEventSummary, toSources } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, eventHeading, title } from "@/lib/seo/metadata";
 import { eventFacts } from "@/lib/facts";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
+import { EndedNotice } from "@/app/_site/EndedNotice";
 import { NearbyParks } from "@/app/_site/NearbyParks";
 import { sourcesFirst } from "@/app/_site/detail-order";
 
@@ -32,14 +33,14 @@ async function cachedEventMetadata(id: string): Promise<Metadata> {
   if (!entity || entity.kind !== "event" || !entity.event) {
     return { title: title("イベントが見つかりません"), robots: { index: false } };
   }
-  const next = currentOccurrences(entity.event.occurrences, new Date())[0] ?? entity.event.occurrences[0];
+  const next = currentOccurrences(entity.event.occurrences, new Date())[0] ?? entity.event.occurrences.at(-1);
   const dateText = next
     ? formatEventSchedule(eventSchedule(next.starts_on, next.ends_on, next.start_time, next.end_time))
     : null;
-  const dated = headingOccurrence(entity.event.occurrences, entity.event.event_status, new Date());
+  const dated = headingDate(entity.event.occurrences, entity.event.event_status, new Date());
   return detailMetadata(
     eventPath(entity.public_id),
-    eventHeading({ name: entity.name, city: entity.city?.name ?? null, startsOn: dated?.starts_on ?? null, endsOn: dated?.ends_on ?? null }),
+    eventHeading({ name: entity.name, city: entity.city?.name ?? null, startsOn: dated?.startsOn ?? null, endsOn: dated?.endsOn ?? null, ended: dated?.ended }),
     eventDescription({
       name: entity.name,
       city: entity.city?.name ?? null,
@@ -61,8 +62,6 @@ export default function EventPage({ params }: PageProps<"/events/[id]">) {
   );
 }
 
-const UPCOMING_LIMIT = 10;
-
 async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   return <CachedEventDetail id={id} />;
@@ -82,8 +81,7 @@ async function CachedEventDetail({ id }: { id: string }) {
     : [];
   const parks = await nearbyPlaces(entity.public_id, "park");
   const event = entity.event;
-  const occurrences = currentOccurrences(event.occurrences, new Date(now));
-  const shown = (occurrences.length ? occurrences : event.occurrences).slice(0, UPCOMING_LIMIT);
+  const { shown, extra } = shownOccurrences(event.occurrences, new Date(now));
   const schedules = shown
     .map((o) => formatEventSchedule(eventSchedule(o.starts_on, o.ends_on, o.start_time, o.end_time)))
     .filter((text): text is string => Boolean(text));
@@ -96,7 +94,7 @@ async function CachedEventDetail({ id }: { id: string }) {
   const fee = eventFee(event.is_free, event.fee_text);
   const rows = eventFacts({
     schedules,
-    extraCount: Math.max(0, occurrences.length - UPCOMING_LIMIT),
+    extraCount: extra,
     place,
     fee: fee ? formatEventFee(fee.kind === "paid" ? { ...fee, note: null } : fee) : null,
     feeText: event.fee_text,
@@ -141,7 +139,9 @@ async function CachedEventDetail({ id }: { id: string }) {
   ];
 
   const status = getEventStatus(summary, now);
-  const leadWithSources = sourcesFirst(event.official_url, event.application_url);
+  const ended = status === "ended";
+  const applicationUrl = ended ? null : event.application_url;
+  const leadWithSources = sourcesFirst(event.official_url, applicationUrl);
   const sources = <SourceAttribution sources={toSources(entity.sources)} checkedAt={entity.last_verified_at} now={now} />;
 
   return (
@@ -155,9 +155,10 @@ async function CachedEventDetail({ id }: { id: string }) {
         status={status === "unknown" ? null : EVENT_STATUS_BADGES[status]}
         summary={entity.summary}
         officialUrl={event.official_url}
-        reservationUrl={event.application_url}
+        reservationUrl={applicationUrl}
       />
-      {entity.status === "stale" && (
+      {ended && <EndedNotice city={others.length > 0 ? entity.city : null} />}
+      {!ended && entity.status === "stale" && (
         <p className="app__notice">情報が古い可能性があります。公式サイトで確かめてください。</p>
       )}
       <section className="app__detail">

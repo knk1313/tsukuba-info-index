@@ -104,8 +104,35 @@ export function eventStatus(status: string): EventSummary["status"] {
   return "scheduled";
 }
 
-export function headingOccurrence<T extends OccurrenceTimes>(occurrences: readonly T[], status: string, now: Date): T | null {
-  return eventStatus(status) === "scheduled" ? (currentOccurrences(occurrences, now)[0] ?? null) : null;
+const SHOWN_OCCURRENCES = 10;
+
+export function shownOccurrences<T extends OccurrenceTimes>(occurrences: readonly T[], now: Date): { shown: T[]; extra: number } {
+  const current = currentOccurrences(occurrences, now);
+  if (current.length === 0) return { shown: occurrences.slice(-SHOWN_OCCURRENCES), extra: 0 };
+  return { shown: current.slice(0, SHOWN_OCCURRENCES), extra: Math.max(0, current.length - SHOWN_OCCURRENCES) };
+}
+
+export interface HeadingDate {
+  startsOn: string;
+  endsOn: string;
+  ended: boolean;
+}
+
+export function headingDate(occurrences: readonly OccurrenceTimes[], status: string, now: Date): HeadingDate | null {
+  if (eventStatus(status) !== "scheduled") return null;
+  const next = currentOccurrences(occurrences, now)[0];
+  const day = next ?? occurrences.at(-1);
+  return day ? { startsOn: day.starts_on, endsOn: day.ends_on, ended: !next } : null;
+}
+
+export interface ListedEntity {
+  kind: string;
+  events: { event_occurrences: { ends_on: string }[] }[];
+}
+
+export function isListed(entity: ListedEntity, now: Date): boolean {
+  const days = entity.events.flatMap((event) => event.event_occurrences);
+  return days.length === 0 || days.some((day) => day.ends_on >= tokyoToday(now));
 }
 
 export function eventPath(publicId: string): string {

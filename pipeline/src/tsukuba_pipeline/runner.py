@@ -1,6 +1,6 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from pydantic import ValidationError
 
@@ -334,9 +334,13 @@ def scan_duplicates(repo: Repository, ids: list[str] | None = None) -> int:
     return added
 
 
+ENDED_EVENT_DAYS = timedelta(days=30)
+
+
 def expire_events(repo: Repository, today: date, now: datetime) -> tuple[int, int]:
-    restored = repo.restore_rescheduled_events(today, now)
-    archived = repo.archive_ended_events(today, now)
+    shown_since = today - ENDED_EVENT_DAYS
+    restored = repo.restore_rescheduled_events(shown_since, now)
+    archived = repo.archive_ended_events(shown_since, now)
     repo.commit()
     return archived, restored
 

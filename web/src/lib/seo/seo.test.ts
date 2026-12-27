@@ -264,6 +264,7 @@ describe("detail titles", () => {
     const event = { name: "おはなし会", city: "つくば市" };
     expect(eventHeading({ ...event, startsOn: "2027-01-10", endsOn: "2027-01-10" })).toBe("おはなし会（つくば市・1/10）");
     expect(eventHeading({ ...event, startsOn: "2026-11-28", endsOn: "2027-02-26" })).toBe("おはなし会（つくば市・11/28〜2/26）");
+    expect(eventHeading({ ...event, startsOn: "2026-12-10", endsOn: "2026-12-20", ended: true })).toBe("おはなし会（つくば市・12/20終了）");
     expect(eventHeading({ ...event, startsOn: null, endsOn: null })).toBe("おはなし会（つくば市）");
   });
 });

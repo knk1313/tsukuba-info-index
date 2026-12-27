@@ -4,7 +4,7 @@ import { publicClient } from "../supabase";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, eventSearchArgs, type EventSearchArgs } from "./cache";
 import { loadPage, type Page } from "./paging";
 import { PAGE_SIZE, type EventQuery, type PlaceQuery } from "./params";
-import type { EntitySourceRow, EventRow, NearbyPlaceRow, PlaceRow } from "./mappers";
+import { isListed, type EntitySourceRow, type EventRow, type ListedEntity, type NearbyPlaceRow, type PlaceRow } from "./mappers";
 
 function fail(what: string, error: { message: string }): never {
   throw new Error(`${what}: ${error.message}`);
@@ -143,18 +143,23 @@ const SITEMAP_KINDS = ["event", "facility", "spot", "workspace"];
 export async function listIndexableEntities(pageSize = 1000): Promise<IndexableEntity[]> {
   "use cache: remote";
   publicCache();
+  const now = new Date();
   const all: IndexableEntity[] = [];
   for (let from = 0; ; from += pageSize) {
     const { data, error } = await publicClient()
       .from("entities")
-      .select("public_id, kind, last_verified_at")
+      .select("public_id, kind, last_verified_at, events(event_occurrences(ends_on))")
       .in("status", ["published", "stale"])
       .in("kind", SITEMAP_KINDS)
       .order("public_id")
       .range(from, from + pageSize - 1);
     if (error) fail("entities", error);
-    const rows = (data ?? []) as IndexableEntity[];
-    all.push(...rows);
+    const rows = (data ?? []) as unknown as (IndexableEntity & ListedEntity)[];
+    all.push(
+      ...rows
+        .filter((row) => isListed(row, now))
+        .map(({ public_id, kind, last_verified_at }) => ({ public_id, kind, last_verified_at })),
+    );
     if (rows.length < pageSize) return all;
   }
 }

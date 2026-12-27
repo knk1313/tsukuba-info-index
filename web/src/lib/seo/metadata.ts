@@ -169,6 +169,7 @@ export interface EventHeading {
   city: string | null;
   startsOn: string | null;
   endsOn: string | null;
+  ended?: boolean;
 }
 
 function monthDay(date: string): string {
@@ -176,7 +177,8 @@ function monthDay(date: string): string {
   return `${month}/${day}`;
 }
 
-export function eventHeading({ name, city, startsOn, endsOn }: EventHeading): string {
+export function eventHeading({ name, city, startsOn, endsOn, ended = false }: EventHeading): string {
+  if (ended && endsOn) return headingPlace(name, [city ?? "つくば周辺", `${monthDay(endsOn)}終了`]);
   const date = startsOn ? [startsOn, ...(endsOn && endsOn !== startsOn ? [endsOn] : [])].map(monthDay).join("〜") : null;
   return headingPlace(name, [city ?? "つくば周辺", date]);
 }

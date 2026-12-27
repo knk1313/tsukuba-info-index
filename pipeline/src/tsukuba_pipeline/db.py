@@ -558,7 +558,7 @@ class Repository:
         self._record_status_changes(rows, FOUND_AGAIN_REASON, "published", now)
         return len(rows)
 
-    def archive_ended_events(self, today: date, now: datetime) -> int:
+    def archive_ended_events(self, shown_since: date, now: datetime) -> int:
         rows = self._all(
             """
             with ended as (
@@ -583,12 +583,12 @@ class Repository:
             from ended where e.id = ended.id
             returning e.id, ended.before
             """,
-            (today,),
+            (shown_since,),
         )
         self._record_status_changes(rows, EVENT_ENDED_REASON, "archived", now)
         return len(rows)
 
-    def restore_rescheduled_events(self, today: date, now: datetime) -> int:
+    def restore_rescheduled_events(self, shown_since: date, now: datetime) -> int:
         rows = self._all(
             """
             with back as (
@@ -611,7 +611,7 @@ class Repository:
             from back where e.id = back.id
             returning e.id, 'archived' as before, back.earlier as after
             """,
-            (EVENT_ENDED_REASON, today),
+            (EVENT_ENDED_REASON, shown_since),
         )
         for row in rows:
             self._record_status_changes([row], EVENT_RESCHEDULED_REASON, row["after"], now)
