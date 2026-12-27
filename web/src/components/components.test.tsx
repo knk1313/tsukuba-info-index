@@ -20,6 +20,7 @@ import {
 import { cx } from "./cx";
 import { formatDate } from "./format";
 import { menuDismissal } from "./Menu";
+import { tabAfterKey } from "./Tabs";
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
 const doc = (node: React.ReactElement) => {
@@ -246,6 +247,23 @@ describe("Tabs", () => {
     const tabId = t.match(/role="tab" id="([^"]+)"/)![1];
     expect(t).toContain(`aria-labelledby="${tabId}"`);
     expect(t).toMatch(/role="tabpanel"[^>]*>本文</);
+  });
+
+  it("moves with the arrow keys around the ends, and to the first and last tab with Home and End", () => {
+    const press = (key: string, index: number) => tabAfterKey({ key, altKey: false, ctrlKey: false, metaKey: false }, index, 3);
+    expect(press("ArrowRight", 0)).toBe(1);
+    expect(press("ArrowRight", 2)).toBe(0);
+    expect(press("ArrowLeft", 0)).toBe(2);
+    expect(press("Home", 2)).toBe(0);
+    expect(press("End", 0)).toBe(2);
+    for (const key of ["Tab", "Enter", "ArrowDown", "a"]) expect(press(key, 1), key).toBeNull();
+  });
+
+  it("leaves arrow keys with Alt, Ctrl or Command to the browser, because Alt+Left (Command+Left on a Mac) goes back a page", () => {
+    for (const modifier of ["altKey", "ctrlKey", "metaKey"] as const) {
+      const press = { key: "ArrowLeft", altKey: false, ctrlKey: false, metaKey: false, [modifier]: true };
+      expect(tabAfterKey(press, 1, 3), modifier).toBeNull();
+    }
   });
 
   it("shows counts next to labels", () => {
