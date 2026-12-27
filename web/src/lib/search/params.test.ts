@@ -26,6 +26,10 @@ describe("event query parameters", () => {
 });
 
 describe("place query parameters", () => {
+  it("filters places by play equipment and by a sandbox", () => {
+    expect(parsePlaceQuery({ amenity: ["playground", "sandbox"] }).amenities).toEqual(["playground", "sandbox"]);
+  });
+
   it("keeps only known amenities", () => {
     expect(parsePlaceQuery({ amenity: ["wifi", "sauna", "power"] }).amenities).toEqual(["wifi", "power"]);
   });

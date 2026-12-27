@@ -167,6 +167,7 @@ export interface PlaceFacts {
   hours: string | null;
   parking?: string | null;
   access?: string | null;
+  play?: { playground?: string; sandbox?: string } | null;
 }
 
 function parkingText(parking: string | null | undefined, access: string | null | undefined): string | null {
@@ -178,8 +179,10 @@ function parkingText(parking: string | null | undefined, access: string | null |
 export function placeDescription(facts: PlaceFacts): string {
   const kind = facts.category ?? "施設";
   const parking = parkingText(facts.parking, facts.access);
+  const play = [facts.play?.playground === "yes" ? "遊具" : null, facts.play?.sandbox === "yes" ? "砂場" : null].filter(Boolean);
   const parts = [
     facts.address ? `住所：${facts.address}` : null,
+    play.length ? `遊び場：${play.join("、")}` : null,
     parking ? `駐車場：${parking}` : null,
     facts.hours ? `利用時間：${facts.hours}` : null,
   ].filter(Boolean);

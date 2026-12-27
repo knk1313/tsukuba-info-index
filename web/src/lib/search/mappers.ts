@@ -45,6 +45,8 @@ export interface PlaceRow {
 }
 
 const AMENITY_KEYS: Record<string, PlaceAmenityKey> = {
+  playground: "playground",
+  sandbox: "sandbox",
   wifi: "wifi",
   power: "power",
   parking: "parking",
@@ -128,9 +130,9 @@ export function toEventSummary(row: EventRow): EventSummary {
 
 export function placeAmenities(amenities: Record<string, string> | null, isFree: boolean | null): PlaceAmenity[] {
   const list: PlaceAmenity[] = [];
-  for (const [name, value] of Object.entries(amenities ?? {})) {
-    const key = AMENITY_KEYS[name];
-    if (key && (value === "yes" || value === "no")) list.push({ key, value });
+  for (const [name, key] of Object.entries(AMENITY_KEYS)) {
+    const value = amenities?.[name];
+    if (value === "yes" || value === "no") list.push({ key, value });
   }
   if (isFree !== null) list.push({ key: "free", value: isFree ? "yes" : "no" });
   return list;

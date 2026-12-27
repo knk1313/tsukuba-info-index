@@ -15,6 +15,8 @@ export const PLACE_SORTS = [
 ] as const;
 
 export const PLACE_AMENITY_FILTERS = [
+  { value: "playground", label: "遊具あり" },
+  { value: "sandbox", label: "砂場あり" },
   { value: "wifi", label: "Wi-Fiあり" },
   { value: "power", label: "電源あり" },
   { value: "parking", label: "駐車場あり" },

@@ -5,7 +5,17 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 
 AmenityValue = Literal["yes", "no", "unknown"]
 PlaceKind = Literal["facility", "spot", "workspace"]
-AMENITIES = ("wifi", "power", "parking", "food_allowed", "private_room", "meeting_room", "free_entry")
+AMENITIES = (
+    "wifi",
+    "power",
+    "parking",
+    "food_allowed",
+    "private_room",
+    "meeting_room",
+    "free_entry",
+    "playground",
+    "sandbox",
+)
 
 REGION_LATITUDE = (35.5, 36.6)
 REGION_LONGITUDE = (139.6, 140.6)

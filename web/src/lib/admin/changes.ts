@@ -60,6 +60,8 @@ export const AMENITY_FIELDS = [
   { name: "food_allowed", label: "飲食" },
   { name: "private_room", label: "個室" },
   { name: "meeting_room", label: "会議室" },
+  { name: "playground", label: "遊具" },
+  { name: "sandbox", label: "砂場" },
 ] as const;
 
 export function editableFields(kind: EntityKind): FieldSpec[] {

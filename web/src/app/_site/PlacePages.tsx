@@ -15,7 +15,7 @@ import {
   amenityLabel,
   hiddenFieldsFrom,
 } from "@/components";
-import { placeFilterGroups } from "./filters";
+import { placeFilterGroups, unknownAmenityNote } from "./filters";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
@@ -66,6 +66,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
     listCategories(config.kind),
   ]);
   const search = toSearchParams(params);
+  const amenityNote = unknownAmenityNote(config, query.amenities);
   return (
     <div className="app__events">
       <FilterPanel
@@ -89,6 +90,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
             hiddenFields={hiddenFieldsFrom(search, ["sort", "page"])}
           />
         </div>
+        {amenityNote && <p className="app__notice">{amenityNote}</p>}
         {result.items.length === 0 ? (
           <p className="app__empty">
             条件に合う{config.label}はありません。<Link href={config.path}>条件をクリア</Link>して探し直せます。
@@ -142,6 +144,7 @@ async function cachedPlaceMetadata(kind: PlaceKindConfig["kind"], id: string): P
       address: entity.place.address,
       hours: entity.place.hours_text,
       parking: entity.place.amenities?.parking,
+      play: entity.place.amenities,
       access: entity.place.access_text,
     }),
     false,
@@ -212,6 +215,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
     address: place.address,
     hours: place.hours_text,
     parking: place.amenities?.parking,
+    play: place.amenities,
     access: place.access_text,
   });
   const structured = [

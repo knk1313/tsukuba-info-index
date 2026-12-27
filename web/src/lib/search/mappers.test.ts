@@ -75,14 +75,18 @@ describe("event fee", () => {
 describe("place amenities", () => {
   it("maps database amenities to card keys and adds free entry from the fee", () => {
     expect(placeAmenities({ food_allowed: "no", wifi: "yes", meeting_room: "yes" }, true)).toEqual([
-      { key: "food", value: "no" },
       { key: "wifi", value: "yes" },
+      { key: "food", value: "no" },
       { key: "free", value: "yes" },
     ]);
   });
 
   it("leaves out amenities the source does not state, so cards never show 不明", () => {
     expect(placeAmenities({ parking: "unknown", wifi: "unknown", food_allowed: "yes" }, null)).toEqual([{ key: "food", value: "yes" }]);
+  });
+
+  it("puts play equipment and the sandbox first, whatever order the database returns, since the card cuts off what does not fit", () => {
+    expect(placeAmenities({ parking: "yes", sandbox: "yes", playground: "yes" }, null).map((a) => a.key)).toEqual(["playground", "sandbox", "parking"]);
   });
 
   it("leaves out free entry when the fee is unknown", () => {

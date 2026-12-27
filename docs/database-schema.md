@@ -86,7 +86,7 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 
 | 列 | 中身 |
 | --- | --- |
-| `place_id`、`amenity` | 場所と設備（`wifi`、`power`、`parking`、`food_allowed`、`private_room`など） |
+| `place_id`、`amenity` | 場所と設備（`wifi`、`power`、`parking`、`food_allowed`、`private_room`、`playground`（遊具）、`sandbox`（砂場）など） |
 | `value` | `yes`、`no`、`unknown` |
 
 ほかに次のテーブルを持つ。

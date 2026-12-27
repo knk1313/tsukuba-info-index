@@ -28,8 +28,8 @@ export const PLACE_KINDS: Record<PlaceKind, PlaceKindConfig> = {
     path: "/spots",
     label: "公園・スポット",
     listHeading: "つくば周辺の公園とスポットを探す",
-    listDescription: "つくば市と周辺の公園、博物館、観光スポットを、市町村、種類、駐車場、料金で探せます。出典つきです。",
-    amenityFilters: ["parking"],
+    listDescription: "つくば市と周辺の公園、博物館、観光スポットを、市町村、種類、遊具、駐車場、料金で探せます。出典つきです。",
+    amenityFilters: ["playground", "sandbox", "parking"],
     feeFilter: true,
   },
   workspace: {
