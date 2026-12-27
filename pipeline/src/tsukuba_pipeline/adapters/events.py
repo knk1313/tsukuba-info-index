@@ -8,6 +8,7 @@ from urllib.parse import urljoin
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.adapters.event_pages import read_pages, with_page_facts
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
+from tsukuba_pipeline.municipalities import held_in
 from tsukuba_pipeline.records import EventRecord, Occurrence, Record
 
 SITE_FACTS_LICENSE = "公式サイト（事実とリンクだけを使う）"
@@ -90,15 +91,17 @@ def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRe
             continue
         url = urljoin(base_url, path)
         venue = (item.get("place2") or "").strip() or None
+        city, outside = held_in("moriya", venue)
         records.append(
             EventRecord(
                 external_key=path,
                 source_url=url,
                 name=title,
-                city_slug="moriya",
+                city_slug=city,
                 occurrences=future,
                 venue_name=venue,
                 official_url=url,
+                flags=outside,
             )
         )
     return records

@@ -11,6 +11,7 @@ from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 from pydantic import BaseModel, ConfigDict
 
 from tsukuba_pipeline.adapters.base import PermanentExtractError
+from tsukuba_pipeline.municipalities import held_in
 from tsukuba_pipeline.records import EventRecord, Occurrence
 
 warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
@@ -179,22 +180,25 @@ def verify(page: AIEventPage, source_text: str, url: str, city_slug: str, today:
     status = page.event_status.value
     if status in ("cancelled", "postponed"):
         status = checked("event_status", status, page.event_status.evidence) or "unknown"
+    venue = checked("venue_name", page.venue_name.value, page.venue_name.evidence)
+    address = checked("address", page.address.value, page.address.evidence)
+    city, outside = held_in(city_slug, address, venue)
     record = EventRecord(
         external_key=url,
         source_url=url,
         name=name,
-        city_slug=city_slug,
+        city_slug=city,
         occurrences=future,
         event_status=status,
-        venue_name=checked("venue_name", page.venue_name.value, page.venue_name.evidence),
-        address=checked("address", page.address.value, page.address.evidence),
+        venue_name=venue,
+        address=address,
         fee_text=checked("fee_text", page.fee_text.value, page.fee_text.evidence),
         is_free=checked("is_free", page.is_free.value, page.is_free.evidence),
         organizer_name=checked("organizer_name", page.organizer_name.value, page.organizer_name.evidence),
         application_url=checked("application_url", page.application_url.value, page.application_url.evidence),
         official_url=url,
         evidence=evidence,
-        flags=[f"evidence_mismatch:{m}" for m in mismatches],
+        flags=[*(f"evidence_mismatch:{m}" for m in mismatches), *outside],
     )
     return Verified(record=record, mismatches=mismatches)
 

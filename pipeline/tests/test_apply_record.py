@@ -45,7 +45,9 @@ def read(answer: AIEventPage, text: str = TEXT):
     return record
 
 
-def apply(answer: AIEventPage, text: str = TEXT, corrected: dict | None = None) -> Repository:
+def apply(
+    answer: AIEventPage, text: str = TEXT, corrected: dict | None = None, published: dict | None = None
+) -> Repository:
     repo = create_autospec(Repository, instance=True)
     corrected = corrected or {}
     repo.find_by_source.return_value = ExistingEntity(
@@ -53,7 +55,7 @@ def apply(answer: AIEventPage, text: str = TEXT, corrected: dict | None = None) 
         kind="event",
         status="published",
         field_origins={name: {"by": "human"} for name in corrected},
-        snapshot=snapshot(read(page())) | corrected,
+        snapshot=snapshot(read(page())) | (published or {}) | corrected,
     )
     repo.city_places.return_value = []
     runner = Runner(repo=repo, fetcher=create_autospec(PoliteFetcher), store=create_autospec(RawStore), now=lambda: NOW)
@@ -109,3 +111,34 @@ def test_a_venue_an_admin_corrected_is_the_one_searched_and_linked_when_another_
     repo = apply(page(**fee), TEXT.replace("無料", "500円"), corrected={"venue_name": "三日月橋生涯学習センター"})
     assert updated(repo) == {"fee_text": "500円", "is_free": False}
     assert repo.update_entity.call_args.args[1].venue_name == "三日月橋生涯学習センター"
+
+
+def test_an_event_moves_to_the_city_its_newly_read_address_names():
+    text = f"{TEXT} 住所 土浦市大和町1-1"
+    changes = updated(apply(page(address=fact("土浦市大和町1-1")), text))
+    assert changes == {"city_slug": "tsuchiura", "address": "土浦市大和町1-1"}
+
+
+def reread_after_moving_to_tsuchiura(answer: AIEventPage, text: str = TEXT, city: str = "tsuchiura") -> Repository:
+    return apply(answer, text, published={"address": "土浦市大和町1-1", "city_slug": city})
+
+
+def test_an_event_does_not_fall_back_to_the_city_of_the_source_when_the_address_that_moved_it_could_not_be_checked():
+    repo = reread_after_moving_to_tsuchiura(page(address=fact("土浦市大和町1-1", "住所は土浦市大和町1-1")))
+    assert updated(repo) == {}
+    repo.city_places.assert_called_once_with("tsuchiura")
+
+
+def test_an_event_whose_page_no_longer_names_the_other_city_returns_to_the_city_of_the_source():
+    assert updated(reread_after_moving_to_tsuchiura(page())) == {"address": None, "city_slug": "ushiku"}
+
+
+def test_a_checked_address_still_moves_the_event_when_the_venue_could_not_be_checked():
+    answer = page(venue_evidence="会場は中央生涯学習センター", address=fact("土浦市大和町1-1"))
+    repo = reread_after_moving_to_tsuchiura(answer, f"{TEXT} 住所 土浦市大和町1-1", city="ushiku")
+    assert updated(repo) == {"city_slug": "tsuchiura"}
+
+
+def test_a_city_an_admin_chose_is_not_changed_by_the_address():
+    repo = apply(page(address=fact("土浦市大和町1-1")), f"{TEXT} 住所 土浦市大和町1-1", corrected={"city_slug": "ami"})
+    assert updated(repo) == {"address": "土浦市大和町1-1"}

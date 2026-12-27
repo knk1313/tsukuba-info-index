@@ -18,6 +18,7 @@ from tsukuba_pipeline.dedupe import (
 )
 from tsukuba_pipeline.event_categories import classify_event, for_children
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
+from tsukuba_pipeline.municipalities import held_in
 from tsukuba_pipeline.reconcile import (
     Change,
     needs_human,
@@ -28,6 +29,7 @@ from tsukuba_pipeline.reconcile import (
     snapshot,
     stated,
     withdrawn,
+    withhold,
     withhold_rejected_summary,
     withhold_unverified_facts,
 )
@@ -234,6 +236,11 @@ class Runner:
         corrected = [change.field for change in plan.human_conflicts if change.field in ("venue_name", "address")]
         kept = {name: existing.snapshot[name] for name in [*unverified, *corrected] if name != "occurrences"}
         record = record.model_copy(update=kept)
+        if isinstance(record, EventRecord) and kept:
+            city, _ = held_in(str(record.city_slug), record.address, record.venue_name)
+            if city == existing.snapshot["city_slug"]:
+                withhold(plan, {"city_slug"})
+                record = record.model_copy(update={"city_slug": city})
         if record.category_slug and record.category_slug == existing.snapshot["category_slug"]:
             existing.field_origins.update(self.repo.confirm_category(existing.id, origin, extraction_id))
         public = existing.status in ("published", "stale")
