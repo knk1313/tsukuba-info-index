@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import placePages from "../app/_site/PlacePages.tsx?raw";
 import { applicationDesk, parkingSpaces, placeFacts, splitHours, type PlaceFactsInput } from "./place-facts";
 
 const input: PlaceFactsInput = {
@@ -100,6 +101,11 @@ describe("place fact rows", () => {
   it("puts 無料 or 有料 in front of a fee text that does not say it, since the text alone would read as the opposite", () => {
     expect(row({ isFree: true, fee: "会議室は1時間500円" }, "料金")).toBe("無料（会議室は1時間500円）");
     expect(row({ isFree: false, fee: "65歳以上は無料" }, "料金")).toBe("有料（65歳以上は無料）");
+    for (const fee of ["大人 500 円", "1人¥500", "1回2千円"]) expect(row({ isFree: false, fee }, "料金"), fee).toBe(fee);
+  });
+
+  it("says the same in the description for search engines, which also keeps a bare 有料 out of the title, since a title that promises 料金 should lead to an amount", () => {
+    expect(placePages).toContain("fee: place.fee_text || place.is_free ? feeValue(place.fee_text, place.is_free) : null,");
   });
 
   it("does not list 無料 or 有料 under 設備, since a fee is not equipment and has its own row", () => {

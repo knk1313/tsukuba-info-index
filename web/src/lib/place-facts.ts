@@ -84,10 +84,10 @@ function feeLabel(isFree: boolean | null): string | null {
   return isFree ? "無料" : "有料";
 }
 
-function feeValue(fee: string | null, isFree: boolean | null): string | null {
+export function feeValue(fee: string | null, isFree: boolean | null): string | null {
   const label = feeLabel(isFree);
   if (!fee || !label) return fee ?? label;
-  const agrees = isFree ? fee.includes(label) : fee.includes(label) || /[\d０-９]円/.test(fee);
+  const agrees = isFree ? fee.includes(label) : fee.includes(label) || /[\d０-９千万]\s*円|[¥￥]/.test(fee);
   return agrees ? fee : `${label}（${fee}）`;
 }
 
