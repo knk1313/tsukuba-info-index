@@ -128,11 +128,12 @@ def test_the_joso_sports_park_shows_what_its_operator_says_now_and_not_the_old_n
     assert "屋外プールは閉場" in record.summary
 
 
-def test_the_fees_of_the_joso_sports_park_say_who_they_apply_to_because_groups_from_outside_the_area_pay_more():
+def test_the_fees_of_the_joso_sports_park_give_the_double_rate_outside_the_area_and_the_fourfold_commercial_rate():
     fee = parse_sports_hours(DATA_FILE.read_bytes())["moriya"]["sports:常総運動公園"].fee_text
     assert "プール 一般400円、小中学生120円、未就学児無料" in fee
     assert "過半数が圏域内" in fee
-    assert "倍" not in fee
+    assert "過半数に満たない場合は2倍" in fee
+    assert "興行、営利、宣伝が目的の場合は4倍" in fee
 
 
 def test_october_at_the_tennis_courts_of_moriya_is_left_to_the_city_because_its_two_pages_disagree():
