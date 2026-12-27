@@ -89,6 +89,11 @@ export function PlaceCard({ place, layout = "list", headingLevel = 3, footer, cl
   const compact = layout === "compact";
   const area = [place.municipality, place.area].filter(Boolean).join(" ");
   const amenities = place.amenities ?? [];
+  const rows = [
+    { icon: <MapPinIcon size={15} />, label: "住所", value: place.address },
+    { icon: <ClockIcon size={15} />, label: "営業時間", value: place.hoursSummary },
+    ...(compact ? [] : [{ icon: <YenIcon size={15} />, label: "料金", value: place.feeSummary }]),
+  ].filter((row) => !compact || row.value);
 
   return (
     <article className={cx("bu-place", `bu-place--${layout}`, className)}>
@@ -100,36 +105,40 @@ export function PlaceCard({ place, layout = "list", headingLevel = 3, footer, cl
       <Heading className="bu-place__title">
         <a href={place.href}>{place.name}</a>
       </Heading>
-      <dl className="bu-place__meta">
-        {!compact && <PlaceRow icon={<MapPinIcon size={15} />} label="住所" value={place.address} />}
-        <PlaceRow icon={<ClockIcon size={15} />} label="営業時間" value={place.hoursSummary} />
-        {!compact && <PlaceRow icon={<YenIcon size={15} />} label="料金" value={place.feeSummary} />}
-      </dl>
-      <div className="bu-place__amenity-slot">
-        {amenities.length > 0 && (
-          <ul className={cx("bu-place__amenities", compact && "bu-place__amenities--icons")} aria-label="設備">
-            {amenities.map(({ key, value }) => {
-              const state = value ?? "unknown";
-              const label = amenityLabel(key, state);
-              const AmenityIcon = AMENITY_ICONS[key];
-              return (
-                <li key={key} className={cx("bu-place__amenity", `is-${state}`)} title={compact ? label : undefined}>
-                  <span className="bu-place__icon">
-                    <AmenityIcon size={14} />
-                    {state === "no" && <span className="bu-place__slash" aria-hidden="true"></span>}
-                  </span>
-                  {state === "unknown" && (
-                    <span className="bu-place__unknown" aria-hidden="true">
-                      ?
+      {rows.length > 0 && (
+        <dl className="bu-place__meta">
+          {rows.map((row) => (
+            <PlaceRow key={row.label} {...row} />
+          ))}
+        </dl>
+      )}
+      {(!compact || amenities.length > 0) && (
+        <div className="bu-place__amenity-slot">
+          {amenities.length > 0 && (
+            <ul className={cx("bu-place__amenities", compact && "bu-place__amenities--icons")} aria-label="設備">
+              {amenities.map(({ key, value }) => {
+                const state = value ?? "unknown";
+                const label = amenityLabel(key, state);
+                const AmenityIcon = AMENITY_ICONS[key];
+                return (
+                  <li key={key} className={cx("bu-place__amenity", `is-${state}`)} title={compact ? label : undefined}>
+                    <span className="bu-place__icon">
+                      <AmenityIcon size={14} />
+                      {state === "no" && <span className="bu-place__slash" aria-hidden="true"></span>}
                     </span>
-                  )}
-                  {compact ? <span className="bu-place__sr">{label}</span> : <span>{label}</span>}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+                    {state === "unknown" && (
+                      <span className="bu-place__unknown" aria-hidden="true">
+                        ?
+                      </span>
+                    )}
+                    {compact ? <span className="bu-place__sr">{label}</span> : <span>{label}</span>}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
       {footer && <div className="bu-place__footer">{footer}</div>}
     </article>
   );

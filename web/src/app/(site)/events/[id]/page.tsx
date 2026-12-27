@@ -5,14 +5,15 @@ import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { EVENT_STATUS_BADGES, EntityHeader, EventCard, SourceAttribution, formatEventFee, getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
-import { currentOccurrences, eventFee, eventPath, eventSchedule, eventStatus, placePath, toEventSummary, toSources } from "@/lib/search/mappers";
+import { currentOccurrences, eventFee, eventPath, eventSchedule, eventStatus, headingOccurrence, placePath, toEventSummary, toSources } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
-import { detailMetadata, eventDescription, title } from "@/lib/seo/metadata";
+import { detailMetadata, eventDescription, eventHeading, title } from "@/lib/seo/metadata";
 import { eventFacts } from "@/lib/facts";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
 import { NearbyParks } from "@/app/_site/NearbyParks";
+import { sourcesFirst } from "@/app/_site/detail-order";
 
 export async function generateStaticParams() {
   return staticIds(await listIndexableEntities(), "event");
@@ -35,9 +36,10 @@ async function cachedEventMetadata(id: string): Promise<Metadata> {
   const dateText = next
     ? formatEventSchedule(eventSchedule(next.starts_on, next.ends_on, next.start_time, next.end_time))
     : null;
+  const dated = headingOccurrence(entity.event.occurrences, entity.event.event_status, new Date());
   return detailMetadata(
     eventPath(entity.public_id),
-    `${entity.name}（${entity.city?.name ?? "つくば周辺"}）`,
+    eventHeading({ name: entity.name, city: entity.city?.name ?? null, startsOn: dated?.starts_on ?? null, endsOn: dated?.ends_on ?? null }),
     eventDescription({
       name: entity.name,
       city: entity.city?.name ?? null,
@@ -138,6 +140,10 @@ async function CachedEventDetail({ id }: { id: string }) {
     }),
   ];
 
+  const status = getEventStatus(summary, now);
+  const leadWithSources = sourcesFirst(event.official_url, event.application_url);
+  const sources = <SourceAttribution sources={toSources(entity.sources)} checkedAt={entity.last_verified_at} now={now} />;
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
@@ -146,7 +152,7 @@ async function CachedEventDetail({ id }: { id: string }) {
         category={entity.category?.name}
         title={entity.name}
         municipality={entity.city?.name}
-        status={EVENT_STATUS_BADGES[getEventStatus(summary, now)]}
+        status={status === "unknown" ? null : EVENT_STATUS_BADGES[status]}
         summary={entity.summary}
         officialUrl={event.official_url}
         reservationUrl={event.application_url}
@@ -174,6 +180,7 @@ async function CachedEventDetail({ id }: { id: string }) {
           </p>
         )}
       </section>
+      {leadWithSources && sources}
       <NearbyParks parks={parks} heading="会場の近くの公園" />
       {others.length > 0 && entity.city && (
         <section className="app__detail">
@@ -188,7 +195,7 @@ async function CachedEventDetail({ id }: { id: string }) {
           </div>
         </section>
       )}
-      <SourceAttribution sources={toSources(entity.sources)} checkedAt={entity.last_verified_at} now={now} />
+      {!leadWithSources && sources}
     </>
   );
 }

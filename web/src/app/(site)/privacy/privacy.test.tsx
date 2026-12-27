@@ -11,6 +11,7 @@ describe("external transmission notice", () => {
     expect(html).toContain("Google アナリティクス 4");
     expect(html).toContain("Google LLC");
     expect(html).toContain("閲覧したページのURL");
+    expect(html).toContain("ページ内で押した外部リンクのURL");
     expect(html).toContain("利用状況の分析");
     expect(html).toContain("https://policies.google.com/privacy");
     expect(html).toContain("https://tools.google.com/dlpage/gaoptout");

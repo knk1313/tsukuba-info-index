@@ -60,6 +60,7 @@
   font-size: var(--text-lg);
 }
 .bu-place--compact .bu-place__title {
+  min-height: 0;
   font-size: var(--text-base);
 }
 .bu-place__title a {
@@ -185,4 +186,14 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+@media (max-width: 599px) {
+  .bu-place__row[aria-hidden],
+  .bu-place__amenity-slot:empty {
+    display: none;
+  }
+  .bu-place__title {
+    min-height: 0;
+  }
 }

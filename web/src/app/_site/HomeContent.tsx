@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { EventCard, PlaceCard, ShortcutLinks } from "@/components";
-import { WEEKEND_HREF, WEEKEND_KIDS_HREF, categoryLinkGroups, homeShortcuts, type HomeCategories } from "@/lib/home";
+import { WEEKEND_HREF, WEEKEND_KIDS_HREF, categoryLinkGroups, homeShortcuts, weekendPicks, type HomeCategories } from "@/lib/home";
 import { resolveDatePreset } from "@/lib/search/dates";
 import { toEventSummary, toPlaceSummary, type EventRow, type PlaceRow } from "@/lib/search/mappers";
 import type { Option } from "@/lib/search/repository";
@@ -73,12 +73,12 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
             今週末のイベントはまだありません。<Link href="/events">これからのイベント</Link>から探せます。
           </p>
         ) : (
-          <EventGrid events={weekend.items} now={now} />
+          <EventGrid events={weekendPicks(weekend.items, now)} now={now} />
         )}
       </Section>
       {weekendKids.items.length > 0 && (
         <Section heading={`今週末の子供向けイベント ${days}`} more={all(WEEKEND_KIDS_HREF)}>
-          <EventGrid events={weekendKids.items} now={now} />
+          <EventGrid events={weekendPicks(weekendKids.items, now)} now={now} />
         </Section>
       )}
       <Section heading="公共施設" more={all("/facilities")}>

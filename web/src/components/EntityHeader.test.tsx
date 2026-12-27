@@ -58,6 +58,12 @@ describe("EntityHeader", () => {
     expect(second).toMatch(/bu-btn--secondary[^>]*href="https:\/\/example.com\/star".*公式サイト/);
   });
 
+  it("marks each button with where it leads, so clicks can be counted separately", () => {
+    const [first, second] = anchors(html(<EntityHeader {...props} />));
+    expect(first).toContain('data-outbound="reserve"');
+    expect(second).toContain('data-outbound="official"');
+  });
+
   it("lets the caller rename the reservation button", () => {
     expect(html(<EntityHeader {...props} reservationLabel="予約する" />)).toContain(">予約する<");
   });

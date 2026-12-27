@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { absoluteUrl } from "./config";
 import { breadcrumbJsonLd, eventJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd, websiteJsonLd } from "./jsonld";
-import { detailMetadata, eventDescription, listLanding, listMetadata, placeDescription, regionMetadata } from "./metadata";
+import { detailMetadata, eventDescription, eventHeading, listLanding, listMetadata, placeDescription, placeHeading, regionMetadata } from "./metadata";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -195,7 +195,7 @@ describe("descriptions are built from facts only", () => {
   it("says whether a place has parking, since people search for a park together with the word parking", () => {
     const park = { name: "さくら交通公園", city: "つくば市", category: "公園", address: "茨城県つくば市吾妻四丁目3番地3", hours: null };
     expect(placeDescription({ ...park, parking: "yes", access: "駐車場42台" })).toBe(
-      "つくば市の公園「さくら交通公園」の情報。住所：茨城県つくば市吾妻四丁目3番地3。駐車場：42台。",
+      "つくば市の公園「さくら交通公園」の情報。駐車場：42台。住所：茨城県つくば市吾妻四丁目3番地3。",
     );
     expect(placeDescription({ ...park, parking: "yes", access: "駐車場332台（有料）" })).toContain("駐車場：332台（有料）。");
     expect(placeDescription({ ...park, parking: "yes", access: "バス停から徒歩3分" })).toContain("駐車場：あり。");
@@ -212,7 +212,7 @@ describe("descriptions are built from facts only", () => {
   it("says which play equipment a park is known to have, and nothing when it is not known", () => {
     const park = { name: "つつじ公園", city: "守谷市", category: "公園", address: "茨城県守谷市御所ケ丘二丁目6番地", hours: null };
     expect(placeDescription({ ...park, play: { playground: "yes", sandbox: "yes" } })).toBe(
-      "守谷市の公園「つつじ公園」の情報。住所：茨城県守谷市御所ケ丘二丁目6番地。遊び場：遊具、砂場。",
+      "守谷市の公園「つつじ公園」の情報。遊び場：遊具、砂場。住所：茨城県守谷市御所ケ丘二丁目6番地。",
     );
     expect(placeDescription({ ...park, play: { sandbox: "yes" } })).toContain("遊び場：砂場。");
     expect(placeDescription({ ...park, play: { playground: "no", sandbox: "unknown" } })).not.toContain("遊び場");
@@ -225,9 +225,46 @@ describe("descriptions are built from facts only", () => {
     expect(placeDescription({ ...park, parking: "unknown", access: null })).not.toContain("駐車場");
   });
 
-  it("keeps place descriptions within 160 characters", () => {
-    const text = placeDescription({ name: "図書館", city: "土浦市", category: "図書館", address: "あ".repeat(200), hours: null });
+  it("answers what people look up first: hours, closing days, fee, reservation and parking come before the address", () => {
+    expect(
+      placeDescription({
+        name: "中央体育館", city: "守谷市", category: "体育館", address: "茨城県守谷市1", hours: "9:00〜21:00\n受付は20:30まで", closed: "月曜日",
+        fee: "1時間200円", reservation: "窓口で申込", parking: "yes", access: null,
+      }),
+    ).toBe(
+      "守谷市の体育館「中央体育館」の情報。利用時間：9:00〜21:00、受付は20:30まで。休み：月曜日。料金：1時間200円。予約：窓口で申込。駐車場：あり。住所：茨城県守谷市1。",
+    );
+  });
+
+  it("keeps place descriptions within 160 characters by shortening a long fact, and leaves out a fact that no longer fits instead of cutting it", () => {
+    const text = placeDescription({ name: "図書館", city: "土浦市", category: "図書館", address: "い".repeat(50), hours: "あ".repeat(200), closed: "う".repeat(50), parking: "yes" });
     expect(text.length).toBeLessThanOrEqual(160);
+    expect(text).toContain(`利用時間：${"あ".repeat(59)}…。`);
+    expect(text).toContain("駐車場：あり。");
+    expect(text).not.toContain("住所");
+    expect(text.endsWith("。")).toBe(true);
+  });
+});
+
+describe("detail titles", () => {
+  const place = { name: "高崎サッカー場", city: "つくば市" };
+
+  it("names up to three facts the page really has, so a search for the name shows that the answer is there", () => {
+    expect(placeHeading({ ...place, hours: "9:00〜17:00", closed: "月曜日", fee: null, reservation: "窓口" })).toBe("高崎サッカー場（つくば市）の利用時間・休み・予約");
+    expect(placeHeading({ ...place, hours: "9:00〜17:00", closed: "月曜日", fee: "無料", reservation: "窓口" })).toBe("高崎サッカー場（つくば市）の利用時間・休み・料金");
+    expect(placeHeading({ ...place, hours: null, parking: "yes" })).toBe("高崎サッカー場（つくば市）の駐車場");
+  });
+
+  it("promises nothing the page does not have", () => {
+    expect(placeHeading({ ...place, hours: null, parking: "no" })).toBe("高崎サッカー場（つくば市）");
+    expect(placeHeading({ name: "広場", city: null, hours: " " })).toBe("広場（つくば周辺）");
+  });
+
+  it("puts the next date in an event title, so events with the same name differ and a searcher sees whether it is still to come", () => {
+    const event = { name: "おはなし会", city: "つくば市" };
+    expect(eventHeading({ ...event, startsOn: "2027-01-10", endsOn: "2027-01-10" })).toBe("おはなし会（つくば市・1/10）");
+    expect(eventHeading({ ...event, startsOn: "2026-11-28", endsOn: "2027-02-26" })).toBe("おはなし会（つくば市・11/28〜2/26）");
+    expect(eventHeading({ ...event, startsOn: null, endsOn: null })).toBe("おはなし会（つくば市）");
   });
 });
 

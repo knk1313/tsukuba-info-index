@@ -104,6 +104,10 @@ export function eventStatus(status: string): EventSummary["status"] {
   return "scheduled";
 }
 
+export function headingOccurrence<T extends OccurrenceTimes>(occurrences: readonly T[], status: string, now: Date): T | null {
+  return eventStatus(status) === "scheduled" ? (currentOccurrences(occurrences, now)[0] ?? null) : null;
+}
+
 export function eventPath(publicId: string): string {
   return `/events/${encodeURIComponent(publicId)}`;
 }
