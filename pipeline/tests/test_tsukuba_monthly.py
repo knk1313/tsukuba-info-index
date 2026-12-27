@@ -128,6 +128,10 @@ def test_two_separate_times_on_a_single_day_are_two_sessions_of_that_day():
         "1/10\n受付9:30-10:00,\n10:00-12:00",
         "1/10\n開場13:30\n開演14:00",
         "1/10\n25:00-26:00,\n13:00-15:00",
+        "1/10\n10:00 12:00",
+        "1/10\n10:00\n12:00",
+        "1/10\n10:00 13:00-15:00",
+        "1/10\n10:00開始\n12:00終了",
         "11/28-2/26",
     ],
 )
@@ -143,11 +147,38 @@ def test_several_times_stay_empty_when_the_days_the_groups_or_the_places_they_be
         "1/10\n9:30受付開始",
         "1/10\n9:30から受付",
         "1/10\n開場13:30",
+        "1/10\n開場\n13:30",
+        "1/10\n受付\n9:30-",
+        "1/10\n13:30\n開場",
         "1/10\n10:00頃",
     ],
 )
 def test_the_only_time_of_a_cell_is_not_used_when_it_is_the_time_of_the_reception_or_the_doors_or_is_approximate(text):
     assert times(text) == []
+
+
+@pytest.mark.parametrize(
+    "text", ["1/10\n17:00まで", "1/10\n~17:00", "1/10\n12:00終了", "1/10\n12:00 終了予定", "1/10\n終了12:00"]
+)
+def test_the_only_time_of_a_cell_is_not_used_when_it_is_the_time_the_event_ends(text):
+    assert times(text) == []
+
+
+def test_a_long_vowel_mark_at_the_end_of_a_word_before_the_time_is_not_a_dash():
+    assert times("1/10\nセミナー 14:00") == [(time(14), None)]
+
+
+def test_until_after_a_range_is_only_a_way_to_write_the_range():
+    assert times("1/10\n10:00-12:00まで") == [(time(10), time(12))]
+
+
+def test_two_starts_need_a_comma_or_a_word_between_them_since_a_lost_dash_would_make_them_one_range():
+    assert times("1/10\n10:00,14:00") == [(time(10), None), (time(14), None)]
+    assert times("1/10\n10:00-12:00\n13:00-15:00") == [(time(10), time(12)), (time(13), time(15))]
+
+
+def test_a_note_that_the_doors_open_some_minutes_before_does_not_hide_the_time_written_below_it():
+    assert times("1/10\n(30分前開場)\n14:00") == [(time(14), None)]
 
 
 def test_a_word_about_the_reception_that_names_no_time_does_not_hide_the_time_of_the_event():

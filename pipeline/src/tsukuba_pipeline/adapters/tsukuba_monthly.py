@@ -8,6 +8,7 @@ import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
+from itertools import pairwise
 from typing import Any
 from urllib.parse import urljoin
 
@@ -37,9 +38,11 @@ YEARS_TO_TRY = 2
 _DASH = r"[-‐‑–—―−ー~〜]"
 _TIME = re.compile(rf"(\d{{1,2}}):(\d{{2}})(?:\s*{_DASH}\s*(\d{{1,2}}):(\d{{2}}))?")
 _NOT_THE_START = re.compile(
-    rf"(?:受付|開場|集合)[^\d\n]{{0,4}}{_TIME.pattern}|"
-    rf"{_TIME.pattern}[ \t]*(?:から|より)?[ \t]*(?:受付|開場|集合|頃|ごろ)"
+    rf"(?:受付|開場|集合)\D{{0,4}}{_TIME.pattern}|"
+    rf"{_TIME.pattern}\s*(?:から|より)?\s*(?:受付|開場|集合|頃|ごろ)"
 )
+_BEFORE_AN_END = re.compile(rf"(?:(?<![ァ-ヶ]){_DASH}|(?:終了|閉)\D{{0,4}})\s*$")
+_AFTER_AN_END = re.compile(r"\s*(?:まで|迄|終了|閉)")
 _DOORS = re.compile(r"\(各?(?:回|公演|上映)?\d+分前(?:に)?開場\)")
 _SESSION_WORDS = re.compile(r"(?:第\d+[回部]|開演|(?:上映)?開始|[\s,、・/])*")
 _UNTIL = rf"(?:\s*{_DASH}\s*(?:\d{{1,2}}/)?\d{{1,2}})?"
@@ -100,10 +103,21 @@ def _clock(hour: str, minute: str) -> time | None:
     return time(int(hour), int(minute)) if int(hour) < 24 and int(minute) < 60 else None
 
 
+def _only_an_end(text: str, found: re.Match[str]) -> bool:
+    before, after = text[: found.start()], text[found.end() :]
+    return found[3] is None and bool(_BEFORE_AN_END.search(before) or _AFTER_AN_END.match(after))
+
+
+def _may_be_one_range(text: str, first: re.Match[str], second: re.Match[str]) -> bool:
+    return not text[first.end() : second.start()].strip() and None in (first[3], second[3])
+
+
 def _slots(cell: str, spans: list[tuple[date, date]]) -> list[Slot]:
-    plain = _plain(cell)
+    plain = _DOORS.sub(" ", _plain(cell))
     times = list(_TIME.finditer(plain))
-    if not times or _NOT_THE_START.search(plain):
+    if not times or _NOT_THE_START.search(plain) or any(_only_an_end(plain, found) for found in times):
+        return []
+    if any(_may_be_one_range(plain, first, second) for first, second in pairwise(times)):
         return []
     slots = [
         (_clock(h, m), _clock(end_h, end_m) if end_h else None) for h, m, end_h, end_m in (t.groups() for t in times)
@@ -111,7 +125,7 @@ def _slots(cell: str, spans: list[tuple[date, date]]) -> list[Slot]:
     if len(slots) == 1:
         return slots if slots[0][0] else []
     one_day = len(spans) == 1 and spans[0][0] == spans[0][1]
-    words = _DAYS.sub(" ", _WEEKDAYS.sub(" ", _TIME.sub(" ", _DOORS.sub(" ", plain))))
+    words = _DAYS.sub(" ", _WEEKDAYS.sub(" ", _TIME.sub(" ", plain)))
     if not one_day or _CIRCLED.search(cell) or not _SESSION_WORDS.fullmatch(words):
         return []
     return separate_slots(slots)
