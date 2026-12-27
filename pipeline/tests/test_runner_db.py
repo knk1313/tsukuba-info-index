@@ -1861,3 +1861,54 @@ def test_linking_later_leaves_alone_a_link_a_human_decided_on_and_events_no_long
             cur.execute("update public.entities set status = 'archived' where id = %s", (event["id"],))
     link_venues(repo)
     assert venue_of(repo)["place"] is None
+
+
+def admin_corrects_venue(repo: Repository, event_id, venue_name: str) -> None:
+    with repo.conn.cursor() as cur:
+        cur.execute("""select set_config('request.jwt.claims', '{"app_metadata": {"role": "admin"}}', true)""")
+        cur.execute("select public.admin_update_entity(%s, %s)", (event_id, Jsonb({"venue_name": venue_name})))
+
+
+@pytest.mark.parametrize(
+    ("corrected_to", "place"), [("つちうら湖畔会館 1階", "つちうら湖畔会館"), ("だれも知らない会場", None)]
+)
+def test_a_venue_an_admin_corrected_moves_the_link_the_position_and_the_search_words_with_it(repo, corrected_to, place):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-hall", True), two_halls()))
+    source = spec("t-hall-event", False, fetch_method="json")
+    r.run(FakeAdapter(source, [lecture("つちうら駅前会館")]))
+    event = entity(repo, "t-hall-event", "ev-hall")
+    admin_corrects_venue(repo, event["id"], corrected_to)
+    assert link_venues(repo) >= 1
+    moved = {"place": place, "latitude": 36.07 if place else None, "held_at": [place] if place else []}
+    assert venue_of(repo) == moved
+
+    r.run(FakeAdapter(source, [lecture("つちうら駅前会館", fee_text="500円")], body=b"v2"))
+    assert venue_of(repo) == moved
+    found = row(repo, "select search_text from public.entities where id = %s", event["id"])["search_text"]
+    assert corrected_to in found and "つちうら駅前会館" not in found
+    assert link_venues(repo) == 0
+
+
+def test_an_event_leaves_a_place_taken_off_the_site_for_the_one_that_took_over_its_name(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-hall", True), two_halls()))
+    r.run(FakeAdapter(spec("t-hall-event", False, fetch_method="json"), [lecture("つちうら駅前会館")]))
+    old = entity(repo, "t-hall", "hall-a")
+    with repo.conn.cursor() as cur:
+        cur.execute("update public.entities set status = 'archived' where id = %s", (old["id"],))
+    r.run(FakeAdapter(spec("t-hall-new", True), [library(external_key="new", name="つちうら駅前会館", latitude=36.09)]))
+    link_venues(repo)
+    new = entity(repo, "t-hall-new", "new")
+    event = entity(repo, "t-hall-event", "ev-hall")
+    assert row(repo, "select place_id from public.events where entity_id = %s", event["id"])["place_id"] == new["id"]
+    assert venue_of(repo)["latitude"] == 36.09
+
+
+def test_a_link_stays_when_another_place_of_the_same_name_appears_since_nothing_says_the_event_moved(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(spec("t-hall", True), two_halls()))
+    r.run(FakeAdapter(spec("t-hall-event", False, fetch_method="json"), [lecture("つちうら駅前会館")]))
+    r.run(FakeAdapter(spec("t-hall-new", True), [library(external_key="new", name="つちうら駅前会館", latitude=36.09)]))
+    link_venues(repo)
+    assert venue_of(repo) == {"place": "つちうら駅前会館", "latitude": 36.08, "held_at": ["つちうら駅前会館"]}

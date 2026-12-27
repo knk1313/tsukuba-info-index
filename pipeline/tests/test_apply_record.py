@@ -45,11 +45,15 @@ def read(answer: AIEventPage, text: str = TEXT):
     return record
 
 
-def apply(answer: AIEventPage, text: str = TEXT) -> Repository:
+def apply(answer: AIEventPage, text: str = TEXT, corrected: dict | None = None) -> Repository:
     repo = create_autospec(Repository, instance=True)
-    published = snapshot(read(page()))
+    corrected = corrected or {}
     repo.find_by_source.return_value = ExistingEntity(
-        id="e1", kind="event", status="published", field_origins={}, snapshot=published
+        id="e1",
+        kind="event",
+        status="published",
+        field_origins={name: {"by": "human"} for name in corrected},
+        snapshot=snapshot(read(page())) | corrected,
     )
     repo.city_places.return_value = []
     runner = Runner(repo=repo, fetcher=create_autospec(PoliteFetcher), store=create_autospec(RawStore), now=lambda: NOW)
@@ -98,3 +102,10 @@ def test_a_kept_venue_can_still_be_searched_and_linked_after_another_fact_change
 
 def test_dates_the_page_no_longer_states_are_still_removed():
     assert updated(apply(page(occurrences=[]))) == {"occurrences": []}
+
+
+def test_a_venue_an_admin_corrected_is_the_one_searched_and_linked_when_another_fact_changes():
+    fee = {"fee_text": fact("500円"), "is_free": EvidencedBool(value=False, evidence="500円")}
+    repo = apply(page(**fee), TEXT.replace("無料", "500円"), corrected={"venue_name": "三日月橋生涯学習センター"})
+    assert updated(repo) == {"fee_text": "500円", "is_free": False}
+    assert repo.update_entity.call_args.args[1].venue_name == "三日月橋生涯学習センター"

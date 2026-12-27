@@ -24,6 +24,19 @@ export interface TabsProps {
   className?: string;
 }
 
+export function tabAfterKey(
+  { key, altKey, ctrlKey, metaKey }: Pick<KeyboardEvent, "key" | "altKey" | "ctrlKey" | "metaKey">,
+  index: number,
+  count: number,
+): number | null {
+  if (altKey || ctrlKey || metaKey) return null;
+  if (key === "ArrowRight") return (index + 1) % count;
+  if (key === "ArrowLeft") return (index - 1 + count) % count;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  return null;
+}
+
 export function Tabs({ items, label, value, defaultValue, onValueChange, variant = "underline", className }: TabsProps) {
   const baseId = useId();
   const [internal, setInternal] = useState(defaultValue ?? items[0]?.id);
@@ -37,13 +50,8 @@ export function Tabs({ items, label, value, defaultValue, onValueChange, variant
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const index = items.findIndex((item) => item.id === selected);
-    let next = -1;
-    if (e.key === "ArrowRight") next = (index + 1) % items.length;
-    else if (e.key === "ArrowLeft") next = (index - 1 + items.length) % items.length;
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = items.length - 1;
-    if (next < 0) return;
+    const next = tabAfterKey(e, items.findIndex((item) => item.id === selected), items.length);
+    if (next === null) return;
     e.preventDefault();
     const id = items[next].id;
     select(id);
