@@ -403,7 +403,6 @@ def test_a_row_whose_name_gains_a_cancellation_mark_is_the_same_event_with_a_new
     for name, status in [
         ("【中止】第19回つくばで第九", "cancelled"),
         ("第19回つくばで第九（延期）", "postponed"),
-        ("第19回つくばで第九は中止となりました", "cancelled"),
     ]:
         after = read(name)
         assert (after.event_status, after.external_key) == (status, before.external_key)

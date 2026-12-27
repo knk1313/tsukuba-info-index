@@ -24,19 +24,13 @@ def test_a_bracketed_mark_before_or_after_the_name_says_that_the_event_is_off_or
     [
         ("※中止 冬まつり", "cancelled"),
         ("冬まつり ※中止", "cancelled"),
+        ("冬まつり ※中止しました。", "cancelled"),
         ("冬まつり※延期", "postponed"),
-        ("冬まつりは中止しました", "cancelled"),
-        ("冬まつりは中止となりました", "cancelled"),
-        ("冬まつりは中止になりました。", "cancelled"),
-        ("冬まつりは中止します", "cancelled"),
-        ("冬まつりの開催を中止します", "cancelled"),
-        ("冬まつりは大雪のため中止しました", "cancelled"),
-        ("雪まつりは中止しました", "cancelled"),
-        ("冬まつりは延期します", "postponed"),
-        ("冬まつりは延期となりました", "postponed"),
+        ("【中止】第3回 健康教室 午後の部", "cancelled"),
+        ("第19回つくばで第九（延期）", "postponed"),
     ],
 )
-def test_a_note_or_a_whole_sentence_says_it_too(title, status):
+def test_a_note_says_it_too_and_a_mark_at_the_very_start_is_about_the_whole_name_that_follows(title, status):
     assert status_in_title(title) == status
 
 
@@ -50,24 +44,73 @@ def test_a_note_or_a_whole_sentence_says_it_too(title, status):
         "冬まつり（中止の場合は当日の朝にお知らせします）",
         "冬まつり ※中止の場合あり",
         "冬まつり（小雨決行・荒天中止）",
-        "雨天の場合は中止します",
-        "冬まつり 雨天時は中止します",
-        "冬まつり 雨天の場合、花火は中止します",
-        "冬まつり 大雪は延期します",
-        "冬まつり 午後の部は中止しました",
-        "冬まつり 12月20日は中止しました",
-        "教室 第3回は中止しました",
-        "冬まつり【一部中止】",
+        "冬まつり 雨天の場合（中止）",
+        "雨天の場合（中止）",
+        "【中止】雨天の場合 冬まつり",
         "講演会「中止」の経済学",
         "お薬の中止と再開を考える講座",
         "公演中止と著作権セミナー",
         "寿命延期の科学",
         "受付終了",
         "守谷市商工まつり（終了）",
+    ],
+)
+def test_a_condition_and_a_topic_are_not_taken_for_a_cancellation(title):
+    assert status_in_title(title) is None
+    assert without_status(title) == title
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "健康教室 第3回（中止）",
+        "健康教室第3回（中止）",
+        "健康教室2日目（中止）",
+        "健康教室（第1回・第2回（中止）・第3回）",
+        "おはなし会 1/10【中止】 1/17",
+        "おはなし会1/10【中止】",
+        "おはなし会1/10(日)【中止】",
+        "冬まつり 午後の部（中止）",
+        "冬まつり午後（中止）",
+        "冬まつり第2会場（中止）",
+        "冬まつり 花火（中止）",
+        "冬まつり、花火（中止）",
+        "冬まつり・花火（中止）",
+        "冬まつり（花火）（中止）",
+        "健康教室の申込受付（中止）",
+        "前回（中止）の代わりの講演会",
+        "前回（中止）",
+        "昨年の冬まつり（中止）",
+        "【中止】おはなし会（1/10のみ）",
+        "冬まつり【一部中止】",
+    ],
+)
+def test_a_mark_that_may_be_about_one_part_or_another_time_changes_nothing_because_hiding_a_live_event_is_worse(title):
+    assert status_in_title(title) is None
+    assert without_status(title) == title
+
+
+@pytest.mark.parametrize("title", ["牛久市 冬まつり（中止）", "【子ども】冬まつり（中止）"])
+def test_a_real_cancellation_is_missed_when_the_mark_is_not_first_and_the_name_before_it_is_more_than_one_word(title):
+    assert status_in_title(title) is None
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "冬まつりは中止しました",
+        "冬まつりの開催を中止します",
+        "冬まつり 花火は中止します",
+        "冬まつりの花火は中止しました",
+        "一部のイベントは中止します",
+        "教室の申込受付は中止しました",
+        "参加者5人未満は中止します",
+        "雨天の場合は中止します",
+        "冬まつり 午後の部は中止しました",
         "冬まつりは中止しません",
     ],
 )
-def test_a_condition_a_part_of_the_event_and_a_topic_are_not_taken_for_a_cancellation(title):
+def test_a_plain_sentence_is_never_read_because_its_words_do_not_show_whether_the_whole_event_is_off(title):
     assert status_in_title(title) is None
     assert without_status(title) == title
 
@@ -83,8 +126,7 @@ def test_an_event_marked_both_moved_and_off_is_off():
         "冬まつり（延期）",
         "【中止】 冬まつり",
         "冬まつり ※中止",
-        "冬まつりは中止しました",
-        "冬まつりの開催を中止します",
+        "【中止】【延期】冬まつり",
     ],
 )
 def test_the_name_without_the_mark_is_the_name_the_event_had_before(title):

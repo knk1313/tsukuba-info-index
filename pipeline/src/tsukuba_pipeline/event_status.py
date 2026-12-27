@@ -4,42 +4,34 @@ from typing import Literal
 
 TitleStatus = Literal["cancelled", "postponed"]
 
-_WORD = "(?P<word>中止|延期)"
 _DECIDED = "(?:しました|します|いたしました|いたします|[とに]なりました|[とに]なります)"
-_BRACKET = re.compile(
-    rf"[【\[(〔〈《]\s*(?:本イベントは|開催)?{_WORD}(?:です|{_DECIDED}|のお知らせ)?[。!]?\s*[】\])〕〉》]"
-)
-_NOTE = re.compile(rf"※\s*(?:開催)?{_WORD}{_DECIDED}?[。!]?(?=$|[\s【\[(])")
-_SENTENCE = re.compile(
-    rf"^(?P<subject>.+?)(?:(?:は|が|の?開催を)(?:[^\s、。]{{1,12}}のため、?)?|\s){_WORD}{_DECIDED}[。!]?$"
-)
-_CONDITION = re.compile("場合|[雨雪荒]天|悪天候|警報|雨時")
-_PART = re.compile("(?:[大強小]雨|[大積降]雪|強風|台風|[時際日回部]|とき)に?$")
+_BRACKET = rf"[【\[(〔〈《]\s*(?:本イベントは|開催)?(?:中止|延期)(?:です|{_DECIDED}|のお知らせ)?[。!]?\s*[】\])〕〉》]"
+_NOTE = rf"※\s*(?:開催)?(?:中止|延期){_DECIDED}?[。!]?(?=$|[\s【\[(])"
+_MARKS = rf"(?:(?:{_BRACKET}|{_NOTE})\s*)"
+_MARKED = re.compile(rf"(?P<first>{_MARKS}*)(?P<name>.*?)\s*(?P<last>{_MARKS}*)")
+_CONDITION_OR_PART = re.compile("場合|[雨雪荒]天|悪天候|警報|雨時|一部|のみ|だけ")
+_SEVERAL_WORDS = re.compile(r"[\s、。・,/&+:|()\[\]【】〔〕〈〉《》「」『』]")
+_ENDS_WITH_A_PART = re.compile(r"\d\D{0,2}$|(?:[時際日回部目]|午前|午後|夜間|会場|受付|募集|申込み?)$")
+_ANOTHER_TIME = re.compile("前回|昨年|前年")
 
 
-def _whole_sentence(title: str) -> re.Match[str] | None:
-    sentence = _SENTENCE.match(title)
-    if sentence is None or _CONDITION.search(sentence["subject"]) or _PART.search(sentence["subject"]):
-        return None
-    return sentence
-
-
-def _marks(title: str) -> list[re.Match[str]]:
-    sentence = _whole_sentence(title)
-    return [*_BRACKET.finditer(title), *_NOTE.finditer(title), *([sentence] if sentence else [])]
+def _split(title: str) -> tuple[str, str]:
+    match = _MARKED.fullmatch(title)
+    if match is None or _CONDITION_OR_PART.search(match["name"]):
+        return title, ""
+    name, last = match["name"], match["last"]
+    if last and any(sign.search(name) for sign in (_SEVERAL_WORDS, _ENDS_WITH_A_PART, _ANOTHER_TIME)):
+        return title, ""
+    return name, match["first"] + last
 
 
 def status_in_title(title: str) -> TitleStatus | None:
-    words = {mark["word"] for mark in _marks(unicodedata.normalize("NFKC", title))}
-    if "中止" in words:
+    _, marks = _split(unicodedata.normalize("NFKC", title).strip())
+    if "中止" in marks:
         return "cancelled"
-    return "postponed" if words else None
+    return "postponed" if marks else None
 
 
 def without_status(title: str) -> str:
-    plain = unicodedata.normalize("NFKC", title)
-    if not _marks(plain):
-        return title
-    if sentence := _whole_sentence(plain):
-        plain = sentence["subject"]
-    return " ".join(_NOTE.sub(" ", _BRACKET.sub(" ", plain)).split()) or title
+    name, marks = _split(unicodedata.normalize("NFKC", title).strip())
+    return name if name and marks else title
