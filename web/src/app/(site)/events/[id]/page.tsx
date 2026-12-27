@@ -10,6 +10,7 @@ import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, eventHeading, title } from "@/lib/seo/metadata";
 import { eventFacts } from "@/lib/facts";
+import { formerName, nameForSearch } from "@/lib/former-name";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
 import { EndedNotice } from "@/app/_site/EndedNotice";
@@ -42,9 +43,9 @@ async function cachedEventMetadata(id: string): Promise<Metadata> {
   const dated = headingDate(entity.event.occurrences, entity.event.event_status, new Date());
   return detailMetadata(
     eventPath(entity.public_id),
-    eventHeading({ name: entity.name, city: entity.city?.name ?? null, startsOn: dated?.startsOn ?? null, endsOn: dated?.endsOn ?? null, ended: dated?.ended }),
+    eventHeading({ name: nameForSearch(entity.name), city: entity.city?.name ?? null, startsOn: dated?.startsOn ?? null, endsOn: dated?.endsOn ?? null, ended: dated?.ended }),
     eventDescription({
-      name: entity.name,
+      name: nameForSearch(entity.name),
       city: entity.city?.name ?? null,
       dateText,
       venue: entity.event.venue_name,
@@ -99,6 +100,7 @@ async function CachedEventDetail({ id }: { id: string }) {
     fee: fee ? formatEventFee(fee.kind === "paid" ? { ...fee, note: null } : fee) : null,
     feeText: event.fee_text,
     audiences: event.audiences,
+    formerName: formerName(entity.name),
   });
 
   const breadcrumbs = [
@@ -109,7 +111,7 @@ async function CachedEventDetail({ id }: { id: string }) {
   ];
   const path = eventPath(entity.public_id);
   const description = eventDescription({
-    name: entity.name,
+    name: nameForSearch(entity.name),
     city: entity.city?.name ?? null,
     venue: event.venue_name,
     dateText: main ? occurrenceText(main) : null,
