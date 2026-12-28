@@ -62,6 +62,13 @@ describe("the places that make up one park", () => {
     expect(names("k1", "川口運動公園（野球場）", kawaguchi, [])?.places).toEqual(["川口運動公園（テニスコート）", "川口運動公園（陸上競技場）"]);
   });
 
+  it("takes ヶ and ケ for the same letter, since sources write 霞ヶ浦総合公園 and 霞ケ浦総合公園, and keeps the spelling of the page itself in the heading", () => {
+    const court = [facility("t", "霞ケ浦総合公園 テニスコート")];
+    const home = [park("P", "霞ヶ浦総合公園", "tsuchiura")];
+    expect(names("P", "霞ヶ浦総合公園", court, home, "tsuchiura")).toEqual({ name: "霞ヶ浦総合公園", places: ["霞ケ浦総合公園 テニスコート"] });
+    expect(names("t", "霞ケ浦総合公園 テニスコート", court, home, "tsuchiura")).toEqual({ name: "霞ケ浦総合公園", places: ["霞ヶ浦総合公園"] });
+  });
+
   it("does not compare addresses, because さくら運動公園 is listed at 流星台 and its courts at 金田", () => {
     const court = { ...facility("t", "さくら運動公園 テニスコート"), address: "茨城県つくば市金田1603" };
     const home = { ...park("P", "さくら運動公園"), address: "茨城県つくば市流星台63番地" };

@@ -6,6 +6,10 @@ export function parkNameOf(name: string): string | null {
   return IN_PARK.exec(name.normalize("NFKC").replace(/\s/g, ""))?.[1] ?? null;
 }
 
+function inPark(name: string, park: string): boolean {
+  return parkNameOf(name)?.replace(/ヶ/g, "ケ") === park.replace(/ヶ/g, "ケ");
+}
+
 interface Place {
   id: string;
   name: string;
@@ -25,12 +29,12 @@ export function compoundOf<F extends { public_id: string; name: string }, P exte
 ): Compound<F, P> | null {
   const name = parkNameOf(place.name);
   if (!name) return null;
-  const named = parks.filter((park) => park.city?.slug === place.city && parkNameOf(park.name) === name);
+  const named = parks.filter((park) => park.city?.slug === place.city && inPark(park.name, name));
   if (named.length > 1) return null;
   const compound = {
     name,
     parks: named.filter((park) => park.id !== place.id),
-    facilities: facilities.filter((facility) => facility.public_id !== place.id && parkNameOf(facility.name) === name),
+    facilities: facilities.filter((facility) => facility.public_id !== place.id && inPark(facility.name, name)),
   };
   return compound.parks.length + compound.facilities.length > 0 ? compound : null;
 }
