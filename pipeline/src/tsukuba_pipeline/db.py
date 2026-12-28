@@ -1,7 +1,7 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
-from typing import Any
+from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
 import psycopg
@@ -10,7 +10,7 @@ from psycopg.types.json import Jsonb
 
 from tsukuba_pipeline.adapters.base import KEEPS_ITS_OWN_FACTS, SourceSpec
 from tsukuba_pipeline.reconcile import AUTO_APPROVED_REASONS, Change
-from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
+from tsukuba_pipeline.records import BloomRecord, EventRecord, Occurrence, PlaceRecord, Record
 
 JST = ZoneInfo("Asia/Tokyo")
 
@@ -235,6 +235,47 @@ class Repository:
         )
         assert row is not None
         return str(row["id"])
+
+    def save_bloom_report(
+        self, report: BloomRecord, source_id: str, document_id: str
+    ) -> Literal["created", "updated", "unchanged"]:
+        row = self._one(
+            """
+            insert into public.bloom_reports as known
+              (guide, spot, variety, observed_on, stage, words, source_id, source_url, document_id)
+            values (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            on conflict (guide, spot, variety, observed_on, source_id) do update set
+              stage = excluded.stage, words = excluded.words, source_url = excluded.source_url,
+              document_id = excluded.document_id, withdrawn_at = null
+            where (known.stage, known.words, known.source_url, known.withdrawn_at)
+              is distinct from (excluded.stage, excluded.words, excluded.source_url, null)
+            returning (xmax = 0) as created
+            """,
+            (
+                report.guide,
+                report.spot,
+                report.variety,
+                report.observed_on,
+                report.stage,
+                report.words,
+                source_id,
+                report.source_url,
+                document_id,
+            ),
+        )
+        if row is None:
+            return "unchanged"
+        return "created" if row["created"] else "updated"
+
+    def withdraw_bloom_reports(self, source_id: str, reports: Iterable[BloomRecord], since: date) -> None:
+        self._exec(
+            """
+            update public.bloom_reports set withdrawn_at = now()
+            where source_id = %s and observed_on >= %s and withdrawn_at is null
+              and concat_ws('/', guide, spot, coalesce(variety, ''), observed_on::text) <> all(%s)
+            """,
+            (source_id, since, [report.external_key for report in reports]),
+        )
 
     def open_event_pages(self, source_id: str, now: datetime) -> list[str]:
         rows = self._all(

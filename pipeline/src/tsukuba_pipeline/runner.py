@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta
 
 from pydantic import ValidationError
 
-from tsukuba_pipeline.adapters.base import Adapter, ExtractContext, PermanentExtractError, standing
+from tsukuba_pipeline.adapters.base import Adapter, BloomReports, ExtractContext, PermanentExtractError, standing
 from tsukuba_pipeline.adapters.events import japan_today
 from tsukuba_pipeline.address_points import AddressPoints
 from tsukuba_pipeline.db import ExistingEntity, MissingCategoryError, Repository, utcnow
@@ -35,7 +35,7 @@ from tsukuba_pipeline.reconcile import (
     withhold_rejected_summary,
     withhold_unverified_facts,
 )
-from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
+from tsukuba_pipeline.records import BloomRecord, EventRecord, Occurrence, PlaceRecord, Record
 from tsukuba_pipeline.storage import RawStore, content_hash, storage_path
 
 STALE_AFTER_MISSES = 2
@@ -160,6 +160,10 @@ class Runner:
             summary.records += 1
             try:
                 with self.repo.conn.transaction():
+                    if isinstance(record, BloomRecord):
+                        outcome = self.repo.save_bloom_report(record, source_id, document_id)
+                        setattr(summary, outcome, getattr(summary, outcome) + 1)
+                        continue
                     self.apply_record(
                         record,
                         source_id,
@@ -174,8 +178,11 @@ class Runner:
                     )
             except Exception as error:
                 summary.errors += 1
-                detail = {"external_key": record.external_key, "retry": isinstance(error, MissingCategoryError)}
+                retry = isinstance(record, BloomRecord) or isinstance(error, MissingCategoryError)
+                detail = {"external_key": record.external_key, "retry": retry}
                 self.repo.record_error(job_id, source_id, "reconcile", repr(error), document_id, detail)
+        if isinstance(records, BloomReports):
+            self.repo.withdraw_bloom_reports(source_id, records, records.since)
 
     def apply_record(
         self,
