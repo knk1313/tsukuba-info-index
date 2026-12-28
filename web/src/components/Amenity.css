@@ -62,3 +62,10 @@
 .bu-amenities__tile .bu-amenity__slash {
   height: 2px;
 }
+
+@media (forced-colors: active) {
+  .bu-amenity__slash {
+    outline: 1px solid Canvas;
+    background: CanvasText;
+  }
+}

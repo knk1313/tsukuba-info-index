@@ -73,6 +73,11 @@ describe("the amenity tiles of a detail page", () => {
     expect(rule(".bu-amenities__tile.is-no")).not.toContain("background");
   });
 
+  it("keeps the line across the icon in forced colors, where the browser drops its background and the gap around it, by drawing both in system colors", () => {
+    const forced = css.slice(css.indexOf("@media (forced-colors: active)"));
+    expect(forced).toMatch(/\.bu-amenity__slash \{\s*outline: 1px solid Canvas;\s*background: CanvasText;/);
+  });
+
   it("leaves out what is not known instead of drawing it as missing or writing 情報なし: most sources name only what a place has, so a row of 情報なし would hide the few facts that are known, and the site shows no row for a value it does not have", () => {
     const markup = tiles([{ key: "playground", value: "unknown" }, { key: "sandbox", value: null }, { key: "parking", value: "yes" }]);
     expect(items(markup)).toHaveLength(1);
