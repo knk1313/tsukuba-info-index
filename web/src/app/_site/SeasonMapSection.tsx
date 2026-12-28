@@ -2,6 +2,7 @@ import { DataTable, ExternalIcon } from "@/components";
 import { SeasonMap, type MapPlace } from "./SeasonMap";
 import { mapUrl } from "./MapLink";
 import { BLOOM_STAGES, currentBloom, currentReports } from "@/lib/seasons/bloom";
+import { flowerSvg } from "@/lib/seasons/flower-marks";
 import { SPOT_POSITIONS } from "@/lib/seasons/positions";
 import { spotsByCity, type BloomReport, type SeasonGuide } from "@/lib/seasons";
 
@@ -39,13 +40,14 @@ export function SeasonMapSection({ guide, reports, now }: { guide: SeasonGuide; 
   return (
     <section id="map" className="app__detail">
       <h2>{current.length > 0 ? `${guide.flower}開花マップ` : `${guide.flower}の名所マップ`}</h2>
-      <SeasonMap places={places} label={`${guide.linkLabel}の地図`} />
+      <SeasonMap places={places} flower={guide.slug} label={`${guide.linkLabel}の地図`} />
       {stages.length > 0 && (
         <ul className="app__season-legend">
           {stages.map(([stage, { mark, label }]) => (
             <li key={stage}>
-              <span className={`app__season-dot is-${stage}`} aria-hidden="true">
-                {mark}
+              <span className={`app__flower app__flower--${guide.slug} is-${stage}`} aria-hidden="true">
+                <span dangerouslySetInnerHTML={{ __html: flowerSvg(guide.slug, true) }} />
+                <span className="app__flower-text">{mark}</span>
               </span>
               {label}
             </li>

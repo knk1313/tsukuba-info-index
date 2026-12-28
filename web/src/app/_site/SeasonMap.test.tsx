@@ -4,7 +4,8 @@ import { SEASON_GUIDES, type BloomReport, type SeasonGuide } from "@/lib/seasons
 import css from "../site.css?raw";
 import source from "./SeasonMap.tsx?raw";
 import section from "./SeasonMapSection.tsx?raw";
-import { PlaceCard, pinName } from "./SeasonMap";
+import { FLOWER_MARKS } from "@/lib/seasons/flower-marks";
+import { PlaceCard, pinLook, pinName } from "./SeasonMap";
 import { SeasonMapSection, mapPlaces } from "./SeasonMapSection";
 
 const sakura = SEASON_GUIDES.find((g) => g.slug === "sakura") as SeasonGuide;
@@ -83,9 +84,32 @@ describe("season map", () => {
     expect(source).toContain("created.panInside(");
   });
 
-  it("gives every pin the colour of the flower while no report is current, and turns pins without a report grey once some place has one", () => {
-    expect(source).toContain('places.some((place) => place.bloom) ? "" : " is-plain"');
-    expect(css).toContain(".is-plain .app__season-dot {");
+  it("draws every pin as the flower of its page, also when no place has a report, so one look tells what the map shows", () => {
+    const places = mapPlaces(sakura, [], at("2026-12-28"));
+    expect(pinLook([places[0]], "sakura", false)).toEqual({ className: "app__flower app__flower--sakura", text: "" });
+    expect(pinLook([places[0]], "ume", false).className).toBe("app__flower app__flower--ume");
+    expect(pinLook(places.slice(0, 3), "sakura", false)).toEqual({ className: "app__flower app__flower--sakura is-group", text: "3" });
+  });
+
+  it("empties the flowers without a report once some place has one, so the colour of the petals always means a state", () => {
+    const places = mapPlaces(sakura, [report], at("2027-03-26"));
+    const [reported, other] = [places.find((p) => p.id === "hannyain")!, places.find((p) => p.id === "hojo-oike")!];
+    expect(pinLook([other], "sakura", true)).toEqual({ className: "app__flower app__flower--sakura is-unreported", text: "" });
+    expect(pinLook([reported], "sakura", true)).toEqual({ className: "app__flower app__flower--sakura is-opening", text: "始" });
+    expect(pinLook([other, reported], "sakura", true)).toEqual({ className: "app__flower app__flower--sakura is-opening is-group", text: "2" });
+  });
+
+  it("uses the same flower in the legend as on the map, with the letter of the state, so the state never rests on colour alone", () => {
+    const markup = render("2027-03-26", [report]);
+    expect(markup).toContain('class="app__flower app__flower--sakura is-opening"');
+    expect(markup).toContain(FLOWER_MARKS.sakura.petals);
+    expect(markup).toContain('<span class="app__flower-text">始</span>');
+  });
+
+  it("keeps neighbouring flowers from covering each other's letter, by grouping pins that come closer than a flower is wide", () => {
+    const value = (name: string) => Number(source.match(new RegExp(`const ${name} = (\\d+);`))![1]);
+    expect(value("PIN_DISTANCE")).toBeGreaterThanOrEqual(value("PIN_SIZE") - 2);
+    expect(value("PIN_SIZE")).toBeGreaterThanOrEqual(32);
   });
 
   it("tells the reader when the background, or the map itself, cannot be loaded, instead of waiting forever", () => {

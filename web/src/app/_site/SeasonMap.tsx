@@ -5,6 +5,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import { CloseIcon, ExternalIcon } from "@/components";
 import { BLOOM_STAGES } from "@/lib/seasons/bloom";
+import { flowerSvg } from "@/lib/seasons/flower-marks";
 import { backgroundMissing, groupPins } from "@/lib/seasons/pins";
 import type { BloomStage } from "@/lib/seasons/types";
 
@@ -24,7 +25,8 @@ const TILES = "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png";
 const CREDIT = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>に名所の位置を追記';
 const MIN_ZOOM = 9;
 const MAX_ZOOM = 17;
-const PIN_DISTANCE = 30;
+const PIN_SIZE = 36;
+const PIN_DISTANCE = 34;
 const NAMED_FROM_ZOOM = 13;
 const FEW_PLACES = 6;
 const CARD_SPACE = 230;
@@ -72,11 +74,26 @@ function bestStage(group: readonly MapPlace[]): BloomStage | null {
   return STAGE_ORDER.find((stage) => group.some((place) => place.bloom?.stage === stage)) ?? null;
 }
 
-function pinElement(group: readonly MapPlace[], named: boolean): HTMLElement {
-  const pin = document.createElement("span");
+export function pinLook(group: readonly MapPlace[], flower: string, someReported: boolean): { className: string; text: string } {
   const stage = bestStage(group);
-  pin.className = `app__season-dot${stage ? ` is-${stage}` : ""}${group.length > 1 ? " is-group" : ""}`;
-  pin.textContent = group.length > 1 ? String(group.length) : stage ? BLOOM_STAGES[stage].mark : "";
+  const state = stage ? ` is-${stage}` : someReported ? " is-unreported" : "";
+  return {
+    className: `app__flower app__flower--${flower}${state}${group.length > 1 ? " is-group" : ""}`,
+    text: group.length > 1 ? String(group.length) : stage ? BLOOM_STAGES[stage].mark : "",
+  };
+}
+
+function pinElement(group: readonly MapPlace[], named: boolean, flower: string, someReported: boolean): HTMLElement {
+  const pin = document.createElement("span");
+  const { className, text } = pinLook(group, flower, someReported);
+  pin.className = className;
+  pin.innerHTML = flowerSvg(flower, text !== "");
+  if (text) {
+    const written = document.createElement("span");
+    written.className = "app__flower-text";
+    written.textContent = text;
+    pin.append(written);
+  }
   if (named && group.length === 1) {
     const name = document.createElement("span");
     name.className = "app__season-label";
@@ -98,7 +115,7 @@ const NOTICES = {
   failed: "地図を読み込めませんでした",
 };
 
-export function SeasonMap({ places, label }: { places: readonly MapPlace[]; label: string }) {
+export function SeasonMap({ places, flower, label }: { places: readonly MapPlace[]; flower: string; label: string }) {
   const box = useRef<HTMLDivElement>(null);
   const pinsById = useRef(new Map<string, HTMLElement>());
   const [status, setStatus] = useState<"waiting" | "ready" | "failed">("waiting");
@@ -111,6 +128,7 @@ export function SeasonMap({ places, label }: { places: readonly MapPlace[]; labe
     if (!element) return;
     let map: LeafletMap | null = null;
     let stopped = false;
+    const someReported = places.some((place) => place.bloom);
 
     async function start(target: HTMLElement) {
       const L = await import("leaflet");
@@ -144,7 +162,7 @@ export function SeasonMap({ places, label }: { places: readonly MapPlace[]; labe
         pins.clearLayers();
         pinsById.current.clear();
         for (const group of groupPins(projected, zoom >= MAX_ZOOM ? 0 : PIN_DISTANCE)) {
-          const icon: DivIcon = L.divIcon({ html: pinElement(group, named), className: "app__season-pin", iconSize: [32, 32] });
+          const icon: DivIcon = L.divIcon({ html: pinElement(group, named, flower, someReported), className: "app__season-pin", iconSize: [PIN_SIZE, PIN_SIZE] });
           const area = L.latLngBounds(group.map(({ lat, lng }) => [lat, lng]));
           const marker = L.marker(area.getCenter(), { icon, riseOnHover: true });
           const press = () => {
@@ -197,7 +215,7 @@ export function SeasonMap({ places, label }: { places: readonly MapPlace[]; labe
       setBare(false);
       setStatus("waiting");
     };
-  }, [places]);
+  }, [places, flower]);
 
   const close = () => {
     const pin = selectedId && pinsById.current.get(selectedId);
@@ -206,7 +224,7 @@ export function SeasonMap({ places, label }: { places: readonly MapPlace[]; labe
   };
 
   return (
-    <div className={`app__season-map${places.some((place) => place.bloom) ? "" : " is-plain"}`}>
+    <div className="app__season-map">
       <div ref={box} className="app__season-canvas" role="region" aria-label={label} />
       {status !== "ready" && <p className="app__season-wait">{NOTICES[status]}</p>}
       {status === "ready" && bare && <p className="app__season-tip is-shown">背景の地図を読み込めませんでした</p>}
