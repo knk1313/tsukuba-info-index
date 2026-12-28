@@ -165,7 +165,23 @@ export function eventDescription(facts: EventFacts): string {
 }
 
 function headingPlace(name: string, details: readonly (string | null)[]): string {
-  return `${name}（${details.filter(Boolean).join("・")}）`;
+  const known = details.filter(Boolean);
+  return known.length ? `${name}（${known.join("・")}）` : name;
+}
+
+const HEADING_WIDTH = 32;
+
+function textWidth(text: string): number {
+  return [...text].reduce((sum, char) => sum + (/[ -~｡-ﾟ]/.test(char) ? 0.5 : 1), 0);
+}
+
+function firstFitting(headings: readonly string[]): string {
+  return headings.find((heading) => textWidth(heading) <= HEADING_WIDTH) ?? headings[headings.length - 1];
+}
+
+function cityUnlessNamed(name: string, city: string | null): string | null {
+  const plain = (text: string) => text.normalize("NFKC").replaceAll("ヶ", "ケ");
+  return city && plain(name).includes(plain(city)) ? null : (city ?? "つくば周辺");
 }
 
 export interface EventHeading {
@@ -194,8 +210,13 @@ function datedText(name: string, startsOn: string, endsOn: string): string {
 }
 
 export function eventHeading({ name, city, startsOn, endsOn, ended = false }: EventHeading): string {
-  if (ended && endsOn) return headingPlace(name, [city ?? "つくば周辺", `${datedText(name, endsOn, endsOn)}終了`]);
-  return headingPlace(name, [city ?? "つくば周辺", startsOn ? datedText(name, startsOn, endsOn ?? startsOn) : null]);
+  const dated = ended && endsOn ? `${datedText(name, endsOn, endsOn)}終了` : startsOn && datedText(name, startsOn, endsOn ?? startsOn);
+  const shortCity = cityUnlessNamed(name, city);
+  return firstFitting([
+    headingPlace(name, [city ?? "つくば周辺", dated]),
+    headingPlace(name, [shortCity, dated]),
+    `${dated ? `【${dated}】` : ""}${headingPlace(name, [shortCity])}`,
+  ]);
 }
 
 export interface PlaceFacts {
@@ -222,8 +243,10 @@ export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "hours" |
     facts.reservation?.trim() ? "予約" : null,
     facts.parking === "yes" ? "駐車場" : null,
   ].filter(Boolean);
-  const heading = headingPlace(facts.name, [facts.city ?? "つくば周辺"]);
-  return known.length ? `${heading}の${known.slice(0, HEADING_FACTS).join("・")}` : heading;
+  const heading = (city: string | null, count: number) =>
+    `${headingPlace(facts.name, [city])}${known.length ? `の${known.slice(0, count).join("・")}` : ""}`;
+  const shortCity = cityUnlessNamed(facts.name, facts.city);
+  return firstFitting([heading(facts.city ?? "つくば周辺", HEADING_FACTS), ...[3, 2, 1].map((count) => heading(shortCity, count))]);
 }
 
 function parkingText(parking: string | null | undefined, access: string | null | undefined): string | null {
