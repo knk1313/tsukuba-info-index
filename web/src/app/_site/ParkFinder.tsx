@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronDownIcon } from "@/components";
-import { NO_FILTER, PARK_FEATURES, byCity, cityCounts, cityFromSearch, filterParks, type Park, type ParkFilter } from "@/lib/parks/parks";
+import { NO_FILTER, PARK_FEATURES, byCity, cityCounts, cityFromSearch, filterParks, unknownFeatureNote, type Park, type ParkFeature, type ParkFilter } from "@/lib/parks/parks";
 import { placePath } from "@/lib/search/mappers";
 import { FeatureName, ParkFeatures } from "./ParkFeatures";
 import { ParkMap, type PlacedPark } from "./ParkMap";
@@ -95,6 +95,11 @@ export function PositionNote({ parks }: { parks: readonly Park[] }) {
   );
 }
 
+export function UnknownNote({ features }: { features: readonly ParkFeature[] }) {
+  const note = unknownFeatureNote(features);
+  return note && <p className="app__guide-note">{note}</p>;
+}
+
 export function ParkFinder({ parks }: { parks: readonly Park[] }) {
   const search = useSyncExternalStore(subscribe, () => window.location.search, () => "");
   const [choice, setChoice] = useState<{ search: string; filter: ParkFilter } | null>(null);
@@ -115,6 +120,7 @@ export function ParkFinder({ parks }: { parks: readonly Park[] }) {
       <ParkCount parks={shown} />
       {placed.length > 0 && <ParkMap parks={pins} frame={frame} label="公園の地図" />}
       <PositionNote parks={parks} />
+      <UnknownNote features={features} />
       {shown.length === 0 ? (
         <p className="app__empty">
           条件に合う公園はありません。

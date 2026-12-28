@@ -1,5 +1,6 @@
 export const NAME_WIDTH = 160;
 
+const PIN_WIDTH = 32;
 const LETTER = 12;
 const PADDING = 8;
 const PIN_RADIUS = 14;
@@ -38,4 +39,14 @@ export function namesWithRoom(pins: readonly NamedPin[]): Set<string> {
     taken.push({ id: `name-${pin.id}`, box });
   }
   return named;
+}
+
+export function besideEachOther<T extends { x: number; y: number }>(pins: readonly T[]): T[] {
+  const seen = new Map<string, number>();
+  return pins.map((pin) => {
+    const place = `${pin.x},${pin.y}`;
+    const before = seen.get(place) ?? 0;
+    seen.set(place, before + 1);
+    return { ...pin, x: pin.x + before * PIN_WIDTH };
+  });
 }

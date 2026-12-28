@@ -1,13 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { NO_FILTER, toParks, type ParkRow } from "@/lib/parks/parks";
+import { NO_FILTER, toParks, type ParkFeature, type ParkRow } from "@/lib/parks/parks";
 import repository from "@/lib/search/repository.ts?raw";
 import seasonMap from "./SeasonMap.tsx?raw";
 import css from "./ParkFinder.css?raw";
 import finder from "./ParkFinder.tsx?raw";
 import source from "./ParkMap.tsx?raw";
 import region from "./RegionPages.tsx?raw";
-import { ParkCount, ParkFilters, ParkFinder, ParkList, PositionNote } from "./ParkFinder";
+import { ParkCount, ParkFilters, ParkFinder, ParkList, PositionNote, UnknownNote } from "./ParkFinder";
 import { ParkCard, pinName, type PlacedPark } from "./ParkMap";
 import { ParkMapContent, parkMapMetadata } from "./ParkMapPage";
 
@@ -87,6 +87,14 @@ describe("park filters", () => {
   it("say the number aloud when it changes, and how many of the parks have no pin, so a missing pin is not read as no park", () => {
     expect(html(<ParkCount parks={parks} />)).toBe('<p class="app__park-count" role="status">3件<span>（1件は地図に印なし）</span></p>');
     expect(html(<ParkCount parks={[byId("p2")]} />)).toContain("1件</p>");
+  });
+
+  it("say that parks whose condition is not known are left out, as the list of /spots does, so 砂場 4件 is not read as only four sandboxes", () => {
+    const note = (features: ParkFeature[]) => html(<UnknownNote features={features} />);
+    expect(note(["playground"])).toContain("「遊具」の情報がない公園は、結果に含めていません。");
+    expect(note(["sandbox", "free"])).toContain("「砂場」「料金」の情報がない公園は、結果に含めていません。");
+    expect(note([])).toBe("");
+    expect(finder).toContain("<UnknownNote features={features} />");
   });
 
   it("do not touch the address, since the analytics would count each press as another page view", () => {

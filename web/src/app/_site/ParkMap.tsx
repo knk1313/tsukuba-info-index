@@ -5,7 +5,7 @@ import "leaflet/dist/leaflet.css";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CloseIcon, ExternalIcon } from "@/components";
-import { namesWithRoom } from "@/lib/parks/labels";
+import { besideEachOther, namesWithRoom } from "@/lib/parks/labels";
 import type { Park } from "@/lib/parks/parks";
 import type { Point } from "@/lib/parks/point";
 import { placePath } from "@/lib/search/mappers";
@@ -144,13 +144,16 @@ export function ParkMap({ parks, frame, label }: { parks: readonly PlacedPark[];
         const zoom = created.getZoom();
         const projected = shown.map((park) => ({ ...park, ...created.project([park.point.lat, park.point.lng], zoom) }));
         const groups = groupPins(projected, zoom >= MAX_ZOOM ? 0 : PIN_DISTANCE);
-        const spots = groups.map((group) => ({ id: group[0].id, ...created.project(area(group).getCenter(), zoom), name: group.length > 1 ? null : group[0].name }));
+        const spots = besideEachOther(
+          groups.map((group) => ({ id: group[0].id, ...created.project(area(group).getCenter(), zoom), name: group.length > 1 ? null : group[0].name, group })),
+        );
         const named = zoom >= NAMED_FROM_ZOOM ? namesWithRoom(spots) : new Set<string>();
         pins.clearLayers();
         pinsById.current.clear();
-        for (const group of groups) {
+        for (const { group, x, y } of spots) {
+          const center = created.unproject([x, y], zoom);
           const icon = L.divIcon({ html: pinElement(group, named.has(group[0].id)), className: "app__season-pin", iconSize: [32, 32] });
-          const marker = L.marker(area(group).getCenter(), { icon, riseOnHover: true });
+          const marker = L.marker(center, { icon, riseOnHover: true });
           const press = () => {
             if (group.length > 1) {
               setPressed(null);
@@ -159,7 +162,7 @@ export function ParkMap({ parks, frame, label }: { parks: readonly PlacedPark[];
               return;
             }
             setPressed({ id: group[0].id, among: shown });
-            created.panInside(area(group).getCenter(), { paddingTopLeft: [24, 24], paddingBottomRight: [24, CARD_SPACE] });
+            created.panInside(center, { paddingTopLeft: [24, 24], paddingBottomRight: [24, CARD_SPACE] });
           };
           marker.on("click", press);
           marker.on("add", () => {

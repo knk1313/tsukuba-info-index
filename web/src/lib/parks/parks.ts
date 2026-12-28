@@ -13,6 +13,13 @@ export const FEATURE_LABELS: Record<ParkFeature, string> = {
   free: "無料",
 };
 
+const UNKNOWN_LABELS: Record<ParkFeature, string> = { ...FEATURE_LABELS, free: "料金" };
+
+export function unknownFeatureNote(features: readonly ParkFeature[]): string | null {
+  const labels = PARK_FEATURES.filter((feature) => features.includes(feature)).map((feature) => `「${UNKNOWN_LABELS[feature]}」`);
+  return labels.length > 0 ? `${labels.join("")}の情報がない公園は、結果に含めていません。` : null;
+}
+
 interface City {
   slug: string;
   name: string;
