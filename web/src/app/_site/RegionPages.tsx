@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -217,6 +218,18 @@ interface ListParams {
   category?: string;
 }
 
+function listQueries(region: Region, category: string | undefined, { page, sort }: RawParams) {
+  const scope = { ...scopeFor(region), categories: category ? [category] : [] };
+  return { events: { ...parseEventQuery({ page, sort }), ...scope }, places: { ...parsePlaceQuery({ page, sort }), ...scope } };
+}
+
+async function shownPage(kind: RegionKind, { events, places }: ReturnType<typeof listQueries>): Promise<number> {
+  if (places.page === 1) return 1;
+  if (kind.kind !== "event") return (await searchPlaces(kind.kind, places)).page;
+  await io();
+  return (await searchEvents(events, new Date())).page;
+}
+
 export async function regionListMetadata(
   params: Promise<ListParams>,
   searchParams: Promise<RawParams>,
@@ -236,7 +249,7 @@ export async function regionListMetadata(
     `${regionPrefix(region)}の${label}一覧`,
     `${subject}を${count}件まとめています。出典と最終確認日時つきで、公式サイトの情報を確かめられます。`,
     regionListIndexable({ regionType: region.region_type, kind: kind.kind, category, count }),
-    await searchParams,
+    await shownPage(kind, listQueries(region, category, await searchParams)),
   );
 }
 
@@ -260,7 +273,7 @@ async function RegionList({ params, searchParams }: { params: Promise<ListParams
   const counts = summarize(await regionCounts(slug)).find((s) => s.kind.segment === segment);
   const categoryInfo = category ? counts?.categories.find((c) => c.slug === category) : undefined;
   if (category && !categoryInfo) notFound();
-  const scope = { ...scopeFor(region), categories: category ? [category] : [] };
+  const queries = listQueries(region, category, raw);
   const path = regionPath(slug, segment, category);
   const now = new Date();
   const search = toSearchParams(raw);
@@ -273,18 +286,16 @@ async function RegionList({ params, searchParams }: { params: Promise<ListParams
   let sortOptions: readonly { value: string; label: string }[] = PLACE_SORTS;
   let sortValue: string = "name";
   if (kind.kind === "event") {
-    const query = { ...parseEventQuery(pageOnly), ...scope };
-    const result = await searchEvents(query, now);
+    const result = await searchEvents(queries.events, now);
     ({ total, page, totalPages } = result);
     cards = result.items.map((row) => <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} headingLevel={2} />);
     sortOptions = EVENT_SORTS;
-    sortValue = query.sort;
+    sortValue = queries.events.sort;
   } else {
-    const query = { ...parsePlaceQuery(pageOnly), ...scope };
-    const result = await searchPlaces(kind.kind, query);
+    const result = await searchPlaces(kind.kind, queries.places);
     ({ total, page, totalPages } = result);
     cards = result.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, kind.kind)} headingLevel={2} />);
-    sortValue = query.sort;
+    sortValue = queries.places.sort;
   }
   const label = counts ? regionListLabel(counts, categoryInfo?.name) : kind.label;
   return (
