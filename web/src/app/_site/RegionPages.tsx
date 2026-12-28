@@ -30,6 +30,7 @@ import { SEASONS_PATH, regionSeasonLinks } from "@/lib/seasons";
 import { INDEX_THRESHOLDS, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata, title } from "@/lib/seo/metadata";
+import { CityTiles } from "./CityTiles";
 
 const SECTION_SIZE = 6;
 
@@ -64,26 +65,28 @@ export function RegionIndexPage() {
 async function RegionIndex() {
   await connection();
   const regions = await withRecords(await listRegions(), regionCounts);
-  const groups = [
-    { label: "市町村", items: regions.filter((r) => r.region_type === "city") },
-    { label: "エリア", items: regions.filter((r) => r.region_type === "area") },
-  ];
+  const cities = regions.filter((r) => r.region_type === "city");
+  const areas = regions.filter((r) => r.region_type === "area");
   return (
     <>
-      {groups.map((group) => (
-        <section key={group.label} className="app__section">
-          <div className="app__section-head">
-            <h2>{group.label}</h2>
-          </div>
-          <ul className="app__links">
-            {group.items.map((r) => (
-              <li key={r.slug}>
-                <Link href={regionPath(r.slug)}>{r.name}</Link>（{r.total}件）
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <section className="app__section">
+        <div className="app__section-head">
+          <h2>市町村</h2>
+        </div>
+        <CityTiles cities={cities} withTotal />
+      </section>
+      <section className="app__section">
+        <div className="app__section-head">
+          <h2>エリア</h2>
+        </div>
+        <ul className="app__links">
+          {areas.map((r) => (
+            <li key={r.slug}>
+              <Link href={regionPath(r.slug)}>{r.name}</Link>（{r.total}件）
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }

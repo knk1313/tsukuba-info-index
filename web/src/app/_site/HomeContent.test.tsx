@@ -27,7 +27,7 @@ const data: HomeData = {
   latest: { items: [event("e3", "健康相談")] },
   facilities: [place("f1", "中央図書館")],
   spots: [place("s1", "中央公園")],
-  cities: [{ slug: "tsukuba", name: "つくば市" }],
+  cities: [{ slug: "tsukuba", name: "つくば市", events: 3, total: 5 }],
   categories: { event: [{ slug: "kids", name: "子供向け" }], facility: [{ slug: "library", name: "図書館" }], spot: [{ slug: "park", name: "公園" }], workspace: [] },
 };
 const render = (over: Partial<HomeData> = {}, now = SATURDAY) => renderToStaticMarkup(<HomeContent data={{ ...data, ...over }} now={now} />);
@@ -136,6 +136,12 @@ describe("HomeContent", () => {
     const markup = render();
     expect(markup.slice(0, markup.indexOf("</nav>"))).toContain('href="/seasons">');
     expect(markup).toContain('<a href="/seasons">季節の催しと花</a>');
+  });
+
+  it("ends with the cities laid out as on a map, and a link to every region", () => {
+    const section = render().split("<h2>地域から探す</h2>")[1];
+    expect(section).toMatch(/^<a href="\/areas">すべての地域<\/a>/);
+    expect(section).toContain('<a class="app__city-link" href="/areas/tsukuba">つくば市</a><span>催し 3件</span>');
   });
 
   it("splits the categories under a subheading for each kind, without repeating the kind in every link", () => {
