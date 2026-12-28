@@ -58,6 +58,17 @@ describe("season page", () => {
     expect(markup).toContain('href="#tsukuba"');
   });
 
+  it("shows the map at the top, but after the festival while a festival with set dates is what the page is about", () => {
+    const sakura = SEASON_GUIDES.find((g) => g.slug === "sakura") as SeasonGuide;
+    const spring = render("2027-01-05", [], sakura);
+    expect(spring.indexOf('id="map"')).toBeLessThan(spring.indexOf("咲く順番と、見られる場所</h2>"));
+    const winter = render("2026-12-28");
+    expect(winter.indexOf('id="map"')).toBeGreaterThan(winter.indexOf("梅の祭りの日程</h2>"));
+    expect(winter.indexOf('id="map"')).toBeLessThan(winter.indexOf("つくば市の梅の名所</h2>"));
+    const after = render("2027-03-08");
+    expect(after.indexOf('id="map"')).toBeLessThan(after.indexOf("梅の祭りの日程</h2>"));
+  });
+
   it("warns that the facts may be old 90 days after they were checked, as other pages do", () => {
     expect(render("2027-03-20")).not.toContain("古い可能性あり");
     expect(render("2027-04-10")).toContain("古い可能性あり");
@@ -71,17 +82,6 @@ describe("season page", () => {
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(markup).toContain('href="#kijo-park"');
     expect(markup).toContain("次の日程は未発表です（2026/12/28時点）。2026年は3月20日(金)〜4月12日(日)でした");
-  });
-
-  it("shows the map at the top, but after the festival while a festival with set dates is what the page is about", () => {
-    const sakura = SEASON_GUIDES.find((g) => g.slug === "sakura") as SeasonGuide;
-    const spring = render("2027-01-05", [], sakura);
-    expect(spring.indexOf('id="map"')).toBeLessThan(spring.indexOf("咲く順番と、見られる場所</h2>"));
-    const winter = render("2026-12-28");
-    expect(winter.indexOf('id="map"')).toBeGreaterThan(winter.indexOf("梅の祭りの日程</h2>"));
-    expect(winter.indexOf('id="map"')).toBeLessThan(winter.indexOf("つくば市の梅の名所</h2>"));
-    const after = render("2027-03-08");
-    expect(after.indexOf('id="map"')).toBeLessThan(after.indexOf("梅の祭りの日程</h2>"));
   });
 
   it("shows no night section for a flower without any night spot", () => {

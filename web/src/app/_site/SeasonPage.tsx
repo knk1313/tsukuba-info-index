@@ -162,13 +162,13 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
   const heading = seasonHeading(guide, now);
   const cities = spotsByCity(guide);
   const sources = seasonSources(guide);
-  const festivalLeads = heading === guide.heading.withFestival;
-  const map = <SeasonMapSection guide={guide} reports={BLOOM_REPORTS[guide.slug] ?? []} now={now} />;
   const breadcrumbs = [{ label: "ホーム", href: "/" }, { label: guide.linkLabel }];
   const structured = [
     breadcrumbJsonLd(breadcrumbs, path),
     webPageJsonLd({ path, name: heading, description: guide.description, lastVerifiedAt: guide.checkedAt, sources }),
   ];
+  const festivalLeads = heading === guide.heading.withFestival;
+  const map = <SeasonMapSection guide={guide} reports={BLOOM_REPORTS[guide.slug] ?? []} now={now} />;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
