@@ -164,8 +164,22 @@ describe("the look of the event rows", () => {
     expect(css).not.toContain("border-bottom:");
   });
 
-  it("keeps the words beside the date when a longer row stands in the next column", () => {
-    expect(rule(".app__date-row")).toContain("align-content: start;");
+  it("gives every row of every list the same height, that of a two-line name with one line below, so the dates stand at an even pace and no name has to lose its second line", () => {
+    expect(rule(".app__date-row")).toContain("min-height: calc(2 * var(--text-base) * var(--leading-normal) + 2px + var(--text-sm) * var(--leading-normal) + 12px);");
+    expect(rule(".app__date-row")).toContain("padding: 6px 0;");
+    expect(rule(".app__date-meta")).toContain("line-height: var(--leading-normal);");
+    expect(rule(".app__date-free")).toContain("line-height: var(--leading-normal);");
+  });
+
+  it("grows all rows of a list together when the line below a name has to wrap, as a badge with a time and a venue does on a narrow phone, instead of leaving one row taller", () => {
+    expect(rule(".app__date-rows")).toContain("grid-auto-rows: 1fr;");
+    expect(rule(".app__date-row")).not.toMatch(/\n  height:/);
+  });
+
+  it("sets the date and the words on the same middle line, however many lines the words take", () => {
+    expect(rule(".app__date-row")).toContain("align-items: center;");
+    expect(rule(".app__date-row")).toContain("align-content: center;");
+    expect(rule(".app__date-leaf")).not.toContain("align-self:");
   });
 
   it("cuts a name at two lines and a venue at one, never the time or the city", () => {
