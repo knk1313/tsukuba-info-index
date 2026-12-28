@@ -30,6 +30,10 @@ describe("sitemap", () => {
     expect(source).toContain('"/areas", "/seasons"]');
   });
 
+  it("lists the calendar, whose address stays the same while its months move on", () => {
+    expect(source).toContain('["/", "/events", "/calendar", "/facilities"');
+  });
+
   it("lists every season page all year with the day its facts were checked, since the pages exist before the season so that search engines know them in time", () => {
     expect(source).toContain("...SEASON_GUIDES.map((guide) => ({ url: absoluteUrl(seasonPath(guide)), lastModified: guide.checkedAt })),");
   });

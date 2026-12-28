@@ -47,7 +47,7 @@ export function categoryLinkGroups(categories: HomeCategories): LinkGroup[] {
 
 export const HOME_SECTION_SIZE = 6;
 
-const LONG_RUN_DAYS = 31;
+export const LONG_RUN_DAYS = 31;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function withKnownDays(rows: readonly EventRow[]): EventRow[] {

@@ -47,6 +47,12 @@ describe("home page top", () => {
     expect(source).toContain('loadWeekend({ category: "kids" }),');
   });
 
+  it("keeps the rest of the page when the calendar cannot be read, since the two weeks are an extra way in", () => {
+    const code = source.slice(source.indexOf("async function daysAhead"), source.indexOf("\n}\n", source.indexOf("async function daysAhead")));
+    expect(code).toContain("unstable_rethrow(error);");
+    expect(code).toContain("return [];");
+  });
+
   it("links only the categories that have something to show, for events, facilities, spots and workspaces, since a list with nothing in it is kept out of search results", () => {
     expect(source).toContain("categoriesWithRecords(");
     expect(source).toContain("(await searchEvents(parseEventQuery({ category: c.slug }), now, 1)).total > 0");
