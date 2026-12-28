@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { CITY_TILES, EVENT_LEVELS, eventLevel } from "@/lib/city-tiles";
+import { ShadeLegend, shadeClass } from "@/components";
+import { CITY_STEPS, CITY_TILES } from "@/lib/city-tiles";
 import { regionPath } from "@/lib/regions";
 import "./CityTiles.css";
 
@@ -21,17 +22,17 @@ function CityName({ name }: { name: string }) {
 }
 
 export function CityTiles({ cities, withTotal = false }: { cities: readonly CityWithCounts[]; withTotal?: boolean }) {
-  const tiles = CITY_TILES.flatMap((tile) => cities.filter((c) => c.slug === tile.slug).map((city) => ({ ...tile, city, level: eventLevel(city.events) })));
+  const tiles = CITY_TILES.flatMap((tile) => cities.filter((c) => c.slug === tile.slug).map((city) => ({ ...tile, city })));
   const others = cities.filter((c) => !CITY_TILES.some((tile) => tile.slug === c.slug));
   return (
     <>
       {tiles.length > 0 && (
         <div className="app__city-map">
           <ul className={withTotal ? "app__city-tiles has-total" : "app__city-tiles"}>
-            {tiles.map(({ slug, row, col, rows, cols, city, level }) => (
+            {tiles.map(({ slug, row, col, rows, cols, city }) => (
               <li
                 key={slug}
-                className={`app__city-tile app__city-level-${level}`}
+                className={`app__city-tile ${shadeClass(city.events, CITY_STEPS)}`}
                 style={{ gridArea: `${row} / ${col} / span ${rows} / span ${cols}` }}
               >
                 <Link className="app__city-link" href={regionPath(slug)}>
@@ -46,17 +47,7 @@ export function CityTiles({ cities, withTotal = false }: { cities: readonly City
             <span className="app__city-north" aria-hidden="true">
               北
             </span>
-            <span>これからの催し</span>
-            <ul>
-              {EVENT_LEVELS.map((step, level) => ({ ...step, level }))
-                .filter(({ level }) => level > 0 || tiles.some((tile) => tile.level === 0))
-                .map(({ label, level }) => (
-                  <li key={label}>
-                    <span className={`app__city-shade app__city-level-${level}`} />
-                    {label}
-                  </li>
-                ))}
-            </ul>
+            <ShadeLegend label="これからの催し" steps={CITY_STEPS} withZero={tiles.some(({ city }) => city.events === 0)} />
           </div>
         </div>
       )}

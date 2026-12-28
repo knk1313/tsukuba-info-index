@@ -1,11 +1,12 @@
+import { shadeLevel } from "@/components/CountShade";
 import { describe, expect, it } from "vitest";
 import {
   CALENDAR_VIEWS,
+  DAY_STEPS,
   STRIP_DAYS,
   calendarDays,
   calendarMonths,
   calendarRange,
-  countLevel,
   dayHref,
   longRuns,
   monthsLabel,
@@ -191,7 +192,7 @@ describe("narrowing down", () => {
 
 describe("shade and link of a day", () => {
   it.each([[0, 0], [1, 1], [2, 1], [3, 2], [5, 2], [6, 3], [9, 3], [10, 4], [40, 4]])("shades %i events at level %i of four, on a fixed scale so the same number looks the same in every month", (count, level) => {
-    expect(countLevel(count)).toBe(level);
+    expect(shadeLevel(count, DAY_STEPS)).toBe(level);
   });
 
   it("points at the day inside the calendar page, so it works without JavaScript and can be shared", () => {

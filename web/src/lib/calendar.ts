@@ -58,9 +58,7 @@ export function viewCount(entries: readonly CalendarEntry[], view: CalendarView)
   return viewEntries(entries, view).length;
 }
 
-export function countLevel(count: number): number {
-  return [1, 3, 6, 10].filter((from) => count >= from).length;
-}
+export const DAY_STEPS = [1, 3, 6, 10] as const;
 
 export function dayId(date: string): string {
   return `d-${date}`;

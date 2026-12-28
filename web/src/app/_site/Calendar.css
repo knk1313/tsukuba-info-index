@@ -100,14 +100,9 @@
   width: 100%;
   max-width: 64px;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-success) var(--shade), var(--color-surface));
-  color: var(--color-text);
   font-size: var(--text-xs);
   text-decoration: none;
   white-space: nowrap;
-}
-.app__cal-count:visited {
-  color: var(--color-text);
 }
 .app__cal-count::after {
   content: "";
@@ -137,22 +132,6 @@
 .app__cal-figure {
   font-size: var(--text-sm);
   font-weight: var(--font-weight-bold);
-}
-.app__cal-count.is-level1 {
-  --shade: 12%;
-}
-.app__cal-count.is-level2 {
-  --shade: 28%;
-}
-.app__cal-count.is-level3 {
-  --shade: 50%;
-}
-.app__cal-count.is-level4 {
-  --shade: 100%;
-}
-.app__cal-count.is-level4,
-.app__cal-count.is-level4:visited {
-  color: var(--color-on-accent);
 }
 .app__cal-long {
   display: flex;
