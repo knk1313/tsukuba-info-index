@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Breadcrumb, EventCard, Pagination, PlaceCard, SortSelect, hiddenFieldsFrom } from "@/components";
+import { FACILITY_INDEX_LABEL, FACILITY_INDEX_PATH } from "@/lib/facilities";
 import { PARK_MAP_LABEL, parkMapHref } from "@/lib/parks/parks";
 import {
   regionKind,
@@ -68,11 +69,14 @@ async function RegionIndex() {
   const regions = await withRecords(await listRegions(), regionCounts);
   const cities = regions.filter((r) => r.region_type === "city");
   const areas = regions.filter((r) => r.region_type === "area");
+  const counts = await Promise.all(cities.map((city) => regionCounts(city.slug)));
+  const hasFacilities = counts.flat().some(({ kind, count }) => kind === "facility" && Number(count) > 0);
   return (
     <>
       <section className="app__section">
         <div className="app__section-head">
           <h2>市町村</h2>
+          {hasFacilities && <Link href={FACILITY_INDEX_PATH}>{FACILITY_INDEX_LABEL}</Link>}
         </div>
         <CityTiles cities={cities} withTotal />
       </section>

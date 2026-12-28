@@ -5,7 +5,7 @@ export const SHARE_IMAGE_ID = "card";
 export const ANY_VERSION = "~any";
 const SHARE_IMAGE_VERSION = /^(card|[0-9a-f]{8})$/;
 const DETAIL_SECTIONS = new Set(["events", "facilities", "spots", "workspaces"]);
-const PAGES_BESIDE_DETAILS = new Set(["/spots/map"]);
+const PAGES_BESIDE_DETAILS = new Set(["/spots/map", "/facilities/all"]);
 const REGION_KINDS = new Set(["events", "facilities", "spots", "workspaces"]);
 
 export function isImpossiblePath(pathname: string): boolean {
