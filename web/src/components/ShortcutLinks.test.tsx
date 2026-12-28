@@ -50,6 +50,11 @@ describe("ShortcutLinks", () => {
     expect(css).not.toContain("repeat(4");
   });
 
+  it("keeps every tile as tall as the tallest one, in both rows, even when only one label takes two or three lines", () => {
+    expect(css).toMatch(/\.bu-shortcuts__list\.has-icons \{[^}]*grid-auto-rows: 1fr;/);
+    expect(css).toMatch(/\.has-icons > li \{\s*display: grid;/);
+  });
+
   it("changes the look only under a list with icons, since the season pages, the lists of kinds and the not-found page show the same links as plain pills", () => {
     const [plain, withIcons] = [css.slice(0, css.indexOf(".has-icons")), css.slice(css.indexOf(".has-icons"))];
     expect(plain).not.toContain("svg");
