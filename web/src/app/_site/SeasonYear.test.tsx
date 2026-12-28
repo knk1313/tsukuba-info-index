@@ -52,7 +52,7 @@ describe("the year of seasons", () => {
     expect(css).toMatch(/\.app__year-track \{[^}]*overflow: hidden;/);
   });
 
-  it("moves a mark that begins in the last days of the twelfth month back inside the edge, so its round end is never cut off, and says the exact time in words beside it", () => {
+  it("moves a mark that begins in the last days of the twelfth month back inside the edge, so its round end is never cut off", () => {
     expect(css).toMatch(/\.app__year-mark \{[^}]*left: min\(var\(--left\), calc\(100% - var\(--size\)\)\);/);
     expect(css).toMatch(/\.app__year-mark\.is-on \{\s*--size: 14px;/);
     expect(render("2026-12-28")).toMatch(/style="--left:9\d\.\d+%;width:/);
