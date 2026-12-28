@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { DataTable, EntityHeader, EventCard, ExternalIcon, ShortcutLinks, SourceAttribution } from "@/components";
+import { BloomBand } from "./BloomBand";
 import { MapLink } from "./MapLink";
 import { NextStep } from "./NextStep";
 import { SeasonMapSection } from "./SeasonMapSection";
@@ -28,6 +29,7 @@ import {
   type SeasonSpot,
 } from "@/lib/seasons";
 import { BLOOM_REPORTS } from "@/lib/seasons/bloom-reports";
+import { bloomBand } from "@/lib/seasons/thirds";
 import { breadcrumbJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
 import { SeasonFacts } from "./SeasonFacts";
@@ -103,21 +105,26 @@ function SpotBlock({ spot, city }: { spot: SeasonSpot; city: string }) {
   );
 }
 
-function BloomSection({ table }: { table: BloomTable }) {
+function BloomSection({ table, now }: { table: BloomTable; now: Date }) {
+  const band = bloomBand(table.rows, now);
   return (
     <section className="app__detail">
       <h2>{table.heading}</h2>
-      <DataTable
-        caption={table.heading}
-        layout="table"
-        rows={table.rows}
-        rowKey={(row) => `${row.label}-${row.when}`}
-        columns={[
-          { key: "label", header: table.columns.label, cell: (row) => row.label },
-          { key: "when", header: table.columns.when, cell: (row) => row.when },
-          { key: "where", header: table.columns.where, cell: (row) => row.where },
-        ]}
-      />
+      {band ? (
+        <BloomBand band={band} />
+      ) : (
+        <DataTable
+          caption={table.heading}
+          layout="table"
+          rows={table.rows}
+          rowKey={(row) => `${row.label}-${row.when}`}
+          columns={[
+            { key: "label", header: table.columns.label, cell: (row) => row.label },
+            { key: "when", header: table.columns.when, cell: (row) => row.when },
+            { key: "where", header: table.columns.where, cell: (row) => row.where },
+          ]}
+        />
+      )}
       <p className="app__guide-note">{table.note}</p>
     </section>
   );
@@ -163,7 +170,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
       <ShortcutLinks label="市町村から探す" links={cities.map((c) => ({ label: `${c.name} ${c.spots.length}か所`, href: `#${c.slug}` }))} />
       {!festivalLeads && map}
       {guide.tables.filter((table) => table.first).map((table) => (
-        <BloomSection key={table.heading} table={table} />
+        <BloomSection key={table.heading} table={table} now={now} />
       ))}
       {guide.festivals.length > 0 && (
         <section className="app__detail">
@@ -196,7 +203,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
         </section>
       ))}
       {guide.tables.filter((table) => !table.first).map((table) => (
-        <BloomSection key={table.heading} table={table} />
+        <BloomSection key={table.heading} table={table} now={now} />
       ))}
       <SourceAttribution sources={sources} checkedAt={guide.checkedAt} now={now.toISOString()} />
     </>
