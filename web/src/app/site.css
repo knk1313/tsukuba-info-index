@@ -400,6 +400,13 @@
   outline-offset: 2px;
   border-radius: 50%;
 }
+.app__season-map .app__season-pin:has(.is-named):focus-visible {
+  outline: none;
+}
+.app__season-pin:focus-visible .is-named {
+  outline: 2px solid var(--color-focus);
+  border-radius: 50%;
+}
 .app__season-dot {
   position: relative;
   display: grid;

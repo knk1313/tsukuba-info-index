@@ -6,7 +6,7 @@ import source from "./SeasonMap.tsx?raw";
 import section from "./SeasonMapSection.tsx?raw";
 import { FLOWER_MARKS, flowerSvg } from "@/lib/seasons/flower-marks";
 import { groupPins } from "@/lib/seasons/pins";
-import { PlaceCard, pinHtml, pinLook, pinName } from "./SeasonMap";
+import { PlaceCard, namesShown, pinHtml, pinLook, pinName } from "./SeasonMap";
 import { SeasonMapSection, mapPlaces } from "./SeasonMapSection";
 
 const sakura = SEASON_GUIDES.find((g) => g.slug === "sakura") as SeasonGuide;
@@ -100,6 +100,19 @@ describe("season map", () => {
     expect(size("\\.is-named")).toBeLessThanOrEqual(size("") * 0.7);
   });
 
+  it("shows the names once the map is close enough to tell them apart, and from the start on a page with only a few places", () => {
+    const [ume] = SEASON_GUIDES.filter((g) => g.slug === "ume");
+    expect(namesShown(12, sakura.spots.length)).toBe(false);
+    expect(namesShown(13, sakura.spots.length)).toBe(true);
+    expect(namesShown(9, ume.spots.length)).toBe(true);
+    expect(source).toContain("const named = namesShown(zoom, places.length);");
+  });
+
+  it("draws the ring of the keyboard round the small flower and not round the whole area to press, where it would cross the name", () => {
+    expect(css).toMatch(/\.app__season-map \.app__season-pin:has\(\.is-named\):focus-visible \{\s*outline: none;/);
+    expect(css).toMatch(/\.app__season-pin:focus-visible \.is-named \{\s*outline: 2px solid var\(--color-focus\);/);
+  });
+
   it("keeps the area to press as large as before when the flower is small, since a finger needs more room than the eye", () => {
     expect(source).toContain("const PIN_SIZE = 36;");
     expect(source).toContain("iconSize: [PIN_SIZE, PIN_SIZE]");
@@ -154,7 +167,7 @@ describe("season map", () => {
     expect(section).toContain("flower={guide.slug}");
   });
 
-  it("leaves at least 24px between the middles of two pins at every zoom, so no flower covers the number of another", () => {
+  it("leaves at least 24px between the middles of two pins at every zoom, so no flower covers the number of another at the normal size of text", () => {
     const value = (name: string) => Number(source.match(new RegExp(`const ${name} = (\\d+);`))![1]);
     const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
     for (const guide of SEASON_GUIDES) {

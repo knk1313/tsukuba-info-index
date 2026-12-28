@@ -74,6 +74,10 @@ function bestStage(group: readonly MapPlace[]): BloomStage | null {
   return STAGE_ORDER.find((stage) => group.some((place) => place.bloom?.stage === stage)) ?? null;
 }
 
+export function namesShown(zoom: number, places: number): boolean {
+  return zoom >= NAMED_FROM_ZOOM || places <= FEW_PLACES;
+}
+
 export function pinLook(group: readonly MapPlace[], flower: string, named: boolean, someReported: boolean): { className: string; text: string } {
   const stage = bestStage(group);
   const state = stage ? ` is-${stage}` : someReported ? " is-unreported" : "";
@@ -151,7 +155,7 @@ export function SeasonMap({ places, flower, label }: { places: readonly MapPlace
       const pins: LayerGroup = L.layerGroup().addTo(created);
       const draw = () => {
         const zoom = created.getZoom();
-        const named = zoom >= NAMED_FROM_ZOOM || places.length <= FEW_PLACES;
+        const named = namesShown(zoom, places.length);
         const projected = places.map((place) => ({ ...place, ...created.project([place.lat, place.lng], zoom) }));
         pins.clearLayers();
         pinsById.current.clear();
