@@ -82,6 +82,25 @@ describe("HomeContent", () => {
     expect(markup.slice(0, markup.indexOf("</nav>"))).not.toContain("今週末");
   });
 
+  it("gives every shortcut its own icon, whichever of them the season and the weekend bring out, hidden from screen readers since the text says the same", () => {
+    const categories = { ...data.categories, facility: [{ slug: "childcare", name: "児童館・子育て支援" }, { slug: "library", name: "図書館" }] };
+    const markup = render({ categories, weekendKids: { items: [event("e2", "親子工作")] } }, new Date("2027-02-27T09:00:00+09:00"));
+    const links = [...markup.slice(0, markup.indexOf("</nav>")).matchAll(/<a [^>]*>(.*?)<\/a>/g)].map((m) => m[1]);
+    expect(links.map((link) => link.replace(/<[^>]*>/g, ""))).toEqual([
+      "今週末の子供向けイベント",
+      "今週末のイベント",
+      "季節の催しと花",
+      "梅の名所",
+      "桜の名所",
+      "公園",
+      "児童館・子育て支援",
+      "図書館",
+    ]);
+    const icons = links.map((link) => link.match(/^<svg[^>]*aria-hidden="true"[^>]*>(.*?)<\/svg>/)?.[1]);
+    expect(icons.every(Boolean)).toBe(true);
+    expect(new Set(icons).size).toBe(links.length);
+  });
+
   it("links the season pages from the list of kinds all year, so they are never left without a link, but from the shortcuts only in season", () => {
     const shortcuts = (markup: string) => markup.slice(0, markup.indexOf("</nav>"));
     expect(render()).toContain('<a href="/seasons/ume">梅の名所</a>');
@@ -91,7 +110,7 @@ describe("HomeContent", () => {
 
   it("links the page of all season things, not only flowers, from both the shortcuts and the list of kinds all year", () => {
     const markup = render();
-    expect(markup.slice(0, markup.indexOf("</nav>"))).toContain('href="/seasons">季節の催しと花</a>');
+    expect(markup.slice(0, markup.indexOf("</nav>"))).toContain('href="/seasons">');
     expect(markup).toContain('<a href="/seasons">季節の催しと花</a>');
   });
 
