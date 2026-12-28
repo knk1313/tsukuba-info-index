@@ -33,7 +33,7 @@ SEO（検索エンジンでの見つけやすさ）の方針を決める。検�
 | つくば イベント 1月、つくば イベント カレンダー | `/calendar` |
 | つくば 図書館 | `/areas/tsukuba/facilities/library` |
 | 牛久 成人式 | 「二十歳のつどい」などの詳細。titleと説明文に「（成人式）」を足す（`web/src/lib/former-name.ts`） |
-| つくば 公園 駐車場、{公園名} 駐車場 | `/areas/tsukuba/spots`と公園の詳細。駐車場の有無を一覧に、台数と有料かどうかを詳細とdescriptionに出す |
+| つくば 公園 駐車場、{公園名}、{公園名} 駐車場 | `/areas/tsukuba/spots`と公園の詳細。駐車場の有無を一覧に、台数と有料かどうかを詳細とdescriptionに出す。施設の一覧がある公園は、titleの項目を「テニスコート・野球場・駐車場」のように施設の名前と駐車場だけにする（合わせて3つまで。駐車場は残す） |
 | つくば 公園 マップ、つくば 公園 遊具 | `/spots/map` |
 | つくば 児童館、つくば 子育て支援センター | `/areas/tsukuba/facilities/childcare` |
 | つくば 勉強できる場所、つくば コワーキングスペース | `/areas/tsukuba/workspaces` |

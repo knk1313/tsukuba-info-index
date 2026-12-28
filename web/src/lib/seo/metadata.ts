@@ -1,4 +1,4 @@
-import { parkingSpaces } from "../place-facts";
+import { facilitiesWithoutNotes, facilityNames, parkingSpaces } from "../place-facts";
 import type { Metadata } from "next";
 import { OG_IMAGE, SITE_NAME } from "./config";
 import type { RawParams } from "../search/params";
@@ -210,12 +210,18 @@ export interface PlaceFacts {
   parking?: string | null;
   access?: string | null;
   play?: { playground?: string; sandbox?: string } | null;
+  facilities?: string | null;
 }
 
 const HEADING_FACTS = 3;
 
-export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "hours" | "closed" | "fee" | "reservation" | "parking">): string {
-  const known = [
+function parkWords(facilities: readonly string[], parking: boolean): string[] {
+  return parking ? [...facilities.slice(0, HEADING_FACTS - 1), "駐車場"] : [...facilities];
+}
+
+export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "hours" | "closed" | "fee" | "reservation" | "parking" | "facilities">): string {
+  const facilities = facilityNames(facts.facilities);
+  const known = facilities.length ? parkWords(facilities, facts.parking === "yes") : [
     facts.hours?.trim() ? "利用時間" : null,
     facts.closed?.trim() ? "休み" : null,
     facts.fee?.trim() ? "料金" : null,
@@ -241,9 +247,15 @@ function shortened(text: string | null | undefined): string | null {
   return line.length > FACT_LENGTH ? `${line.slice(0, FACT_LENGTH - 1)}…` : line;
 }
 
+function facilitiesText(facilities: string | null | undefined): string | null {
+  if (!facilities || facilities.length <= FACT_LENGTH) return facilities ?? null;
+  return facilitiesWithoutNotes(facilities);
+}
+
 export function placeDescription(facts: PlaceFacts): string {
   const play = [facts.play?.playground === "yes" ? "遊具" : null, facts.play?.sandbox === "yes" ? "砂場" : null].filter(Boolean);
   const parts: [string, string | null | undefined][] = [
+    ["施設", facilitiesText(facts.facilities)],
     ["利用時間", facts.hours],
     ["休み", facts.closed],
     ["料金", facts.fee],

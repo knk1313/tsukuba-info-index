@@ -30,7 +30,7 @@ import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listCategories, listCities, listIndexableEntities, listParks, nearbyPlaces, placePosition, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
-import { applicationDesk, feeValue, placeFacts, splitHours } from "@/lib/place-facts";
+import { applicationDesk, feeValue, listedFacilities, placeFacts, splitHours } from "@/lib/place-facts";
 import { cardBands, openWeek } from "@/lib/open-hours";
 import { HoursBands, OpenWeek } from "./OpenWeek";
 import { sourcesFirst } from "./detail-order";
@@ -173,6 +173,7 @@ function describedFacts(entity: EntityDetail, place: NonNullable<EntityDetail["p
     parking: place.amenities?.parking,
     play: place.amenities,
     access: place.access_text,
+    facilities: entity.category?.slug === "park" ? listedFacilities(entity.summary) : null,
   };
 }
 

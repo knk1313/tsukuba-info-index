@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import placePages from "../../app/_site/PlacePages.tsx?raw";
 import { absoluteUrl } from "./config";
 import { breadcrumbJsonLd, eventJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd, websiteJsonLd } from "./jsonld";
 import { detailMetadata, eventDescription, eventHeading, listLanding, listMetadata, placeDescription, placeHeading, regionMetadata } from "./metadata";
@@ -202,6 +203,19 @@ describe("descriptions are built from facts only", () => {
     expect(placeDescription({ ...park, parking: "no", access: null })).toContain("駐車場：なし。");
   });
 
+  it("puts the facilities of a park first, with their fees, and says when parking is free", () => {
+    const park = { name: "大池公園", city: "つくば市", category: "公園", address: "茨城県つくば市北条1477番地1", hours: null, parking: "yes", access: "駐車場150台（無料）" };
+    expect(placeDescription({ ...park, facilities: "テニスコート2面（1面2時間530円）、野球場（2時間30分1,060円）" })).toBe(
+      "つくば市の公園「大池公園」の情報。施設：テニスコート2面（1面2時間530円）、野球場（2時間30分1,060円）。駐車場：150台（無料）。住所：茨城県つくば市北条1477番地1。",
+    );
+  });
+
+  it("leaves the fees out of a long list of facilities instead of cutting an amount in the middle", () => {
+    const facilities = "テニスコート8面（1面2時間530円、照明30分220円）、野球場（2時間30分2,670円、照明30分2,670円、12〜2月は休み）、多目的広場（2時間 全面3,140円、半面1,570円）";
+    const text = placeDescription({ name: "茎崎運動公園", city: "つくば市", category: "公園", address: null, hours: null, facilities });
+    expect(text).toBe("つくば市の公園「茎崎運動公園」の情報。施設：テニスコート8面、野球場、多目的広場。");
+  });
+
   it("does not pick a number of parking spaces out of free text, where it may be only one of several lots", () => {
     const place = { name: "体育館", city: "土浦市", category: null, address: null, hours: null, parking: "yes" };
     for (const access of ["第1駐車場30台、第2駐車場50台", "臨時駐車場20台（イベント時のみ）", "駐車場20台（イベント時のみ）"]) {
@@ -253,6 +267,28 @@ describe("detail titles", () => {
     expect(placeHeading({ ...place, hours: "9:00〜17:00", closed: "月曜日", fee: null, reservation: "窓口" })).toBe("高崎サッカー場（つくば市）の利用時間・休み・予約");
     expect(placeHeading({ ...place, hours: "9:00〜17:00", closed: "月曜日", fee: "無料", reservation: "窓口" })).toBe("高崎サッカー場（つくば市）の利用時間・休み・料金");
     expect(placeHeading({ ...place, hours: null, parking: "yes" })).toBe("高崎サッカー場（つくば市）の駐車場");
+  });
+
+  it("names what a park has instead of only its parking, without the number of courts or the fees, since people search the name of a park to learn what is there", () => {
+    const park = { name: "大池公園", city: "つくば市", hours: null, parking: "yes" };
+    expect(placeHeading({ ...park, facilities: "テニスコート2面（1面2時間530円）、野球場（2時間30分1,060円）" })).toBe("大池公園（つくば市）のテニスコート・野球場・駐車場");
+    expect(placeHeading({ ...park, facilities: "テニスコート2面", parking: "no" })).toBe("大池公園（つくば市）のテニスコート");
+    expect(placeHeading({ ...park, facilities: "展望塔（12歳以上100円、6〜11歳50円）", hours: "展望塔 9:00〜17:00", closed: "月曜日" })).toBe("大池公園（つくば市）の展望塔・駐車場");
+  });
+
+  it("keeps 駐車場 among the three words when a park has three facilities, since the page is already found by that word", () => {
+    const facilities = "テニスコート8面（照明30分220円）、野球場、多目的広場";
+    const park = { name: "茎崎運動公園", city: "つくば市", hours: null, facilities };
+    expect(placeHeading({ ...park, parking: "yes" })).toBe("茎崎運動公園（つくば市）のテニスコート・野球場・駐車場");
+    expect(placeHeading({ ...park, parking: "unknown" })).toBe("茎崎運動公園（つくば市）のテニスコート・野球場・多目的広場");
+  });
+
+  it("leaves the title of a park without a list of facilities as it was, which is every park of 守谷市 and the parks of つくば市 whose page has no such list", () => {
+    for (const facilities of [undefined, null, " "]) {
+      expect(placeHeading({ name: "松代公園", city: "つくば市", hours: null, parking: "yes", facilities })).toBe("松代公園（つくば市）の駐車場");
+      expect(placeHeading({ name: "つつじ公園", city: "守谷市", hours: null, facilities })).toBe("つつじ公園（守谷市）");
+    }
+    expect(placePages).toContain('facilities: entity.category?.slug === "park" ? listedFacilities(entity.summary) : null,');
   });
 
   it("promises nothing the page does not have", () => {

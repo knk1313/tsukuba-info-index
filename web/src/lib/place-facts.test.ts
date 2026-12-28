@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import placePages from "../app/_site/PlacePages.tsx?raw";
-import { applicationDesk, parkingSpaces, placeFacts, splitHours, type PlaceFactsInput } from "./place-facts";
+import { applicationDesk, listedFacilities, parkingSpaces, placeFacts, splitHours, type PlaceFactsInput } from "./place-facts";
 
 const input: PlaceFactsInput = {
   summary: null, address: null, areas: [], hours: null, closedDays: null, fee: null, isFree: null, reservation: null, conditions: null, access: null,
@@ -83,6 +83,23 @@ describe("place fact rows", () => {
     });
     expect(placeFacts({ ...input, summary: "照明：あり、料金：1時間500円" }).rows).toEqual([{ term: "照明", value: "あり、料金：1時間500円" }]);
     expect(placeFacts({ ...input, summary: "遊具等：すべり台" })).toEqual({ summary: "遊具等：すべり台", rows: [] });
+  });
+
+  it("gives the facilities of a park their own row and leaves its flowers as the summary", () => {
+    expect(placeFacts({ ...input, summary: "施設：テニスコート2面（1面2時間530円）、野球場。特徴：桜、蓮", access: "駐車場150台（無料）" })).toEqual({
+      summary: "特徴：桜、蓮",
+      rows: [
+        { term: "施設", value: "テニスコート2面（1面2時間530円）、野球場" },
+        { term: "駐車場", value: "150台（無料）" },
+      ],
+    });
+  });
+
+  it("reads the facilities only from a sentence that is that list, so the notes other cities write about a park never count as facilities", () => {
+    expect(listedFacilities("施設：プール（屋外、7・8月）、展望塔。特徴：桜")).toBe("プール（屋外、7・8月）、展望塔");
+    for (const text of ["遊具等：複合系遊具 健康器具：ぶら下がり系", "遊具等：砂場。近くの施設：プール", "桜がきれいな施設：公園", "特徴：桜", "", null]) {
+      expect(listedFacilities(text)).toBeNull();
+    }
   });
 
   it("says 無料 or 有料 in the fee row when only that much is known, and keeps the wording of the source when there is one", () => {
