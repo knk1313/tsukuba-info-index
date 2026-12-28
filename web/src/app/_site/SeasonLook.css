@@ -36,6 +36,7 @@
 @media (min-width: 60em) {
   .app__look--title {
     padding-top: 20px;
+    padding-right: 26%;
     padding-left: 24px;
   }
   .app__look--title .app__look-scene {
