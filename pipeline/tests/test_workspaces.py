@@ -133,11 +133,39 @@ def test_covers_the_libraries_of_shimotsuma_and_ami_whose_own_pages_open_a_room_
     assert "学習室としてご利用になれます" in ami.evidence["category_slug"]
 
 
+def test_covers_the_places_of_joso_tsukubamirai_and_toride_whose_own_pages_say_people_can_study_there():
+    by_key = {record.external_key: record for record in published()}
+    for key, city, words in (
+        ("joso-lifelong-learning-center-study-room", "joso", "自習や学習の場として"),
+        ("tsukubamirai-library-study-room", "tsukubamirai", "学習室として開放"),
+        ("fujishiro-library-study-seats", "toride", "勉強できる席があります"),
+        ("togashira-community-center-library-study-seats", "toride", "勉強できる席があります"),
+    ):
+        assert by_key[key].city_slug == city
+        assert words in by_key[key].evidence["category_slug"]
+
+
+def test_does_not_call_seats_a_study_room_where_the_library_says_it_has_none():
+    by_key = {record.external_key: record for record in published()}
+    for key in ("fujishiro-library-study-seats", "togashira-community-center-library-study-seats"):
+        assert by_key[key].name.endswith("勉強できる席")
+        assert by_key[key].conditions_text.startswith("学習室はなく")
+
+
+def test_a_room_only_for_students_of_the_city_says_so_in_the_hours_too_because_the_list_does_not_show_the_conditions():
+    by_key = {record.external_key: record for record in published()}
+    joso = by_key["joso-lifelong-learning-center-study-room"]
+    assert joso.hours_text.startswith("市内に住むか通学する中学生")
+    assert "中学生と高校生だけ" in joso.conditions_text
+
+
 @pytest.mark.parametrize(
     ("key", "top_page"),
     [
         ("shimotsuma-library-reading-room", "https://www.city.shimotsuma.lg.jp/"),
         ("ami-library-study-room", "https://www.town.ami.lg.jp/"),
+        ("joso-lifelong-learning-center-study-room", "https://www.city.joso.lg.jp/"),
+        ("tsukubamirai-library-study-room", "https://lib.city.tsukubamirai.lg.jp/"),
     ],
 )
 def test_links_the_top_page_where_the_site_asks_for_it_and_keeps_the_page_that_was_read_in_every_piece_of_evidence(
@@ -150,10 +178,34 @@ def test_links_the_top_page_where_the_site_asks_for_it_and_keeps_the_page_that_w
         assert page.startswith(top_page) and page != top_page and quote
 
 
-@pytest.mark.parametrize("venue", ["阿見町立図書館", "阿見町立図書館 視聴覚室", "下妻市立図書館 映像ホール"])
-def test_an_event_at_a_library_is_not_linked_to_the_room_for_study_inside_it(venue):
-    rooms = [(record.external_key, record.name) for record in published() if record.city_slug in ("ami", "shimotsuma")]
-    assert len(rooms) == 2
+@pytest.mark.parametrize(
+    "key", ["fujishiro-library-study-seats", "togashira-community-center-library-study-seats"]
+)
+def test_links_the_top_page_of_the_toride_library_whose_address_is_not_the_root_of_the_site(key):
+    [record] = [record for record in published() if record.external_key == key]
+    assert record.source_url == record.official_url == "https://www.toride-toshokan.jp/toshow/asp/index.aspx"
+    for words in record.evidence.values():
+        page, _, quote = words.partition(" ")
+        assert page.startswith("https://www.toride-toshokan.jp/toshow/html/") and quote
+
+
+@pytest.mark.parametrize(
+    "venue",
+    [
+        "阿見町立図書館",
+        "阿見町立図書館 視聴覚室",
+        "下妻市立図書館 映像ホール",
+        "常総市生涯学習センター",
+        "常総市生涯学習センター 多目的ホール",
+        "つくばみらい市立図書館",
+        "つくばみらい市立図書館 本館",
+        "常陽建設ふじしろ図書館",
+        "戸頭公民館",
+    ],
+)
+def test_an_event_at_a_building_is_not_linked_to_the_place_for_study_inside_it(venue):
+    cities = ("ami", "shimotsuma", "joso", "tsukubamirai", "toride")
+    rooms = [(record.external_key, record.name) for record in published() if record.city_slug in cities]
     assert match_venue(venue, rooms) is None
 
 
