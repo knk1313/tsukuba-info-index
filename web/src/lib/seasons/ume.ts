@@ -7,6 +7,7 @@ export const UME: SeasonGuide = {
   slug: "ume",
   flower: "梅",
   linkLabel: "梅の名所",
+  blooms: "2月〜3月",
   heading: { withFestival: "筑波山梅まつり2027の日程と、つくば周辺の梅の名所", plain: "つくば周辺の梅の名所と見ごろ" },
   title: { withFestival: "筑波山梅まつり2027（2/6〜3/7）とつくば周辺の梅の名所", plain: "つくば周辺の梅の名所と見ごろ" },
   description:

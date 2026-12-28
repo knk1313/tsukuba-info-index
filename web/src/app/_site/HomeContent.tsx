@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { EventCard, PlaceCard, ShortcutLinks } from "@/components";
 import { WEEKEND_HREF, WEEKEND_KIDS_HREF, categoryLinkGroups, homeShortcuts, weekendPicks, type HomeCategories } from "@/lib/home";
 import { resolveDatePreset } from "@/lib/search/dates";
-import { SEASON_GUIDES, promotedGuides, seasonPath, type SeasonGuide } from "@/lib/seasons";
+import { SEASONS_PATH, SEASON_GUIDES, promotedGuides, seasonPath, type SeasonGuide } from "@/lib/seasons";
 import { toEventSummary, toPlaceSummary, type EventRow, type PlaceRow } from "@/lib/search/mappers";
 import type { Option } from "@/lib/search/repository";
 import { daysLabel } from "@/lib/seo/metadata";
@@ -22,6 +22,7 @@ export interface HomeData {
   categories: HomeCategories;
 }
 
+const SEASON_INDEX_LINK = { label: "季節の催しと花", href: SEASONS_PATH };
 const seasonLink = (guide: SeasonGuide) => ({ label: guide.linkLabel, href: seasonPath(guide) });
 
 function Section({ heading, more, children }: { heading: string; more?: { label: string; href: string }; children: ReactNode }) {
@@ -67,7 +68,7 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
     weekendKids: weekendKidsEvents.length,
     facilities: categories.facility,
     spots: categories.spot,
-    season: promotedGuides(now).map(seasonLink),
+    season: [SEASON_INDEX_LINK, ...promotedGuides(now).map(seasonLink)],
   });
   return (
     <>
@@ -103,7 +104,7 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
       </Section>
       <Section heading="種類から探す">
         <div className="app__link-groups">
-          {[...categoryLinkGroups(categories), { label: "季節の花", links: SEASON_GUIDES.map(seasonLink) }].map((group) => (
+          {[...categoryLinkGroups(categories), { label: "季節", links: [SEASON_INDEX_LINK, ...SEASON_GUIDES.map(seasonLink)] }].map((group) => (
             <div key={group.label}>
               <h3 className="app__link-heading">{group.label}</h3>
               <ul className="app__links">

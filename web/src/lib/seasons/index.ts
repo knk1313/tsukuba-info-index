@@ -10,8 +10,10 @@ export type * from "./types";
 
 export const SEASON_GUIDES: readonly SeasonGuide[] = [UME, SAKURA];
 
+export const SEASONS_PATH = "/seasons";
+
 export function seasonPath(guide: Pick<SeasonGuide, "slug">, city?: string): string {
-  return `/seasons/${guide.slug}${city ? `#${city}` : ""}`;
+  return `${SEASONS_PATH}/${guide.slug}${city ? `#${city}` : ""}`;
 }
 
 function comingPeriod(festival: Festival, now: Date): SeasonPeriod | null {

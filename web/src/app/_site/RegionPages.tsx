@@ -180,7 +180,7 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
       {seasons.length > 0 && (
         <section className="app__section">
           <div className="app__section-head">
-            <h2>季節の花</h2>
+            <h2>季節</h2>
           </div>
           <ul className="app__links">
             {seasons.map((link) => (

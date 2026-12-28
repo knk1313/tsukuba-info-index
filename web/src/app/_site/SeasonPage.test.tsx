@@ -73,6 +73,10 @@ describe("season page", () => {
     expect(markup).toContain("次の日程は未発表です（2026/12/28時点）。2026年は3月20日(金)〜4月12日(日)でした");
   });
 
+  it("stands under the page of all season things, so a reader who came for a flower can find the other events of the season", () => {
+    expect(render("2026-12-28")).toMatch(/href="\/seasons"[^>]*>季節</);
+  });
+
   it("shows no night section for a flower without any night spot", () => {
     expect(render("2026-12-28")).not.toContain("夜に梅を見られる場所");
   });

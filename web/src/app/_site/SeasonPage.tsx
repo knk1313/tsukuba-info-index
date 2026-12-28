@@ -4,11 +4,13 @@ import Link from "next/link";
 import { DataTable, EntityHeader, EventCard, ExternalIcon, ShortcutLinks, SourceAttribution } from "@/components";
 import { MapLink } from "./MapLink";
 import { NextStep } from "./NextStep";
+import { SeasonFacts } from "./SeasonFacts";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { toEventSummary, type EventRow } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { searchEvents } from "@/lib/search/repository";
 import {
+  SEASONS_PATH,
   SEASON_GUIDES,
   festivalSchedule,
   loadSeasonEvents,
@@ -21,7 +23,6 @@ import {
   type BloomTable,
   type Festival,
   type NightSpot,
-  type SeasonFact,
   type SeasonGuide,
   type SeasonLink,
   type SeasonSpot,
@@ -56,20 +57,6 @@ export async function SeasonPage({ slug }: { slug: string }) {
   );
 }
 
-function Facts({ facts }: { facts: readonly SeasonFact[] }) {
-  if (facts.length === 0) return null;
-  return (
-    <dl className="app__facts">
-      {facts.map((fact) => (
-        <div key={fact.term}>
-          <dt>{fact.term}</dt>
-          <dd>{fact.value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 function OfficialLink({ to }: { to: SeasonLink }) {
   return (
     <a href={to.url} target="_blank" rel="noopener" data-outbound="official">
@@ -85,7 +72,7 @@ function FestivalBlock({ festival, checkedAt, now }: { festival: Festival; check
   return (
     <article className="app__guide-item">
       <h3>{festival.name}</h3>
-      <Facts
+      <SeasonFacts
         facts={[{ term: "日程", value: schedule.text }, { term: "場所", value: festival.place }, ...(schedule.announced ? festival.facts : [])]}
       />
       {schedule.announced ? (
@@ -104,7 +91,7 @@ function SpotBlock({ spot, city }: { spot: SeasonSpot; city: string }) {
     <article className="app__guide-item" id={spot.id}>
       <h3>{spot.name}</h3>
       <p>{spot.lead}</p>
-      <Facts facts={spot.address ? [...spot.facts, { term: "住所", value: spot.address }] : spot.facts} />
+      <SeasonFacts facts={spot.address ? [...spot.facts, { term: "住所", value: spot.address }] : spot.facts} />
       <div className="app__guide-links">
         <OfficialLink to={spot.official} />
         <MapLink name={spot.name} address={spot.address} city={city} named />
@@ -160,7 +147,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
   const heading = seasonHeading(guide, now);
   const cities = spotsByCity(guide);
   const sources = seasonSources(guide);
-  const breadcrumbs = [{ label: "ホーム", href: "/" }, { label: guide.linkLabel }];
+  const breadcrumbs = [{ label: "ホーム", href: "/" }, { label: "季節", href: SEASONS_PATH }, { label: guide.linkLabel }];
   const structured = [
     breadcrumbJsonLd(breadcrumbs, path),
     webPageJsonLd({ path, name: heading, description: guide.description, lastVerifiedAt: guide.checkedAt, sources }),

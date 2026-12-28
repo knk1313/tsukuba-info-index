@@ -52,7 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   cacheLife("hours");
   const [entities, regions, landings] = await Promise.all([listIndexableEntities(), regionUrls(), landingUrls(new Date())]);
   return [
-    ...["/", "/events", "/facilities", "/spots", "/workspaces", "/areas"].map((path) => ({ url: absoluteUrl(path) })),
+    ...["/", "/events", "/facilities", "/spots", "/workspaces", "/areas", "/seasons"].map((path) => ({ url: absoluteUrl(path) })),
     ...SEASON_GUIDES.map((guide) => ({ url: absoluteUrl(seasonPath(guide)), lastModified: guide.checkedAt })),
     ...landings.map((path) => ({ url: absoluteUrl(path).replaceAll("&", "&amp;") })),
     ...regions.map((path) => ({ url: absoluteUrl(path) })),
