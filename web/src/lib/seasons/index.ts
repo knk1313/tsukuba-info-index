@@ -30,6 +30,10 @@ function periodText({ startsOn, endsOn }: SeasonPeriod): string {
   return `${dayText(startsOn, true)}〜${dayText(endsOn, startsOn.slice(0, 4) !== endsOn.slice(0, 4))}`;
 }
 
+function yearPeriodText(period: SeasonPeriod): string {
+  return periodText(period).replace("年", "年は");
+}
+
 export interface FestivalSchedule {
   announced: boolean;
   text: string;
@@ -40,7 +44,7 @@ export function festivalSchedule(festival: Festival, checkedAt: string, now: Dat
   if (coming) return { announced: true, text: periodText(coming) };
   const previous = festival.next ?? festival.last;
   const status = festival.next ? "次の日程はまだ載せていません" : `次の日程は未発表です（${formatDate(checkedAt)}時点）`;
-  return { announced: false, text: `${status}。前回は${periodText(previous)}でした` };
+  return { announced: false, text: `${status}。${yearPeriodText(previous)}でした` };
 }
 
 function headed(texts: { withFestival: string | null; plain: string }, guide: SeasonGuide, now: Date): string {
@@ -89,7 +93,18 @@ export function regionSeasonLinks(slug: string, guides: readonly SeasonGuide[] =
   });
 }
 
-export function seasonEventRows(guide: SeasonGuide, found: readonly (readonly EventRow[])[]): EventRow[] {
+export async function loadSeasonEvents(
+  guide: Pick<SeasonGuide, "eventWords">,
+  search: (word: string) => Promise<{ items: EventRow[] }>,
+): Promise<EventRow[]> {
+  const found = await Promise.all(
+    guide.eventWords.map((word) =>
+      search(word).then(
+        ({ items }) => items,
+        () => [],
+      ),
+    ),
+  );
   const named = found.flat().filter((row) => guide.eventWords.some((word) => row.name.includes(word)));
   return [...new Map(named.map((row) => [row.public_id, row])).values()].sort((a, b) => a.next_starts_on.localeCompare(b.next_starts_on));
 }

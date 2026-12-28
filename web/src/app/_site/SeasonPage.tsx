@@ -11,7 +11,7 @@ import { searchEvents } from "@/lib/search/repository";
 import {
   SEASON_GUIDES,
   festivalSchedule,
-  seasonEventRows,
+  loadSeasonEvents,
   seasonHeading,
   seasonPath,
   seasonSources,
@@ -46,10 +46,10 @@ export async function SeasonPage({ slug }: { slug: string }) {
   cacheTag(PUBLIC_DATA_TAG);
   const guide = guideFor(slug);
   const now = new Date();
-  const found = await Promise.all(guide.eventWords.map((q) => searchEvents(parseEventQuery({ q }), now)));
+  const events = await loadSeasonEvents(guide, (q) => searchEvents(parseEventQuery({ q }), now));
   return (
     <main className="app__main app__article">
-      <SeasonContent guide={guide} events={seasonEventRows(guide, found.map((page) => page.items))} now={now} />
+      <SeasonContent guide={guide} events={events} now={now} />
     </main>
   );
 }
@@ -87,7 +87,7 @@ function FestivalBlock({ festival, checkedAt, now }: { festival: Festival; check
         facts={[{ term: "日程", value: schedule.text }, { term: "場所", value: festival.place }, ...(schedule.announced ? festival.facts : [])]}
       />
       {schedule.announced ? (
-        <NextStep step={{ href: festival.official.url, label: `${festival.name}の公式の案内を見る`, outbound: "official" }} />
+        <NextStep step={{ href: festival.official.url, label: "公式の案内を見る", outbound: "official" }} />
       ) : (
         <p className="app__guide-links">
           <OfficialLink to={festival.official} />
@@ -105,7 +105,7 @@ function SpotBlock({ spot, city }: { spot: SeasonSpot; city: string }) {
       <Facts facts={spot.address ? [...spot.facts, { term: "住所", value: spot.address }] : spot.facts} />
       <div className="app__guide-links">
         <OfficialLink to={spot.official} />
-        <MapLink name={spot.name} address={spot.address} city={city} />
+        <MapLink name={spot.name} address={spot.address} city={city} named />
         {spot.detail && <Link href={spot.detail}>{spot.name}の設備と周辺の情報</Link>}
       </div>
     </article>

@@ -51,3 +51,11 @@ describe("the map link beside an address", () => {
     expect(eventPage).toContain('{row.term === "場所" && <MapLink name={event.venue_name} address={event.address} city={entity.city?.name ?? null} />}');
   });
 });
+
+describe("the name of the map link", () => {
+  it("stays 地図で見る alone on a detail page, which has one such link, and carries the place only where asked", () => {
+    const place = { name: "洞峰公園", address: "つくば市二の宮2-20", city: "つくば市" };
+    expect(renderToStaticMarkup(<MapLink {...place} />)).not.toContain("洞峰公園を");
+    expect(renderToStaticMarkup(<MapLink {...place} named />)).toContain("洞峰公園を</span>地図で見る");
+  });
+});
