@@ -25,14 +25,18 @@ const table = (markup: string) => markup.slice(markup.indexOf("<table"), markup.
 describe("calendar page", () => {
   it("links each day that has events to its place on the same page, with the date and the count in the name of the link", () => {
     const tables = table(render());
-    expect(tables).toMatch(/<a [^>]*href="\/calendar#d-2027-01-10" aria-label="1月10日\(日\) 2件"/);
-    expect(tables).toMatch(/<a [^>]*href="\/calendar#d-2027-01-11" aria-label="1月11日\(月・祝\) 1件"/);
+    expect(tables).toMatch(/<a [^>]*href="#d-2027-01-10" aria-label="1月10日\(日\) 2件"/);
+    expect(tables).toMatch(/<a [^>]*href="#d-2027-01-11" aria-label="1月11日\(月・祝\) 1件"/);
     expect(render()).toContain('id="d-2027-01-10"');
+  });
+
+  it("stays on the open page when a day is pressed, whatever its address carries (such as ?utm_source=chatgpt.com), since a reload would untick the boxes", () => {
+    expect(table(render())).not.toContain('href="/calendar');
   });
 
   it("leads every link of the tables to a section that exists", () => {
     const markup = render();
-    const targets = [...table(markup).matchAll(/href="\/calendar#([^"]+)"/g)].map((m) => m[1]);
+    const targets = [...table(markup).matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
     expect(targets.length).toBeGreaterThan(0);
     for (const id of targets) expect(markup).toContain(`id="${id}"`);
   });
