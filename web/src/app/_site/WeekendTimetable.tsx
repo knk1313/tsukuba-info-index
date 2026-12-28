@@ -1,6 +1,7 @@
+import type { CSSProperties } from "react";
 import { StatusBadge } from "@/components";
 import { cx } from "@/components/cx";
-import { dayHref, type CalendarEntry } from "@/lib/calendar";
+import { dayHref } from "@/lib/calendar";
 import { WEEKEND_HREF } from "@/lib/home";
 import type { TimeAxis, TimeMark, TimedRow, Weekend, WeekendDay } from "@/lib/weekend";
 import { LONG_HEADING } from "./Calendar";
@@ -44,15 +45,16 @@ function Hours({ axis }: { axis: TimeAxis }) {
 
 function Mark({ mark: { left, width, early, late } }: { mark: TimeMark }) {
   const edges = cx(early && "is-early", late && "is-late");
-  if (width === null) return <span className={cx("app__week-dot", edges)} style={{ left: percent(left) }} />;
+  if (width === null) return <span className={cx("app__week-open", edges)} style={{ "--left": percent(left) } as CSSProperties} />;
   return <span className={cx("app__week-bar", edges)} style={{ left: percent(left), width: percent(width) }} />;
 }
 
-function Row({ row, axis }: { row: CalendarEntry | TimedRow; axis: TimeAxis }) {
+function Row({ row, axis }: { row: TimedRow; axis: TimeAxis }) {
   return (
     <li>
       <a href={row.href}>{row.name}</a>
       <p>
+        {row.times.length === 0 && <span className="app__week-sr">時刻の記載なし</span>}
         {row.times.map((time) => (
           <span key={time} className="app__week-time">
             {time}
@@ -63,42 +65,34 @@ function Row({ row, axis }: { row: CalendarEntry | TimedRow; axis: TimeAxis }) {
         {row.free && <span className="app__week-word">無料</span>}
         {row.rescheduled && <StatusBadge label="日程変更" tone="warning" />}
       </p>
-      {"marks" in row && (
-        <div className="app__week-track" aria-hidden="true">
-          <i className="app__week-noon" style={{ left: place(12, axis) }} />
-          {row.marks.map((mark, index) => (
-            <Mark key={index} mark={mark} />
-          ))}
-        </div>
-      )}
+      <div className={cx("app__week-track", row.marks.length === 0 && "is-timeless")} aria-hidden="true">
+        <i className="app__week-noon" style={{ left: place(12, axis) }} />
+        {row.marks.map((mark, index) => (
+          <Mark key={index} mark={mark} />
+        ))}
+      </div>
     </li>
   );
 }
 
 function Day({ day, index, axis, headed }: { day: WeekendDay; index: number; axis: TimeAxis; headed: boolean }) {
   const { timed, others, more, longRun, today } = day;
+  const rows: TimedRow[] = [...timed, ...others.map((row) => ({ ...row, marks: [] }))];
   return (
     <section className="app__week-day" data-day={index} aria-label={dayName(day)}>
       {headed && <h3>{dayName(day)}</h3>}
-      {timed.length + others.length === 0 && (
+      {rows.length === 0 && (
         <p className="app__week-none">{longRun ? <a href={WEEKEND_HREF}>{LONG_HEADING}</a> : today ? "このあとのイベントはありません" : "まだありません"}</p>
       )}
-      {timed.length > 0 && (
+      {rows.length > 0 && (
         <>
           <Hours axis={axis} />
           <ul className="app__week-list">
-            {timed.map((row) => (
+            {rows.map((row) => (
               <Row key={row.id} row={row} axis={axis} />
             ))}
           </ul>
         </>
-      )}
-      {others.length > 0 && (
-        <ul className="app__week-list is-untimed">
-          {others.map((row) => (
-            <Row key={row.id} row={row} axis={axis} />
-          ))}
-        </ul>
       )}
       {more > 0 && (
         <a className="app__week-more" href={dayHref(day.date)} aria-label={`${dayName(day)}のほか${more}件`}>

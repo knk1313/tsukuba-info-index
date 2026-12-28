@@ -59,13 +59,13 @@ describe("the rows of a day", () => {
     expect(day.timed[2]).toMatchObject({ times: ["12:00〜15:00"], city: "つくば市", free: true, kids: true, href: "/events/noon" });
   });
 
-  it("put events without a time, or over several days, apart from the axis with their dates, since a time given for a period may be that of its first day", () => {
+  it("put events without a time, or over several days, after the rest without marks, and give no time or only the days they run, since a time given for a period may be that of its first day", () => {
     const day = saturday([
       event("days", [slot("2027-01-06", "09:00:00", "17:00:00", "2027-01-12")]),
       event("untimed", [slot(SAT)]),
     ]);
     expect(day.timed).toEqual([]);
-    expect(day.others.map(({ id, times }) => [id, times])).toEqual([["untimed", ["1/9"]], ["days", ["1/6〜1/12"]]]);
+    expect(day.others.map(({ id, times }) => [id, times])).toEqual([["untimed", []], ["days", ["1/6〜1/12"]]]);
   });
 
   it("leave out runs of more than 31 days and cancelled events, and keep a rescheduled one with its mark, as the calendar does", () => {
@@ -133,7 +133,7 @@ describe("the time axis", () => {
     expect(axis([event("a", [slot(SAT, "08:10:00")]), event("b", [slot(SUN, "17:00:00", "20:30:00")])])).toEqual({ from: 8, to: 21 });
   });
 
-  it("leaves room after a start without an end, so its dot is not on the edge", () => {
+  it("leaves room after a start without an end, so its line is not cut at the edge", () => {
     expect(axis([event("a", [slot(SAT, "18:00:00")])]).to).toBe(19);
   });
 
