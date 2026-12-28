@@ -83,27 +83,13 @@ export function pinLook(group: readonly MapPlace[], flower: string, someReported
   };
 }
 
-function pinElement(group: readonly MapPlace[], named: boolean, flower: string, someReported: boolean): HTMLElement {
-  const pin = document.createElement("span");
+const escaped = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
+export function pinHtml(group: readonly MapPlace[], named: boolean, flower: string, someReported: boolean): string {
   const { className, text } = pinLook(group, flower, someReported);
-  pin.className = className;
-  const shape = document.createElement("span");
-  shape.className = "app__flower-shape";
-  shape.innerHTML = flowerSvg(flower, text !== "");
-  pin.append(shape);
-  if (text) {
-    const written = document.createElement("span");
-    written.className = "app__flower-text";
-    written.textContent = text;
-    pin.append(written);
-  }
-  if (named && group.length === 1) {
-    const name = document.createElement("span");
-    name.className = "app__season-label";
-    name.textContent = group[0].name;
-    pin.append(name);
-  }
-  return pin;
+  const written = text && `<span class="app__flower-text">${text}</span>`;
+  const label = named && group.length === 1 ? `<span class="app__season-label">${escaped(group[0].name)}</span>` : "";
+  return `<span class="${className}"><span class="app__flower-shape">${flowerSvg(flower, text !== "")}</span>${written}${label}</span>`;
 }
 
 export function pinName(group: readonly MapPlace[]): string {
@@ -165,7 +151,7 @@ export function SeasonMap({ places, flower, label }: { places: readonly MapPlace
         pins.clearLayers();
         pinsById.current.clear();
         for (const group of groupPins(projected, zoom >= MAX_ZOOM ? 0 : PIN_DISTANCE)) {
-          const icon: DivIcon = L.divIcon({ html: pinElement(group, named, flower, someReported), className: "app__season-pin", iconSize: [PIN_SIZE, PIN_SIZE] });
+          const icon: DivIcon = L.divIcon({ html: pinHtml(group, named, flower, someReported), className: "app__season-pin", iconSize: [PIN_SIZE, PIN_SIZE] });
           const area = L.latLngBounds(group.map(({ lat, lng }) => [lat, lng]));
           const marker = L.marker(area.getCenter(), { icon, riseOnHover: true });
           const press = () => {

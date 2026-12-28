@@ -4,8 +4,9 @@ import { SEASON_GUIDES, type BloomReport, type SeasonGuide } from "@/lib/seasons
 import css from "../site.css?raw";
 import source from "./SeasonMap.tsx?raw";
 import section from "./SeasonMapSection.tsx?raw";
-import { FLOWER_MARKS } from "@/lib/seasons/flower-marks";
-import { PlaceCard, pinLook, pinName } from "./SeasonMap";
+import { FLOWER_MARKS, flowerSvg } from "@/lib/seasons/flower-marks";
+import { groupPins } from "@/lib/seasons/pins";
+import { PlaceCard, pinHtml, pinLook, pinName } from "./SeasonMap";
 import { SeasonMapSection, mapPlaces } from "./SeasonMapSection";
 
 const sakura = SEASON_GUIDES.find((g) => g.slug === "sakura") as SeasonGuide;
@@ -106,10 +107,53 @@ describe("season map", () => {
     expect(markup).toContain('<span class="app__flower-text">始</span>');
   });
 
-  it("keeps neighbouring flowers from covering each other's letter, by grouping pins that come closer than a flower is wide", () => {
+  it("puts the flower, its number or letter, and the name of a lone place on the pin", () => {
+    const places = mapPlaces(sakura, [report], at("2027-03-26"));
+    const reported = places.find((p) => p.id === "hannyain")!;
+    const lone = pinHtml([reported], true, "sakura", true);
+    expect(lone).toContain(flowerSvg("sakura", true));
+    expect(lone).toContain('<span class="app__flower-text">始</span>');
+    expect(lone).toContain(`<span class="app__season-label">${reported.name}</span>`);
+    expect(pinHtml([reported], false, "sakura", true)).not.toContain("app__season-label");
+    const group = pinHtml(places.slice(0, 3), true, "ume", false);
+    expect(group).toContain(FLOWER_MARKS.ume.petals);
+    expect(group).toContain('<span class="app__flower-text">3</span>');
+    expect(group).not.toContain("app__season-label");
+    expect(pinHtml([places[0]], false, "sakura", false)).not.toContain("app__flower-text");
+  });
+
+  it("shows a place name as text even when it holds signs that HTML would read", () => {
+    const [place] = mapPlaces(sakura, [], at("2026-12-28"));
+    expect(pinHtml([{ ...place, name: "<b>A&B</b>" }], true, "sakura", false)).toContain("&#60;b&#62;A&#38;B&#60;/b&#62;");
+  });
+
+  it("draws the pins of the map with the flower of the page and the reports of its places", () => {
+    expect(source).toContain("html: pinHtml(group, named, flower, someReported)");
+    expect(source).toContain("const someReported = places.some((place) => place.bloom);");
+    expect(section).toContain("flower={guide.slug}");
+  });
+
+  it("leaves at least 24px between the middles of two pins at every zoom, so no flower covers the number or letter of another", () => {
     const value = (name: string) => Number(source.match(new RegExp(`const ${name} = (\\d+);`))![1]);
-    expect(value("PIN_DISTANCE")).toBeGreaterThanOrEqual(value("PIN_SIZE") - 2);
-    expect(value("PIN_SIZE")).toBeGreaterThanOrEqual(32);
+    const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
+    for (const guide of SEASON_GUIDES) {
+      const places = mapPlaces(guide, [], at("2026-12-28"));
+      for (let zoom = value("MIN_ZOOM"); zoom < value("MAX_ZOOM"); zoom += 1) {
+        const world = 256 * 2 ** zoom;
+        const placed = places.map(({ id, lat, lng }) => {
+          const sin = Math.sin((lat * Math.PI) / 180);
+          return { id, x: ((lng + 180) / 360) * world, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * world };
+        });
+        const pins = groupPins(placed, value("PIN_DISTANCE")).map((group) => ({ x: middle(group.map((p) => p.x)), y: middle(group.map((p) => p.y)), ids: group[0].id }));
+        pins.forEach((a, i) =>
+          pins.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y), `${zoom}：${a.ids}と${b.ids}`).toBeGreaterThanOrEqual(24)),
+        );
+      }
+    }
+  });
+
+  it("grows the flower with its letter when the reader enlarges the text of the browser, up to a size that still leaves its neighbours visible", () => {
+    expect(css).toMatch(/\.app__flower\.is-over \{\s*width: clamp\(36px, calc\(var\(--text-xs\) \* 2\), 48px\);/);
   });
 
   it("tells the reader when the background, or the map itself, cannot be loaded, instead of waiting forever", () => {

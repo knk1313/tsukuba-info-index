@@ -441,8 +441,8 @@
 .app__flower.is-falling,
 .app__flower.is-bud,
 .app__flower.is-over {
-  width: 36px;
-  height: 36px;
+  width: clamp(36px, calc(var(--text-xs) * 2), 48px);
+  height: clamp(36px, calc(var(--text-xs) * 2), 48px);
 }
 .app__flower .app__flower-shape {
   display: contents;
@@ -473,7 +473,7 @@
 .app__flower.is-unreported {
   --petal: #ffffff;
   --edge: #5a656b;
-  --heart: #5a656b;
+  --heart: #a3adb2;
   color: #08131a;
 }
 .app__flower.is-peak {
