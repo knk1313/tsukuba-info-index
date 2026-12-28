@@ -185,6 +185,7 @@ class BloomAdapter:
     listed_as: Callable[[bytes], str | None] | None = None
     split_by_kind: bool = False
     cells: bool = False
+    link: str | None = None
     today: Callable[[], date] = japan_today
 
     def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
@@ -205,7 +206,7 @@ class BloomAdapter:
             (record.guide, record.spot, record.variety, record.observed_on): record
             for entry in reversed(entries)
             if date.fromisoformat(entry["on"]) <= context.today
-            for record in _records(entry, document.url, self.split_by_kind, self.cells)
+            for record in _records(entry, self.link or document.url, self.split_by_kind, self.cells)
         }
         return BloomReports(newest.values(), since=min(date.fromisoformat(entry["on"]) for entry in entries))
 
@@ -236,11 +237,12 @@ KASUMIGAURA_BLOOM = BloomAdapter(
         "土浦市「公園内お花開花状況」",
         KASUMIGAURA_LIST,
         "土浦市「公園内お花開花状況」",
-        "サイトは無断の複製と転用を禁じている",
+        "サイトは無断の複製と転用を禁じ、リンクは原則トップページと書いている",
     ),
     read=read_kasumigaura,
     listed_as=lambda html: newest_by_year(html, KASUMIGAURA_LIST, re.compile("公園内.*開花状況")),
     split_by_kind=True,
+    link="https://www.city.tsuchiura.lg.jp/",
 )
 RYUGASAKI_BLOOM = BloomAdapter(
     _spec(
@@ -263,6 +265,7 @@ TORIDE_BLOOM = BloomAdapter(
     ),
     read=read_toride,
     listed_as=lambda html: newest_by_year(html, TORIDE_LIST, re.compile("市庁舎河津桜開花情報")),
+    link="https://www.city.toride.ibaraki.jp/",
 )
 SHIMOTSUMA_BLOOM = BloomAdapter(
     _spec(
@@ -275,5 +278,6 @@ SHIMOTSUMA_BLOOM = BloomAdapter(
     read=read_shimotsuma,
     listed_as=lambda html: first_listed(html, SHIMOTSUMA_LIST, re.compile("花のまちしもつま.*開花情報")),
     cells=True,
+    link="https://www.shimotsuma-kankou.jp/",
 )
 BLOOM_ADAPTERS = (KASUMIGAURA_BLOOM, RYUGASAKI_BLOOM, TORIDE_BLOOM, SHIMOTSUMA_BLOOM)

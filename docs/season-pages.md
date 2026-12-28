@@ -80,11 +80,11 @@
 - 読むのは1〜5月だけ。6〜12月はサイトに取りに行かない
 - 取り込みで読めない発表（筑波山梅まつりなど）は、`bloom-reports.ts`に手で足す。同じ場所、品種、日では手で足した方が出る
 
-読む情報源は次の4つ（`adapters/bloom.py`）。つくば市の桜には、日付つきの発表が見つかっていない（2026-12-28）。
+読む情報源は次の4つ（`adapters/bloom.py`）。つくば市の桜には、日付つきの発表が見つかっていない（2026-12-28）。土浦市と取手市はリンクを原則トップページとし、下妻市観光協会は個々のページへのリンクを控えるよう書いているので、この3つは表のリンクをトップページにする。
 
 | 情報源のID | 場所 | 出る時期と間隔（2024〜2026年） |
 | --- | --- | --- |
-| `tsuchiura-kasumigaura-bloom` | [霞ヶ浦総合公園](https://www.city.tsuchiura.lg.jp/kasumigaurasogokoen/ohana-joho/koennai-kaika-jokyo/)（梅、桜） | 2月中旬〜4月中旬。3月下旬からは2〜7日おき。一覧から新しい年のページを開く |
+| `tsuchiura-kasumigaura-bloom` | 霞ヶ浦総合公園（土浦市。梅、桜） | 2月中旬〜4月中旬。3月下旬からは2〜7日おき。一覧から新しい年のページを開く |
 | `ryugasaki-bloom` | [龍ケ崎市の4か所](https://www.city.ryugasaki.ibaraki.jp/kanko/kankokyokai/kankospot/park/kaikajyouhou.html) | 3月下旬〜4月中旬。市は同じ表を書き直すので、途中の記録はDBにだけ残る |
 | `toride-bloom` | 取手市役所の河津桜 | 1月末〜3月下旬に2〜15日おき。一覧から新しい年のページを開く |
 | `shimotsuma-bloom` | 砂沼、観桜苑（下妻市観光協会） | 3月下旬〜4月上旬に3回ほど。一覧からいちばん新しいページを開く |

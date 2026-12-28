@@ -201,6 +201,44 @@ def test_shimotsuma_never_takes_other_flowers_at_the_same_garden_for_its_cherry_
         reports(SHIMOTSUMA_BLOOM, listing, page)
 
 
+@pytest.mark.parametrize(
+    ("adapter", "pages", "link"),
+    [
+        (
+            KASUMIGAURA_BLOOM,
+            (
+                KASUMIGAURA_LIST,
+                "<h1>令和9年 公園内お花開花状況</h1><article><p>4月2日</p><p>ソメイヨシノが満開です。</p></article>",
+            ),
+            "https://www.city.tsuchiura.lg.jp/",
+        ),
+        (
+            TORIDE_BLOOM,
+            (TORIDE_LIST, "<h1>令和9年の市庁舎河津桜開花情報</h1><h2>3月2日 満開です</h2>"),
+            "https://www.city.toride.ibaraki.jp/",
+        ),
+        (
+            SHIMOTSUMA_BLOOM,
+            (
+                '<a href="/news/page3.html">【4月3日更新】～花のまちしもつま～開花情報！</a>',
+                "<h3>桜：観桜苑</h3><h4>2027年4月3日撮影＠観桜苑周辺【満開】</h4>",
+            ),
+            "https://www.shimotsuma-kankou.jp/",
+        ),
+        (
+            RYUGASAKI_BLOOM,
+            (ryugasaki(ONE_ROW),),
+            "https://www.city.ryugasaki.ibaraki.jp/kanko/kankokyokai/kankospot/park/kaikajyouhou.html",
+        ),
+    ],
+    ids=lambda value: value.spec.slug if hasattr(value, "spec") else "",
+)
+def test_links_to_the_top_page_of_a_site_that_asks_others_to_link_there_and_not_to_inner_pages(adapter, pages, link):
+    documents = replace(adapter, today=lambda: TODAY).fetch(Site(*(html(page) for page in pages)))
+    records = [r for d in documents for r in adapter.extract(d, ExtractContext(today=TODAY))]
+    assert {str(record.source_url) for record in records} == {link}
+
+
 def test_drops_a_report_dated_after_today_which_can_only_be_a_typing_mistake():
     page = "<h1>令和9年の市庁舎河津桜開花情報</h1><h2>4月9日 満開です</h2><h2>3月2日 満開です</h2>"
     assert [on for *_, on, _, _ in reports(TORIDE_BLOOM, TORIDE_LIST, page)] == ["2027-03-02"]
