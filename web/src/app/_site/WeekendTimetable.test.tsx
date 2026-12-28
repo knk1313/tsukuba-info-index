@@ -101,11 +101,20 @@ describe("WeekendTimetable", () => {
     expect(css).toMatch(/@media \(forced-colors: active\) \{[\s\S]*\.app__week-track\.is-timeless \{\s*outline-style: dashed;/);
   });
 
-  it("gives every row the same height, that of a two-line name, with the tracks at an even pace, and grows all rows of a day together when a line has to wrap", () => {
+  it("gives every row the same height, that of a one-line name with one line and the track below, and grows all rows of a day together when a line has to wrap", () => {
     const row = css.match(/\.app__week-list li \{[^}]*\}/)?.[0];
-    expect(row).toContain("min-height: calc(2 * var(--text-sm) * var(--leading-normal) + var(--text-xs) * var(--leading-normal) + 21px);");
+    expect(row).toContain("min-height: calc((var(--text-sm) + var(--text-xs)) * var(--leading-normal) + 27px);");
+    expect(row).toContain("padding: 8px 0;");
     expect(row).toContain("align-content: end;");
     expect(css).toMatch(/\.app__week-list \{[^}]*grid-auto-rows: 1fr;/);
+  });
+
+  it("keeps a name on one line and ends it with … when it does not fit, by style alone, so a screen reader still gets all of it", () => {
+    const name = "筑波山ロープウェイ サンセット＆スターダストクルージング-2nd Season-";
+    const link = css.match(/\.app__week-list li > a \{[^}]*\}/)?.[0];
+    for (const part of ["display: block;", "overflow: hidden;", "text-overflow: ellipsis;", "white-space: nowrap;"]) expect(link).toContain(part);
+    expect(css).not.toContain("line-clamp");
+    expect(render([event("long", [slot("2027-01-09", "17:00:00")], { name })])).toContain(`>${name}</a>`);
   });
 
   it("links what is left over to that day in the calendar, and names the day for those who hear the link alone", () => {
