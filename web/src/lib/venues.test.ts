@@ -75,6 +75,13 @@ describe("reading the places of a city's events", () => {
     expect(code).toContain('.eq("cities.slug", city)');
   });
 
+  it("reads on after 1000 rows, the most the database gives at once, in a fixed order, since ended events stay among a city's rows and would push out the links of coming ones", () => {
+    const code = repository.slice(repository.indexOf("async function loadEventPlaces"), repository.indexOf("async function closuresToday"));
+    expect(code).toContain("pageSize = 1000");
+    expect(code).toMatch(/\.order\("public_id"\)\s*\.range\(from, from \+ pageSize - 1\)/);
+    expect(code).toContain("if (rows.length < pageSize) return all;");
+  });
+
   it("falls back to no links when that read fails, so the venues still show by their names", () => {
     expect(repository).toMatch(/export async function eventPlaces[^}]*try \{[^}]*loadEventPlaces\(city\)[\s\S]*?unstable_rethrow\(error\);[\s\S]*?return \[\];/);
   });

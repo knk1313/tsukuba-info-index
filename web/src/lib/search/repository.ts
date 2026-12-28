@@ -53,19 +53,24 @@ interface EventPlaceRow {
   events: { places: { entities: EventPlace["place"] } } | { places: { entities: EventPlace["place"] } }[];
 }
 
-async function loadEventPlaces(city: string): Promise<EventPlace[]> {
+async function loadEventPlaces(city: string, pageSize = 1000): Promise<EventPlace[]> {
   "use cache: remote";
   publicCache();
-  const { data, error } = await publicClient()
-    .from("entities")
-    .select("public_id, cities!inner(slug), events!inner(places!inner(entities!inner(public_id, kind, name)))")
-    .eq("kind", "event")
-    .in("status", ["published", "stale"])
-    .eq("cities.slug", city);
-  if (error) fail("entities", error);
-  return ((data ?? []) as unknown as EventPlaceRow[]).flatMap(({ public_id, events }) =>
-    [events].flat().map(({ places }) => ({ event_id: public_id, place: places.entities })),
-  );
+  const all: EventPlace[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await publicClient()
+      .from("entities")
+      .select("public_id, cities!inner(slug), events!inner(places!inner(entities!inner(public_id, kind, name)))")
+      .eq("kind", "event")
+      .in("status", ["published", "stale"])
+      .eq("cities.slug", city)
+      .order("public_id")
+      .range(from, from + pageSize - 1);
+    if (error) fail("entities", error);
+    const rows = (data ?? []) as unknown as EventPlaceRow[];
+    all.push(...rows.flatMap(({ public_id, events }) => [events].flat().map(({ places }) => ({ event_id: public_id, place: places.entities }))));
+    if (rows.length < pageSize) return all;
+  }
 }
 
 async function closuresToday(): Promise<{ closed: ClosedDaysRow[]; today: string }> {
