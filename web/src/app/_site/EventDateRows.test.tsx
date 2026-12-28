@@ -164,10 +164,11 @@ describe("the look of the event rows", () => {
     expect(css).not.toContain("border-bottom:");
   });
 
-  it("gives every row of every list the same height, that of a two-line name with one line below, so the dates stand at an even pace and no name has to lose its second line", () => {
+  it("gives every row the same least height, that of a two-line name with one line below, so the dates stand at an even pace and no name has to lose its second line", () => {
     expect(rule(".app__date-row")).toContain("min-height: calc(2 * var(--text-base) * var(--leading-normal) + 2px + var(--text-sm) * var(--leading-normal) + 12px);");
     expect(rule(".app__date-row")).toContain("padding: 6px 0;");
     expect(rule(".app__date-meta")).toContain("line-height: var(--leading-normal);");
+    expect(rule(".app__date-place")).toContain("flex: 1 1 8em;");
     expect(rule(".app__date-free")).toContain("line-height: var(--leading-normal);");
   });
 
