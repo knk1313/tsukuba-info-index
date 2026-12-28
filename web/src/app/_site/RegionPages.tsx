@@ -31,6 +31,7 @@ import { INDEX_THRESHOLDS, meetsThreshold, regionListIndexable } from "@/lib/seo
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata, title } from "@/lib/seo/metadata";
 import { CityTiles } from "./CityTiles";
+import { EventDateRow, EventDateRows } from "./EventDateRows";
 
 const SECTION_SIZE = 6;
 
@@ -141,7 +142,7 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
   const items = crumbs(region);
   const seasons = regionSeasonLinks(slug);
   const sections = [
-    { summary: summaries[0], cards: events.items.map((row) => <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} layout="compact" />) },
+    { summary: summaries[0], cards: events.items.map((row) => <EventDateRow key={row.public_id} row={row} now={now} />) },
     { summary: summaries[1], cards: facilities.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "facility")} layout="compact" />) },
     { summary: summaries[2], cards: spots.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "spot")} layout="compact" />) },
     { summary: summaries[3], cards: workspaces.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "workspace")} layout="compact" />) },
@@ -164,6 +165,8 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
             <p className="app__empty">
               まだ掲載していません。<Link href={`/${summary.kind.segment}`}>ほかの地域の{summary.kind.label}</Link>
             </p>
+          ) : summary.kind.kind === "event" ? (
+            <EventDateRows>{cards}</EventDateRows>
           ) : (
             <div className="app__event-grid">{cards}</div>
           )}

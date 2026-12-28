@@ -20,7 +20,7 @@ function comingPeriod(festival: Festival, now: Date): SeasonPeriod | null {
   return festival.next && festival.next.endsOn >= tokyoToday(now) ? festival.next : null;
 }
 
-const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+export const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 
 function dayText(date: string, withYear: boolean): string {
   const [year, month, day] = date.split("-").map(Number);
