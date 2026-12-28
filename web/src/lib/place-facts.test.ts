@@ -112,8 +112,18 @@ describe("place fact rows", () => {
 });
 
 describe("the place that takes applications", () => {
-  it("reads the name only when the reservation text is nothing but that name", () => {
-    expect(applicationDesk("申込先：東光台体育館")).toBe("東光台体育館");
-    for (const text of ["申込先：豊里ゆかりの森昆虫館。ネット予約は不可", "予約不要", null]) expect(applicationDesk(text)).toBeNull();
+  it("reads the name that follows 申込先 up to the first full stop, and keeps what comes after it so the way to book is shown beside the link", () => {
+    expect(applicationDesk("申込先：東光台体育館")).toEqual({ name: "東光台体育館", rest: "" });
+    expect(applicationDesk("申込先：東光台体育館。28日前から窓口で予約")).toEqual({ name: "東光台体育館", rest: "。28日前から窓口で予約" });
+  });
+
+  it("shows the way to book after the link on the detail page", () => {
+    expect(placePages).toMatch(/<Link href=\{desk\.href\}>\{desk\.name\}<\/Link>\s*\{desk\.rest\}/);
+  });
+
+  it("reads no name when the text names no single place, since a link would then go to the wrong page", () => {
+    for (const text of ["申込先：東光台体育館、豊里体育館", "申込先：窓口：東光台体育館", "28日前から窓口で予約", "予約不要", "", null]) {
+      expect(applicationDesk(text)).toBeNull();
+    }
   });
 });

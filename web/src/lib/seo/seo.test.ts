@@ -236,6 +236,24 @@ describe("descriptions are built from facts only", () => {
     );
   });
 
+  it("gives a sports facility only the first sentence of its fee, and only its desk when the way to book does not fit, so a long fee does not push 予約 out", () => {
+    const gym = {
+      name: "桜総合体育館", city: "つくば市", category: "体育館・スポーツ施設", categorySlug: "sports", address: "茨城県つくば市流星台63", hours: "9:00〜22:00",
+      closed: "第1・第3月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
+      fee: "アリーナ1時間 全面830円、半面410円。トレーニングルーム1人1時間50円。アマチュアのスポーツで入場料を取らない場合の額",
+      reservation: "申込先：桜総合体育館。28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+    };
+    const lead = "つくば市の体育館・スポーツ施設「桜総合体育館」の情報。利用時間：9:00〜22:00。";
+    const fee = "料金：アリーナ1時間 全面830円、半面410円。";
+    expect(placeDescription(gym)).toBe(
+      `${lead}休み：第1・第3月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）。${fee}予約：申込先：桜総合体育館。住所：茨城県つくば市流星台63。`,
+    );
+    expect(placeDescription({ ...gym, closed: null })).toBe(
+      `${lead}${fee}予約：申込先：桜総合体育館。28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約。住所：茨城県つくば市流星台63。`,
+    );
+    expect(placeDescription({ ...gym, categorySlug: "library" })).toContain("トレーニングルーム1人1時間50円");
+  });
+
   it("keeps place descriptions within 160 characters by shortening a long fact, and leaves out a fact that no longer fits instead of cutting it", () => {
     const text = placeDescription({ name: "図書館", city: "土浦市", category: "図書館", address: "い".repeat(50), hours: "あ".repeat(200), closed: "う".repeat(50), parking: "yes" });
     expect(text.length).toBeLessThanOrEqual(160);
@@ -253,6 +271,16 @@ describe("detail titles", () => {
     expect(placeHeading({ ...place, hours: "9:00〜17:00", closed: "月曜日", fee: null, reservation: "窓口" })).toBe("高崎サッカー場（つくば市）の利用時間・休み・予約");
     expect(placeHeading({ ...place, hours: "9:00〜17:00", closed: "月曜日", fee: "無料", reservation: "窓口" })).toBe("高崎サッカー場（つくば市）の利用時間・休み・料金");
     expect(placeHeading({ ...place, hours: null, parking: "yes" })).toBe("高崎サッカー場（つくば市）の駐車場");
+  });
+
+  it("keeps 予約 in the title of a sports facility when its fee is known too, since people look for the name together with 予約, and other places keep the usual order", () => {
+    const known = { ...place, hours: "9:00〜17:00", closed: "2月", fee: "2時間1,570円", reservation: "28日前から窓口で予約" };
+    expect(placeHeading({ ...known, categorySlug: "sports" })).toBe("高崎サッカー場（つくば市）の利用時間・休み・予約");
+    expect(placeHeading({ ...known, closed: null, categorySlug: "sports" })).toBe("高崎サッカー場（つくば市）の利用時間・予約・料金");
+    expect(placeHeading({ ...known, reservation: null, categorySlug: "sports" })).toBe("高崎サッカー場（つくば市）の利用時間・休み・料金");
+    for (const categorySlug of ["library", null, undefined]) {
+      expect(placeHeading({ ...known, categorySlug })).toBe("高崎サッカー場（つくば市）の利用時間・休み・料金");
+    }
   });
 
   it("promises nothing the page does not have", () => {

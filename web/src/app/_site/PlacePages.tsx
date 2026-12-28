@@ -30,7 +30,7 @@ import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listCategories, listCities, listIndexableEntities, listParks, nearbyPlaces, placePosition, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
-import { applicationDesk, feeValue, placeFacts, splitHours } from "@/lib/place-facts";
+import { applicationDesk, feeValue, placeFacts, splitHours, type ApplicationDesk } from "@/lib/place-facts";
 import { cardBands, openWeek } from "@/lib/open-hours";
 import { HoursBands, OpenWeek } from "./OpenWeek";
 import { sourcesFirst } from "./detail-order";
@@ -165,6 +165,7 @@ function describedFacts(entity: EntityDetail, place: NonNullable<EntityDetail["p
     name: entity.name,
     city: entity.city?.name ?? null,
     category: entity.category?.name ?? null,
+    categorySlug: entity.category?.slug ?? null,
     address: place.address,
     hours,
     closed,
@@ -176,9 +177,10 @@ function describedFacts(entity: EntityDetail, place: NonNullable<EntityDetail["p
   };
 }
 
-async function applicationDeskLink(entity: EntityDetail): Promise<{ name: string; href: string } | null> {
-  const name = applicationDesk(entity.place?.reservation_text ?? null);
-  if (!name || !entity.city) return null;
+async function applicationDeskLink(entity: EntityDetail): Promise<(ApplicationDesk & { href: string }) | null> {
+  const desk = applicationDesk(entity.place?.reservation_text ?? null);
+  if (!desk || !entity.city) return null;
+  const { name } = desk;
   const query = { ...parsePlaceQuery({ q: name }), cities: [entity.city.slug] };
   const found = await Promise.all(
     (["facility", "spot"] as const).map(async (kind) =>
@@ -188,7 +190,7 @@ async function applicationDeskLink(entity: EntityDetail): Promise<{ name: string
     ),
   );
   const [href] = found.flat();
-  return href ? { name, href } : null;
+  return href ? { ...desk, href } : null;
 }
 
 async function cachedPlaceMetadata(kind: PlaceKindConfig["kind"], id: string): Promise<Metadata> {
@@ -325,6 +327,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
                   ) : row.term === "予約" && desk ? (
                     <>
                       申込先：<Link href={desk.href}>{desk.name}</Link>
+                      {desk.rest}
                     </>
                   ) : (
                     row.value

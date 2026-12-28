@@ -202,6 +202,7 @@ export interface PlaceFacts {
   name: string;
   city: string | null;
   category: string | null;
+  categorySlug?: string | null;
   address: string | null;
   hours: string | null;
   closed?: string | null;
@@ -213,13 +214,15 @@ export interface PlaceFacts {
 }
 
 const HEADING_FACTS = 3;
+const BOOKED_CATEGORY = "sports";
 
-export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "hours" | "closed" | "fee" | "reservation" | "parking">): string {
+export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "categorySlug" | "hours" | "closed" | "fee" | "reservation" | "parking">): string {
+  const fee = facts.fee?.trim() ? "料金" : null;
+  const reservation = facts.reservation?.trim() ? "予約" : null;
   const known = [
     facts.hours?.trim() ? "利用時間" : null,
     facts.closed?.trim() ? "休み" : null,
-    facts.fee?.trim() ? "料金" : null,
-    facts.reservation?.trim() ? "予約" : null,
+    ...(facts.categorySlug === BOOKED_CATEGORY ? [reservation, fee] : [fee, reservation]),
     facts.parking === "yes" ? "駐車場" : null,
   ].filter(Boolean);
   const heading = headingPlace(facts.name, [facts.city ?? "つくば周辺"]);
@@ -241,22 +244,26 @@ function shortened(text: string | null | undefined): string | null {
   return line.length > FACT_LENGTH ? `${line.slice(0, FACT_LENGTH - 1)}…` : line;
 }
 
+function firstSentence(text: string | null | undefined): string | null {
+  return text?.split("。")[0] ?? null;
+}
+
 export function placeDescription(facts: PlaceFacts): string {
+  const booked = facts.categorySlug === BOOKED_CATEGORY;
   const play = [facts.play?.playground === "yes" ? "遊具" : null, facts.play?.sandbox === "yes" ? "砂場" : null].filter(Boolean);
-  const parts: [string, string | null | undefined][] = [
+  const parts: [string, string | null | undefined, (string | null)?][] = [
     ["利用時間", facts.hours],
     ["休み", facts.closed],
-    ["料金", facts.fee],
-    ["予約", facts.reservation],
+    ["料金", booked ? firstSentence(facts.fee) : facts.fee],
+    ["予約", facts.reservation, booked ? firstSentence(facts.reservation) : null],
     ["駐車場", parkingText(facts.parking, facts.access)],
     ["遊び場", play.join("、")],
     ["住所", facts.address],
   ];
   let text = `${facts.city ?? "つくば周辺"}の${facts.category ?? "施設"}「${facts.name}」の情報。`;
-  for (const [term, value] of parts) {
-    const fact = shortened(value);
-    const sentence = fact ? `${term}：${fact}。` : "";
-    if (text.length + sentence.length <= DESCRIPTION_LENGTH) text += sentence;
+  for (const [term, ...versions] of parts) {
+    const sentences = versions.map(shortened).map((fact) => (fact ? `${term}：${fact}。` : ""));
+    text += sentences.find((sentence) => sentence && text.length + sentence.length <= DESCRIPTION_LENGTH) ?? "";
   }
   return text;
 }
