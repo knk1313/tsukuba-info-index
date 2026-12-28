@@ -8,6 +8,7 @@ vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
 vi.mock("@/lib/search/repository", () => ({
   listRegions: async () => [
     { slug: "tsukuba", name: "つくば市", region_type: "city", description: null },
+    { slug: "tsukubamirai", name: "つくばみらい市", region_type: "city", description: null },
     { slug: "tsukuba-station", name: "つくば駅周辺", region_type: "area", description: null },
   ],
   regionCounts: async (slug: string) => [
@@ -39,11 +40,11 @@ describe("the search result of a region's study and work places", () => {
     expect(page.description).toContain("つくば市の自習室・勉強スペースを6件まとめています。");
   });
 
-  it("keeps the title of a city within 30 characters before the site name, where the end is cut off in search results", async () => {
-    for (const category of [undefined, "study-room", "coworking"]) {
-      const { title } = await metadata("tsukuba", "workspaces", category);
-      expect(String(title).split(" | ")[0].length, String(category)).toBeLessThanOrEqual(30);
-    }
+  it("keeps the title of つくば市, the only city with both kinds, within 30 characters before the site name, and every other city's within 30 while it has study places only", async () => {
+    const length = async (slug: string, category?: string) => String((await metadata(slug, "workspaces", category)).title).split(" | ")[0].length;
+    for (const category of [undefined, "study-room", "coworking"]) expect(await length("tsukuba", category), String(category)).toBeLessThanOrEqual(30);
+    expect(await length("tsukubamirai", "study-room")).toBeLessThanOrEqual(30);
+    expect(await length("tsukubamirai")).toBe(31);
   });
 
   it("says that a list is for study and work only where its name does not say so", async () => {
