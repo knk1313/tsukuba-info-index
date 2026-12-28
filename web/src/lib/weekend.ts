@@ -121,7 +121,7 @@ export function weekendTimetable(calendar: readonly CalendarDay[], events: reado
     days: picked.map(({ day: { entries, ...day }, rows }) => ({
       ...day,
       timed: rows.filter(({ sessions }) => sessions.length > 0).map(({ entry, sessions }) => ({ ...entry, marks: sessions.map((session) => toMark(session, axis)) })),
-      others: rows.filter(({ sessions }) => sessions.length === 0).map(({ entry }) => (entry.times.length > 0 ? entry : { ...entry, times: [`${day.month}/${day.day}`] })),
+      others: rows.filter(({ sessions }) => sessions.length === 0).map(({ entry }) => entry),
       more: entries.length - rows.length,
       longRun: entries.length === 0 && events.some((event) => isHeldOn({ from: day.date, to: day.date }, event, now)),
     })),

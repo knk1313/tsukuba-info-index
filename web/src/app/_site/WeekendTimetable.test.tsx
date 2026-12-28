@@ -55,9 +55,10 @@ describe("WeekendTimetable", () => {
     expect(row).toMatch(/<div class="app__week-track" aria-hidden="true">/);
   });
 
-  it("draws a bar for each session with a known end, and only a dot where no end is known", () => {
-    const shapes = (markup: string) => [...markup.matchAll(/<span class="(app__week-(?:bar|dot)[^"]*)" style="([^"]*)"/g)].map((m) => [m[1], m[2]]);
-    expect(shapes(render([story]))).toEqual([["app__week-dot", "left:27.78%"]]);
+  it("draws a bar for each session with a known end, and where no end is known a line of one fixed length that fades out, which looks like the others but claims no end", () => {
+    const shapes = (markup: string) => [...markup.matchAll(/<span class="(app__week-(?:bar|open)[^"]*)" style="([^"]*)"/g)].map((m) => [m[1], m[2]]);
+    expect(shapes(render([story]))).toEqual([["app__week-open", "--left:27.78%"]]);
+    expect(css).toMatch(/\.app__week-open \{[^}]*width: min\(44px, calc\(100% - var\(--left\) \+ 12px\)\);[^}]*background: linear-gradient\(to right, var\(--color-success\), transparent\);/);
     expect(shapes(render([talk]))).toEqual([
       ["app__week-bar", "left:16.67%;width:5.56%"],
       ["app__week-bar", "left:55.56%;width:5.56%"],
@@ -70,13 +71,41 @@ describe("WeekendTimetable", () => {
     expect(markup).toContain('class="app__week-bar is-late"');
   });
 
-  it("lists events without a time or over several days below, with dates and without a track, and leaves out the axis on a day with only those", () => {
-    const markup = render([event("days", [slot("2027-01-06", null, null, "2027-01-12")]), talk]);
+  it("gives events without a time or over several days the same row as the rest, in the same list and with an empty track, after those with a time", () => {
+    const markup = render([event("days", [slot("2027-01-06", null, null, "2027-01-12")]), event("untimed", [slot("2027-01-10")]), talk]);
     const [saturday, sunday] = markup.split("<h3").slice(1);
     expect(saturday).toContain("1/6〜1/12");
-    expect(saturday).not.toContain("app__week-track");
-    expect(saturday).not.toContain("app__week-hours");
-    expect(sunday.indexOf("催しtalk")).toBeLessThan(sunday.indexOf("催しdays"));
+    expect(saturday).toContain("app__week-hours");
+    for (const day of [saturday, sunday]) {
+      expect(day.match(/<ul/g)).toHaveLength(1);
+      expect(day.match(/class="app__week-track/g)?.length).toBe(day.match(/<li/g)?.length);
+    }
+    expect(sunday.indexOf("催しtalk")).toBeLessThan(sunday.indexOf("催しuntimed"));
+  });
+
+  it("greys out only the track of an event without a time on that day, and says so to screen readers alone, since the grey already tells it on the screen", () => {
+    const markup = render([event("days", [slot("2027-01-06", null, null, "2027-01-12")]), event("untimed", [slot("2027-01-10")], { category_slug: "kids" }), talk]);
+    const row = (id: string) => markup.match(new RegExp(`<li><a href="/events/${id}".*?</li>`))?.[0] ?? "";
+    for (const id of ["untimed", "days"]) expect(row(id)).toContain('<div class="app__week-track is-timeless" aria-hidden="true">');
+    expect(row("talk")).toContain('<div class="app__week-track" aria-hidden="true">');
+    expect(row("untimed")).toContain('<span class="app__week-sr">時刻の記載なし</span>');
+    expect(row("untimed")).toContain('<span class="app__week-word">子供向け</span>');
+    expect(row("days")).not.toContain("記載なし");
+    expect(css).toMatch(/\.app__week-sr \{[^}]*clip-path: inset\(50%\);/);
+    expect(css.match(/is-timeless[^{]*/g)?.map((selector) => selector.trim())).toEqual(["is-timeless", "is-timeless"]);
+  });
+
+  it("makes the greyed track darker than the free part of the others, so no time given does not look like a free day, and keeps it greyed in forced colours", () => {
+    expect(css).toMatch(/\.app__week-track\.is-timeless \{\s*border-color: var\(--timeless\);\s*background: var\(--timeless\);/);
+    expect(css).toContain("--timeless: color-mix(in srgb, var(--color-text-muted) 35%, var(--color-surface));");
+    expect(css).toMatch(/@media \(forced-colors: active\) \{[\s\S]*\.app__week-track\.is-timeless \{\s*border-color: GrayText;\s*background: GrayText;/);
+  });
+
+  it("gives every row the same height, that of a two-line name, with the tracks at an even pace, and grows all rows of a day together when a line has to wrap", () => {
+    const row = css.match(/\.app__week-list li \{[^}]*\}/)?.[0];
+    expect(row).toContain("min-height: calc(2 * var(--text-sm) * var(--leading-normal) + var(--text-xs) * var(--leading-normal) + 21px);");
+    expect(row).toContain("align-content: end;");
+    expect(css).toMatch(/\.app__week-list \{[^}]*grid-auto-rows: 1fr;/);
   });
 
   it("links what is left over to that day in the calendar, and names the day for those who hear the link alone", () => {
@@ -105,7 +134,8 @@ describe("WeekendTimetable", () => {
     const forced = css.match(/@media \(forced-colors: active\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
     expect(forced).toMatch(/\.app__week-switch label:has\(:checked\) \{\s*forced-color-adjust: none;\s*background: Highlight;\s*color: HighlightText;/);
     expect(forced).toMatch(/\.app__week-track \{\s*forced-color-adjust: none;/);
-    expect(forced).toMatch(/\.app__week-bar,\s*\.app__week-dot,\s*\.is-early::before,\s*\.is-late::after \{\s*background: CanvasText;/);
+    expect(forced).toMatch(/\.app__week-bar,\s*\.is-early::before,\s*\.is-late::after \{\s*background: CanvasText;/);
+    expect(forced).toMatch(/\.app__week-open \{\s*background: linear-gradient\(to right, CanvasText, transparent\);/);
     expect(forced).not.toContain("var(");
   });
 

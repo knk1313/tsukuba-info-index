@@ -88,12 +88,19 @@
 }
 
 .app__week-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .app__week-list li {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  min-height: calc(2 * var(--text-sm) * var(--leading-normal) + var(--text-xs) * var(--leading-normal) + 21px);
   padding: 5px 0;
 }
 .app__week-list li > a {
@@ -103,6 +110,7 @@
   -webkit-line-clamp: 2;
   font-size: var(--text-sm);
   font-weight: var(--font-weight-bold);
+  line-height: var(--leading-normal);
   overflow-wrap: anywhere;
 }
 .app__week-list li > a::after {
@@ -124,6 +132,7 @@
   gap: 0 10px;
   margin: 0;
   font-size: var(--text-xs);
+  line-height: var(--leading-normal);
   color: var(--color-text-muted);
 }
 .app__week-time {
@@ -135,14 +144,17 @@
   font-weight: var(--font-weight-bold);
   color: var(--color-success);
 }
-.app__week-list.is-untimed {
-  margin-top: 8px;
-  padding: 6px 12px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
+.app__week-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .app__week-track {
+  --timeless: color-mix(in srgb, var(--color-text-muted) 35%, var(--color-surface));
   position: relative;
   height: 8px;
   margin-top: 3px;
@@ -150,9 +162,13 @@
   border-radius: var(--radius-full);
   background: var(--color-accent-soft);
 }
+.app__week-track.is-timeless {
+  border-color: var(--timeless);
+  background: var(--timeless);
+}
 .app__week-noon,
 .app__week-bar,
-.app__week-dot {
+.app__week-open {
   position: absolute;
   top: 0;
   height: 8px;
@@ -167,13 +183,11 @@
   border-radius: 3px;
   background: var(--color-success);
 }
-.app__week-dot {
-  top: -2px;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  border-radius: var(--radius-full);
-  background: var(--color-success);
+.app__week-open {
+  left: var(--left);
+  width: min(44px, calc(100% - var(--left) + 12px));
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(to right, var(--color-success), transparent);
 }
 
 .app__week-bar.is-early {
@@ -199,10 +213,8 @@
   left: 100%;
   border-radius: 0 var(--radius-full) var(--radius-full) 0;
 }
-.app__week-dot.is-early::before {
-  top: 2px;
-  right: 50%;
-  height: 8px;
+.app__week-open.is-early {
+  border-radius: 0;
 }
 
 .app__week-more {
@@ -230,14 +242,20 @@
     outline: 1px solid GrayText;
     background: Canvas;
   }
+  .app__week-track.is-timeless {
+    border-color: GrayText;
+    background: GrayText;
+  }
   .app__week-noon {
     background: GrayText;
   }
   .app__week-bar,
-  .app__week-dot,
   .is-early::before,
   .is-late::after {
     background: CanvasText;
+  }
+  .app__week-open {
+    background: linear-gradient(to right, CanvasText, transparent);
   }
 }
 @supports not selector(:has(*)) {
