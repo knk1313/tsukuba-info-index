@@ -57,6 +57,21 @@ describe("typography follows the rules of note.com", () => {
     expect(rootValue("--font-mono")).toBe('ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace');
   });
 
+  it("keeps every text at the size it asks for on a phone, where Safari on iOS otherwise enlarges only the wide blocks of text (on a 669px wide iPhone screen a 14px value came out near 19px beside its 14px label), for every page through the root element", () => {
+    const body = rule(tokens, "html");
+    expect(body).toContain("-webkit-text-size-adjust: 100%;");
+    expect(body).toContain(" text-size-adjust: 100%;");
+  });
+
+  it("builds for Safari on iOS beside the browsers Next.js targets by default, since iOS reads only the -webkit- form of text-size-adjust and the build drops that form when no iOS version is listed", () => {
+    expect(pkg.browserslist).toEqual(["chrome 111", "edge 111", "firefox 111", "safari 16.4", "ios_saf 16.4"]);
+  });
+
+  it("leaves enlarging the page to the reader: 100% and never none, which older browsers also apply to zoom, and no viewport setting that limits pinch zoom", () => {
+    for (const css of Object.values(all)) expect(css).not.toMatch(/text-size-adjust:\s*none/);
+    expect(layout).not.toMatch(/userScalable|maximumScale|user-scalable|maximum-scale/);
+  });
+
   it("offers the size scale of note.com in rem, so text grows with the reader's browser setting", () => {
     expect({
       xs: rootValue("--text-xs"),

@@ -52,6 +52,7 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 - 全てのリクエストは、ページを作る前に`web/src/proxy.ts`を通る。プレビューのBasic認証、本番の正規のホストへの転送、形の合わないURL、公開中のデータがない詳細ページ、地域やカテゴリがない地域別ページの`404`、管理画面のログインの確認をここで行う
 - セキュリティ用のHTTPヘッダー（CSP、`X-Frame-Options`など）は、`web/src/lib/security-headers.ts`で決める。`next.config.ts`で全てのページに付ける。書体（Noto Sans JP）は外部から読まず、自分のサイトから配る
 - 書体の定義は、かなと漢字を行の縦の中央に置く補正を足した`web/src/styles/noto-sans-jp.css`を使う。`@fontsource/noto-sans-jp`を更新したら、`web/`で`npm run fonts`を実行して作り直す。テンプレートはViteのプラグインで同じ補正を足すが、Next.jsではプラグインを使えないためである
+- iPhoneのSafariが幅の広い文だけ字を拡大するのを、`tokens.css`の`html`で止めている。iPhone向けの書き方がビルドで消えないように、`web/package.json`の`browserslist`に`ios_saf`を入れている
 
 ## パイプライン（`pipeline/`）
 
