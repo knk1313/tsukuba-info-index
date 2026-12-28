@@ -1,12 +1,14 @@
+import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { categoriesWithRecords } from "../_site/CategoryLinks";
 import { HomeContent } from "../_site/HomeContent";
 import { SeasonHero } from "../_site/SeasonLook";
+import { calendarDays, stripDays, type CalendarDay } from "@/lib/calendar";
 import { HOME_SECTION_SIZE, weekendRows } from "@/lib/home";
 import { withRecords } from "@/lib/regions";
 import { parseEventQuery, parsePlaceQuery, type RawParams } from "@/lib/search/params";
-import { listCategories, listCities, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { calendarEvents, listCategories, listCities, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { serializeJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 
 
@@ -33,6 +35,16 @@ export default function HomePage() {
   );
 }
 
+async function daysAhead(now: Date): Promise<CalendarDay[]> {
+  try {
+    return stripDays(calendarDays(await calendarEvents(now), now));
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    return [];
+  }
+}
+
 async function HomeSections() {
   await connection();
   const now = new Date();
@@ -40,7 +52,8 @@ async function HomeSections() {
     categoriesWithRecords(listCategories(kind), async (c) => (await searchPlaces(kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0);
   const loadWeekend = (filter: RawParams = {}) =>
     weekendRows((page) => searchEvents({ ...parseEventQuery({ date: "weekend", ...filter }), page }, now, WEEKEND_CANDIDATES));
-  const [weekend, weekendKids, latest, facilities, spots, cities, event, facility, spot, workspace] = await Promise.all([
+  const [days, weekend, weekendKids, latest, facilities, spots, cities, event, facility, spot, workspace] = await Promise.all([
+    daysAhead(now),
     loadWeekend(),
     loadWeekend({ category: "kids" }),
     searchEvents(parseEventQuery({ sort: "new" }), now, HOME_SECTION_SIZE),
@@ -54,7 +67,7 @@ async function HomeSections() {
   ]);
   return (
     <HomeContent
-      data={{ weekend, weekendKids, latest, facilities: facilities.items, spots: spots.items, cities, categories: { event, facility, spot, workspace } }}
+      data={{ days, weekend, weekendKids, latest, facilities: facilities.items, spots: spots.items, cities, categories: { event, facility, spot, workspace } }}
       now={now}
     />
   );

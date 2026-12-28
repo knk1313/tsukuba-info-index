@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { EventCard, PlaceCard, ShortcutLinks } from "@/components";
+import { CALENDAR_PATH, type CalendarDay } from "@/lib/calendar";
 import { WEEKEND_HREF, WEEKEND_KIDS_HREF, categoryLinkGroups, homeShortcuts, weekendPicks, type HomeCategories } from "@/lib/home";
 import { withIcons } from "./shortcut-icons";
 import { resolveDatePreset } from "@/lib/search/dates";
@@ -8,12 +9,14 @@ import { SEASONS_PATH, SEASON_GUIDES, promotedGuides, seasonPath, type SeasonGui
 import { toEventSummary, toPlaceSummary, type EventRow, type PlaceRow } from "@/lib/search/mappers";
 import type { Option } from "@/lib/search/repository";
 import { daysLabel } from "@/lib/seo/metadata";
+import { DayStrip } from "./Calendar";
 
 interface EventList {
   items: EventRow[];
 }
 
 export interface HomeData {
+  days: readonly CalendarDay[];
   weekend: EventList;
   weekendKids: EventList;
   latest: EventList;
@@ -59,7 +62,7 @@ function PlaceGrid({ places, kind }: { places: PlaceRow[]; kind: "facility" | "s
 }
 
 export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
-  const { weekend, weekendKids, latest, facilities, spots, cities, categories } = data;
+  const { days: nextDays, weekend, weekendKids, latest, facilities, spots, cities, categories } = data;
   const days = daysLabel(resolveDatePreset("weekend", now));
   const all = (href: string) => ({ label: "すべて見る", href });
   const weekendEvents = weekendPicks(weekend.items, now);
@@ -74,6 +77,11 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
   return (
     <>
       <ShortcutLinks label="目的から探す" links={withIcons(shortcuts)} />
+      {nextDays.some((day) => day.entries.length > 0) && (
+        <Section heading="2週間のイベント" more={{ label: "カレンダー", href: CALENDAR_PATH }}>
+          <DayStrip days={nextDays} />
+        </Section>
+      )}
       <Section heading={`今週末のイベント ${days}`} more={all(WEEKEND_HREF)}>
         {weekendEvents.length === 0 ? (
           <p className="app__empty">

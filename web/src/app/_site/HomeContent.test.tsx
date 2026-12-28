@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { EventRow, PlaceRow } from "@/lib/search/mappers";
+import { calendarDays } from "@/lib/calendar";
 import { HomeContent, type HomeData } from "./HomeContent";
 import { withIcons } from "./shortcut-icons";
 
@@ -14,7 +15,13 @@ const place = (public_id: string, name: string): PlaceRow => ({
   is_free: null, amenities: null, last_verified_at: null, source_names: null, total_count: 1,
 });
 
+const SATURDAY = new Date("2026-12-26T09:00:00+09:00");
+const days = calendarDays(
+  [{ public_id: "e1", name: "冬の市", city_name: null, category_slug: null, is_free: null, event_status: "scheduled", occurrences: [{ starts_on: "2027-01-02", ends_on: "2027-01-02", start_time: null, end_time: null }] }],
+  SATURDAY,
+);
 const data: HomeData = {
+  days,
   weekend: { items: [event("e1", "冬の市")] },
   weekendKids: { items: [event("e2", "親子工作")] },
   latest: { items: [event("e3", "健康相談")] },
@@ -23,15 +30,15 @@ const data: HomeData = {
   cities: [{ slug: "tsukuba", name: "つくば市" }],
   categories: { event: [{ slug: "kids", name: "子供向け" }], facility: [{ slug: "library", name: "図書館" }], spot: [{ slug: "park", name: "公園" }], workspace: [] },
 };
-const SATURDAY = new Date("2026-12-26T09:00:00+09:00");
 const render = (over: Partial<HomeData> = {}, now = SATURDAY) => renderToStaticMarkup(<HomeContent data={{ ...data, ...over }} now={now} />);
 const headings = (markup: string) => [...markup.matchAll(/<h2>(.*?)<\/h2>/g)].map((m) => m[1]);
 
 describe("HomeContent", () => {
-  it("opens with the shortcuts, then the weekend, and keeps new arrivals below the places, since the order of arrival says nothing about where to go", () => {
+  it("opens with the shortcuts, two weeks of days, then the weekend, and keeps new arrivals below the places, since the order of arrival says nothing about where to go", () => {
     const markup = render();
     expect(markup).toMatch(/^<nav class="bu-shortcuts" aria-label="目的から探す">/);
     expect(headings(markup)).toEqual([
+      "2週間のイベント",
       "今週末のイベント 12/26(土)・27(日)",
       "今週末の子供向けイベント 12/26(土)・27(日)",
       "公共施設",
@@ -42,8 +49,16 @@ describe("HomeContent", () => {
     ]);
   });
 
+  it("links the two weeks to the calendar, and drops them when no day has an event or the calendar could not be read", () => {
+    const markup = render();
+    expect(markup).toContain('<h2>2週間のイベント</h2><a href="/calendar">カレンダー</a>');
+    expect(markup).toContain('href="/calendar#d-2027-01-02"');
+    expect(headings(render({ days: [] }))[0]).toBe("今週末のイベント 12/26(土)・27(日)");
+    expect(headings(render({ days: calendarDays([], SATURDAY) }))[0]).toBe("今週末のイベント 12/26(土)・27(日)");
+  });
+
   it("names only the days that are left, so on Sunday the heading no longer promises Saturday", () => {
-    expect(headings(render({}, new Date("2026-12-27T09:00:00+09:00")))[0]).toBe("今週末のイベント 12/27(日)");
+    expect(headings(render({}, new Date("2026-12-27T09:00:00+09:00")))[1]).toBe("今週末のイベント 12/27(日)");
   });
 
   it("shows this weekend's own events first, then ones that run longer than a month, then ones already over, and keeps six, leaving out a programme that runs all year", () => {
@@ -70,7 +85,7 @@ describe("HomeContent", () => {
     const empty = { items: [] };
     const markup = render({ weekend: empty, weekendKids: empty });
     expect(markup).not.toContain("今週末の子供向けイベント");
-    expect(headings(markup)[0]).toBe("今週末のイベント 12/26(土)・27(日)");
+    expect(headings(markup)[1]).toBe("今週末のイベント 12/26(土)・27(日)");
     expect(markup).toContain("今週末のイベントはまだありません。");
   });
 
