@@ -92,6 +92,23 @@ describe("WeekendTimetable", () => {
     expect(late).not.toContain("まだありません");
   });
 
+  it("links the weekend list on an empty day that a longer run covers, and still says a day without one is empty", () => {
+    const run = event("run", [slot("2026-12-01", null, null, "2027-01-09")]);
+    const [saturday, sunday] = render([run]).split("<h3").slice(1);
+    expect(saturday).toContain('<p class="app__week-none"><a href="/events?date=weekend">長期の展示など</a></p>');
+    expect(saturday).not.toContain("ありません");
+    expect(sunday).toContain('<p class="app__week-none">まだありません</p>');
+    expect(render([story, run]).split("<h3")[1]).not.toContain("長期の展示");
+  });
+
+  it("keeps the chosen day and every mark visible in forced colours, which would otherwise wipe out their backgrounds, by painting them in the reader's own colours", () => {
+    const forced = css.match(/@media \(forced-colors: active\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(forced).toMatch(/\.app__week-switch label:has\(:checked\) \{\s*forced-color-adjust: none;\s*background: Highlight;\s*color: HighlightText;/);
+    expect(forced).toMatch(/\.app__week-track \{\s*forced-color-adjust: none;/);
+    expect(forced).toMatch(/\.app__week-bar,\s*\.app__week-dot,\s*\.is-early::before,\s*\.is-late::after \{\s*background: CanvasText;/);
+    expect(forced).not.toContain("var(");
+  });
+
   it("marks a rescheduled event, since the date a reader heard before may be wrong", () => {
     expect(text(render([event("moved", [slot("2027-01-09", "10:00:00")], { event_status: "postponed" })]))).toContain("日程変更");
   });

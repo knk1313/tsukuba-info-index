@@ -10,7 +10,7 @@ import { SEASONS_PATH, SEASON_GUIDES, promotedGuides, seasonPath, type SeasonGui
 import { toEventSummary, toPlaceSummary, type EventRow, type PlaceRow } from "@/lib/search/mappers";
 import { daysLabel } from "@/lib/seo/metadata";
 import type { Weekend } from "@/lib/weekend";
-import { DayStrip } from "./Calendar";
+import { DayStrip, LONG_HEADING } from "./Calendar";
 import { CityTiles, type CityWithCounts } from "./CityTiles";
 import { WeekendTimetable } from "./WeekendTimetable";
 
@@ -96,7 +96,14 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
         <Section heading={`今週末のイベント ${days}`} more={[...(weekend.kids > 0 ? [kidsLink] : []), all(WEEKEND_HREF)]}>
           {weekend.days.every(({ timed, others }) => timed.length + others.length === 0) ? (
             <p className="app__empty">
-              今週末のイベントはまだありません。<Link href="/events">これからのイベント</Link>
+              {weekend.total > 0 ? (
+                <Link href={WEEKEND_HREF}>{LONG_HEADING}</Link>
+              ) : (
+                <>
+                  {weekend.days.some(({ today }) => today) ? "このあとのイベントはありません。" : "今週末のイベントはまだありません。"}
+                  <Link href="/events">これからのイベント</Link>
+                </>
+              )}
             </p>
           ) : (
             <WeekendTimetable weekend={weekend} />

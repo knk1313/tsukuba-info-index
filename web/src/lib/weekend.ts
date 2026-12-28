@@ -31,6 +31,7 @@ export interface WeekendDay extends Omit<CalendarDay, "entries"> {
   timed: TimedRow[];
   others: CalendarEntry[];
   more: number;
+  longRun: boolean;
 }
 
 export interface Weekend {
@@ -122,6 +123,7 @@ export function weekendTimetable(calendar: readonly CalendarDay[], events: reado
       timed: rows.filter(({ sessions }) => sessions.length > 0).map(({ entry, sessions }) => ({ ...entry, marks: sessions.map((session) => toMark(session, axis)) })),
       others: rows.filter(({ sessions }) => sessions.length === 0).map(({ entry }) => (entry.times.length > 0 ? entry : { ...entry, times: [`${day.month}/${day.day}`] })),
       more: entries.length - rows.length,
+      longRun: entries.length === 0 && events.some((event) => isHeldOn({ from: day.date, to: day.date }, event, now)),
     })),
     opened: (days.find(({ entries }) => entries.length > 0) ?? days[0]).date,
     axis,

@@ -79,6 +79,14 @@ describe("the rows of a day", () => {
     expect(result.days[0].others).toEqual([]);
   });
 
+  it("tell for each day whether a run left out for its length is held then, but not for programmes of 180 days or more, whose days are not known", () => {
+    const longRuns = (events: CalendarEvent[]) => timetable(events).days.map((day) => day.longRun);
+    expect(longRuns([event("season", [slot("2026-11-28", null, null, "2027-01-09")])])).toEqual([true, false]);
+    expect(longRuns([event("month", [slot("2026-12-10", null, null, "2027-01-09")])])).toEqual([false, false]);
+    expect(longRuns([event("programme", [slot("2026-04-01", null, null, "2027-03-31")])])).toEqual([false, false]);
+    expect(longRuns([event("off", [slot("2026-11-28", null, null, "2027-02-26")], { event_status: "cancelled" })])).toEqual([false, false]);
+  });
+
   it("drop what is already over today, and keep the later session of the same event", () => {
     const day = saturday([event("talk", [slot(SAT, "10:30:00", "11:00:00"), slot(SAT, "14:00:00", "14:30:00")]), event("over", [slot(SAT, "09:00:00", "10:00:00")])], at("2027-01-09T12:00:00"));
     expect(ids(day.timed)).toEqual(["talk"]);

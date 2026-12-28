@@ -1,7 +1,9 @@
 import { StatusBadge } from "@/components";
 import { cx } from "@/components/cx";
 import { dayHref, type CalendarEntry } from "@/lib/calendar";
+import { WEEKEND_HREF } from "@/lib/home";
 import type { TimeAxis, TimeMark, TimedRow, Weekend, WeekendDay } from "@/lib/weekend";
+import { LONG_HEADING } from "./Calendar";
 import "./WeekendTimetable.css";
 
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
@@ -74,11 +76,13 @@ function Row({ row, axis }: { row: CalendarEntry | TimedRow; axis: TimeAxis }) {
 }
 
 function Day({ day, index, axis, headed }: { day: WeekendDay; index: number; axis: TimeAxis; headed: boolean }) {
-  const { timed, others, more } = day;
+  const { timed, others, more, longRun, today } = day;
   return (
     <section className="app__week-day" data-day={index} aria-label={dayName(day)}>
       {headed && <h3>{dayName(day)}</h3>}
-      {timed.length + others.length === 0 && <p className="app__week-none">{day.today ? "このあとのイベントはありません" : "まだありません"}</p>}
+      {timed.length + others.length === 0 && (
+        <p className="app__week-none">{longRun ? <a href={WEEKEND_HREF}>{LONG_HEADING}</a> : today ? "このあとのイベントはありません" : "まだありません"}</p>
+      )}
       {timed.length > 0 && (
         <>
           <Hours axis={axis} />

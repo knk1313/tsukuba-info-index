@@ -218,6 +218,28 @@
     background: color-mix(in srgb, var(--color-text) 5%, transparent);
   }
 }
+@media (forced-colors: active) {
+  .app__week-switch label:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .app__week-track {
+    forced-color-adjust: none;
+    border-color: Canvas;
+    outline: 1px solid GrayText;
+    background: Canvas;
+  }
+  .app__week-noon {
+    background: GrayText;
+  }
+  .app__week-bar,
+  .app__week-dot,
+  .is-early::before,
+  .is-late::after {
+    background: CanvasText;
+  }
+}
 @supports not selector(:has(*)) {
   .app__week-switch {
     display: none;

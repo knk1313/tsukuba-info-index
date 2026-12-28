@@ -82,13 +82,34 @@ describe("HomeContent", () => {
 
   it("points to coming events when the weekend has none, or nothing but programmes of 180 days or more, and then offers no shortcut to its lists", () => {
     const programme = planned("p1", "1歳6か月児健康診査", "2026-04-01", "2027-03-31", "kids");
+    const monday = new Date("2026-12-21T09:00:00+09:00");
     for (const events of [[], [programme]]) {
-      const markup = render({ weekend: weekendOf(events) });
+      const markup = render({ weekend: weekendOf(events, monday) }, monday);
       expect(headings(markup)[1]).toBe("今週末のイベント 12/26(土)・27(日)");
       expect(markup).toContain('今週末のイベントはまだありません。<a href="/events">これからのイベント</a>');
       expect(markup).not.toContain("1歳6か月児健康診査");
       expect(markup.slice(0, markup.indexOf("</nav>"))).not.toContain("今週末");
     }
+  });
+
+  it("says only that nothing is left once a day of the weekend has come, since まだ would promise more, and says まだ from Monday to Friday", () => {
+    const over: CalendarEvent = { ...craft, occurrences: [{ starts_on: "2026-12-27", ends_on: "2026-12-27", start_time: "10:00:00", end_time: "12:00:00" }] };
+    for (const [at, events] of [["2026-12-27T18:00:00+09:00", [over]], ["2026-12-26T09:00:00+09:00", []]] as const) {
+      const now = new Date(at);
+      const markup = render({ weekend: weekendOf([...events], now) }, now);
+      expect(markup, at).toContain('このあとのイベントはありません。<a href="/events">これからのイベント</a>');
+      expect(markup, at).not.toContain("まだありません");
+    }
+    const friday = new Date("2026-12-25T23:59:00+09:00");
+    expect(render({ weekend: weekendOf([], friday) }, friday)).toContain("今週末のイベントはまだありません。");
+  });
+
+  it("links the weekend list instead of saying there is nothing when only runs too long for the timetable are held", () => {
+    const run = planned("r1", "冬の企画展", "2026-12-01", "2027-02-28", "kids");
+    const markup = render({ weekend: weekendOf([run]) });
+    expect(markup).toContain('<p class="app__empty"><a href="/events?date=weekend">長期の展示など</a></p>');
+    expect(markup).not.toMatch(/今週末のイベントはまだ|このあとのイベントはありません|app__week-/);
+    expect(markup.slice(0, markup.indexOf("</nav>"))).toContain('href="/events?date=weekend&amp;category=kids"');
   });
 
   it("says nothing about the weekend when the calendar could not be read, rather than that it is empty", () => {
