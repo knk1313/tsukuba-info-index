@@ -17,10 +17,19 @@ describe("external transmission notice", () => {
     expect(html).toContain("https://tools.google.com/dlpage/gaoptout");
   });
 
-  it("says nothing is sent to third parties while analytics is off, so the notice never claims what the site does not do", () => {
+  it("names only the map while analytics is off, so the notice never claims what the site does not do", () => {
     const html = renderToStaticMarkup(<ExternalTransmission analytics={false} />);
     expect(html).not.toContain("Google アナリティクス");
-    expect(html).toContain("外部に送る情報はありません");
+    expect(html).toContain("地理院タイル");
+  });
+
+  it("says that the season pages load map images from the Geospatial Information Authority, with or without analytics, and that other pages do not", () => {
+    for (const analytics of [true, false]) {
+      const html = renderToStaticMarkup(<ExternalTransmission analytics={analytics} />);
+      expect(html).toContain("国土地理院");
+      expect(html).toContain("IPアドレス");
+      expect(html).toContain("ほかのページでは送りません");
+    }
   });
 
   it("draws the notice with the prose component, as a table whose row headings name each item, so the page needs no component of its own", () => {

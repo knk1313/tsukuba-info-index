@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DataTable, EntityHeader, EventCard, ExternalIcon, ShortcutLinks, SourceAttribution } from "@/components";
 import { MapLink } from "./MapLink";
 import { NextStep } from "./NextStep";
+import { SeasonMapSection } from "./SeasonMapSection";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { toEventSummary, type EventRow } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
@@ -26,6 +27,7 @@ import {
   type SeasonLink,
   type SeasonSpot,
 } from "@/lib/seasons";
+import { BLOOM_REPORTS } from "@/lib/seasons/bloom-reports";
 import { breadcrumbJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
 import { SeasonFacts } from "./SeasonFacts";
@@ -152,11 +154,14 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
     breadcrumbJsonLd(breadcrumbs, path),
     webPageJsonLd({ path, name: heading, description: guide.description, lastVerifiedAt: guide.checkedAt, sources }),
   ];
+  const festivalLeads = heading === guide.heading.withFestival;
+  const map = <SeasonMapSection guide={guide} reports={BLOOM_REPORTS[guide.slug] ?? []} now={now} />;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
       <EntityHeader breadcrumbs={breadcrumbs} title={heading} summary={guide.lead} />
       <ShortcutLinks label="市町村から探す" links={cities.map((c) => ({ label: `${c.name} ${c.spots.length}か所`, href: `#${c.slug}` }))} />
+      {!festivalLeads && map}
       {guide.tables.filter((table) => table.first).map((table) => (
         <BloomSection key={table.heading} table={table} />
       ))}
@@ -168,6 +173,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
           ))}
         </section>
       )}
+      {festivalLeads && map}
       {events.length > 0 && (
         <section className="app__detail">
           <h2>これからの{guide.flower}のイベント</h2>

@@ -2,12 +2,44 @@ import { Prose } from "@/components";
 
 const LEAD = "このサイトを見たときに、利用者の情報を外部の事業者に送るかどうかと、その内容をお知らせします。";
 
+function MapTransmission() {
+  return (
+    <>
+      <h2>地図（地理院タイル）</h2>
+      <p>梅と桜の名所のページで地図を表示するときに、地図の画像を国土地理院のサーバーから読み込みます。ほかのページでは送りません。</p>
+      <table>
+        <tbody>
+          <tr>
+            <th scope="row">送り先</th>
+            <td>国土地理院</td>
+          </tr>
+          <tr>
+            <th scope="row">送る情報</th>
+            <td>IPアドレス、ブラウザの種類、このサイトのドメイン、表示した地図の範囲</td>
+          </tr>
+          <tr>
+            <th scope="row">目的</th>
+            <td>名所の地図の表示</td>
+          </tr>
+          <tr>
+            <th scope="row">送り先での扱い</th>
+            <td>
+              <a href="https://www.gsi.go.jp/GSI/puraibasi-porisi.htm">国土地理院のプライバシーポリシー</a>
+              （同院のウェブサイトのもので、地図の画像のサーバーについては書かれていません）
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </>
+  );
+}
+
 export function ExternalTransmission({ analytics }: { analytics: boolean }) {
   if (!analytics) {
     return (
       <Prose>
         <p>{LEAD}</p>
-        <p>このサイトから外部に送る情報はありません。</p>
+        <MapTransmission />
       </Prose>
     );
   }
@@ -44,6 +76,7 @@ export function ExternalTransmission({ analytics }: { analytics: boolean }) {
           </tr>
         </tbody>
       </table>
+      <MapTransmission />
     </Prose>
   );
 }

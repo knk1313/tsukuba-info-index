@@ -39,6 +39,23 @@ export interface SeasonSpot {
   detail?: string;
 }
 
+export interface SpotPosition {
+  lat: number;
+  lng: number;
+  marks?: string;
+}
+
+export type BloomStage = "bud" | "opening" | "peak" | "falling" | "over";
+
+export interface BloomReport {
+  spot: string;
+  date: string;
+  stage: BloomStage;
+  words: string;
+  variety?: string;
+  source: SeasonLink;
+}
+
 export interface BloomRow {
   label: string;
   when: string;

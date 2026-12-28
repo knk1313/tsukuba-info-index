@@ -1,0 +1,121 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { SEASON_GUIDES, type BloomReport, type SeasonGuide } from "@/lib/seasons";
+import css from "../site.css?raw";
+import source from "./SeasonMap.tsx?raw";
+import section from "./SeasonMapSection.tsx?raw";
+import { PlaceCard, pinName } from "./SeasonMap";
+import { SeasonMapSection, mapPlaces } from "./SeasonMapSection";
+
+const sakura = SEASON_GUIDES.find((g) => g.slug === "sakura") as SeasonGuide;
+const at = (day: string) => new Date(`${day}T12:00:00+09:00`);
+const report: BloomReport = {
+  spot: "hannyain", date: "2027-03-25", stage: "opening", words: "3分咲き", variety: "シダレザクラ",
+  source: { name: "龍ケ崎市「市内の桜 開花情報」", url: "https://www.city.ryugasaki.ibaraki.jp/kanko/" },
+};
+const render = (day = "2026-12-28", reports: BloomReport[] = []) => renderToStaticMarkup(<SeasonMapSection guide={sakura} reports={reports} now={at(day)} />);
+
+describe("season map", () => {
+  it("puts every place of the page on the map", () => {
+    expect(mapPlaces(sakura, [], at("2026-12-28")).map((place) => place.id)).toEqual(sakura.spots.map((spot) => spot.id));
+  });
+
+  it("is called a map of the places, not a bloom map, while no official report is current, since it cannot say what is in bloom", () => {
+    expect(render()).toContain("<h2>桜の名所マップ</h2>");
+    expect(render("2027-04-10", [report])).toContain("<h2>桜の名所マップ</h2>");
+    expect(render()).not.toContain("いまの咲き具合");
+  });
+
+  it("becomes the bloom map once a report is current, and lists each state with the day and the office that saw it", () => {
+    const markup = render("2027-03-26", [report]);
+    expect(markup).toContain("<h2>桜開花マップ</h2>");
+    expect(markup).toContain("3分咲き（シダレザクラ）");
+    expect(markup).toContain("3/25");
+    expect(markup).toContain('href="https://www.city.ryugasaki.ibaraki.jp/kanko/"');
+    expect(markup).toContain('href="#hannyain"');
+  });
+
+  it("says that a place without colour has no report, so an uncoloured pin is not read as not yet in bloom", () => {
+    expect(render("2027-03-26", [report])).toContain("色のない印は、発表がない場所です");
+  });
+
+  it("says that the pins are approximate, since many come from an address and not from the trees", () => {
+    expect(render()).toContain("印は住所などから決めたおおよその位置です");
+  });
+
+  it("shows on the card when to come, how to get there and what the pin stands on, without leaving the map", () => {
+    const [oike] = mapPlaces(sakura, [], at("2026-12-28"));
+    const card = renderToStaticMarkup(<PlaceCard place={oike} onClose={() => {}} />);
+    expect(card).toContain("北条大池");
+    expect(card).toContain("見ごろ 3月下旬〜4月上旬");
+    expect(card).toContain('href="#hojo-oike"');
+    expect(card).toMatch(/href="https:\/\/www\.google\.com\/maps[^"]*"[^>]*data-outbound="map"/);
+    const street = mapPlaces(sakura, [], at("2026-12-28")).find((place) => place.id === "norin-sakura-dori")!;
+    expect(renderToStaticMarkup(<PlaceCard place={street} onClose={() => {}} />)).toContain("印の位置は通りの途中");
+  });
+
+  it("gives the day of the report on the card, never the state alone", () => {
+    const place = mapPlaces(sakura, [report], at("2027-03-26")).find((p) => p.id === "hannyain")!;
+    expect(renderToStaticMarkup(<PlaceCard place={place} onClose={() => {}} />)).toContain("3分咲き（シダレザクラ、3/25の発表）");
+  });
+
+  it("loads the map code and the tiles only when the map comes near the screen, so readers who stop above it pay nothing", () => {
+    expect(source).toContain("new IntersectionObserver(");
+    expect(source).toContain('import("leaflet")');
+    expect(source).not.toMatch(/^import (?!type).*"leaflet"/m);
+  });
+
+  it("keeps its height before and after the map loads, so nothing below it jumps", () => {
+    expect(css).toMatch(/\.app__season-map \{[^}]*height: \d+px;/);
+  });
+
+  it("never catches a page scroll: the wheel passes through, and one finger moves the page while two move the map", () => {
+    expect(source).toContain("scrollWheelZoom: false");
+    expect(source).toContain('dragging: !window.matchMedia("(any-pointer: coarse)").matches');
+  });
+
+  it("credits the tiles of the Geospatial Information Authority with the link its terms ask for, and says that the pins were added", () => {
+    expect(source).toContain("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png");
+    expect(source).toContain('<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>に名所の位置を追記');
+  });
+
+  it("moves a pressed pin out from under its card, which covers the lower half of the map on a phone", () => {
+    expect(source).toContain("created.panInside(");
+  });
+
+  it("gives every pin the colour of the flower while no report is current, and turns pins without a report grey once some place has one", () => {
+    expect(source).toContain('places.some((place) => place.bloom) ? "" : " is-plain"');
+    expect(css).toContain(".is-plain .app__season-dot {");
+  });
+
+  it("tells the reader when the background, or the map itself, cannot be loaded, instead of waiting forever", () => {
+    expect(source).toContain("背景の地図を読み込めませんでした");
+    expect(source).toContain("start(element).catch(");
+    expect(source).toContain("地図を読み込めませんでした");
+  });
+
+  it("lets the keyboard press a pin with Enter or Space, which Leaflet leaves out", () => {
+    expect(source).toContain('if (event.key !== "Enter" && event.key !== " ") return;');
+  });
+
+  it("says the best stage in a group of pins in words, since a group shows a number in place of the letter of the stage", () => {
+    const places = mapPlaces(sakura, [report], at("2027-03-26"));
+    const group = places.filter((place) => ["hannyain", "ryugaoka-park"].includes(place.id));
+    expect(pinName(group)).toBe("2か所をまとめた印、いちばん見ごろに近い所は咲き始め。押すと近づきます");
+    expect(pinName(mapPlaces(sakura, [], at("2026-12-28")).slice(0, 3))).toBe("3か所をまとめた印。押すと近づきます");
+  });
+
+  it("forgets the open card and starts again when the reader leaves the page and comes back, since the page is kept while hidden", () => {
+    const cleanup = source.slice(source.indexOf("return () => {\n      stopped = true;"));
+    for (const reset of ["setSelectedId(null);", "setBare(false);", 'setStatus("waiting");']) expect(cleanup).toContain(reset);
+  });
+
+  it("outranks the style sheet of Leaflet, which the build puts after ours", () => {
+    for (const name of ["app__season-pin", "app__season-canvas"]) expect(css).toContain(`.app__season-map .${name} {`);
+  });
+
+  it("sends the browser only what the card shows, not the whole guide with its sources", () => {
+    expect(section).not.toContain("guide={guide}");
+    expect(JSON.stringify(mapPlaces(sakura, [], at("2026-12-28"))).length).toBeLessThan(16_000);
+  });
+});
