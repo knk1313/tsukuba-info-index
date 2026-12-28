@@ -159,6 +159,14 @@ def test_a_room_only_for_students_of_the_city_says_so_in_the_hours_too_because_t
     assert "中学生と高校生だけ" in joso.conditions_text
 
 
+def test_the_study_room_of_the_ushiku_clean_center_names_who_may_use_it_in_the_hours_since_the_list_hides_conditions():
+    by_key = {record.external_key: record for record in published()}
+    room = by_key["ushiku-clean-center-study-room"]
+    assert room.hours_text == "市内に住むか通勤・通学する人 9:00〜16:30"
+    assert (room.is_free, room.closed_days_text) == (True, "月曜日、祝日、年末年始")
+    assert "学習室を設置しました" in room.evidence["category_slug"]
+
+
 @pytest.mark.parametrize(
     ("key", "top_page"),
     [
@@ -201,10 +209,12 @@ def test_links_the_top_page_of_the_toride_library_whose_address_is_not_the_root_
         "つくばみらい市立図書館 本館",
         "常陽建設ふじしろ図書館",
         "戸頭公民館",
+        "牛久クリーンセンター",
+        "牛久クリーンセンター リサイクルプラザ",
     ],
 )
 def test_an_event_at_a_building_is_not_linked_to_the_place_for_study_inside_it(venue):
-    cities = ("ami", "shimotsuma", "joso", "tsukubamirai", "toride")
+    cities = ("ami", "shimotsuma", "joso", "tsukubamirai", "toride", "ushiku")
     rooms = [(record.external_key, record.name) for record in published() if record.city_slug in cities]
     assert match_venue(venue, rooms) is None
 
