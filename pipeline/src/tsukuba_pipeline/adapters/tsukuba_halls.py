@@ -49,7 +49,7 @@ _RANGE = re.compile(rf"({_CLOCK.pattern})\s*[~〜-]\s*({_CLOCK.pattern})")
 _ITEM_ENDS = re.compile(r"[\n/、,。()]")
 _BEFORE_THE_EVENT = re.compile("開場|受付|整理券|配布|物販|リハーサル|集合|入場|発売")
 _END = re.compile("終了|終演")
-_START = re.compile("開演|開始|スタート")
+_START = re.compile("開演|開始|スタート|試合時間")
 _ABOUT = re.compile("頃|ごろ")
 _NOT_OPEN = re.compile("関係者のみ")
 _OF_A_CLASS_OR_CLUB = re.compile("(?<!研究)(?<!成果)(?<!活動)発表会|団体戦|対抗戦")
@@ -58,6 +58,8 @@ _SEATS = re.compile(r"<?(?:全席)?(?:自由席?|指定席?)>?(?:\(税込\))?")
 _CONTACT = re.compile(
     r"(?<!\d)0\d{1,4}[-‐–−(]?\d{1,4}[-‐–−)]?\d{3,4}(?!\d)|@|(?<![A-Z])TEL(?![A-Z])|電話|☎|✉|問い?合", re.IGNORECASE
 )
+_BUYING_OR_PARKING = re.compile("こちら|チケット(?:情報|取扱)|完売した場合|駐車場")
+_PRICE = re.compile(r"円|¥\s*\d|無料|(?<!駐車場は)有料(?!駐車場)")
 _CALLED_OFF = re.compile(
     r"(?:^|[【(\[※\s])(?:本)?(?:公演|開催|イベント)?は?(中止|延期)(?=$|[】)\]\s。!]|に|と|の|し|い|で)"
 )
@@ -156,7 +158,11 @@ def _status(row: dict[str, Any]) -> str:
 
 def _fee_lines(lines: Sequence[str]) -> list[str]:
     plain = (re.sub(r"※.*|\(\s*\)", "", re.sub(r"\(\s*※\s*", "(", _plain(line))).strip() for line in lines)
-    return [line for line in plain if line and not _CONTACT.search(line)]
+    return [
+        line
+        for line in plain
+        if line and not _CONTACT.search(line) and (_PRICE.search(line) or not _BUYING_OR_PARKING.search(line))
+    ]
 
 
 def _fee(lines: Sequence[str]) -> tuple[str | None, bool | None]:

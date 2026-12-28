@@ -116,6 +116,7 @@ def test_reads_the_foundations_own_pages_whose_labels_are_plain_cells_beside_oth
         ("受付開始 9:30<br>開演 10:00", [("10:00", None)]),
         ("受付時間 9:00〜10:00<br>開演 10:30", [("10:30", None)]),
         ("開場時間 13:00〜<br>試合時間 14:05〜16:00頃終了予定", [("14:05", None)]),
+        ("開場時間　13：00<br>試合時間　14：05<br>終了時間　16：00予定", [("14:05", None)]),
         ("Dプログラム10：45開演　Eプログラム14：45開演", [("10:45", None), ("14:45", None)]),
     ],
 )
@@ -138,6 +139,9 @@ def test_reads_the_start_and_never_the_time_the_doors_open(text, expected):
         "開演 14:00頃",
         "開場時間 13:00〜16:00",
         "開演 10:00<br>交流会 12:00",
+        "開場時間 13:00<br>試合時間 14:05頃<br>終了時間 16:00予定",
+        "開場時間 13:00<br>試合時間 90分",
+        "開場時間 13:00<br>終了時間 16:00予定",
     ],
 )
 def test_leaves_the_time_out_when_what_it_means_is_not_written(text):
@@ -274,6 +278,64 @@ def test_a_mark_that_an_event_is_called_off_is_followed_wherever_the_list_puts_i
 def test_the_fee_is_what_stands_without_struck_out_text_and_notes(fee, expected):
     [event] = read(row(), page(fee=fee))
     assert (event.fee_text, event.is_free) == expected
+
+
+@pytest.mark.parametrize(
+    ("fee", "expected"),
+    [
+        (
+            "[全席自由]<br>前売り 500円<br>当日 700円<br>チケット購入は<a href='/x'>こちら</a>",
+            ("[全席自由] 前売り 500円 当日 700円", False),
+        ),
+        ("無料（※事前予約制）<br><a href='/x'>ご予約はこちら</a><br>※未就学児入場可", ("無料(事前予約制)", True)),
+        ("[全席自由]<br>1,000円<br>ノバホール窓口にてチケット取扱中", ("[全席自由] 1,000円", False)),
+        ("[全席自由]<br>2,000円<br>ノバホール窓口にてチケット取扱予定", ("[全席自由] 2,000円", False)),
+        (
+            "有料<br>（一般 3,000円　小学生 500円）<br>ただし、茨城県民小中学生優待招待あり<br>"
+            "（一般 2,800円　小学生無料）<br><a href='/x'>HP チケット情報（外部サイト）</a>",
+            ("有料 (一般 3,000円 小学生 500円) ただし、茨城県民小中学生優待招待あり (一般 2,800円 小学生無料)", False),
+        ),
+        (
+            "全席自由（税込）<br>一般 3,000円（当日500円増し）<br>TCFメンバーズ 2,800円<br>"
+            "未就学児の入場はご遠慮ください<br>TCFメンバーズ割引は1人4枚まで、当日券適用不可<br>"
+            "駐車場には限りがございます。公共交通機関でのご来場をお願いいたします<br>"
+            "当公演は、つくばシニア割対象公演です<br>前売で完売した場合、当日券の販売はございません",
+            (
+                "全席自由(税込) 一般 3,000円(当日500円増し) TCFメンバーズ 2,800円 未就学児の入場はご遠慮ください "
+                "TCFメンバーズ割引は1人4枚まで、当日券適用不可 当公演は、つくばシニア割対象公演です",
+                False,
+            ),
+        ),
+        (
+            "一般 3,500円<br>お車のお客様は、最寄りの有料駐車場をご利用ください",
+            ("一般 3,500円", False),
+        ),
+        ("無料<br>駐車場は有料です", ("無料", True)),
+    ],
+)
+def test_lines_on_how_to_buy_a_ticket_or_where_to_park_are_not_part_of_the_fee(fee, expected):
+    [event] = read(row(), page(fee=fee))
+    assert (event.fee_text, event.is_free) == expected
+
+
+@pytest.mark.parametrize(
+    "fee",
+    [
+        "チケット購入はこちら 前売 2,000円",
+        "入場無料(駐車場は有料)",
+        "前売 2,000円(完売した場合、当日券なし)",
+        "有料(詳細はこちら)",
+        "前売 ¥2,000 チケット購入はこちら 当日 2,500円",
+    ],
+)
+def test_a_line_that_also_states_a_price_is_kept_whole_because_the_price_would_be_lost_with_it(fee):
+    [event] = read(row(), page(fee=fee))
+    assert event.fee_text == fee
+
+
+def test_a_fee_cell_that_only_says_where_to_buy_states_no_fee():
+    [event] = read(row(), page(fee="ノバホール窓口にてチケット取扱中<br>チケット購入はこちら"))
+    assert (event.fee_text, event.is_free) == (None, None)
 
 
 def test_keeps_nothing_about_the_organizer_or_whom_to_call():
