@@ -6,7 +6,9 @@ import { parseEventQuery } from "./params";
 
 const PUBLIC_READS = [
   "loadEvents",
-  "searchPlaces",
+  "loadPlaces",
+  "loadNearbyPlaces",
+  "closuresToday",
   "loadGetEntity",
   "loadListCities",
   "loadListCategories",
