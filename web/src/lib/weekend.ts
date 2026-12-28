@@ -96,7 +96,7 @@ function toMark({ start, end }: Session, axis: TimeAxis): TimeMark {
   const to = axis.to * HOUR;
   const share = (at: number) => ((Math.min(to, Math.max(from, at)) - from) / (to - from)) * 100;
   const left = share(start);
-  return { left, width: end === null || end <= from ? null : share(end) - left, early: start < from, late: end !== null && end > to };
+  return { left, width: end === null ? null : share(end) - left, early: start < from, late: end !== null && end > to };
 }
 
 function isHeldOn({ from, to }: { from: string; to: string }, event: CalendarEvent, now: Date): boolean {

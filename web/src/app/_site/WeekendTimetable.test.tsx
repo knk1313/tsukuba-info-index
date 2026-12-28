@@ -95,10 +95,10 @@ describe("WeekendTimetable", () => {
     expect(css.match(/is-timeless[^{]*/g)?.map((selector) => selector.trim())).toEqual(["is-timeless", "is-timeless"]);
   });
 
-  it("makes the greyed track darker than the free part of the others, so no time given does not look like a free day, and keeps it greyed in forced colours", () => {
-    expect(css).toMatch(/\.app__week-track\.is-timeless \{\s*border-color: var\(--timeless\);\s*background: var\(--timeless\);/);
+  it("makes the greyed track darker than the free part of the others, so no time given does not look like a free day, and dashes its outline in forced colours, where a full grey would look like an event all day long", () => {
+    expect(css).toMatch(/@media \(forced-colors: none\) \{\s*\.app__week-track\.is-timeless \{\s*border-color: var\(--timeless\);\s*background: var\(--timeless\);/);
     expect(css).toContain("--timeless: color-mix(in srgb, var(--color-text-muted) 35%, var(--color-surface));");
-    expect(css).toMatch(/@media \(forced-colors: active\) \{[\s\S]*\.app__week-track\.is-timeless \{\s*border-color: GrayText;\s*background: GrayText;/);
+    expect(css).toMatch(/@media \(forced-colors: active\) \{[\s\S]*\.app__week-track\.is-timeless \{\s*outline-style: dashed;/);
   });
 
   it("gives every row the same height, that of a two-line name, with the tracks at an even pace, and grows all rows of a day together when a line has to wrap", () => {
