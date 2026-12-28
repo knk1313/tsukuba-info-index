@@ -60,12 +60,10 @@
 }
 .app__cal .is-off,
 .app__cal-strip .is-off {
-  --tone: var(--color-danger);
   color: var(--color-danger);
 }
 .app__cal .is-saturday,
 .app__cal-strip .is-saturday {
-  --tone: var(--color-link);
   color: var(--color-link);
 }
 .app__cal .is-past {
@@ -74,24 +72,17 @@
 .is-past .app__cal-number {
   font-size: var(--text-xs);
 }
-.app__cal .is-today .app__cal-cell,
-.app__cal-strip .is-today {
-  isolation: isolate;
-  color: color-mix(in srgb, var(--tone, var(--color-on-accent)) 40%, var(--color-on-accent));
-  font-weight: var(--font-weight-bold);
-}
 .app__cal .is-today .app__cal-cell::before,
 .app__cal-strip .is-today::before {
   content: "";
   position: absolute;
   inset: 1px;
-  z-index: -1;
+  border: 2px solid var(--color-accent);
   border-radius: var(--radius-sm);
-  background: var(--color-accent);
 }
 .is-today .app__cal-count {
   max-width: min(64px, calc(100% - 8px));
-  font-weight: var(--font-weight-normal);
+  margin-bottom: 1px;
 }
 .app__cal-count {
   display: flex;
@@ -119,9 +110,6 @@
   .app__cal-count:hover::after {
     box-shadow: inset 0 0 0 1px var(--color-text-muted);
   }
-  .is-today .app__cal-count:hover::after {
-    box-shadow: inset 0 0 0 3px var(--color-accent), inset 0 0 0 4px var(--color-on-accent);
-  }
 }
 .app__cal-count:focus-visible {
   outline: none;
@@ -131,7 +119,6 @@
   outline-offset: -2px;
 }
 .is-today .app__cal-count:focus-visible::after {
-  outline-color: var(--color-on-accent);
   outline-offset: -5px;
 }
 .app__cal-figure {
@@ -344,6 +331,11 @@
   }
   .app__cal-head a {
     display: none;
+  }
+}
+@media (max-width: 389.98px) {
+  .app__cal-strip .is-today .app__cal-number {
+    font-size: var(--text-xs);
   }
 }
 @media (max-width: 340px) {
