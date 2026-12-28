@@ -21,6 +21,7 @@ import {
   seasonSources,
   seasonTitle,
   spotsByCity,
+  type BloomReport,
   type BloomTable,
   type Festival,
   type NightSpot,
@@ -28,7 +29,7 @@ import {
   type SeasonLink,
   type SeasonSpot,
 } from "@/lib/seasons";
-import { BLOOM_REPORTS } from "@/lib/seasons/bloom-reports";
+import { loadBloomReports } from "@/lib/seasons/bloom-store";
 import { bloomBand } from "@/lib/seasons/thirds";
 import { breadcrumbJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
@@ -53,10 +54,13 @@ export async function SeasonPage({ slug }: { slug: string }) {
   cacheTag(PUBLIC_DATA_TAG);
   const guide = guideFor(slug);
   const now = new Date();
-  const events = await loadSeasonEvents(guide, (q) => searchEvents(parseEventQuery({ q }), now));
+  const [events, reports] = await Promise.all([
+    loadSeasonEvents(guide, (q) => searchEvents(parseEventQuery({ q }), now)),
+    loadBloomReports(guide, now),
+  ]);
   return (
     <main className="app__main app__article">
-      <SeasonContent guide={guide} events={events} now={now} />
+      <SeasonContent guide={guide} events={events} reports={reports} now={now} />
     </main>
   );
 }
@@ -151,7 +155,17 @@ function NightSection({ spots, flower }: { spots: readonly NightSpot[]; flower: 
   );
 }
 
-export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; events: readonly EventRow[]; now: Date }) {
+export function SeasonContent({
+  guide,
+  events,
+  reports = [],
+  now,
+}: {
+  guide: SeasonGuide;
+  events: readonly EventRow[];
+  reports?: readonly BloomReport[];
+  now: Date;
+}) {
   const path = seasonPath(guide);
   const heading = seasonHeading(guide, now);
   const cities = spotsByCity(guide);
@@ -162,7 +176,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
     webPageJsonLd({ path, name: heading, description: guide.description, lastVerifiedAt: guide.checkedAt, sources }),
   ];
   const festivalLeads = heading === guide.heading.withFestival;
-  const map = <SeasonMapSection guide={guide} reports={BLOOM_REPORTS[guide.slug] ?? []} now={now} />;
+  const map = <SeasonMapSection guide={guide} reports={reports} now={now} />;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />

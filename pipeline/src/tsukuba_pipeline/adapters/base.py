@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from typing import Literal, Protocol
 
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
-from tsukuba_pipeline.records import Record
+from tsukuba_pipeline.records import BloomRecord, Record
 
 EVENT_PICKS_SLUG = "event-picks"
 HALL_SCHEDULE_SLUG = "tsukuba-cultural-foundation"
@@ -54,9 +54,15 @@ class FetchedDocuments(list[FetchResult]):
         self.failures = list(failures)
 
 
+class BloomReports(list[BloomRecord]):
+    def __init__(self, reports: Iterable[BloomRecord], since: date) -> None:
+        super().__init__(reports)
+        self.since = since
+
+
 class Adapter(Protocol):
     spec: SourceSpec
 
     def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]: ...
 
-    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]: ...
+    def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record | BloomRecord]: ...

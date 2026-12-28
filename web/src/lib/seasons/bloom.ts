@@ -1,12 +1,12 @@
 import { tokyoToday } from "../search/dates";
 import type { BloomReport, BloomStage } from "./types";
 
-export const BLOOM_STAGES: Readonly<Record<BloomStage, { mark: string; label: string }>> = {
-  peak: { mark: "見", label: "見ごろ・満開" },
-  opening: { mark: "始", label: "咲き始め" },
-  falling: { mark: "散", label: "散り始め" },
-  bud: { mark: "蕾", label: "つぼみ" },
-  over: { mark: "終", label: "終わり" },
+export const BLOOM_STAGES: Readonly<Record<BloomStage, { label: string }>> = {
+  peak: { label: "見ごろ・満開" },
+  opening: { label: "咲き始め" },
+  falling: { label: "散り始め" },
+  bud: { label: "つぼみ" },
+  over: { label: "終わり" },
 };
 
 const CURRENT_DAYS = 7;
@@ -15,6 +15,10 @@ const RANK = Object.keys(BLOOM_STAGES) as BloomStage[];
 
 function daysAgo(date: string, now: Date): number {
   return (Date.parse(tokyoToday(now)) - Date.parse(date)) / DAY_MS;
+}
+
+export function firstCurrentDay(now: Date): string {
+  return new Date(Date.parse(tokyoToday(now)) - CURRENT_DAYS * DAY_MS).toISOString().slice(0, 10);
 }
 
 export function currentReports(reports: readonly BloomReport[], now: Date): BloomReport[] {
