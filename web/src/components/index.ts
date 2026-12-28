@@ -21,6 +21,8 @@ export * from "./LikeButton";
 export * from "./LinkCard";
 export * from "./NavMenu";
 export * from "./Pagination";
+export * from "./amenities";
+export * from "./Amenity";
 export * from "./PlaceCard";
 export * from "./ProvenanceBadge";
 export * from "./ReviewComparison";

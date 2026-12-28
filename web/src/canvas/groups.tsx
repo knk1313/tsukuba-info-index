@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  AmenityTiles,
   ADMIN_NAV_LAYOUTS,
   ALERT_TONES,
   AdminNav,
@@ -900,6 +901,15 @@ export const GROUPS: readonly CanvasGroup[] = [
           render: () => <PlaceCard layout="compact" place={{ ...places.workspace, amenities: allAmenities(value) }} />,
         })),
       },
+      examples(
+        "amenity-tiles",
+        "詳細ページの設備（AmenityTiles）",
+        [
+          { label: "公共施設", render: () => <AmenityTiles amenities={places.facility.amenities} /> },
+          { label: "作業場所", render: () => <AmenityTiles amenities={places.workspace.amenities ?? []} /> },
+        ],
+        360,
+      ),
       examples(
         "category",
         "場所の種類（layout=list）",

@@ -7,6 +7,7 @@ import type {
   PlaceSummary,
   Source,
 } from "@/components";
+import type { PlaceKind } from "@/lib/places";
 import { endDay, tokyoToday } from "./dates";
 
 export interface EventRow {
@@ -180,6 +181,19 @@ export function placeAmenities(amenities: Record<string, string> | null, isFree:
   }
   if (isFree !== null) list.push({ key: "free", value: isFree ? "yes" : "no" });
   return list;
+}
+
+const PLAY_FIRST: readonly PlaceAmenityKey[] = ["playground", "sandbox", "free", "parking", "wifi", "power", "food", "privateRoom"];
+
+const DETAIL_ORDER: Record<PlaceKind, readonly PlaceAmenityKey[]> = {
+  facility: PLAY_FIRST,
+  spot: PLAY_FIRST,
+  workspace: ["wifi", "power", "food", "privateRoom", "parking", "free", "playground", "sandbox"],
+};
+
+export function orderedAmenities(kind: PlaceKind, amenities: Record<string, string> | null, isFree: boolean | null): PlaceAmenity[] {
+  const order = DETAIL_ORDER[kind];
+  return placeAmenities(amenities, isFree).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
 }
 
 export interface NearbyPlaceRow extends Omit<PlaceRow, "last_verified_at" | "source_names" | "total_count"> {

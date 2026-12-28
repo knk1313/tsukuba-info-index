@@ -1,3 +1,4 @@
+import { amenityLabel } from "@/components/amenities";
 import { readPoint, type Point } from "./point";
 
 export const PARK_MAP_PATH = "/spots/map";
@@ -6,17 +7,10 @@ export const PARK_MAP_LABEL = "公園マップ";
 export const PARK_FEATURES = ["playground", "sandbox", "parking", "free"] as const;
 export type ParkFeature = (typeof PARK_FEATURES)[number];
 
-export const FEATURE_LABELS: Record<ParkFeature, string> = {
-  playground: "遊具",
-  sandbox: "砂場",
-  parking: "駐車場",
-  free: "無料",
-};
-
-const UNKNOWN_LABELS: Record<ParkFeature, string> = { ...FEATURE_LABELS, free: "料金" };
+const unknownName = (feature: ParkFeature) => (feature === "free" ? "料金" : amenityLabel(feature, "yes"));
 
 export function unknownFeatureNote(features: readonly ParkFeature[]): string | null {
-  const labels = PARK_FEATURES.filter((feature) => features.includes(feature)).map((feature) => `「${UNKNOWN_LABELS[feature]}」`);
+  const labels = PARK_FEATURES.filter((feature) => features.includes(feature)).map((feature) => `「${unknownName(feature)}」`);
   return labels.length > 0 ? `${labels.join("")}の情報がない公園は、結果に含めていません。` : null;
 }
 
