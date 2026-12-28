@@ -400,6 +400,13 @@
   outline-offset: 2px;
   border-radius: 50%;
 }
+.app__season-map .app__season-pin:has(.is-named):focus-visible {
+  outline: none;
+}
+.app__season-pin:focus-visible .is-named {
+  outline: 2px solid var(--color-focus);
+  border-radius: 50%;
+}
 .app__season-dot {
   position: relative;
   display: grid;
@@ -428,21 +435,16 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: clamp(36px, calc(var(--text-xs) * 2), 48px);
+  height: clamp(36px, calc(var(--text-xs) * 2), 48px);
   color: #08131a;
   font-size: var(--text-xs);
   font-weight: var(--font-weight-bold);
   line-height: var(--leading-none);
 }
-.app__flower.is-group,
-.app__flower.is-peak,
-.app__flower.is-opening,
-.app__flower.is-falling,
-.app__flower.is-bud,
-.app__flower.is-over {
-  width: clamp(36px, calc(var(--text-xs) * 2), 48px);
-  height: clamp(36px, calc(var(--text-xs) * 2), 48px);
+.app__flower.is-named {
+  width: 22px;
+  height: 22px;
 }
 .app__flower .app__flower-shape {
   display: contents;
@@ -473,33 +475,38 @@
 .app__flower.is-unreported {
   --petal: #ffffff;
   --edge: #5a656b;
-  --heart: #a3adb2;
+  --heart: #7d888e;
   color: #08131a;
 }
 .app__flower.is-peak {
   --petal: #c2255c;
   --edge: #7d1039;
+  --heart: #ffe08a;
   color: #ffffff;
 }
 .app__flower.is-opening {
   --petal: #ffc9de;
   --edge: #b3205a;
+  --heart: #b3205a;
   color: #08131a;
 }
 .app__flower.is-falling {
-  --petal: #7a4a9e;
-  --edge: #4b2a66;
+  --petal: #6b7479;
+  --edge: #3a4246;
+  --heart: #ffe08a;
   color: #ffffff;
 }
 .app__flower.is-bud {
   --petal: #2f7d5b;
   --edge: #174a34;
+  --heart: #ffe08a;
   color: #ffffff;
 }
 .app__flower.is-over {
-  --petal: #8a5a2b;
-  --edge: #573514;
-  color: #ffffff;
+  --petal: #b4bcc0;
+  --edge: #737e84;
+  --heart: #4a5459;
+  color: #08131a;
 }
 .app__season-label {
   position: absolute;

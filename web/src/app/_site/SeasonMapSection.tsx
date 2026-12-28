@@ -43,11 +43,10 @@ export function SeasonMapSection({ guide, reports, now }: { guide: SeasonGuide; 
       <SeasonMap places={places} flower={guide.slug} label={`${guide.linkLabel}の地図`} />
       {stages.length > 0 && (
         <ul className="app__season-legend">
-          {stages.map(([stage, { mark, label }]) => (
+          {stages.map(([stage, { label }]) => (
             <li key={stage}>
-              <span className={`app__flower app__flower--${guide.slug} is-${stage}`} aria-hidden="true">
-                <span className="app__flower-shape" dangerouslySetInnerHTML={{ __html: flowerSvg(guide.slug, true) }} />
-                <span className="app__flower-text">{mark}</span>
+              <span className={`app__flower app__flower--${guide.slug} is-${stage} is-named`} aria-hidden="true">
+                <span className="app__flower-shape" dangerouslySetInnerHTML={{ __html: flowerSvg(guide.slug, false) }} />
               </span>
               {label}
             </li>
@@ -56,7 +55,7 @@ export function SeasonMapSection({ guide, reports, now }: { guide: SeasonGuide; 
       )}
       <p className="app__guide-note">
         印はおおよその位置です。
-        {current.length > 0 && "色のない場所は、この7日間に咲き具合の発表がありません。"}
+        {current.length > 0 && "白い花の場所は、この7日間に咲き具合の発表がありません。"}
       </p>
       {current.length > 0 && (
         <DataTable
