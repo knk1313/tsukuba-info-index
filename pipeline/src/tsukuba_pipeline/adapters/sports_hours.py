@@ -12,6 +12,7 @@ from tsukuba_pipeline.records import PlaceRecord
 
 DATA_FILE = Path(__file__).with_name("sports_hours.json")
 READ_FROM_PAGE = ("summary", "hours_text", "closed_days_text", "fee_text", "reservation_text", "conditions_text")
+LISTED_DESK = re.compile(r"申込先：[^。]+")
 
 
 def _day(value: date) -> str:
@@ -41,6 +42,46 @@ class LongClosure(BaseModel):
         return f"{_day(self.starts_on)}〜{_day(self.ends_on)}は{self.note}"
 
 
+class CheckedBooking(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    checked_at: AwareDatetime
+    fee_text: str | None = Field(default=None, min_length=1)
+    is_free: bool | None = None
+    reservation_text: str | None = Field(default=None, min_length=1)
+    reservation_rule: str | None = Field(default=None, min_length=1)
+    evidence: dict[str, str]
+
+    @model_validator(mode="after")
+    def _traceable(self) -> "CheckedBooking":
+        if self.reservation_text and self.reservation_rule:
+            raise ValueError("予約の文が、置き換える文と足す文の両方にある")
+        if self.is_free and self.fee_text:
+            raise ValueError("無料の施設に料金がある")
+        if not self.stated:
+            raise ValueError("料金も予約の方法もない")
+        if set(self.evidence) != set(self.stated) or not all(self.evidence.values()):
+            raise ValueError(f"公式ページの語句が、書いた項目と合わない: {sorted(self.stated)}")
+        if self.checked_at > datetime.now(UTC):
+            raise ValueError("料金と予約のchecked_atが未来の日時になっている")
+        return self
+
+    @property
+    def stated(self) -> dict[str, str | bool]:
+        read = {
+            "fee_text": self.fee_text,
+            "is_free": self.is_free,
+            "reservation_text": self.reservation_text or self.reservation_rule,
+        }
+        return {name: value for name, value in read.items() if value is not None}
+
+    def over(self, listed_reservation: str | None) -> dict[str, str | bool]:
+        desk = LISTED_DESK.match(listed_reservation or "")
+        if self.reservation_rule and desk:
+            return {**self.stated, "reservation_text": f"{desk[0]}。{self.reservation_rule}"}
+        return self.stated
+
+
 class CheckedHours(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -54,6 +95,7 @@ class CheckedHours(BaseModel):
     conditions_text: str | None = None
     official_url: str | None = Field(default=None, min_length=1)
     closure: LongClosure | None = None
+    booking: CheckedBooking | None = None
     evidence: dict[str, str] = Field(default_factory=dict)
 
     @model_validator(mode="after")
@@ -63,6 +105,8 @@ class CheckedHours(BaseModel):
             raise ValueError(f"公式ページの語句がない: {self.key} {unproven}")
         if self.closure and not self.closed_days_text:
             raise ValueError(f"長い休館を書くときは、ふだんの休みも要る: {self.key}")
+        if self.booking and any(getattr(self, name, None) for name in self.booking.stated):
+            raise ValueError(f"料金か予約の文が2か所にある: {self.key}")
         if self.official_url is None and not self.evidence:
             raise ValueError(f"公式ページも根拠もない: {self.key}")
         if self.checked_at > datetime.now(UTC):
@@ -95,6 +139,9 @@ def _merged(record: PlaceRecord, facts: CheckedHours | None) -> PlaceRecord:
     if facts.closure:
         read["closed_days_text"] = f"{facts.closure.text}。{facts.closed_days_text}"
         evidence["closure"] = f"{facts.closure.words}（{facts.closure.official_page}）"
+    if facts.booking:
+        read.update(facts.booking.over(record.reservation_text))
+        evidence.update(facts.booking.evidence)
     return record.model_copy(
         update={
             **read,
