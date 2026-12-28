@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ShortcutLinks } from ".";
 import css from "./ShortcutLinks.css?raw";
+import source from "./ShortcutLinks.tsx?raw";
 
 const links = [
   { label: "今週末のイベント", href: "/events?date=weekend" },
@@ -36,12 +37,20 @@ describe("ShortcutLinks", () => {
     expect(css).toMatch(/\.has-icons \.bu-shortcuts__label \{[^}]*word-break: keep-all;/);
   });
 
-  it("sets up to eight icons in at most two rows on a phone, three across for five or six and four across for four, seven or eight, so the first event stays close to the top and no icon is left alone on a row", () => {
+  it("finds the phrases without a lookbehind, which stops the whole script it is bundled into on Safari before 16.4, on every page of the site", () => {
+    expect(source).not.toMatch(/\(\?<[=!]/);
+  });
+
+  it("puts the text in the middle of the tile when its link has no icon beside others that do, instead of leaving it at the top over an empty half", () => {
+    expect(css).toMatch(/\.has-icons \.bu-shortcuts__label:first-child \{\s*margin-block: auto;/);
+  });
+
+  it("sets up to eight icons in at most two rows on a phone, three across for five, six or nine and four across for the rest from four up, so the first event stays close to the top and no icon is left alone on a row", () => {
     const four = (count: number) => {
       const many = Array.from({ length: count }, (_, i) => ({ label: `${i}`, href: `/${i}`, icon: <svg /> }));
       return renderToStaticMarkup(<ShortcutLinks label="近道" links={many} />).includes('class="bu-shortcuts__list has-icons is-four"');
     };
-    expect([1, 2, 3, 4, 5, 6, 7, 8].map(four)).toEqual([false, false, false, true, false, false, true, true]);
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(four)).toEqual([false, false, false, true, false, false, true, true, false, true]);
     expect(css).toMatch(/\.has-icons \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/);
     expect(css).toMatch(/\.has-icons\.is-four \{[^}]*repeat\(4, minmax\(0, 1fr\)\)/);
   });

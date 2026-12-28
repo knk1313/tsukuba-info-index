@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BalloonIcon, BookIcon, ChildHouseIcon, FlowerIcon, SakuraIcon, TreeIcon, UmeIcon, WeekendIcon, type ShortcutLink } from "@/components";
+import { BalloonIcon, BookIcon, CalendarIcon, ChildHouseIcon, FlowerIcon, MapPinIcon, SakuraIcon, TreeIcon, UmeIcon, WeekendIcon, type ShortcutLink } from "@/components";
 import { WEEKEND_HREF, WEEKEND_KIDS_HREF } from "@/lib/home";
 import { SEASONS_PATH } from "@/lib/seasons";
 
@@ -10,6 +10,8 @@ const ICONS: Readonly<Record<string, ReactNode>> = {
   [`${SEASONS_PATH}/ume`]: <UmeIcon size={24} />,
   [`${SEASONS_PATH}/sakura`]: <SakuraIcon size={24} />,
   "/spots?category=park": <TreeIcon size={24} />,
+  "/spots/map": <MapPinIcon size={24} />,
+  "/calendar": <CalendarIcon size={24} />,
   "/facilities?category=childcare": <ChildHouseIcon size={24} />,
   "/facilities?category=library": <BookIcon size={24} />,
 };

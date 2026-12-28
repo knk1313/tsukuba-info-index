@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { EventRow, PlaceRow } from "@/lib/search/mappers";
 import { HomeContent, type HomeData } from "./HomeContent";
+import { withIcons } from "./shortcut-icons";
 
 const event = (public_id: string, name: string): EventRow => ({
   public_id, name, city_name: "つくば市", category_name: "子供向け", venue_name: null, is_free: true, fee_text: null, event_status: "scheduled",
@@ -99,6 +100,14 @@ describe("HomeContent", () => {
     const icons = links.map((link) => link.match(/^<svg[^>]*aria-hidden="true"[^>]*>(.*?)<\/svg>/)?.[1]);
     expect(icons.every(Boolean)).toBe(true);
     expect(new Set(icons).size).toBe(links.length);
+  });
+
+  it("has an icon ready for the map of parks and the calendar, unlike any other, so they fit in once they are linked", () => {
+    const hrefs = ["/spots/map", "/calendar", "/events?date=weekend", "/spots?category=park"];
+    const icons = withIcons(hrefs.map((href) => ({ label: href, href }))).map(({ icon }) => renderToStaticMarkup(icon));
+    expect(icons.every(Boolean)).toBe(true);
+    expect(new Set(icons).size).toBe(hrefs.length);
+    expect(withIcons([{ label: "ほか", href: "/other" }])[0].icon).toBeUndefined();
   });
 
   it("links the season pages from the list of kinds all year, so they are never left without a link, but from the shortcuts only in season", () => {

@@ -14,14 +14,14 @@ export interface ShortcutLinksProps {
   className?: string;
 }
 
-const PHRASE_BREAKS = /(?<=[の・])|(?<=[^ァ-ヶー])(?=[ァ-ヶ])/;
+const PHRASE_ENDS = /[の・](?=.)|[^ァ-ヶー](?=[ァ-ヶ])/g;
 
-const fourAcross = (count: number) => count === 4 || count > 6;
+const fourAcross = (count: number) => count === 4 || (count > 6 && count !== 9);
 
 function PhrasedLabel({ label }: { label: string }) {
   return (
     <span className="bu-shortcuts__label">
-      {label.split(PHRASE_BREAKS).map((phrase, index) => (
+      {label.replace(PHRASE_ENDS, "$&\n").split("\n").map((phrase, index) => (
         <Fragment key={index}>
           {index > 0 && <wbr />}
           {phrase}

@@ -66,4 +66,7 @@
     width: 24px;
     height: 24px;
   }
+  .has-icons .bu-shortcuts__label:first-child {
+    margin-block: auto;
+  }
 }
