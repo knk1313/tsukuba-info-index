@@ -188,7 +188,7 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
               </li>
             ))}
             <li>
-              <Link href={SEASONS_PATH}>季節の催しと花</Link>
+              <Link href={SEASONS_PATH}>季節の催し</Link>
             </li>
           </ul>
         </section>

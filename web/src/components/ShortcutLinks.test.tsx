@@ -32,7 +32,7 @@ describe("ShortcutLinks", () => {
       renderToStaticMarkup(<ShortcutLinks label="近道" links={[{ label: text, href: "/", icon: <svg /> }]} />).match(/__label">(.*?)<\/span>/)?.[1].split("<wbr/>");
     expect(label("今週末の子供向けイベント")).toEqual(["今週末の", "子供向け", "イベント"]);
     expect(label("児童館・子育て支援")).toEqual(["児童館・", "子育て支援"]);
-    expect(label("季節の催しと花")).toEqual(["季節の", "催しと花"]);
+    expect(label("季節の催し")).toEqual(["季節の", "催し"]);
     expect(label("図書館")).toEqual(["図書館"]);
     expect(css).toMatch(/\.has-icons \.bu-shortcuts__label \{[^}]*word-break: keep-all;/);
   });
@@ -45,14 +45,9 @@ describe("ShortcutLinks", () => {
     expect(css).toMatch(/\.has-icons \.bu-shortcuts__label:first-child \{\s*margin-block: auto;/);
   });
 
-  it("sets up to eight icons in at most two rows on a phone, three across for five, six or nine and four across for the rest from four up, so the first event stays close to the top and no icon is left alone on a row", () => {
-    const four = (count: number) => {
-      const many = Array.from({ length: count }, (_, i) => ({ label: `${i}`, href: `/${i}`, icon: <svg /> }));
-      return renderToStaticMarkup(<ShortcutLinks label="近道" links={many} />).includes('class="bu-shortcuts__list has-icons is-four"');
-    };
-    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(four)).toEqual([false, false, false, true, false, false, true, true, false, true]);
+  it("sets icons three across on a phone, so six fill two rows and the first event stays close to the top", () => {
     expect(css).toMatch(/\.has-icons \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/);
-    expect(css).toMatch(/\.has-icons\.is-four \{[^}]*repeat\(4, minmax\(0, 1fr\)\)/);
+    expect(css).not.toContain("repeat(4");
   });
 
   it("changes the look only under a list with icons, since the season pages, the lists of kinds and the not-found page show the same links as plain pills", () => {

@@ -16,8 +16,6 @@ export interface ShortcutLinksProps {
 
 const PHRASE_ENDS = /[の・](?=.)|[^ァ-ヶー](?=[ァ-ヶ])/g;
 
-const fourAcross = (count: number) => count === 4 || (count > 6 && count !== 9);
-
 function PhrasedLabel({ label }: { label: string }) {
   return (
     <span className="bu-shortcuts__label">
@@ -36,7 +34,7 @@ export function ShortcutLinks({ label, links, className }: ShortcutLinksProps) {
   const hasIcons = links.some((link) => link.icon);
   return (
     <nav className={cx("bu-shortcuts", className)} aria-label={label}>
-      <ul className={cx("bu-shortcuts__list", hasIcons && "has-icons", hasIcons && fourAcross(links.length) && "is-four")}>
+      <ul className={cx("bu-shortcuts__list", hasIcons && "has-icons")}>
         {links.map((link) => (
           <li key={link.href}>
             <a className="bu-shortcuts__link" href={link.href}>

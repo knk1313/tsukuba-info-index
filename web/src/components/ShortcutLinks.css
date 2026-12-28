@@ -47,9 +47,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
-  .bu-shortcuts__list.has-icons.is-four {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
   .has-icons > li {
     display: grid;
   }
