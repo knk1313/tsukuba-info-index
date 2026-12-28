@@ -85,41 +85,62 @@ describe("season map", () => {
     expect(source).toContain("created.panInside(");
   });
 
-  it("draws every pin as the flower of its page, also when no place has a report, so one look tells what the map shows", () => {
+  it("writes the number of places on every flower without a name, also when it stands for one, so a bare flower is not taken for another kind of mark", () => {
     const places = mapPlaces(sakura, [], at("2026-12-28"));
-    expect(pinLook([places[0]], "sakura", false)).toEqual({ className: "app__flower app__flower--sakura", text: "" });
-    expect(pinLook([places[0]], "ume", false).className).toBe("app__flower app__flower--ume");
-    expect(pinLook(places.slice(0, 3), "sakura", false)).toEqual({ className: "app__flower app__flower--sakura is-group", text: "3" });
+    expect(pinLook([places[0]], "sakura", false, false)).toEqual({ className: "app__flower app__flower--sakura", text: "1" });
+    expect(pinLook(places.slice(0, 3), "sakura", false, false)).toEqual({ className: "app__flower app__flower--sakura", text: "3" });
+    expect(pinLook([places[0]], "ume", false, false).className).toBe("app__flower app__flower--ume");
+  });
+
+  it("makes the flower small and leaves the number out once the name stands under it, since the name already says that it is one place", () => {
+    const places = mapPlaces(sakura, [], at("2026-12-28"));
+    expect(pinLook([places[0]], "sakura", true, false)).toEqual({ className: "app__flower app__flower--sakura is-named", text: "" });
+    expect(pinLook(places.slice(0, 3), "sakura", true, false)).toEqual({ className: "app__flower app__flower--sakura", text: "3" });
+    const size = (rule: string) => Number(css.match(new RegExp(`\\.app__flower${rule} \\{[^}]*?width: (?:clamp\\()?(\\d+)px`))![1]);
+    expect(size("\\.is-named")).toBeLessThanOrEqual(size("") * 0.7);
+  });
+
+  it("keeps the area to press as large as before when the flower is small, since a finger needs more room than the eye", () => {
+    expect(source).toContain("const PIN_SIZE = 36;");
+    expect(source).toContain("iconSize: [PIN_SIZE, PIN_SIZE]");
   });
 
   it("empties the flowers without a report once some place has one, so the colour of the petals always means a state", () => {
     const places = mapPlaces(sakura, [report], at("2027-03-26"));
     const [reported, other] = [places.find((p) => p.id === "hannyain")!, places.find((p) => p.id === "hojo-oike")!];
-    expect(pinLook([other], "sakura", true)).toEqual({ className: "app__flower app__flower--sakura is-unreported", text: "" });
-    expect(pinLook([reported], "sakura", true)).toEqual({ className: "app__flower app__flower--sakura is-opening", text: "始" });
-    expect(pinLook([other, reported], "sakura", true)).toEqual({ className: "app__flower app__flower--sakura is-opening is-group", text: "2" });
+    expect(pinLook([other], "sakura", false, true)).toEqual({ className: "app__flower app__flower--sakura is-unreported", text: "1" });
+    expect(pinLook([reported], "sakura", false, true)).toEqual({ className: "app__flower app__flower--sakura is-opening", text: "1" });
+    expect(pinLook([other, reported], "sakura", false, true)).toEqual({ className: "app__flower app__flower--sakura is-opening", text: "2" });
+    expect(pinLook([reported], "sakura", true, true)).toEqual({ className: "app__flower app__flower--sakura is-opening is-named", text: "" });
   });
 
-  it("uses the same flower in the legend as on the map, with the letter of the state, so the state never rests on colour alone", () => {
-    const markup = render("2027-03-26", [report]);
-    expect(markup).toContain('class="app__flower app__flower--sakura is-opening"');
-    expect(markup).toContain(FLOWER_MARKS.sakura.petals);
-    expect(markup).toContain('<span class="app__flower-text">始</span>');
-  });
-
-  it("puts the flower, its number or letter, and the name of a lone place on the pin", () => {
+  it("says the state in words under the name, in the words of the legend, since a letter does not fit a small flower and colour alone does not reach everyone", () => {
     const places = mapPlaces(sakura, [report], at("2027-03-26"));
     const reported = places.find((p) => p.id === "hannyain")!;
-    const lone = pinHtml([reported], true, "sakura", true);
-    expect(lone).toContain(flowerSvg("sakura", true));
-    expect(lone).toContain('<span class="app__flower-text">始</span>');
-    expect(lone).toContain(`<span class="app__season-label">${reported.name}</span>`);
-    expect(pinHtml([reported], false, "sakura", true)).not.toContain("app__season-label");
-    const group = pinHtml(places.slice(0, 3), true, "ume", false);
-    expect(group).toContain(FLOWER_MARKS.ume.petals);
-    expect(group).toContain('<span class="app__flower-text">3</span>');
-    expect(group).not.toContain("app__season-label");
-    expect(pinHtml([places[0]], false, "sakura", false)).not.toContain("app__flower-text");
+    const other = places.find((p) => p.id === "hojo-oike")!;
+    const label = (html: string) => html.match(/<span class="app__season-label">(.*)<\/span><\/span>$/)?.[1];
+    expect(label(pinHtml([reported], true, "sakura", true))).toBe(`${reported.name}<span class="app__season-state">咲き始め</span>`);
+    expect(label(pinHtml([other], true, "sakura", true))).toBe(other.name);
+    expect(label(pinHtml([reported], false, "sakura", true))).toBeUndefined();
+    expect(label(pinHtml(places.slice(0, 3), true, "sakura", true))).toBeUndefined();
+  });
+
+  it("uses the same small flower in the legend as beside a name on the map, with the state in words", () => {
+    const markup = render("2027-03-26", [report]);
+    expect(markup).toContain('class="app__flower app__flower--sakura is-opening is-named"');
+    expect(markup).toContain(FLOWER_MARKS.sakura.petals);
+    expect(markup).toMatch(/app__season-legend.*<\/span>咲き始め<\/li>/);
+    expect(markup).not.toContain("app__flower-text");
+  });
+
+  it("clears the middle of the flower only where a number is written", () => {
+    const places = mapPlaces(sakura, [], at("2026-12-28"));
+    const one = pinHtml([places[0]], false, "ume", false);
+    expect(one).toContain(flowerSvg("ume", true));
+    expect(one).toContain('<span class="app__flower-text">1</span>');
+    const named = pinHtml([places[0]], true, "ume", false);
+    expect(named).toContain(flowerSvg("ume", false));
+    expect(named).not.toContain("app__flower-text");
   });
 
   it("shows a place name as text even when it holds signs that HTML would read", () => {
@@ -133,7 +154,7 @@ describe("season map", () => {
     expect(section).toContain("flower={guide.slug}");
   });
 
-  it("leaves at least 24px between the middles of two pins at every zoom, so no flower covers the number or letter of another", () => {
+  it("leaves at least 24px between the middles of two pins at every zoom, so no flower covers the number of another", () => {
     const value = (name: string) => Number(source.match(new RegExp(`const ${name} = (\\d+);`))![1]);
     const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
     for (const guide of SEASON_GUIDES) {
@@ -152,8 +173,8 @@ describe("season map", () => {
     }
   });
 
-  it("grows the flower with its letter when the reader enlarges the text of the browser, up to a size that still leaves its neighbours visible", () => {
-    expect(css).toMatch(/\.app__flower\.is-over \{\s*width: clamp\(36px, calc\(var\(--text-xs\) \* 2\), 48px\);/);
+  it("grows the flower with its number when the reader enlarges the text of the browser, up to a size that still leaves its neighbours visible", () => {
+    expect(css).toMatch(/\.app__flower \{[^}]*width: clamp\(36px, calc\(var\(--text-xs\) \* 2\), 48px\);/);
   });
 
   it("tells the reader when the background, or the map itself, cannot be loaded, instead of waiting forever", () => {
@@ -166,7 +187,7 @@ describe("season map", () => {
     expect(source).toContain('if (event.key !== "Enter" && event.key !== " ") return;');
   });
 
-  it("says the best stage in a group of pins in words, since a group shows a number in place of the letter of the stage", () => {
+  it("says the best stage in a group of pins in words, since its flower shows only a number and a colour", () => {
     const places = mapPlaces(sakura, [report], at("2027-03-26"));
     const group = places.filter((place) => ["hannyain", "ryugaoka-park"].includes(place.id));
     expect(pinName(group)).toBe("2か所をまとめた印、いちばん見ごろに近い所は咲き始め。押すと近づきます");
@@ -182,7 +203,7 @@ describe("season map", () => {
     for (const name of ["app__season-pin", "app__season-canvas"]) expect(css).toContain(`.app__season-map .${name} {`);
   });
 
-  it("keeps the number and the letter in front of the flower, though Leaflet lifts every drawing in the map to z-index 200", () => {
+  it("keeps the number in front of the flower, though Leaflet lifts every drawing in the map to z-index 200", () => {
     expect(css).toMatch(/\.app__flower \.app__flower-shape svg \{[^}]*z-index: auto;/);
     expect(css).toMatch(/\.app__flower-text \{[^}]*position: relative;/);
   });

@@ -16,6 +16,7 @@ const looks = [...css.matchAll(/\.app__flower(?:--|\.is-)(\w+) \{([^}]*--petal[^
   name,
   petal: rules.match(/--petal: (#\w{6})/)![1],
   edge: rules.match(/--edge: (#\w{6})/)![1],
+  heart: rules.match(/--heart: (#\w{6})/)?.[1],
   text: rules.match(/[^-]color: (#\w{6})/)?.[1] ?? "#08131a",
 }));
 const PALEST_MAP = "#ffffff";
@@ -33,7 +34,7 @@ describe("flower marks", () => {
     expect(FLOWER_MARKS.ume.petals.match(/A/g)).toHaveLength(10);
   });
 
-  it("clears the middle for a number or a letter, and draws the stamens only when nothing is written there", () => {
+  it("clears the middle for a number, and draws the stamens only when nothing is written there", () => {
     expect(flowerSvg("sakura", true)).toContain("<circle");
     expect(flowerSvg("sakura", true)).not.toContain("var(--heart)");
     expect(flowerSvg("sakura", false)).toContain("var(--heart)");
@@ -44,7 +45,11 @@ describe("flower marks", () => {
     expect(flowerSvg("ume", false)).toContain('aria-hidden="true"');
   });
 
-  it("stands out from the pale map by its edge, and keeps its letter readable on the petals, in every colour", () => {
+  it("shows its stamens in every colour, since the small flower beside a name has no number to cover them", () => {
+    for (const { name, petal, heart } of looks) expect(contrast(heart!, petal), `${name}の芯`).toBeGreaterThanOrEqual(3);
+  });
+
+  it("stands out from the pale map by its edge, and keeps its number readable on the petals, in every colour", () => {
     expect(looks.map((look) => look.name)).toEqual(["sakura", "ume", "unreported", "peak", "opening", "falling", "bud", "over"]);
     for (const { name, petal, edge, text } of looks) {
       expect(contrast(edge, PALEST_MAP), `${name}の縁`).toBeGreaterThanOrEqual(3);

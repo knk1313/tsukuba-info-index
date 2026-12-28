@@ -74,22 +74,27 @@ function bestStage(group: readonly MapPlace[]): BloomStage | null {
   return STAGE_ORDER.find((stage) => group.some((place) => place.bloom?.stage === stage)) ?? null;
 }
 
-export function pinLook(group: readonly MapPlace[], flower: string, someReported: boolean): { className: string; text: string } {
+export function pinLook(group: readonly MapPlace[], flower: string, named: boolean, someReported: boolean): { className: string; text: string } {
   const stage = bestStage(group);
   const state = stage ? ` is-${stage}` : someReported ? " is-unreported" : "";
+  const small = named && group.length === 1;
   return {
-    className: `app__flower app__flower--${flower}${state}${group.length > 1 ? " is-group" : ""}`,
-    text: group.length > 1 ? String(group.length) : stage ? BLOOM_STAGES[stage].mark : "",
+    className: `app__flower app__flower--${flower}${state}${small ? " is-named" : ""}`,
+    text: small ? "" : String(group.length),
   };
 }
 
 const escaped = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
+function labelHtml({ name, bloom }: MapPlace): string {
+  const state = bloom ? `<span class="app__season-state">${BLOOM_STAGES[bloom.stage].label}</span>` : "";
+  return `<span class="app__season-label">${escaped(name)}${state}</span>`;
+}
+
 export function pinHtml(group: readonly MapPlace[], named: boolean, flower: string, someReported: boolean): string {
-  const { className, text } = pinLook(group, flower, someReported);
-  const written = text && `<span class="app__flower-text">${text}</span>`;
-  const label = named && group.length === 1 ? `<span class="app__season-label">${escaped(group[0].name)}</span>` : "";
-  return `<span class="${className}"><span class="app__flower-shape">${flowerSvg(flower, text !== "")}</span>${written}${label}</span>`;
+  const { className, text } = pinLook(group, flower, named, someReported);
+  const below = text ? `<span class="app__flower-text">${text}</span>` : labelHtml(group[0]);
+  return `<span class="${className}"><span class="app__flower-shape">${flowerSvg(flower, text !== "")}</span>${below}</span>`;
 }
 
 export function pinName(group: readonly MapPlace[]): string {

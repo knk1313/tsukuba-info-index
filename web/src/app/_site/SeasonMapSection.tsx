@@ -43,11 +43,10 @@ export function SeasonMapSection({ guide, reports, now }: { guide: SeasonGuide; 
       <SeasonMap places={places} flower={guide.slug} label={`${guide.linkLabel}の地図`} />
       {stages.length > 0 && (
         <ul className="app__season-legend">
-          {stages.map(([stage, { mark, label }]) => (
+          {stages.map(([stage, { label }]) => (
             <li key={stage}>
-              <span className={`app__flower app__flower--${guide.slug} is-${stage}`} aria-hidden="true">
-                <span className="app__flower-shape" dangerouslySetInnerHTML={{ __html: flowerSvg(guide.slug, true) }} />
-                <span className="app__flower-text">{mark}</span>
+              <span className={`app__flower app__flower--${guide.slug} is-${stage} is-named`} aria-hidden="true">
+                <span className="app__flower-shape" dangerouslySetInnerHTML={{ __html: flowerSvg(guide.slug, false) }} />
               </span>
               {label}
             </li>
