@@ -17,6 +17,10 @@ function daysAgo(date: string, now: Date): number {
   return (Date.parse(tokyoToday(now)) - Date.parse(date)) / DAY_MS;
 }
 
+export function firstCurrentDay(now: Date): string {
+  return new Date(Date.parse(tokyoToday(now)) - CURRENT_DAYS * DAY_MS).toISOString().slice(0, 10);
+}
+
 export function currentReports(reports: readonly BloomReport[], now: Date): BloomReport[] {
   const newest = new Map<string, BloomReport>();
   for (const report of reports) {
