@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { categoriesWithRecords } from "../_site/CategoryLinks";
 import { HomeContent } from "../_site/HomeContent";
+import { SeasonHero } from "../_site/SeasonLook";
 import { HOME_SECTION_SIZE, weekendRows } from "@/lib/home";
 import { withRecords } from "@/lib/regions";
 import { parseEventQuery, parsePlaceQuery, type RawParams } from "@/lib/search/params";
@@ -17,12 +18,14 @@ export default function HomePage() {
   return (
     <main className="app__main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd()) }} />
-      <h1 className="app__page-title app__home-title">
-        つくば周辺の<wbr />
-        イベント・<wbr />
-        公共施設・<wbr />
-        公園を探す
-      </h1>
+      <SeasonHero>
+        <h1 className="app__page-title app__home-title">
+          つくば周辺の<wbr />
+          イベント・<wbr />
+          公共施設・<wbr />
+          公園を探す
+        </h1>
+      </SeasonHero>
       <Suspense fallback={<p className="app__empty">読み込んでいます</p>}>
         <HomeSections />
       </Suspense>

@@ -11,7 +11,7 @@ describe("home page top", () => {
 
   it("shows one visible h1 above the sections, styled like other page titles and naming the same three things as the page title in search results", () => {
     expect(source.match(/<h1\b/g)).toHaveLength(1);
-    expect(source).toContain('<h1 className="app__page-title app__home-title">\n        つくば周辺の<wbr />\n        イベント・<wbr />\n        公共施設・<wbr />\n        公園を探す\n      </h1>');
+    expect(source).toContain('<h1 className="app__page-title app__home-title">\n          つくば周辺の<wbr />\n          イベント・<wbr />\n          公共施設・<wbr />\n          公園を探す\n        </h1>');
     expect(source).not.toContain("app__sr-only");
   });
 

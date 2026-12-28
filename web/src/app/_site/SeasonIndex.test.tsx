@@ -69,6 +69,12 @@ describe("season index", () => {
     expect(source).toContain("searchEvents(parseEventQuery({ q }), now, EVENTS_PER_WORD)");
   });
 
+  it("opens with the picture of the season and puts a mark beside each heading, outside the h2 so that its words stay the same", () => {
+    const markup = render();
+    expect(markup.indexOf("app__look--band")).toBeLessThan(markup.indexOf("<h1"));
+    expect(markup.match(/<div class="app__season-head"><svg class="app__season-mark"[^>]*>.*?<\/svg><h2>/g)).toHaveLength(3);
+  });
+
   it("is indexed under its own address, with a description that holds in any season", () => {
     const meta = seasonIndexMetadata();
     expect(meta.alternates?.canonical).toBe("/seasons");
