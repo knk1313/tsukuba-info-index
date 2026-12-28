@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { calendarRange, type CalendarEvent } from "../calendar";
+import { placePositionFrom, type PlacePosition, type PlacePositionRow } from "../parks/nearby";
 import { toParks, type Park, type ParkRow } from "../parks/parks";
 import { publicClient } from "../supabase";
 import { LONG_CLOSURE_LIKE, withClosures, type ClosedDaysRow } from "./closures";
@@ -108,6 +109,20 @@ async function loadListParks(): Promise<Park[]> {
     .eq("entities.categories.slug", "park");
   if (error) fail("places", error);
   return toParks((data ?? []) as unknown as ParkRow[]);
+}
+
+export async function placePosition(publicId: string): Promise<PlacePosition | null> {
+  "use cache: remote";
+  publicCache();
+  const { data, error } = await publicClient()
+    .from("places")
+    .select("location, entities!inner(matched:field_origins->latitude->>matched)")
+    .in("entities.status", ["published", "stale"])
+    .eq("entities.public_id", publicId)
+    .limit(1)
+    .maybeSingle();
+  if (error) fail("places", error);
+  return placePositionFrom(data as unknown as PlacePositionRow | null);
 }
 
 export interface EntityDetail {

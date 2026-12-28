@@ -82,7 +82,7 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 
 ## 地図と自然言語検索を後から足す形
 
-- 位置は全て`geography(Point)`で持つ。APIは`geography`をEWKBの16進の文字列で返すため、公園の地図では`web/src/lib/parks/point.ts`で読む
+- 位置は全て`geography(Point)`で持つ。APIは`geography`をEWKBの16進の文字列で返すため、公園の地図とまわりの地図では`web/src/lib/parks/point.ts`で読む
 - 一覧の検索は、条件を表すオブジェクト（例：`{ kind, cities, dateRange, amenities }`）を受け取る関数にまとめる。自然言語検索を足すときは、文を条件のオブジェクトに変える処理を前に置く
 
 ## 未決のこと

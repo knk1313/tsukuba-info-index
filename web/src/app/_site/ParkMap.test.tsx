@@ -1,14 +1,16 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { NO_FILTER, toParks, type ParkFeature, type ParkRow } from "@/lib/parks/parks";
+import { NO_FILTER, toParks, type ParkFeature, type ParkRow, type PlacedPark } from "@/lib/parks/parks";
 import repository from "@/lib/search/repository.ts?raw";
 import seasonMap from "./SeasonMap.tsx?raw";
 import css from "./ParkFinder.css?raw";
 import finder from "./ParkFinder.tsx?raw";
+import nearbyMap from "./NearbyMap.tsx?raw";
 import source from "./ParkMap.tsx?raw";
+import tileMap from "./TileMap.tsx?raw";
 import region from "./RegionPages.tsx?raw";
 import { ParkCount, ParkFilters, ParkFinder, ParkList, PositionNote, UnknownNote } from "./ParkFinder";
-import { ParkCard, pinName, type PlacedPark } from "./ParkMap";
+import { ParkCard, pinName } from "./ParkMap";
 import { ParkMapContent, parkMapMetadata } from "./ParkMapPage";
 
 const row = (public_id: string, name: string, over: Partial<ParkRow> = {}, matched: string | null = null): ParkRow => ({
@@ -149,23 +151,34 @@ describe("park map", () => {
       'dragging: !window.matchMedia("(any-pointer: coarse)").matches',
       'if (event.key !== "Enter" && event.key !== " ") return;',
       'if (event.key === "Escape") onClose();',
-      "created.panInside(",
     ];
     for (const line of shared) {
       expect(seasonMap, line).toContain(line);
-      expect(source, line).toContain(line);
+      expect(tileMap + source, line).toContain(line);
     }
-    expect(source).not.toMatch(/^import (?!type).*"leaflet"/m);
-    expect(source).toContain("地理院タイル</a>に公園の位置を追記");
+    expect(source).toContain('useTileMap("公園の位置を追記", ');
+    expect(tileMap).toContain("地理院タイル</a>");
+  });
+
+  it("fetches neither the script nor the style sheet of Leaflet with the page, only when the map comes near, since most readers of a place's page never reach its map", () => {
+    for (const file of [source, tileMap, nearbyMap]) expect(file).not.toMatch(/^import (?!type).*"leaflet/m);
+    expect(tileMap).toContain('Promise.all([import("leaflet"), import("leaflet/dist/leaflet.css")])');
+  });
+
+  it("shares one base with the map on a place's page, so tiles, credit, zoom and scrolling cannot differ between them", () => {
+    for (const file of [source, nearbyMap]) {
+      expect(file).toContain("useTileMap(");
+      expect(file).not.toMatch(/L\.map\(|L\.tileLayer\(|IntersectionObserver/);
+    }
   });
 
   it("never asks where the reader is, which the site forbids in its headers", () => {
-    expect(source + finder).not.toContain("geolocation");
-    expect(source + finder).not.toContain("locate(");
+    expect(source + tileMap + nearbyMap + finder).not.toContain("geolocation");
+    expect(source + tileMap + nearbyMap + finder).not.toContain("locate(");
   });
 
   it("comes back to the same streets after a look at a park's page, but frames the city anew when another one was chosen meanwhile", () => {
-    expect(source).toContain("if (left.current?.frame === latest.current.frame) created.setView(left.current.center, left.current.zoom);\n      else fit();");
+    expect(source).toContain("if (left.current?.frame === latest.current.frame) map.setView(left.current.center, left.current.zoom);\n    else fit();");
   });
 
   it("closes the card when the filters change, since its park may no longer be among the pins", () => {

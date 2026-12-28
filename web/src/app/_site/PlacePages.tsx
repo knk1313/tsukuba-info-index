@@ -16,17 +16,18 @@ import {
   hiddenFieldsFrom,
 } from "@/components";
 import { MapLink } from "./MapLink";
-import { NearbyParks } from "./NearbyParks";
+import { Around } from "./NearbyParks";
 import { NextStep, placeNextStep } from "./NextStep";
 import { placeFilterGroups, unknownAmenityNote } from "./filters";
 import { LaterCategoryLinks, categoriesWithRecords } from "./CategoryLinks";
+import { nearbyPins, type PlacePosition } from "@/lib/parks/nearby";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { withRecords } from "@/lib/regions";
 import { AreaLinks } from "./AreaLinks";
 import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
-import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPlaces, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
+import { getEntity, listCategories, listCities, listIndexableEntities, listParks, nearbyPlaces, placePosition, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { applicationDesk, feeValue, placeFacts, splitHours } from "@/lib/place-facts";
 import { sourcesFirst } from "./detail-order";
@@ -199,6 +200,11 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
   return <CachedPlaceDetail kind={config.kind} id={id} />;
 }
 
+async function knownPosition(id: string, { latitude, longitude }: NonNullable<EntityDetail["place"]>): Promise<PlacePosition | null> {
+  if (latitude === null || longitude === null) return placePosition(id);
+  return { point: { lat: latitude, lng: longitude }, approximate: false };
+}
+
 async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; id: string }) {
   "use cache";
   cacheLife(PUBLIC_CACHE_LIFE);
@@ -208,9 +214,10 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
   if (!entity || entity.kind !== config.kind || !entity.place) notFound();
   const now = new Date().toISOString();
   const place = entity.place;
-  const [events, parks, nearby] = await Promise.all([
+  const [events, parks, position, nearby] = await Promise.all([
     searchEvents({ ...parseEventQuery({}), place: entity.public_id }, new Date(now), 6),
     nearbyPlaces(entity.public_id, "park"),
+    knownPosition(entity.public_id, place),
     entity.city
       ? searchPlaces(
           config.kind,
@@ -219,6 +226,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
         )
       : Promise.resolve(null),
   ]);
+  const pins = position && parks.length > 0 ? nearbyPins(parks, await listParks()) : [];
   const related = relatedRows(nearby?.items ?? [], entity.public_id);
   const regionList = entity.city
     ? `/areas/${entity.city.slug}${config.path}${entity.category ? `/${entity.category.slug}` : ""}`
@@ -320,7 +328,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
           </div>
         </section>
       )}
-      <NearbyParks parks={parks} heading="近くの公園" />
+      <Around id={entity.public_id} name={entity.name} position={position} parks={parks} pins={pins} />
       {related.length > 0 && entity.city && (
         <section className="app__detail">
           <div className="app__section-head">

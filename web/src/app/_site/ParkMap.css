@@ -1,0 +1,38 @@
+.app__park-map .app__season-dot {
+  background: #2f7d5b;
+}
+.app__park-map .app__season-label {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app__park-map .app__season-name span {
+  white-space: nowrap;
+}
+.app__park-map .app__guide-links {
+  margin-right: -32px;
+}
+.app__park-map .app__guide-links a {
+  min-height: 44px;
+}
+@media (min-width: 960px) {
+  .app__season-map.app__park-map {
+    height: 520px;
+  }
+}
+.app__park-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  list-style: none;
+}
+.app__park-features li {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}

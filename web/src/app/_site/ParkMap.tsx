@@ -1,30 +1,23 @@
 "use client";
 
-import type { LatLng, LayerGroup, Map as LeafletMap } from "leaflet";
-import "leaflet/dist/leaflet.css";
+import type { LatLng, LayerGroup } from "leaflet";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CloseIcon, ExternalIcon } from "@/components";
 import { besideEachOther, namesWithRoom } from "@/lib/parks/labels";
-import type { Park } from "@/lib/parks/parks";
-import type { Point } from "@/lib/parks/point";
+import type { PlacedPark } from "@/lib/parks/parks";
 import { placePath } from "@/lib/search/mappers";
-import { backgroundMissing, groupPins } from "@/lib/seasons/pins";
+import { groupPins } from "@/lib/seasons/pins";
 import { mapUrl } from "./MapLink";
 import { ParkFeatures } from "./ParkFeatures";
+import "./ParkMap.css";
+import { FRAME_ZOOM, MAX_ZOOM, TileMap, onPress, useTileMap } from "./TileMap";
 
-export type PlacedPark = Park & { point: Point };
-
-const TILES = "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png";
-const CREDIT = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>に公園の位置を追記';
-const MIN_ZOOM = 9;
-const MAX_ZOOM = 17;
-const FRAME_ZOOM = 15;
 const NAMED_FROM_ZOOM = 12;
 const PIN_DISTANCE = 30;
 const CARD_SPACE = 200;
 
-export function ParkCard({ park, onClose }: { park: PlacedPark; onClose: () => void }) {
+export function ParkCard({ park, beside = park.city?.name, onClose }: { park: PlacedPark; beside?: string; onClose: () => void }) {
   const card = useRef<HTMLDivElement>(null);
   useEffect(() => card.current?.focus({ preventScroll: true }), [park.id]);
   const directions = mapUrl({ name: park.name, address: park.address, city: park.city?.name ?? null });
@@ -44,7 +37,7 @@ export function ParkCard({ park, onClose }: { park: PlacedPark; onClose: () => v
       </button>
       <p className="app__season-name">
         {park.name}
-        {park.city && <span>{park.city.name}</span>}
+        {beside && <span>{beside}</span>}
       </p>
       <ParkFeatures features={park.features} />
       {park.approximate && <p className="app__season-marks">印はおおよその位置</p>}
@@ -81,19 +74,11 @@ export function pinName(group: readonly PlacedPark[]): string {
   return group.length > 1 ? `公園${group.length}か所、拡大` : group[0].name;
 }
 
-const NOTICES = {
-  waiting: "地図を読み込んでいます",
-  failed: "地図を読み込めませんでした",
-};
-
 export function ParkMap({ parks, frame, label }: { parks: readonly PlacedPark[]; frame: readonly PlacedPark[]; label: string }) {
-  const box = useRef<HTMLDivElement>(null);
   const pinsById = useRef(new Map<string, HTMLElement>());
   const latest = useRef({ parks, frame });
   const controls = useRef<{ draw: () => void; fit: () => void } | null>(null);
   const left = useRef<{ frame: readonly PlacedPark[]; center: LatLng; zoom: number } | null>(null);
-  const [status, setStatus] = useState<"waiting" | "ready" | "failed">("waiting");
-  const [bare, setBare] = useState(false);
   const [pressed, setPressed] = useState<{ id: string; among: readonly PlacedPark[] } | null>(null);
   const selected = pressed?.among === parks ? parks.find((park) => park.id === pressed.id) : undefined;
 
@@ -107,112 +92,55 @@ export function ParkMap({ parks, frame, label }: { parks: readonly PlacedPark[];
     controls.current?.fit();
   }, [frame]);
 
-  useEffect(() => {
-    const element = box.current;
-    if (!element) return;
-    const view = latest.current;
-    let map: LeafletMap | null = null;
-    let stopped = false;
-
-    async function start(target: HTMLElement) {
-      const L = await import("leaflet");
-      if (stopped) return;
-      const created = L.map(target, {
-        scrollWheelZoom: false,
-        dragging: !window.matchMedia("(any-pointer: coarse)").matches,
-        minZoom: MIN_ZOOM,
-        maxZoom: MAX_ZOOM,
-        zoomControl: false,
-      });
-      map = created;
-      target.style.fontFamily = "inherit";
-      created.attributionControl.setPrefix(false);
-      L.control.zoom({ zoomInTitle: "地図を拡大する", zoomOutTitle: "地図を縮小する" }).addTo(created);
-
-      const count = { loaded: 0, failed: 0 };
-      const tiles = L.tileLayer(TILES, { attribution: CREDIT, maxZoom: MAX_ZOOM });
-      tiles.on("loading", () => Object.assign(count, { loaded: 0, failed: 0 }));
-      tiles.on("tileload", () => (count.loaded += 1));
-      tiles.on("tileerror", () => (count.failed += 1));
-      tiles.on("load", () => setBare(backgroundMissing(count)));
-      tiles.addTo(created);
-
-      const area = (group: readonly PlacedPark[]) => L.latLngBounds(group.map(({ point }) => [point.lat, point.lng]));
-      const pins: LayerGroup = L.layerGroup().addTo(created);
-      const draw = () => {
-        const { parks: shown } = latest.current;
-        const zoom = created.getZoom();
-        const projected = shown.map((park) => ({ ...park, ...created.project([park.point.lat, park.point.lng], zoom) }));
-        const groups = groupPins(projected, zoom >= MAX_ZOOM ? 0 : PIN_DISTANCE);
-        const spots = besideEachOther(
-          groups.map((group) => ({ id: group[0].id, ...created.project(area(group).getCenter(), zoom), name: group.length > 1 ? null : group[0].name, group })),
-        );
-        const named = zoom >= NAMED_FROM_ZOOM ? namesWithRoom(spots) : new Set<string>();
-        pins.clearLayers();
-        pinsById.current.clear();
-        for (const { group, x, y } of spots) {
-          const center = created.unproject([x, y], zoom);
-          const icon = L.divIcon({ html: pinElement(group, named.has(group[0].id)), className: "app__season-pin", iconSize: [32, 32] });
-          const marker = L.marker(center, { icon, riseOnHover: true });
-          const press = () => {
-            if (group.length > 1) {
-              setPressed(null);
-              target.focus({ preventScroll: true });
-              created.fitBounds(area(group), { padding: [56, 56], maxZoom: MAX_ZOOM });
-              return;
-            }
-            setPressed({ id: group[0].id, among: shown });
-            created.panInside(center, { paddingTopLeft: [24, 24], paddingBottomRight: [24, CARD_SPACE] });
-          };
-          marker.on("click", press);
-          marker.on("add", () => {
-            const pin = marker.getElement();
-            if (!pin) return;
-            pin.setAttribute("aria-label", pinName(group));
-            pin.addEventListener("keydown", (event) => {
-              if (event.key !== "Enter" && event.key !== " ") return;
-              event.preventDefault();
-              press();
-            });
-            if (group.length === 1) pinsById.current.set(group[0].id, pin);
-          });
-          marker.addTo(pins);
-        }
-      };
-      const fit = () => {
-        setPressed(null);
-        created.fitBounds(area(latest.current.frame), { paddingTopLeft: [28, 48], paddingBottomRight: [28, 40], maxZoom: FRAME_ZOOM });
-      };
-      created.on("zoomend", draw);
-      created.on("click", () => setPressed(null));
-      if (left.current?.frame === latest.current.frame) created.setView(left.current.center, left.current.zoom);
-      else fit();
-      controls.current = { draw, fit };
-      setStatus("ready");
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        start(element).catch(() => {
-          if (!stopped) setStatus("failed");
+  const { box, status, bare } = useTileMap("公園の位置を追記", ({ L, map, target }) => {
+    const area = (group: readonly PlacedPark[]) => L.latLngBounds(group.map(({ point }) => [point.lat, point.lng]));
+    const pins: LayerGroup = L.layerGroup().addTo(map);
+    const draw = () => {
+      const { parks: shown } = latest.current;
+      const zoom = map.getZoom();
+      const projected = shown.map((park) => ({ ...park, ...map.project([park.point.lat, park.point.lng], zoom) }));
+      const groups = groupPins(projected, zoom >= MAX_ZOOM ? 0 : PIN_DISTANCE);
+      const spots = besideEachOther(
+        groups.map((group) => ({ id: group[0].id, ...map.project(area(group).getCenter(), zoom), name: group.length > 1 ? null : group[0].name, group })),
+      );
+      const named = zoom >= NAMED_FROM_ZOOM ? namesWithRoom(spots) : new Set<string>();
+      pins.clearLayers();
+      pinsById.current.clear();
+      for (const { group, x, y } of spots) {
+        const center = map.unproject([x, y], zoom);
+        const icon = L.divIcon({ html: pinElement(group, named.has(group[0].id)), className: "app__season-pin", iconSize: [32, 32] });
+        const marker = L.marker(center, { icon, riseOnHover: true });
+        const press = () => {
+          if (group.length > 1) {
+            setPressed(null);
+            target.focus({ preventScroll: true });
+            map.fitBounds(area(group), { padding: [56, 56], maxZoom: MAX_ZOOM });
+            return;
+          }
+          setPressed({ id: group[0].id, among: shown });
+          map.panInside(center, { paddingTopLeft: [24, 24], paddingBottomRight: [24, CARD_SPACE] });
+        };
+        onPress(marker, pinName(group), press, (pin) => {
+          if (group.length === 1) pinsById.current.set(group[0].id, pin);
         });
-      },
-      { rootMargin: "200px" },
-    );
-    observer.observe(element);
-    return () => {
-      stopped = true;
-      observer.disconnect();
-      controls.current = null;
-      if (map) left.current = { frame: view.frame, center: map.getCenter(), zoom: map.getZoom() };
-      map?.remove();
-      setPressed(null);
-      setBare(false);
-      setStatus("waiting");
+        marker.addTo(pins);
+      }
     };
-  }, []);
+    const fit = () => {
+      setPressed(null);
+      map.fitBounds(area(latest.current.frame), { paddingTopLeft: [28, 48], paddingBottomRight: [28, 40], maxZoom: FRAME_ZOOM });
+    };
+    map.on("zoomend", draw);
+    map.on("click", () => setPressed(null));
+    if (left.current?.frame === latest.current.frame) map.setView(left.current.center, left.current.zoom);
+    else fit();
+    controls.current = { draw, fit };
+    return () => {
+      controls.current = null;
+      left.current = { frame: latest.current.frame, center: map.getCenter(), zoom: map.getZoom() };
+      setPressed(null);
+    };
+  });
 
   const close = () => {
     const pin = selected && pinsById.current.get(selected.id);
@@ -221,12 +149,8 @@ export function ParkMap({ parks, frame, label }: { parks: readonly PlacedPark[];
   };
 
   return (
-    <div className="app__season-map app__park-map">
-      <div ref={box} className="app__season-canvas" role="region" aria-label={label} />
-      {status !== "ready" && <p className="app__season-wait">{NOTICES[status]}</p>}
-      {status === "ready" && bare && <p className="app__season-tip is-shown">背景の地図を読み込めませんでした</p>}
-      {status === "ready" && !bare && !selected && <p className="app__season-tip">2本の指で動かせます</p>}
+    <TileMap box={box} status={status} bare={bare} label={label} className="app__park-map">
       {selected && <ParkCard park={selected} onClose={close} />}
-    </div>
+    </TileMap>
   );
 }

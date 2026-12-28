@@ -1,0 +1,96 @@
+.app__season-map.app__park-map.app__nearby-map {
+  height: 320px;
+}
+@media (min-width: 960px) {
+  .app__season-map.app__park-map.app__nearby-map {
+    height: 360px;
+  }
+}
+@media (scripting: none) {
+  .app__nearby {
+    display: none;
+  }
+}
+.app__nearby-number {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 1.86em;
+  height: 1.86em;
+  padding: 0 0.4em;
+  border-radius: var(--radius-full);
+  background: #2f7d5b;
+  color: #ffffff;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-none);
+  white-space: nowrap;
+}
+.app__nearby-map .app__nearby-number {
+  font-size: min(var(--text-sm), 18px);
+  box-shadow: 0 0 0 2px #ffffff, 0 1px 5px 2px rgb(0 0 0 / 0.4);
+}
+.app__nearby-map .app__season-label {
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--leading-normal);
+}
+.app__nearby-map .app__nearby-mark {
+  z-index: 1;
+}
+.app__nearby-here {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 28px;
+  height: 36px;
+}
+.app__nearby-here::before,
+.app__nearby-here::after {
+  position: absolute;
+  content: "";
+}
+.app__nearby-here::before {
+  top: 2px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #ffffff;
+  border-radius: 50% 50% 0;
+  background: #08131a;
+  box-shadow: 1px 1px 4px rgb(0 0 0 / 0.45);
+  transform: rotate(45deg);
+}
+.app__nearby-here::after {
+  top: 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.app__nearby-map .app__nearby-here .app__season-label {
+  font-weight: var(--font-weight-bold);
+}
+.app__nearby-here .app__season-label.is-above {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 5px;
+}
+.app__nearby-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app__nearby-list > li {
+  display: grid;
+  grid-template-columns: minmax(26px, max-content) minmax(0, 1fr);
+  gap: 10px;
+}
+.app__nearby-list .app__nearby-number {
+  align-self: start;
+  margin-top: 34px;
+}
+.app__nearby-list .bu-place {
+  grid-column: 2;
+}
