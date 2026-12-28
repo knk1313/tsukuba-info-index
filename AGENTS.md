@@ -34,6 +34,8 @@ See `README.md` (tech stack, directory layout).
 
 Before replying "done", run the tests, lint, and build from the table above, and write the results in the reply. After changing a screen, open it and check. If a check could not be run, say so.
 
+When you open the production site in a browser, start at `https://tsukuba-about.com/count/off?to=<path>` (for example `?to=/facilities`), so that your visit stays out of the visit count. See [docs/operations.md](docs/operations.md#運営者のアクセスを集計から除く).
+
 Before opening a PR, review the diff in a fresh context (in Claude Code, `/code-review`; for changes that touch auth or input handling, also `/security-review`). If the same finding keeps recurring, add it here as a rule.
 
 ## Specs live in tests
