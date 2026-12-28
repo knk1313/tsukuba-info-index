@@ -22,7 +22,7 @@ export function CompoundPlaces({ compound, listed }: { compound: Compound<PlaceR
   if (places.length === 0) return null;
   return (
     <section className="app__detail">
-      <h2>{compound.name}の施設</h2>
+      <h2>{compound.name}の関連ページ</h2>
       <div className="app__event-grid">
         {places.map((place) => (
           <PlaceCard key={place.id} place={place} layout="compact" headingLevel={3} />

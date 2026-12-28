@@ -16,7 +16,7 @@ const park: Park = {
 describe("the places of the same park on a detail page", () => {
   it("stand under the name of the park as the same cards as the other places, the park first", () => {
     const markup = renderToStaticMarkup(<CompoundPlaces compound={{ name: "さくら運動公園", parks: [park], facilities: [court] }} listed={[]} />);
-    expect(markup).toContain("<h2>さくら運動公園の施設</h2>");
+    expect(markup).toContain("<h2>さくら運動公園の関連ページ</h2>");
     expect([...markup.matchAll(/<h3 class="bu-place__title"><a href="([^"]+)">/g)].map((m) => m[1])).toEqual(["/spots/c56ab83f7a", "/facilities/fbf64e9bd2"]);
     expect(markup.match(/bu-place--compact/g)).toHaveLength(2);
   });
