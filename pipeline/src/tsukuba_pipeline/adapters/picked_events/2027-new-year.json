@@ -1,0 +1,2358 @@
+[
+  {
+    "key": "ami-chiran-exhibition-2027",
+    "checked_at": "2026-12-28T09:29:00+09:00",
+    "name": "知覧特攻平和会館 館外企画展「荒鷲を目指してー陸軍飛行兵を育てた知覧」",
+    "city_slug": "ami",
+    "category_slug": "exhibition-workshop",
+    "summary": "知覧特攻平和会館が、阿見町の予科練平和記念館で開く企画展です。陸軍の特攻隊と知覧の特攻基地、茨城県出身の隊員を紹介します。入館は16時30分までで、月曜日（祝日の場合は翌日）は休館です。",
+    "occurrences": [
+      { "starts_on": "2027-01-08", "ends_on": "2027-03-07", "start_time": "09:00", "end_time": "17:00" }
+    ],
+    "venue_name": "予科練平和記念館 20世紀ホール",
+    "address": "茨城県稲敷郡阿見町大字廻戸5番地1",
+    "official_url": "https://www.yokaren-heiwa.jp/news/?event&id=139&cat=2&news=true",
+    "evidence": {
+      "name": "知覧特攻平和記念館館外企画展「荒鷲を目指してー陸軍飛行兵を育てた知覧」開催します（広報あみでは「知覧特攻平和会館」「館外企画展」）",
+      "occurrences": "2027/01/ 8から2027/03/ 7 / 9:00〜17:00 / 広報あみ：令和 9 年 1 月 8 日（金）～ 3 月 7 日（日）9:00 ～ 17:00（入館は 16:30 まで）",
+      "year": "2027/01/ 8から2027/03/ 7",
+      "venue_name": "予科練平和記念館 20 世紀ホール（https://www.town.ami.lg.jp/cmsfiles/contents/0000016/16152/web261218mihiraki.pdf） / 〒300-0302　茨城県稲敷郡阿見町大字廻戸5番地1（https://www.yokaren-heiwa.jp/04guide/index.html）",
+      "summary": "予科練平和記念館で開催する知覧特攻平和会館の企画展で、陸軍の特攻隊や特攻基地となった知覧、茨城県出身の特攻隊員の姿をご覧ください。（https://www.town.ami.lg.jp/cmsfiles/contents/0000016/16152/web261218mihiraki.pdf） / 毎週月曜日（祝日の場合はその翌日）（https://www.yokaren-heiwa.jp/04guide/index.html）"
+    }
+  },
+  {
+    "key": "ami-chiran-kataribe-2027",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "知覧特攻平和会館 語り部による出張講演",
+    "city_slug": "ami",
+    "category_slug": "community",
+    "summary": "知覧特攻平和会館の語り部、大隣健二さんによる30分の講演です。2日間で3回あり、予約はいりません。各回のあとに学芸員の展示解説が続き、こちらには常設展の観覧券が必要です。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "10:30", "end_time": "11:00" },
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "14:00", "end_time": "14:30" },
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-10", "start_time": "10:30", "end_time": "11:00" }
+    ],
+    "venue_name": "予科練平和記念館 情報ラウンジ",
+    "is_free": true,
+    "fee_text": "無料",
+    "official_url": "https://www.town.ami.lg.jp/cmsfiles/contents/0000016/16152/web261218mihiraki.pdf",
+    "evidence": {
+      "name": "語り部による出張講演",
+      "occurrences": "令和 9 年 1 月 9 日（土）① 10:30 ～ 11:00 ② 14:00 ～ 14:30 / 1 月 10 日（日）③ 10:30 ～ 11:00",
+      "year": "令和 9 年 1 月 9 日（土）",
+      "venue_name": "予科練平和記念館情報ラウンジ",
+      "fee_text": "予約不要、無料",
+      "summary": "大隣健二氏（知覧特攻平和会館語り部） / 予約不要、無料 / 学芸員による展示解説 令和 9 年 1 月 9 日（土）① 11:00 ～ 11:30 ② 14:30 ～ 15:00 / 1 月 10 日（日）③ 11:00 ～ 11:30 / 予約不要。常設展観覧チケットが必要です"
+    }
+  },
+  {
+    "key": "ami-library-film-sumikko-2027",
+    "checked_at": "2026-12-28T09:27:00+09:00",
+    "name": "阿見町立図書館 映像資料上映会「映画すみっコぐらし ツギハギ工場のふしぎなコ」",
+    "city_slug": "ami",
+    "category_slug": "kids",
+    "summary": "阿見町の図書館が児童向けに開く映画の上映会です。「映画すみっコぐらし ツギハギ工場のふしぎなコ」を上映し、長さは69分です。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09" }
+    ],
+    "venue_name": "阿見町立図書館 2階視聴覚室",
+    "audiences": [
+      "児童"
+    ],
+    "organizer_name": "阿見町立図書館",
+    "official_url": "https://www.town.ami.lg.jp/cmsfiles/contents/0000016/16152/web261211mihiraki.pdf",
+    "evidence": {
+      "name": "映像資料上映会 / 【児童向け】映画すみっコぐらし　ツギハギ工場のふしぎなコ（69 分）",
+      "occurrences": "▼1月9日（土）",
+      "year": "広報あみ 12 月号お知らせ版　2026.12.11（1月9日（土）は2027年の曜日と一致）",
+      "venue_name": "＜ 2 階 視聴覚室＞ / 阿見町立図書館　☎ 887-6331",
+      "summary": "【児童向け】映画すみっコぐらし　ツギハギ工場のふしぎなコ（69 分）"
+    }
+  },
+  {
+    "key": "ami-hatachi-2027",
+    "checked_at": "2026-12-28T09:28:00+09:00",
+    "name": "令和9年 阿見町二十歳のつどい",
+    "city_slug": "ami",
+    "category_slug": "community",
+    "summary": "阿見町の二十歳のつどいです。11月1日時点で町に住民登録がある対象者には、案内状が届きます。町外に登録がある人も、町のホームページから申し込めば参加できます。",
+    "occurrences": [
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-10", "start_time": "10:00" }
+    ],
+    "venue_name": "阿見町民体育館",
+    "organizer_name": "阿見町",
+    "official_url": "https://www.town.ami.lg.jp/cmsfiles/contents/0000016/16152/web261127mihiraki.pdf",
+    "evidence": {
+      "name": "令和9年 阿見町二十歳のつどい（町のページの題名。https://www.town.ami.lg.jp/0000017389.html は開けず、検索結果で確認） / 広報あみ：二十歳のつどい",
+      "occurrences": "令和 9 年 1 月 10 日（日）10:00 から（受付は 9:15 から）",
+      "year": "令和 9 年 1 月 10 日（日）",
+      "venue_name": "阿見町民体育館",
+      "summary": "令和8年11月1日現在で、町に住民登録をしている人には 12 月上旬に案内状を送付します。"
+    }
+  },
+  {
+    "key": "joso-michinoeki-nenmatsunenshi-2026",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "道の駅常総 年末年始大感謝祭2026",
+    "city_slug": "joso",
+    "category_slug": "festival",
+    "summary": "道の駅常総の年末年始の催しです。元日と2日は甘酒を1日2回、各回先着50名に配ります。元日から3日までは、買った餅を焼いて食べるコーナーと紅白さつまいもの詰め放題があります。5,000円以上の当日のレシートで参加できる抽選会も続きます。",
+    "occurrences": [
+      { "starts_on": "2026-12-26", "ends_on": "2027-01-03" }
+    ],
+    "venue_name": "道の駅常総",
+    "address": "茨城県常総市むすびまち1番地",
+    "organizer_name": "道の駅常総",
+    "official_url": "https://www.michinoeki-joso.com/news.html",
+    "evidence": {
+      "name": "道の駅常総が贈る「年末年始大感謝祭2026」",
+      "occurrences": "2026年12月26日(土)より、2027年1月3日(日)まで",
+      "year": "2026年12月26日(土)より、2027年1月3日(日)まで",
+      "venue_name": "茨城県常総市むすびまち1番地",
+      "fee_text": "（催しごとに異なる）",
+      "summary": "「振る舞い甘酒」1/1～1/2 11時・14時 先着50名 / 「焼餅イベント開催」1/1～1/3 / 「紅白さつまいも詰め放題！！！」1/1～1/3 / 「年末年始、大抽選会開催」当日5,000円（税込）以上のレシート（読み取り側で整形）"
+    }
+  },
+  {
+    "key": "joso-ondanka-poster-2026",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "常総市地球温暖化防止ポスター展",
+    "city_slug": "joso",
+    "category_slug": "exhibition-workshop",
+    "summary": "常総市内の小学4年生以上と中学生が、地球温暖化の防止をテーマに描いたポスターの展示です。応募のあった204作品から、審査で選ばれた40作品を展示します。年末年始も休まず開きます。",
+    "occurrences": [
+      { "starts_on": "2026-12-26", "ends_on": "2027-01-06", "start_time": "09:00", "end_time": "16:30" }
+    ],
+    "venue_name": "常総市役所 本庁舎 1階市民ホール",
+    "address": "常総市水海道諏訪町3222番地3",
+    "official_url": "https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/gomi_kankyou/chikyuuondanka/postercontest/page005350.html",
+    "evidence": {
+      "name": "令和8年度「常総市地球温暖化防止ポスター展」について",
+      "occurrences": "令和8年12月26日（土曜日）～ 令和9年1月6日（水曜日） 9時00分～16時30分",
+      "year": "令和9年1月6日（水曜日）",
+      "venue_name": "〇本庁舎 1階市民ホール",
+      "summary": "市内の小学4年生以上及び中学生を対象に募集 / 204作品の応募があり / その中から審査を経て選ばれた最優秀賞、優秀賞、佳作、入選の40作品によるポスター展を開催します。 / （お知らせ版No.395）９時～16時30分（年末年始も開催しています）"
+    }
+  },
+  {
+    "key": "joso-hitokotonushi-shinnen-kito-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "一言主神社 新年祈祷",
+    "city_slug": "joso",
+    "category_slug": "community",
+    "summary": "一言主神社の初詣の時期の祈祷です。元日は日付が変わる時刻に始まり、17時の回まで1時間ごとにあります。2日から5日は16時の回が最後です。受付は各回の30分前に締め切ります。",
+    "occurrences": [
+      { "starts_on": "2027-01-01", "ends_on": "2027-01-01", "start_time": "00:00" },
+      { "starts_on": "2027-01-02", "ends_on": "2027-01-02", "start_time": "09:00" },
+      { "starts_on": "2027-01-03", "ends_on": "2027-01-03", "start_time": "09:00" },
+      { "starts_on": "2027-01-04", "ends_on": "2027-01-04", "start_time": "09:00" },
+      { "starts_on": "2027-01-05", "ends_on": "2027-01-05", "start_time": "09:00" }
+    ],
+    "venue_name": "一言主神社",
+    "address": "茨城県常総市大塚戸町875",
+    "organizer_name": "一言主神社",
+    "official_url": "https://hitokoto.or.jp/newyear/",
+    "evidence": {
+      "name": "初詣のご案内 / 新年祈祷日程",
+      "occurrences": "（infomation2027.pdf）元旦 00:00～17:00 まで１時間ごと / 2日～5日 09:00～16:00 まで１時間ごと / （/events/）元旦祭 1月1日 新年を迎える午前零時より夕刻まで新年祈祷を受け付けます。",
+      "year": "令和9年の厄除け・方位除けについて / （PDF infomation2027.pdf）9日～11日（三連休）＝2027年の成人の日の連休と一致",
+      "venue_name": "三竹山 一言主神社 〒303-0045 茨城県常総市大塚戸町875",
+      "summary": "初詣期間中は平常時と祈祷時間、授与所開所時間が異なります。 / 祈祷受付は各時間の３０分前にて締切りとさせていただきます。"
+    }
+  },
+  {
+    "key": "joso-hatachi-no-tsudoi-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "常総市 2027はたちのつどい（成人式）",
+    "city_slug": "joso",
+    "category_slug": "community",
+    "summary": "年度中に20歳になる方を対象にした、常総市の式典です。席は対象者全員の分があります。市内に住む対象者には11月下旬に案内状が届いていて、申請はいりません。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "10:00" }
+    ],
+    "venue_name": "地域交流センター（豊田城）",
+    "address": "常総市新石下2010",
+    "audiences": [
+      "平成18年4月2日～平成19年4月1日生まれの方"
+    ],
+    "official_url": "https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/gakkou_kyouiku/seijin/page001545.html",
+    "evidence": {
+      "name": "2027はたちのつどい（成人式）を開催します",
+      "occurrences": "開催日：令和9年1月9日（土曜日） / 受付：午前9時～ / 式典：午前10時～",
+      "year": "令和9年1月9日（土曜日）",
+      "venue_name": "会場：地域交流センター（豊田城） 常総市新石下2010",
+      "summary": "年度中に20歳を迎える方を対象として式典を実施します。 / 対象者全員分の席をご用意しています。 / 11月1日を基準日とした市内在住の対象者には、11月下旬に案内状を送付しました。（申請は不要です）"
+    }
+  },
+  {
+    "key": "joso-yamadacho-dondoyaki-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "第42回水海道山田町どんど焼き",
+    "city_slug": "joso",
+    "category_slug": "festival",
+    "summary": "常総市水海道山田町のどんど焼きで、今回が42回目です。東京電力の変電所の東側にあたる、小貝川の河川敷が会場です。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "12:00", "end_time": "15:00" }
+    ],
+    "venue_name": "小貝川河川敷（東京電力変電所東側）",
+    "official_url": "https://www.city.joso.lg.jp/data/doc/1797302079_doc_24_0.pdf",
+    "evidence": {
+      "name": "第42回水海道山田町どんど焼き",
+      "occurrences": "日時令和９年１月９日（土）12時～15時",
+      "year": "令和９年１月９日（土）",
+      "venue_name": "場所小貝川河川敷（東京電力変電所東側）",
+      "summary": "第42回水海道山田町どんど焼き / 場所小貝川河川敷（東京電力変電所東側）"
+    }
+  },
+  {
+    "key": "joso-dezomeshiki-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "令和9年常総市消防出初式",
+    "city_slug": "joso",
+    "category_slug": "community",
+    "summary": "常総市の消防団と消防関係者による出初式です。人員や服装を点検し、消防車両と関係者が行進します。消防ポンプ車23台と、常総広域の消防本部のはしご車が一斉に放水します。一般の見学者の駐車場は諏訪東駐車場です。",
+    "occurrences": [
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-10", "start_time": "10:00" }
+    ],
+    "venue_name": "常総市役所 本庁舎駐車場",
+    "address": "常総市水海道諏訪町3222番地3",
+    "official_url": "https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/syoubou_kyukyu/shouboudan/shouboudankatudou/page003828.html",
+    "evidence": {
+      "name": "令和９年常総市消防出初式を開催します",
+      "occurrences": "令和９年１月１０日（日曜日） 午前10時から",
+      "year": "令和９年１月１０日（日曜日）",
+      "venue_name": "常総市役所本庁舎駐車場",
+      "summary": "出動人員報告，人員・姿勢・服装の点検，消防車両の行進や消防関係者による人員の行進を行うほか，機械器具の点検においては，消防ポンプ自動車全23台に加え，常総広域消防本部はしご車の一斉放水を実施いたします。 / 一般参観者については、諏訪東駐車場をご利用ください。"
+    }
+  },
+  {
+    "key": "joso-vietnam-shishokukai-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "第21回ベトナムの魅力/お楽しみ試食会",
+    "city_slug": "joso",
+    "category_slug": "exhibition-workshop",
+    "summary": "ベトナムの食をテーマにした試食会です。講師は会社代表のグエン・カック・トウン氏です。市外の方も参加できます。事前に電話かメールでの申込が必要で、定員は先着10人です。",
+    "occurrences": [
+      { "starts_on": "2027-01-11", "ends_on": "2027-01-11", "start_time": "10:00", "end_time": "12:00" }
+    ],
+    "venue_name": "水海道まんなかセンターみつかる クッキングスタジオ",
+    "is_free": false,
+    "fee_text": "1,000円（参加費）",
+    "audiences": [
+      "市内外を問わずどなたでも"
+    ],
+    "organizer_name": "石下プロジェクト",
+    "official_url": "https://www.city.joso.lg.jp/data/doc/1797302079_doc_24_0.pdf",
+    "evidence": {
+      "name": "◆第21回ベトナムの魅力/お楽しみ試食会",
+      "occurrences": "日時令和９年１月11日（月・祝）10時～12時",
+      "year": "令和９年１月11日（月・祝）",
+      "venue_name": "水海道まんなかセンターみつかる（クッキングスタジオ）",
+      "fee_text": "1,000円（参加費）",
+      "summary": "ベトナムの食をテーマに、お楽しみ試食会を開催します。 / グエン・カック・トウン氏（会社代表） / 対象者市内外を問わずどなたでも参加できます。 / 定員先着10人 / 電話またはメールでお申し込みください。"
+    }
+  },
+  {
+    "key": "joso-ai-mirai-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "AIといっしょに未来をつくろう",
+    "city_slug": "joso",
+    "category_slug": "exhibition-workshop",
+    "summary": "常総市の生涯学習課が開く、AIをテーマにした1回だけの講座です。講師は川北大洋氏で、スマートフォンを持参します。事前の申込が必要です。窓口やはがき、ファクス、電子申請で受け付け、電話では申し込めません。定員を超えると抽選になります。",
+    "occurrences": [
+      { "starts_on": "2027-01-24", "ends_on": "2027-01-24", "start_time": "13:00", "end_time": "14:30" }
+    ],
+    "venue_name": "水海道交流センター",
+    "address": "常総市水海道宝町3372-1 みつかる内",
+    "is_free": true,
+    "fee_text": "無料",
+    "audiences": [
+      "市内在住・在勤・在学の方"
+    ],
+    "organizer_name": "常総市 生涯学習課",
+    "application_url": "https://apply.e-tumo.jp/city-joso-ibaraki-u/offer/offerList_detail?tempSeq=98204",
+    "official_url": "https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/gakkou_kyouiku/lifelearning/page002550.html",
+    "evidence": {
+      "name": "AIといっしょに未来をつくろう",
+      "occurrences": "1月24日＜全1回＞ / 13時～14時30分",
+      "year": "令和9年1月15日（金曜日）必着（申込締切） / 【更新日】2026年12月14日",
+      "venue_name": "水海道交流センター / 常総市水海道宝町3372-1 みつかる内",
+      "fee_text": "無料",
+      "summary": "生涯学習課講座 受講生を募集します！ / 川北 大洋 先生 / スマートフォン / 【電話でのお申し込み不可】 / 定員を超えた場合，抽選となります。 / 市内在住 又は 在勤，在学の方"
+    }
+  },
+  {
+    "key": "joso-rekishi-series35-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "常総市の歴史とまちづくり講座（歴史シリーズ35）",
+    "city_slug": "joso",
+    "category_slug": "exhibition-workshop",
+    "summary": "常総市の歴史とまちづくりを学ぶ講座の35回目です。講師はまちづくりアドバイザーの石塚政弘氏です。市外の方も参加でき、筆記用具とノートを持参します。事前の申込が必要で、定員は30人です。",
+    "occurrences": [
+      { "starts_on": "2027-01-24", "ends_on": "2027-01-24", "start_time": "10:00", "end_time": "12:00" }
+    ],
+    "venue_name": "石下総合福祉センター研修室",
+    "is_free": false,
+    "fee_text": "500円（教材費）",
+    "audiences": [
+      "市内外を問わずどなたでも"
+    ],
+    "organizer_name": "石下プロジェクト",
+    "official_url": "https://www.city.joso.lg.jp/data/doc/1797302079_doc_24_0.pdf",
+    "evidence": {
+      "name": "◆常総市の歴史とまちづくりを学びませんか / 歴史シリーズ35",
+      "occurrences": "日時令和９年１月24日（日）10時～12時",
+      "year": "令和９年１月24日（日）",
+      "venue_name": "石下総合福祉センター研修室",
+      "fee_text": "500円（教材費）",
+      "summary": "好評の「歴史シリーズ35」です。 / 石塚政弘氏（まちづくりアドバイザー） / 対象者市内外を問わずどなたでも参加できます。 / 筆記用具、ノート / 定員30人 / 申込・問下記の連絡先に氏名・住所・電話番号・参加人数を記載のうえ"
+    }
+  },
+  {
+    "key": "joso-rekishi-series36-bus-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "常総市の歴史講座 特別企画「マジカルミステリー☆ツアー」（歴史シリーズ36）",
+    "city_slug": "joso",
+    "category_slug": "community",
+    "summary": "常総市の歴史講座の特別企画で、行き先を伏せたバスツアーです。まちづくりアドバイザーの石塚政弘氏と観光ボランティアが同行します。市外の方も参加できます。事前の申込が必要で、定員は先着30人です。8時45分に集合します。",
+    "occurrences": [
+      { "starts_on": "2027-01-31", "ends_on": "2027-01-31", "start_time": "09:00", "end_time": "17:00" }
+    ],
+    "venue_name": "石下総合福祉センター駐車場（集合）",
+    "is_free": false,
+    "fee_text": "3,000円（教材費・保険代・弁当代）",
+    "audiences": [
+      "市内外を問わずどなたでも"
+    ],
+    "organizer_name": "石下プロジェクト",
+    "official_url": "https://www.city.joso.lg.jp/data/doc/1797302079_doc_24_0.pdf",
+    "evidence": {
+      "name": "◆常総市の歴史とまちづくりを学びませんか　特別企画「マジカルミステリー☆ツアー」 / 歴史シリーズ36",
+      "occurrences": "日時令和９年１月31日（日）９時発～17時着",
+      "year": "令和９年１月31日（日）",
+      "venue_name": "8時45分/石下総合福祉センター駐車場集合",
+      "fee_text": "3,000円（教材費・保険代・弁当代）",
+      "summary": "今回は特別企画のバスツアーです。何処へ行くのか？ / 石塚政弘氏（まちづくりアドバイザー） / 観光ボランティアの皆さん / 定員先着30人 / 申込期限令和９年１月22日（金） / 対象者市内外を問わずどなたでも参加できます。"
+    }
+  },
+  {
+    "key": "moriya-jinseikaigi-rakugo-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "私の人生会議！　落語で楽しく",
+    "city_slug": "moriya",
+    "category_slug": "exhibition-workshop",
+    "summary": "創作落語「天国からの手紙」を通して、終活を考える講演です。人生会議は、望む暮らしや大切にしたいことを家族と話し合い、共有することです。社会人落語家で行政書士の島清身氏が話します。申込が必要で、定員は先着200人です。",
+    "occurrences": [
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "14:00", "end_time": "15:30" }
+    ],
+    "venue_name": "もりりん中央（中央公民館）ホール",
+    "address": "守谷市百合ケ丘二丁目2540番地の1",
+    "audiences": [
+      "市内在住・在勤の方"
+    ],
+    "organizer_name": "公益社団法人取手市医師会",
+    "official_url": "https://www.city.moriya.ibaraki.jp/_res/projects/default_project/_page_/001/013/164/20261210-2.pdf",
+    "evidence": {
+      "name": "私の人生会議！　落語で楽しく",
+      "occurrences": "（取手市医師会のお知らせ）令和9年1月23日(土)14:00～15:30（13:30開場） / （広報もりや、文字順は逆）日㈯23月1年9令和 日時▼ 15：30~／14：00開場13：30",
+      "year": "令和9年1月23日(土)",
+      "venue_name": "もりりん中央（中央公民館）ホール（守谷市百合ケ丘二丁目2540番地の1）",
+      "summary": "望む暮らしや大切にしたいこと、 / を、家族や信頼できる人と話し合い、思いを共有する / 創作落語「天国からの手紙 / で終活につい / て考えます / 社会人落語家、行政書士 / 先着　定員 200人 / 在勤の方・市内在住 / 1月20日㈬（申込の締切）※PDFの文字順を並べ直したもの"
+    }
+  },
+  {
+    "key": "ryugasaki-fukubook-2027",
+    "checked_at": "2026-12-28T09:26:00+09:00",
+    "name": "本の福袋『福BOOK』",
+    "city_slug": "ryugasaki",
+    "category_slug": "other",
+    "summary": "龍ケ崎市の中央図書館が、本3冊とプレゼントを中身の見えない1組にして貸し出します。一般とティーンズ向けが計30、小学生向けと幼児向けが各10セットあります。利用者カード1枚につき1セットで、なくなり次第終わります。",
+    "occurrences": [
+      { "starts_on": "2027-01-04", "ends_on": "2027-01-04", "start_time": "09:30" }
+    ],
+    "venue_name": "龍ケ崎市立中央図書館",
+    "organizer_name": "龍ケ崎市立中央図書館",
+    "official_url": "https://www.city.ryugasaki.ibaraki.jp/shisei/koho/koho/ryuho/ryuho-r8/202612.files/202612.pdf",
+    "evidence": {
+      "name": "本の福袋『福 BOOK』",
+      "occurrences": "日時▶ 1 月 4日㈪ 9:30 から／なくなり次第終了",
+      "year": "広報龍ケ崎『りゅうほー』令和 8 年 12 月号 / 次回 1 月号は 1 月18日 ㈪ 発行です（1月4日㈪は2027年の曜日と一致）",
+      "venue_name": "場所▶中央図書館",
+      "summary": "おすすめの本 3 冊とプレゼントをセットにして貸し出します。 / 一般向け・ティーンズ向け計 30 セット / 小学生向け 10 セット / 幼児向け 10 セット / 利用者カード 1 枚につき 1 セットのみ貸出可 / 中身は開けてからのお楽しみ。"
+    }
+  },
+  {
+    "key": "ryugasaki-dezomeshiki-2027",
+    "checked_at": "2026-12-28T09:27:00+09:00",
+    "name": "令和9年龍ケ崎市消防出初式",
+    "city_slug": "ryugasaki",
+    "category_slug": "community",
+    "summary": "消防団34台と消防署9台の車両が、龍ケ崎商店街大通りをパレードします。9時40分からは大昭ホール龍ケ崎の玄関前で、龍ケ崎鳶職組合のはしご乗りと式典があります。荒天の場合は中止です。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "09:00" }
+    ],
+    "venue_name": "龍ケ崎商店街大通り、大昭ホール龍ケ崎",
+    "organizer_name": "龍ケ崎市、龍ケ崎市消防団",
+    "official_url": "https://www.city.ryugasaki.ibaraki.jp/anzen/bousai/syoubou/oshirase/dezome-chuushi.html",
+    "evidence": {
+      "name": "令和9年龍ケ崎市消防出初式を開催します！",
+      "occurrences": "令和9年1月9日（土曜日）午前9時から",
+      "year": "令和9年1月9日（土曜日）",
+      "venue_name": "龍ケ崎商店街大通り / 米町交差点から砂町交差点まで / 大昭ホール龍ケ崎玄関前 （龍ケ崎市文化会館）",
+      "summary": "龍ケ崎市消防団（34台）・龍ケ崎消防署（9台）の車両による消防車両パレード / 龍ケ崎鳶職組合の「はしご乗り」は、午前9時40分から式典会場の大昭ホール龍ケ崎で実施します。 / 午前9時40分から龍ケ崎鳶職組合によるはしご乗りおよび式典 / ※荒天中止 / 主催：龍ケ崎市・龍ケ崎市消防団（https://www.city.ryugasaki.ibaraki.jp/shisei/koho/press/R8_press_release.files/20261222-shouboudezome.pdf）"
+    }
+  },
+  {
+    "key": "ryugasaki-rekimin-theater-2027-01",
+    "checked_at": "2026-12-28T09:29:00+09:00",
+    "name": "れきみんシアター",
+    "city_slug": "ryugasaki",
+    "category_slug": "kids",
+    "summary": "日本の昔話を描いたアニメ作品の上映会で、毎週土曜日に開きます。定員は20人で、予約はいりません。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "11:00", "end_time": "12:00" },
+      { "starts_on": "2027-01-16", "ends_on": "2027-01-16", "start_time": "11:00", "end_time": "12:00" },
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "11:00", "end_time": "12:00" },
+      { "starts_on": "2027-01-30", "ends_on": "2027-01-30", "start_time": "11:00", "end_time": "12:00" }
+    ],
+    "venue_name": "龍ケ崎市歴史民俗資料館 2階多目的室",
+    "address": "龍ケ崎市馴馬町2448",
+    "is_free": true,
+    "fee_text": "入館無料",
+    "organizer_name": "龍ケ崎市歴史民俗資料館",
+    "official_url": "https://www.city.ryugasaki.ibaraki.jp/shisei/koho/koho/ryuho/ryuho-r8/202612.files/202612.pdf",
+    "evidence": {
+      "name": "れきみんシアター",
+      "occurrences": "毎週土曜日 11:00 ～ 12:00（1月の日付は「毎週土曜日」から数えた。同館の年始の開館は1月5日㈫から）",
+      "year": "広報龍ケ崎『りゅうほー』令和 8 年 12 月号 / 次回 1 月号は 1 月18日 ㈪ 発行です",
+      "venue_name": "2 階・多目的室 / 問い合わせ▶歴史民俗資料館 / 龍ケ崎市馴馬町2448（https://www.city.ryugasaki.ibaraki.jp/kanko/kankokyokai/kankospot/shisetu/2013091801416.html）",
+      "fee_text": "入館無料",
+      "summary": "日本の昔話を描いたアニメ作品を上映します。 / 予約不要。 / 20 人"
+    }
+  },
+  {
+    "key": "ryugasaki-hatachi-2027",
+    "checked_at": "2026-12-28T09:27:00+09:00",
+    "name": "令和8年度龍ケ崎市二十歳のつどい",
+    "city_slug": "ryugasaki",
+    "category_slug": "community",
+    "summary": "龍ケ崎市が開く二十歳のつどいです。11月1日時点で市に住民登録がある人には、案内ハガキが届きます。市の小中学校を卒業した人などゆかりのある人も対象で、申請フォームから申し込みます。保護者は2階から観覧できます。",
+    "occurrences": [
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-10", "start_time": "13:00" }
+    ],
+    "venue_name": "大昭ホール龍ケ崎（龍ケ崎市文化会館）",
+    "audiences": [
+      "平成18年4月2日から平成19年4月1日生まれの人"
+    ],
+    "organizer_name": "龍ケ崎市",
+    "official_url": "https://www.city.ryugasaki.ibaraki.jp/kyoiku/gakusyu/20tsudoi-seijinsiki/hatachi.html",
+    "evidence": {
+      "name": "令和8年度龍ケ崎市二十歳のつどい（令和9年1月10日開催）",
+      "occurrences": "令和9年（2027年）1月10日（日曜日） / 受付開始：正午から / 式典開始：午後1時から",
+      "year": "令和9年（2027年）1月10日（日曜日）",
+      "venue_name": "大昭ホール龍ケ崎（龍ケ崎市文化会館）",
+      "summary": "2026年11月1日時点で、本市に住民登録がある方 / 案内ハガキ / 本市の小・中学校を卒業された方など、本市にゆかりのある方 / 屋外のスロープを上がっていただいた2階からの入退場"
+    }
+  },
+  {
+    "key": "ryugasaki-warai-yoga-18",
+    "checked_at": "2026-12-28T09:26:00+09:00",
+    "name": "第18回 笑いヨガ大会 in 龍ヶ崎",
+    "city_slug": "ryugasaki",
+    "category_slug": "sports",
+    "summary": "公園のステージ前に集まり、声を出して笑う笑いヨガの大会です。予約はいらず、当日会場で先着40人を受け付けます。",
+    "occurrences": [
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-10", "start_time": "10:00", "end_time": "11:00" }
+    ],
+    "venue_name": "龍ヶ岡公園 たつのこやまステージ前",
+    "is_free": false,
+    "fee_text": "300円（保険料を含む）",
+    "official_url": "https://www.city.ryugasaki.ibaraki.jp/shisei/koho/koho/ryuho/ryuho-r8/202612.files/202612.pdf",
+    "evidence": {
+      "name": "第 18 回 笑いヨガ大会 in 龍ヶ崎",
+      "occurrences": "日時▶ 1 月10日㈰ 10:00 ～11:00",
+      "year": "広報龍ケ崎『りゅうほー』令和 8 年 12 月号 / 次回 1 月号は 1 月18日 ㈪ 発行です（1月10日㈰は2027年の曜日と一致）",
+      "venue_name": "場所▶ 龍ヶ岡公園たつのこやまステージ前",
+      "fee_text": "料金▶ 300 円（保険料を含む）",
+      "summary": "思いっきり笑うことでストレスが軽減され / 予約不要。 / 当日、たつのこやまステージ前で受け付け / 定員▶先着 40 人"
+    }
+  },
+  {
+    "key": "ryugasaki-shinshun-rodokukai-2027",
+    "checked_at": "2026-12-28T09:26:00+09:00",
+    "name": "龍ヶ崎朗読の会「新春朗読会」",
+    "city_slug": "ryugasaki",
+    "category_slug": "music-culture",
+    "summary": "龍ヶ崎朗読の会の会員が、小説やエッセー、詩を朗読する会です。予約はいりません。荒天のときは順延になる場合があります。",
+    "occurrences": [
+      { "starts_on": "2027-01-12", "ends_on": "2027-01-12", "start_time": "10:00", "end_time": "12:00" },
+      { "starts_on": "2027-01-26", "ends_on": "2027-01-26", "start_time": "10:00", "end_time": "12:00" }
+    ],
+    "venue_name": "地域福祉会館 1階大会議室",
+    "is_free": true,
+    "fee_text": "無料",
+    "organizer_name": "龍ヶ崎朗読の会",
+    "official_url": "https://www.city.ryugasaki.ibaraki.jp/shisei/koho/koho/ryuho/ryuho-r8/202612.files/202612.pdf",
+    "evidence": {
+      "name": "龍ヶ崎朗読の会　「新春朗読会」",
+      "occurrences": "1 月 12 日㈫・26日㈫、2 月 9 日㈫ / ※ 2 月9 日㈫ 未定 / 10:00 ～12:00",
+      "year": "広報龍ケ崎『りゅうほー』令和 8 年 12 月号 / 次回 1 月号は 1 月18日 ㈪ 発行です（1月12日㈫・26日㈫は2027年の曜日と一致）",
+      "venue_name": "地域福祉会館 1 階・大会議室",
+      "fee_text": "無料",
+      "summary": "会員がさまざまな小説・エッセー・詩などを朗読します。 / 予約不要。荒天時順延の場合あり。"
+    }
+  },
+  {
+    "key": "ryugasaki-norimono-ohanashikai-2027",
+    "checked_at": "2026-12-28T09:27:00+09:00",
+    "name": "まちの乗りもののおはなし会",
+    "city_slug": "ryugasaki",
+    "category_slug": "kids",
+    "summary": "公共交通を題材にしたパネル紙芝居を見る、幼い子と保護者の会です。紙芝居のあと、市の職員が市内の公共交通を解説します。定員は20組で、1月1日から市の公式LINEで申し込みます。",
+    "occurrences": [
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "10:30", "end_time": "11:20" }
+    ],
+    "venue_name": "さんさん館子育て支援センター",
+    "address": "龍ケ崎市中里2-1-1",
+    "audiences": [
+      "0歳から3歳までの子どもとその保護者"
+    ],
+    "organizer_name": "龍ケ崎市",
+    "official_url": "https://www.city.ryugasaki.ibaraki.jp/shisei/mayor/teireikaiken/R8kisyakaiken/R812kisyakaiken.files/202612-02kojosei.pdf",
+    "evidence": {
+      "name": "「まちの乗りもののおはなし会」を開催（1/23）",
+      "occurrences": "令和9年1月23日（土） / 午前10時30分～午前11時20分",
+      "year": "令和9年1月23日（土）",
+      "venue_name": "さんさん館子育て支援センター / 龍ケ崎市中里２－１－１",
+      "summary": "パネル紙芝居の上演（約20分） / 市内の公共交通についての解説（約20分） / 市都市計画課職員 / 対象・定員 0歳から3歳までのお子さんとその保護者の方20組 / 事前申し込み制で、２０２７年１月１日から市公式 LINE で受付"
+    }
+  },
+  {
+    "key": "ryugasaki-block-machi-2027",
+    "checked_at": "2026-12-28T09:26:00+09:00",
+    "name": "理想の龍ケ崎を作ろう！～ブロックでみんなの想いを形にしてみよう～",
+    "city_slug": "ryugasaki",
+    "category_slug": "community",
+    "summary": "思い描く「理想の龍ケ崎」を、レゴブロックで形にする催しです。定員は先着25人で、市民活動センターへ電話か窓口で申し込みます。",
+    "occurrences": [
+      { "starts_on": "2027-01-24", "ends_on": "2027-01-24", "start_time": "13:30", "end_time": "15:30" }
+    ],
+    "venue_name": "市民活動センター 2階大会議室",
+    "is_free": true,
+    "fee_text": "無料",
+    "organizer_name": "龍ケ崎みらい会議",
+    "official_url": "https://www.city.ryugasaki.ibaraki.jp/shisei/koho/koho/ryuho/ryuho-r8/202612.files/202612.pdf",
+    "evidence": {
+      "name": "龍ケ崎みらい会議プレゼンツ「理想の龍ケ崎を作ろう！～ブロックでみんなの想いを形にしてみよう～」",
+      "occurrences": "日時▶ 1 月 24 日 ㈰ / 13:30 ～15:30",
+      "year": "広報龍ケ崎『りゅうほー』令和 8 年 12 月号 / 次回 1 月号は 1 月18日 ㈪ 発行です（1月24日㈰は2027年の曜日と一致）",
+      "venue_name": "市民活動センター 2 階　大会議室",
+      "fee_text": "無料",
+      "summary": "あなたが思い描く「理想の龍ケ崎」を、レゴ®ブロックで形にしてみませんか。 / 先着 25 人 / 12 月 12 日㈯ 9:00 から電話か窓口で"
+    }
+  },
+  {
+    "key": "ryugasaki-shiraku-2027",
+    "checked_at": "2026-12-28T09:27:00+09:00",
+    "name": "龍ケ崎新春寄席「立川志らく 独演会」",
+    "city_slug": "ryugasaki",
+    "category_slug": "music-culture",
+    "summary": "落語家の立川志らくさんが大ホールで開く独演会です。席はすべて自由席で、未就学児は入場できません。",
+    "occurrences": [
+      { "starts_on": "2027-01-24", "ends_on": "2027-01-24", "start_time": "14:00" }
+    ],
+    "venue_name": "大昭ホール龍ケ崎 大ホール",
+    "address": "茨城県龍ケ崎市馴馬町2612番地",
+    "is_free": false,
+    "fee_text": "一般3,500円、フレンド会員は招待（全席自由）",
+    "organizer_name": "龍ケ崎市文化会館フレンド会、（公財）龍ケ崎市まちづくり・文化財団",
+    "official_url": "https://www.ryubun.org/2026/10/06/%E3%83%95%E3%83%AC%E3%83%B3%E3%83%89%E4%BC%9A%E7%89%B9%E5%88%A5%E4%BA%8B%E6%A5%AD-%E9%BE%8D%E3%82%B1%E5%B4%8E%E6%96%B0%E6%98%A5%E5%AF%84%E5%B8%AD-%E7%AB%8B%E5%B7%9D%E5%BF%97%E3%82%89%E3%81%8F-%E7%8B%AC%E6%BC%94%E4%BC%9A/",
+    "evidence": {
+      "name": "フレンド会特別事業 龍ケ崎新春寄席「立川志らく 独演会」",
+      "occurrences": "令和９年１月24日（日） / 開演14:00（開場13:00）",
+      "year": "令和９年１月24日（日）",
+      "venue_name": "大昭ホール龍ケ崎　大ホール / 茨城県龍ケ崎市馴馬町2612番地",
+      "fee_text": "フレンド会員　ご招待　／　一般　3,500円（全席自由・税込）",
+      "summary": "龍ケ崎新春寄席「立川志らく 独演会」 / 全席自由 / （※未就学児の入場はお断りさせていただきます。）"
+    }
+  },
+  {
+    "key": "ryugasaki-deco-makizushi-2027",
+    "checked_at": "2026-12-28T09:26:00+09:00",
+    "name": "デコ巻き寿司作り教室",
+    "city_slug": "ryugasaki",
+    "category_slug": "exhibition-workshop",
+    "summary": "鬼とお多福の絵柄が出る巻き寿司を作る教室です。定員は先着10人で、窓口で申し込みます。受付は地区内の人が1月5日、地区外の人が9日からです。",
+    "occurrences": [
+      { "starts_on": "2027-01-29", "ends_on": "2027-01-29", "start_time": "09:30", "end_time": "12:30" }
+    ],
+    "venue_name": "久保台コミュニティセンター",
+    "is_free": false,
+    "fee_text": "2,000円（材料費）",
+    "official_url": "https://www.city.ryugasaki.ibaraki.jp/shisei/koho/koho/ryuho/ryuho-r8/202612.files/202612.pdf",
+    "evidence": {
+      "name": "デコ巻き寿司作り教室",
+      "occurrences": "日時▶ 1 月 29 日㈮ / 9:30 ～ 12:30",
+      "year": "広報龍ケ崎『りゅうほー』令和 8 年 12 月号 / 次回 1 月号は 1 月18日 ㈪ 発行です（1月29日㈮は2027年の曜日と一致）",
+      "venue_name": "久保台コミュニティセンター",
+      "fee_text": "2,000 円（材料費）",
+      "summary": "鬼とお多福のかわいいデコ巻き寿司を作ります。 / 先着 10 人 / 地区内＝1月 5 日㈫から／地区外＝1月9日㈯ から／窓口で"
+    }
+  },
+  {
+    "key": "ryugasaki-mini-concert-31",
+    "checked_at": "2026-12-28T09:27:00+09:00",
+    "name": "第31回癒し＆くつろぎ＆ミニコンサート",
+    "city_slug": "ryugasaki",
+    "category_slug": "music-culture",
+    "summary": "市内の音楽協会などが開く小ホールのコンサートです。バンド、合唱、声楽、ポップスの4組が出演します。入場には整理券が必要で、大昭ホール龍ケ崎の窓口で配っています。",
+    "occurrences": [
+      { "starts_on": "2027-01-31", "ends_on": "2027-01-31", "start_time": "14:00" }
+    ],
+    "venue_name": "大昭ホール龍ケ崎 小ホール",
+    "address": "茨城県龍ケ崎市馴馬町2612番地",
+    "is_free": true,
+    "fee_text": "無料（要整理券）",
+    "organizer_name": "龍ケ崎市音楽協会、（公財）龍ケ崎市まちづくり・文化財団",
+    "official_url": "https://www.ryubun.org/2026/12/24/%E7%AC%AC31%E5%9B%9E%E7%99%92%E3%81%97-%E3%81%8F%E3%81%A4%E3%82%8D%E3%81%8E-%E3%83%9F%E3%83%8B%E3%82%B3%E3%83%B3%E3%82%B5%E3%83%BC%E3%83%88/",
+    "evidence": {
+      "name": "第31回癒し＆くつろぎ＆ミニコンサート",
+      "occurrences": "2027年1月31日（日） / 開演14：00（開場13：30）",
+      "year": "2027年1月31日（日）",
+      "venue_name": "大昭ホール龍ケ崎　小ホール / 茨城県龍ケ崎市馴馬町2612番地",
+      "fee_text": "入場無料（要整理券）",
+      "summary": "六華一狼（バンド講習会受講生） / りゅうこんメンネルコール（合唱） / 須藤香穂子（声楽） / アンサンブルオールデイズ（ポップス） / 整理券は大昭ホール龍ケ崎窓口にて配布中"
+    }
+  },
+  {
+    "key": "shimotsuma-ohanashikai-hanataba-202701",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "おはなし会（おはなしの花たば）",
+    "city_slug": "shimotsuma",
+    "category_slug": "kids",
+    "summary": "図書館ボランティア「おはなしの花たば」が本を読み聞かせる会です。1月は土曜日に4回あります。申込はいらず、人数や年齢の制限もありません。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "10:30" },
+      { "starts_on": "2027-01-16", "ends_on": "2027-01-16", "start_time": "10:30" },
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "10:30" },
+      { "starts_on": "2027-01-30", "ends_on": "2027-01-30", "start_time": "10:30" }
+    ],
+    "venue_name": "下妻市立図書館 1階 児童室 おはなしコーナー",
+    "address": "下妻市砂沼新田35-1",
+    "organizer_name": "図書館ボランティアしもつま「おはなしの花たば」",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/news/page009548.html",
+    "evidence": {
+      "name": "おはなし会(おはなしの花たば)",
+      "occurrences": "毎週土曜日 午前10時30分から / 1月の開催日：9日・16日・23日・30日",
+      "year": "（市のカレンダー）2027年1月9日(土)のカレンダーです",
+      "venue_name": "（市のカレンダー）下妻市立図書館 1階 児童室 おはなしコーナー",
+      "summary": "図書館ボランティアしもつま『おはなしの花たば』によるおはなし会です / 楽しい読み聞かせの時間を一緒に過ごしましょう。 / 申し込みは不要です。 / 人数や年齢の制限もありません。"
+    }
+  },
+  {
+    "key": "shimotsuma-kodomo-eigakai-202701",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "こども映画会「ふしぎ駄菓子屋銭天堂12巻」",
+    "city_slug": "shimotsuma",
+    "category_slug": "kids",
+    "summary": "下妻の市立図書館が開く、1月のこども映画会です。2024年に公開された「ふしぎ駄菓子屋銭天堂12巻 夢あめ他全11話」を上映します。上映時間は99分です。申込はいらず、年齢や人数の制限もありません。",
+    "occurrences": [
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-10", "start_time": "14:00" }
+    ],
+    "venue_name": "下妻市立図書館 2階 映像ホール",
+    "address": "下妻市砂沼新田35-1",
+    "is_free": true,
+    "fee_text": "無料",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/news/page009508.html",
+    "evidence": {
+      "name": "こども映画会（無料） / ふしぎ駄菓子屋銭天堂12巻 夢あめ他全11話",
+      "occurrences": "1月10日（日）午後2時開始",
+      "year": "（市のカレンダー）2027年1月10日(日)のカレンダーです / （ページ）更新日 2026年12月1日",
+      "venue_name": "図書館 2階 映像ホール",
+      "fee_text": "こども映画会（無料）",
+      "summary": "ふしぎ駄菓子屋銭天堂12巻 夢あめ他全11話 / 2024年公開／上映時間99分 / 年齢・人数の制限なし / 事前申込不要"
+    }
+  },
+  {
+    "key": "shimotsuma-tsugaru-shamisen-2027",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "新春津軽三味線　脩一朗＆大地・尺八和楽器コンサート",
+    "city_slug": "shimotsuma",
+    "category_slug": "music-culture",
+    "summary": "久保木脩一朗と大地の津軽三味線に、尺八が加わるコンサートです。席は自由席です。申込はいりません。未就学のお子さんも入場できます。",
+    "occurrences": [
+      { "starts_on": "2027-01-16", "ends_on": "2027-01-16", "start_time": "14:00" }
+    ],
+    "venue_name": "千代川公民館ホール",
+    "address": "下妻市鬼怒230",
+    "is_free": true,
+    "fee_text": "入場無料（全席自由席）",
+    "audiences": [
+      "下妻市在住・在勤・在学の方"
+    ],
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-bunka-sports-news/page009413.html",
+    "evidence": {
+      "name": "芸術文化鑑賞事業「新春津軽三味線　脩一朗＆大地・尺八和楽器コンサート」を開催します",
+      "occurrences": "令和9年1月16日（土） / 午後2時開演",
+      "year": "令和9年1月16日（土）",
+      "venue_name": "千代川公民館ホール[鬼怒230]",
+      "fee_text": "入場無料（全席自由席）",
+      "summary": "津軽三味線奏者の久保木脩一朗＆大地による迫力ある演奏に、繊細で奥深い尺八の音色が重なり / 事前申込不要です。 / 未就学児の方も入場できます。 / 下妻市在住・在勤・在学の方"
+    }
+  },
+  {
+    "key": "shimotsuma-toshokan-eigakai-202701",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "図書館映画会「梅切らぬバカ」",
+    "city_slug": "shimotsuma",
+    "category_slug": "music-culture",
+    "summary": "下妻の市立図書館が開く、1月の映画会です。2021年に公開された「梅切らぬバカ」を上映します。上映時間は77分です。申込はいらず、年齢や人数の制限もありません。",
+    "occurrences": [
+      { "starts_on": "2027-01-17", "ends_on": "2027-01-17", "start_time": "14:00" }
+    ],
+    "venue_name": "下妻市立図書館 2階 映像ホール",
+    "address": "下妻市砂沼新田35-1",
+    "is_free": true,
+    "fee_text": "無料",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/news/page009508.html",
+    "evidence": {
+      "name": "図書館映画会（無料） / 梅切らぬバカ",
+      "occurrences": "1月17日（日）午後2時開始",
+      "year": "（市のカレンダー）2027年1月17日(日)のカレンダーです / （ページ）更新日 2026年12月1日",
+      "venue_name": "図書館 2階 映像ホール",
+      "fee_text": "図書館映画会（無料）",
+      "summary": "2021年公開／上映時間77分 / 年齢・人数の制限なし / 事前申込不要"
+    }
+  },
+  {
+    "key": "shimotsuma-oyako-fureai-matsuri-2027",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "おやこふれあい祭りinイオンモール下妻",
+    "city_slug": "shimotsuma",
+    "category_slug": "kids",
+    "summary": "乳幼児や小学生が保護者と遊ぶ催しです。野菜を使ったスタンプ、さかな釣り、ペットボトルの空気砲作りがあります。モールの中を歩くミッションラリーもあります。申込はいらず、市外の方も参加できます。",
+    "occurrences": [
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "13:00", "end_time": "15:30" }
+    ],
+    "venue_name": "イオンモール下妻 1Fナチュラルコート横 GU前",
+    "is_free": true,
+    "fee_text": "無料",
+    "audiences": [
+      "0歳から小学生までのお子さんと、その保護者"
+    ],
+    "official_url": "https://www.city.shimotsuma.lg.jp/kosodate-kyoiku/news/page009545.html",
+    "evidence": {
+      "name": "【1月23日開催】おやこふれあい祭りinイオンモール下妻",
+      "occurrences": "令和9年1月23日(土) 13時00分～15時30分",
+      "year": "令和9年1月23日(土)",
+      "venue_name": "イオンモール下妻 / 1Fナチュラルコート横 GU前",
+      "fee_text": "無料",
+      "summary": "野菜を使って、ぺたぺたスタンプを楽しもう！ / リアルなさかなが釣れるかも？ / 自分だけの空気砲を作って得点を競おう！ / イオンモールの中を歩いて、ミッションに挑戦しよう！ / 申込不要・参加無料 / ※市外の方も参加できます。"
+    }
+  },
+  {
+    "key": "shimotsuma-nichiyobi-ohanashikai-202701",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "にちようびのおはなし会",
+    "city_slug": "shimotsuma",
+    "category_slug": "kids",
+    "summary": "図書館の職員が本を読み聞かせる会です。申込はいらず、人数や年齢の制限もありません。終了後の「きっずたいむ」は15時まで続き、館内に音楽が流れて小さな子の声も気にせず過ごせます。",
+    "occurrences": [
+      { "starts_on": "2027-01-24", "ends_on": "2027-01-24", "start_time": "10:30" }
+    ],
+    "venue_name": "下妻市立図書館 1階 児童室 おはなしコーナー",
+    "address": "下妻市砂沼新田35-1",
+    "organizer_name": "下妻市立図書館",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/news/page009548.html",
+    "evidence": {
+      "name": "にちようびのおはなし会",
+      "occurrences": "毎月第4日曜日 午前10時30分から / 1月の開催日：24日",
+      "year": "（市のカレンダー）2027年1月24日(日)のカレンダーです",
+      "venue_name": "（市のカレンダー）下妻市立図書館 1階 児童室 おはなしコーナー",
+      "summary": "図書館職員によるおはなし会です / 申し込みは不要です。 / 人数や年齢の制限もありません。 / 1月の実施：24日 『にちようびのおはなし会』終了後から午後3時まで / 小さなお子さんのにぎやかな声もOK。館内で流れる音楽とともに楽しみましょう。"
+    }
+  },
+  {
+    "key": "toride-hosoji-kana-shodo-2026",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "細字・仮名書道作品展示（藤代駅市民ギャラリー）",
+    "city_slug": "toride",
+    "category_slug": "exhibition-workshop",
+    "summary": "細字と仮名の書道作品を並べる展示です。藤代駅の橋の上の連絡通路にある市民ギャラリーで見られます。展示の期間は変わることがあります。",
+    "occurrences": [
+      { "starts_on": "2026-12-23", "ends_on": "2027-01-05" }
+    ],
+    "venue_name": "藤代駅市民ギャラリー（藤代駅橋上連絡道内）",
+    "is_free": true,
+    "fee_text": "無料",
+    "official_url": "https://www.city.toride.ibaraki.jp/koho/shise/kohokocho/kohoshi/kohotoride/2026backnumber/documents/koho_toride_20261215_all_6.pdf",
+    "evidence": {
+      "name": "▶細字・仮名書道作品",
+      "occurrences": "時 12月23日（水）～ 1月5日（火）",
+      "year": "広報とりで 2026 年 12 月 15 日号 / 12月23日（水）は2026年、1月5日（火）は2027年の曜日と一致",
+      "venue_name": "◆藤代駅市民ギャラリー（藤代駅橋上連絡道内）",
+      "fee_text": "費 参加費（無いものは無料）（この展示に費の行なし）",
+      "summary": "▶細字・仮名書道作品 / 展示期間が変更になる場合があります。"
+    }
+  },
+  {
+    "key": "toride-fujishiro-sho-sakuhin-2027",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "書作品展示（藤代駅市民ギャラリー）",
+    "city_slug": "toride",
+    "category_slug": "exhibition-workshop",
+    "summary": "書の作品を並べる展示です。藤代駅の橋の上の連絡通路にある市民ギャラリーで見られます。初日は13時から見られます。展示の期間は変わることがあります。",
+    "occurrences": [
+      { "starts_on": "2027-01-06", "ends_on": "2027-01-19" }
+    ],
+    "venue_name": "藤代駅市民ギャラリー（藤代駅橋上連絡道内）",
+    "is_free": true,
+    "fee_text": "無料",
+    "official_url": "https://www.city.toride.ibaraki.jp/koho/shise/kohokocho/kohoshi/kohotoride/2026backnumber/documents/koho_toride_20261215_all_6.pdf",
+    "evidence": {
+      "name": "▶書作品展示",
+      "occurrences": "時 1月6日（水）～ 19日（火）",
+      "year": "広報とりで 2026 年 12 月 15 日号 / 1月6日（水）は2027年の曜日と一致",
+      "venue_name": "◆藤代駅市民ギャラリー（藤代駅橋上連絡道内）",
+      "fee_text": "費 参加費（無いものは無料）（この展示に費の行なし）",
+      "summary": "▶書作品展示 / 駅市民ギャラリーの展示初日は13時から鑑賞できます。 / 展示期間が変更になる場合があります。"
+    }
+  },
+  {
+    "key": "toride-yayoi-fashion-sakuhinten-2027",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "やよいファッション専修学校作品展",
+    "city_slug": "toride",
+    "category_slug": "exhibition-workshop",
+    "summary": "やよいファッション専修学校の作品展です。取手駅の東西をつなぐ地下通路の市民ギャラリーで見られます。初日は13時から見られます。展示の期間は変わることがあります。",
+    "occurrences": [
+      { "starts_on": "2027-01-06", "ends_on": "2027-01-12" }
+    ],
+    "venue_name": "取手駅市民ギャラリー（取手駅東西連絡地下通路内）",
+    "is_free": true,
+    "fee_text": "無料",
+    "official_url": "https://www.city.toride.ibaraki.jp/koho/shise/kohokocho/kohoshi/kohotoride/2026backnumber/documents/koho_toride_20261215_all_6.pdf",
+    "evidence": {
+      "name": "▶やよいファッション専修学校作品展",
+      "occurrences": "時 令和9年1月6日（水）～ 12日（火）",
+      "year": "令和9年1月6日（水）～ 12日（火）",
+      "venue_name": "◆取手駅市民ギャラリー（取手駅東西連絡地下通路内）",
+      "fee_text": "費 参加費（無いものは無料）（この展示に費の行なし）",
+      "summary": "▶やよいファッション専修学校作品展 / 駅市民ギャラリーの展示初日は13時から鑑賞できます。 / 展示期間が変更になる場合があります。"
+    }
+  },
+  {
+    "key": "toride-dezomeshiki-2027",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "取手市消防出初式",
+    "city_slug": "toride",
+    "category_slug": "community",
+    "summary": "取手市の消防団と消防本部による新春恒例の出初式です。10時からの式典では、保育園の「幼年消防クラブ」も演技を発表します。消防演技は11時30分ごろから河川敷の運動公園に移り、消防車28台が行進して一斉に放水します。天候などで内容が変わる場合があります。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "10:00", "end_time": "12:00" }
+    ],
+    "venue_name": "取手市民会館（式典）、取手緑地運動公園（消防演技）",
+    "address": "取手市東一丁目1番5号",
+    "official_url": "https://www.city.toride.ibaraki.jp/shobo-somu/bunkakatsudo/kanko/oshirase/dezome.html",
+    "evidence": {
+      "name": "新春恒例取手市消防出初式を開催します",
+      "occurrences": "令和9年1月9日（土曜日）午前10時00分から午前12時00分",
+      "year": "令和9年1月9日（土曜日）",
+      "venue_name": "取手市民会館（式典の部） / 取手緑地運動公園（消防演技の部）",
+      "summary": "式典終了後に共生保育園幼年消防クラブによる演技発表が予定されております。 / 消防車28台による車両行進を行います。 / 消防車8台による一斉放水を行います。一斉放水には梯子車も参加します。"
+    }
+  },
+  {
+    "key": "toride-shinshun-mahjong-2027",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "新春麻雀大会（取手市 かたらいの郷）",
+    "city_slug": "toride",
+    "category_slug": "community",
+    "summary": "女流プロも参加する健康麻雀の大会です。1時間で対局を打ち切り、席を入れ替えながら進めます。参加賞と入賞者への賞品があります。事前に窓口か電話での申込が必要で、定員は先着38人です。",
+    "occurrences": [
+      { "starts_on": "2027-01-16", "ends_on": "2027-01-16", "start_time": "09:30", "end_time": "16:30" }
+    ],
+    "venue_name": "かたらいの郷",
+    "is_free": false,
+    "fee_text": "1,000円（参加賞あり）",
+    "audiences": [
+      "1日通して参加できる方"
+    ],
+    "organizer_name": "かたらいの郷",
+    "official_url": "https://www.city.toride.ibaraki.jp/koho/shise/kohokocho/kohoshi/kohotoride/2026backnumber/documents/koho_toride_20261215_all_6.pdf",
+    "evidence": {
+      "name": "新春麻雀大会",
+      "occurrences": "時 令和9年1月16日（土）9:30 ～ 16:30",
+      "year": "令和9年1月16日（土）",
+      "venue_name": "場 かたらいの郷",
+      "fee_text": "費 1,000円（参加賞あり）",
+      "summary": "女流プロを交えて麻雀を楽しみましょう！ / 1時間打ち切り・入れ替え制です。 / 定 先着38人 / 申 窓口か電話 / 締 1月9日（土）"
+    }
+  },
+  {
+    "key": "toride-emp-indotetsugaku-2027",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "市民大学東京大学EMP特別講座「インド哲学・仏教から『いのち』を考える」",
+    "city_slug": "toride",
+    "category_slug": "exhibition-workshop",
+    "summary": "東京大学の名誉教授、丸井浩氏が講師を務める市民大学の講座です。古代インドの哲学と仏教の考え方をもとに、限りある命を生きる意味を考えます。星野富弘や相田みつをの詩も取り上げます。事前の申込が必要で、定員は先着400名です。",
+    "occurrences": [
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "14:00", "end_time": "16:00" }
+    ],
+    "venue_name": "ニチガス取手ウェルネスプラザ 多目的ホール",
+    "is_free": true,
+    "fee_text": "無料",
+    "organizer_name": "取手市 生涯学習課",
+    "application_url": "https://apply.e-tumo.jp/city-toride-ibaraki-u/offer/offerList_detail?tempSeq=95630",
+    "official_url": "https://www.city.toride.ibaraki.jp/life-long/bunkakatsudo/shogaigakushu/boshujoho/r8/emp/indotetsugaku.html",
+    "evidence": {
+      "name": "【受講生募集】市民大学東京大学EMP特別講座「インド哲学・仏教から『いのち』を考える」",
+      "occurrences": "令和9年1月23日（土曜日）午後2時から午後4時（受付・開場は午後1時より）",
+      "year": "令和9年1月23日（土曜日）",
+      "venue_name": "ニチガス取手ウェルネスプラザ　多目的ホール",
+      "fee_text": "無料",
+      "summary": "丸井　浩 氏（東京大学名誉教授） / 限りある命を生きる意味の重たさを、古来のインド哲学や仏教思想に学びながら、あらためて考えてみます。 / 「いのちより大切なもの」（星野富弘）、「いのちのバトン」（相田みつを）など、詩の中で語られている「いのち」にも言及します。 / 400名（先着順） / 1月15日（金曜日）必着"
+    }
+  },
+  {
+    "key": "tsuchiura-suigosakura-illumination-2026",
+    "checked_at": "2026-12-28T09:15:00+09:00",
+    "name": "第15回光がつくる“Art”水郷桜イルミネーション",
+    "city_slug": "tsuchiura",
+    "category_slug": "festival",
+    "summary": "高さ25メートルのオランダ型風車を中心に、約19万球のLEDをともすイルミネーションです。桜や花火、ハス田をかたどった明かりが並び、キッチンカーも毎日出ます。大晦日は21時で消灯せず、元旦の6時30分ごろまで点灯します。",
+    "occurrences": [
+      { "starts_on": "2026-11-21", "ends_on": "2027-01-11", "start_time": "17:00", "end_time": "21:00" }
+    ],
+    "venue_name": "霞ケ浦総合公園オランダ型風車前広場",
+    "address": "土浦市大岩田145",
+    "organizer_name": "水郷桜イルミネーション推進委員会",
+    "official_url": "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sangyobunkajigyodan/event-info/suigosakura-illumination/page021941.html",
+    "evidence": {
+      "name": "第15回光がつくる“Art”水郷桜イルミネーション(令和8年度)",
+      "occurrences": "2026年11月21日土曜日から / 2027年1月11日月曜日まで / 17時から21時まで",
+      "year": "2027年1月11日月曜日まで",
+      "venue_name": "霞ケ浦総合公園オランダ型風車前広場 / 〒300-0835土浦市大岩田145",
+      "summary": "LED約19万球 / 高さ25m・羽直径20mのオランダ型風車のイルミネーションを中心に、「桜」「土浦の花火」「霞ヶ浦」「ハス田」など / 点灯期間中、毎日キッチンカーが出店します。 / ※12月31日大晦日については、21時で消灯せずに元旦6時30頃まで点灯いたします(大晦日オールナイト点灯)。"
+    }
+  },
+  {
+    "key": "tsuchiura-winter-festival-2026",
+    "checked_at": "2026-12-28T09:15:00+09:00",
+    "name": "第34回土浦ウインターフェスティバル",
+    "city_slug": "tsuchiura",
+    "category_slug": "festival",
+    "summary": "土浦駅の東口と西口から駅前通りまでを、約10万球の明かりで飾るイルミネーションです。アルカス土浦前広場やうらら大屋根広場、亀城モール、各商店街にも飾りつけがあります。",
+    "occurrences": [
+      { "starts_on": "2026-11-30", "ends_on": "2027-01-31", "start_time": "17:00" }
+    ],
+    "venue_name": "土浦駅東口・西口周辺",
+    "organizer_name": "土浦ウインターフェスティバル実行委員会",
+    "official_url": "https://www.tsuchiura-kankou.jp/whats_new/%e7%ac%ac34%e5%9b%9e%e5%9c%9f%e6%b5%a6%e3%82%a6%e3%82%a4%e3%83%b3%e3%82%bf%e3%83%bc%e3%83%95%e3%82%a7%e3%82%b9%e3%83%86%e3%82%a3%e3%83%90%e3%83%ab/",
+    "evidence": {
+      "name": "第３４回土浦ウインターフェスティバル",
+      "occurrences": "令和８年１１月３０日（月曜日）から 令和９年１月３１日（日曜日）６３日間 / 点灯時間　１７時 ～ ２４時",
+      "year": "令和９年１月３１日（日曜日）",
+      "venue_name": "土浦駅東口エリア、土浦駅西口エリア、アルカス土浦前広場、うらら大屋根広場、川口町バス停前広場、亀城モール、各商店街等",
+      "summary": "土浦駅の東西口エリアから駅前通りを、約１０万球のイルミネーションで装飾し"
+    }
+  },
+  {
+    "key": "tsuchiura-museum-winter-2027",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "市立博物館 冬季展示「霞ヶ浦に育まれた人びとのくらし」",
+    "city_slug": "tsuchiura",
+    "category_slug": "exhibition-workshop",
+    "summary": "霞ヶ浦のそばで暮らしてきた人びとの生活を取り上げる、博物館の冬の展示です。掛軸や、戦前から戦中の土浦の商いに関する資料などを紹介します。月曜日（祝日を除く）と祝日の翌日は休館です。",
+    "occurrences": [
+      { "starts_on": "2027-01-05", "ends_on": "2027-03-28", "start_time": "09:00", "end_time": "16:30" }
+    ],
+    "venue_name": "土浦市立博物館",
+    "address": "茨城県土浦市中央一丁目15-18",
+    "is_free": false,
+    "fee_text": "一般200円、高校生以下無料",
+    "organizer_name": "土浦市立博物館",
+    "official_url": "https://www.city.tsuchiura.lg.jp/data/doc/1797396121_doc_159_0.pdf",
+    "evidence": {
+      "name": "市立博物館　冬季展示 / 霞ヶ浦に育まれた人びとのくらし",
+      "occurrences": "期間　１月５日（火）～３月28日（日） / 9時から16時30分（博物館の開館時間：https://www.city.tsuchiura.lg.jp/museum_exh.php?mode=detail&code=253）",
+      "year": "広報つちうら　2027.1月上旬号（１月５日（火）は2027年の曜日と一致）",
+      "venue_name": "市立博物館 / 問同館（☎029‐824‐2928） / 〒300-0043 茨城県土浦市中央一丁目15-18（博物館のページ）",
+      "fee_text": "一般200円（150円）、高校生以下無料（https://www.city.tsuchiura.lg.jp/tsuchiurashiritsuhakubutsukan/news/page023829.html）",
+      "summary": "・祖先を偲び、空間を彩る掛軸 ―「掛物之覚」― / ・土浦町での商い―戦前・戦中の影山光月堂― / 月曜日（※祝日の場合は開館）、祝日の翌日、年末年始、展示替えに伴う臨時休業など"
+    }
+  },
+  {
+    "key": "tsuchiura-tsuchiyake-token-2027-01",
+    "checked_at": "2026-12-28T09:14:00+09:00",
+    "name": "今月の土屋家刀剣",
+    "city_slug": "tsuchiura",
+    "category_slug": "exhibition-workshop",
+    "summary": "土屋家の刀剣を紹介する博物館の展示です。今回は「国安」の刀をはじめ、めでたい銘を持つ3振が並びます。月曜日（祝日を除く）と祝日の翌日は休館です。",
+    "occurrences": [
+      { "starts_on": "2027-01-05", "ends_on": "2027-02-12", "start_time": "09:00", "end_time": "16:30" }
+    ],
+    "venue_name": "土浦市立博物館",
+    "address": "茨城県土浦市中央一丁目15-18",
+    "is_free": false,
+    "fee_text": "一般200円、高校生以下無料",
+    "organizer_name": "土浦市立博物館",
+    "official_url": "https://www.city.tsuchiura.lg.jp/museum_exh.php?mode=detail&code=253",
+    "evidence": {
+      "name": "今月の土屋家刀剣",
+      "occurrences": "2027/１/５（火）～2027/２/12（金） / 9時から16時30分",
+      "year": "2027/１/５（火）～2027/２/12（金）",
+      "venue_name": "土浦市立博物館 / 〒300-0043 茨城県土浦市中央一丁目15-18",
+      "fee_text": "一般200円（150円）、高校生以下無料",
+      "summary": "国安をはじめ、めでたい銘の刀３振を展示しています。 / 月曜日（※祝日の場合は開館）、祝日の翌日、年末年始、展示替えに伴う臨時休業など"
+    }
+  },
+  {
+    "key": "tsuchiura-dezomeshiki-2027",
+    "checked_at": "2026-12-28T09:17:00+09:00",
+    "name": "令和9年土浦市消防出初式",
+    "city_slug": "tsuchiura",
+    "category_slug": "community",
+    "summary": "土浦市の消防による年始の式です。8時10分にホールで式典が始まり、屋外では10時20分ごろから木遣り歌と梯子乗り、分列行進が続きます。土浦港での一斉放水は11時35分ごろの予定です。雨天時は式典だけになります。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "08:10" }
+    ],
+    "venue_name": "クラフトシビックホール土浦、川口運動公園周辺",
+    "official_url": "https://www.city.tsuchiura.lg.jp/tsuchiurashishobohonbu/news/page016792.html",
+    "evidence": {
+      "name": "令和9年土浦市消防出初式開催について",
+      "occurrences": "令和9年1月9日(土曜日) / 式典 午前8時10分ころ",
+      "year": "令和9年1月9日(土曜日)",
+      "venue_name": "クラフトシビックホール土浦大ホール / 三帆ひろば脇プロムナード / 川口運動公園周回道路 / 川口二丁目／港町二丁目　土浦港",
+      "summary": "木遣り歌、梯子乗り 午前10時20分ころ / 分列行進 午前10時50分ころ / 一斉放水 午前11時35分ころ / ※雨天時は式典のみの開催となります"
+    }
+  },
+  {
+    "key": "tsuchiura-hatachi-2027",
+    "checked_at": "2026-12-28T09:15:00+09:00",
+    "name": "令和9年土浦市二十歳のつどい",
+    "city_slug": "tsuchiura",
+    "category_slug": "community",
+    "summary": "二十歳になる人を祝う土浦市の式典です。入場できるのは対象の人だけで、市外に住民登録がある人も参加できます。市内に住む人と事前に登録した人には、入場券を兼ねた案内状が届きます。",
+    "occurrences": [
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-10", "start_time": "13:30", "end_time": "14:30" }
+    ],
+    "venue_name": "クラフトシビックホール土浦（土浦市民会館）",
+    "address": "茨城県土浦市東真鍋町2-6",
+    "audiences": [
+      "平成18年4月2日から平成19年4月1日までに生まれた人"
+    ],
+    "organizer_name": "土浦市教育委員会",
+    "official_url": "https://www.city.tsuchiura.lg.jp/kosodate-kyoiku/news/page023300.html",
+    "evidence": {
+      "name": "令和9年「土浦市二十歳のつどい」について",
+      "occurrences": "■とき／令和9年1月10日（日曜日）（受付は午後0時15分から） / 式典　　午後1時30分から午後2時30分",
+      "year": "令和9年1月10日（日曜日）",
+      "venue_name": "■ところ／クラフトシビックホール土浦（土浦市民会館） / 住所　　茨城県土浦市東真鍋町2-6",
+      "summary": "■対象者／平成18年4月2日から平成19年4月1日までに生まれた方 / ＊市外に住民登録がある方も参加できます。 / 市内在住の方と事前登録していただいた方に、案内状（入場券）を送付します。 / ＊二十歳を迎えた方以外の方のご入場はご遠慮願います。"
+    }
+  },
+  {
+    "key": "tsuchiura-hobikibune-mokei-2027",
+    "checked_at": "2026-12-28T09:15:00+09:00",
+    "name": "帆引き船模型工作教室",
+    "city_slug": "tsuchiura",
+    "category_slug": "exhibition-workshop",
+    "summary": "霞ヶ浦の帆引き船を、40分の1の模型で作る工作教室です。帆引き網漁の保存会が作り方を教えます。定員は先着12人で、1月4日から電話かファックスで申し込みます。小学生は保護者の同伴が必要です。",
+    "occurrences": [
+      { "starts_on": "2027-01-17", "ends_on": "2027-01-17", "start_time": "09:00", "end_time": "12:00" }
+    ],
+    "venue_name": "土浦まちかど蔵「野村」袖蔵",
+    "is_free": false,
+    "fee_text": "3,000円",
+    "audiences": [
+      "小学5年生以上"
+    ],
+    "organizer_name": "一般社団法人土浦市観光協会",
+    "official_url": "https://www.tsuchiura-kankou.jp/whats_new/%e5%b8%86%e5%bc%95%e3%81%8d%e8%88%b9%e6%a8%a1%e5%9e%8b%e5%b7%a5%e4%bd%9c%e6%95%99%e5%ae%a4/",
+    "evidence": {
+      "name": "帆引き船模型工作教室",
+      "occurrences": "日　　時：令和９年１月１７日（日）　９時～１２時",
+      "year": "令和９年１月１７日（日）",
+      "venue_name": "会　　場：土浦まちかど蔵「野村」袖蔵",
+      "fee_text": "体 験 料：３,000円",
+      "summary": "霞ヶ浦帆引き船模型工作教室（１／４０） / ※指導者：霞ヶ浦帆引き船・帆引き網漁法保存会 / 募集人数：１２人（先着順） / 対象年齢：小学５年生以上　※小学生は保護者同伴 / 参加希望者は電話かファックス / 受　 付：令和９年１月４日（月）から"
+    }
+  },
+  {
+    "key": "tsuchiura-patlabor-exhibition-2027",
+    "checked_at": "2026-12-28T09:15:00+09:00",
+    "name": "機動警察パトレイバー＆EZY in 土浦市〔近未来レイバー展〕",
+    "city_slug": "tsuchiura",
+    "category_slug": "exhibition-workshop",
+    "summary": "「機動警察パトレイバー」に出てくるレイバーを主題にした展覧会です。作中のレイバー産業を紹介し、現代社会でのレイバーを考える展示と、全国のモデラーが作った立体作品が並びます。",
+    "occurrences": [
+      { "starts_on": "2027-01-22", "ends_on": "2027-02-21", "start_time": "10:00", "end_time": "17:45" }
+    ],
+    "venue_name": "土浦市民ギャラリー（アルカス土浦1階）",
+    "address": "土浦市大和町3-1",
+    "is_free": false,
+    "fee_text": "一般1,400円、小中高700円、未就学児無料",
+    "organizer_name": "土浦市",
+    "official_url": "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/patlabor/page023798.html",
+    "evidence": {
+      "name": "機動警察パトレイバー＆EZY in 土浦市〔近未来レイバー展〕",
+      "occurrences": "令和9年1月22日（金）から令和9年2月21日（日）まで / 10時00分から17時45分まで　※最終入場は17時30分まで",
+      "year": "令和9年1月22日（金）",
+      "venue_name": "土浦市民ギャラリー　（アルカス土浦1階：土浦市大和町3-1）",
+      "fee_text": "一般1,400円　/　小中高　700円 / 未就学児は無料です。",
+      "summary": "作中におけるレイバー産業、現代社会におけるレイバーとは？などレイバーにフォーカスを当てた展示、 / さらには全国の凄腕モデラーによる立体造形物の展示を行います。"
+    }
+  },
+  {
+    "key": "tsuchiura-te-wo-tsunagu-2027",
+    "checked_at": "2026-12-28T09:14:00+09:00",
+    "name": "第57回 土浦市手をつなぐ子らの作品展",
+    "city_slug": "tsuchiura",
+    "category_slug": "exhibition-workshop",
+    "summary": "土浦市民ギャラリーのオープンギャラリー1・2・3を使う、子どもたちの作品展です。最終日は正午に終わります。",
+    "occurrences": [
+      { "starts_on": "2027-01-22", "ends_on": "2027-01-26", "start_time": "10:00", "end_time": "18:00" },
+      { "starts_on": "2027-01-27", "ends_on": "2027-01-27", "start_time": "10:00", "end_time": "12:00" }
+    ],
+    "venue_name": "土浦市民ギャラリー",
+    "is_free": true,
+    "fee_text": "無料",
+    "official_url": "https://www.city.tsuchiura.lg.jp/citizen_gallery.php?mode=detail&code=601",
+    "evidence": {
+      "name": "第57回　土浦市手をつなぐ子らの作品展",
+      "occurrences": "令和9年1月22日（金）～1月27日（水） / 午前10時～午後6時（最終日は正午まで）",
+      "year": "令和9年1月22日（金）",
+      "venue_name": "土浦市民ギャラリー　オープンギャラリー1・2・3",
+      "fee_text": "入場無料",
+      "summary": "第57回　土浦市手をつなぐ子らの作品展 / 土浦市民ギャラリー　オープンギャラリー1・2・3 / （最終日は正午まで）"
+    }
+  },
+  {
+    "key": "tsuchiura-patlabor-event-2027",
+    "checked_at": "2026-12-28T09:15:00+09:00",
+    "name": "土浦市×機動警察パトレイバー『近未来レイバー展』開催記念イベント",
+    "city_slug": "tsuchiura",
+    "category_slug": "festival",
+    "summary": "「近未来レイバー展」に合わせた1日の催しです。出演声優のトークが2回、駐車場でのイングラムのデッキアップが3回あります。定員16名のゲーム大会もあります。トークの当日券はありません。",
+    "occurrences": [
+      { "starts_on": "2027-01-30", "ends_on": "2027-01-30", "start_time": "10:30", "end_time": "17:30" }
+    ],
+    "venue_name": "クラフトシビックホール土浦",
+    "address": "土浦市東真鍋町2-6",
+    "is_free": false,
+    "fee_text": "トークイベント 一般1,400円、小中高700円（デッキアップの観覧は無料）",
+    "organizer_name": "土浦市",
+    "official_url": "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/patlabor/page023798.html",
+    "evidence": {
+      "name": "土浦市×機動警察パトレイバー 『近未来レイバー展』開催記念イベント",
+      "occurrences": "※令和9年1月30日（土）10:30～17:30",
+      "year": "令和9年1月30日（土）",
+      "venue_name": "会場：クラフトシビックホール土浦　小ホール（土浦市東真鍋町2-6） / 敷地内駐車場 / 第2・3会議室",
+      "fee_text": "一般1,400円　/　小中高　700円 / ※観覧は無料です。（デッキアップ）",
+      "summary": "第一部　13:00～　/　第二部　15:00～ / 本トークイベントの当日券の販売はありません。ご注意ください。 / 開催日時：令和9年1月30日（土）　11:00～　/　14:15～　/　17:00～　（予定） / 定員：16名　※先着順 / 「機動警察パトレイバー」出演声優によるトークイベントを実施いたします。"
+    }
+  },
+  {
+    "key": "tsuchiura-bosai-koen-2027",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "土浦市防災講演会「命を守る防災新常識 ～地震への備え～」",
+    "city_slug": "tsuchiura",
+    "category_slug": "community",
+    "summary": "地震への備えをテーマにした、土浦市の講演会です。防災アナウンサーの奥村奈津美さんが話します。定員は先着300人で、1月27日までに申し込みが必要です。",
+    "occurrences": [
+      { "starts_on": "2027-01-31", "ends_on": "2027-01-31", "start_time": "10:00", "end_time": "11:30" }
+    ],
+    "venue_name": "クラフトシビックホール土浦",
+    "address": "土浦市東真鍋町2-6",
+    "organizer_name": "土浦市",
+    "official_url": "https://www.city.tsuchiura.lg.jp/data/doc/1797396121_doc_159_0.pdf",
+    "evidence": {
+      "name": "土浦市防災講演会 / 命を守る防災新常識　～地震への備え～",
+      "occurrences": "日時　１月31日（日）　午前10時～11時30分",
+      "year": "広報つちうら　2027.1月上旬号（１月31日（日）は2027年の曜日と一致）",
+      "venue_name": "場所　クラフトシビックホール土浦 / クラフトシビックホール土浦　小ホール（土浦市東真鍋町2-6）（https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/patlabor/page023798.html）",
+      "summary": "奥村 奈津美さん（防災アナウンサー） / 定員　300人（先着順） / 申込方法　右のQRコードから / 申込締切　１月27日（水） / 問防災危機管理課（☎内線2271）"
+    }
+  },
+  {
+    "key": "gsj-aragane-exhibition-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "地質標本館　企画展「鉱（あらがね）眠る大地―地質調査が拓く鉱物資源―」",
+    "city_slug": "tsukuba",
+    "category_slug": "exhibition-workshop",
+    "summary": "地質の調査で分かった、日本の鉱物資源を紹介する企画展です。月曜と1月4日までの年末年始は休館です。月曜が休日のときは、翌平日が休館になります。",
+    "occurrences": [
+      { "starts_on": "2026-10-27", "ends_on": "2027-02-07", "start_time": "09:30", "end_time": "16:30" }
+    ],
+    "venue_name": "地質標本館 1階ホール",
+    "address": "茨城県つくば市東1-1-1",
+    "is_free": true,
+    "fee_text": "入館無料",
+    "organizer_name": "産業技術総合研究所 地質調査総合センター",
+    "official_url": "https://www.gsj.jp/Muse/event/archives/20261027_event.html",
+    "evidence": {
+      "name": "地質標本館　企画展「鉱（あらがね）眠る大地―地質調査が拓く鉱物資源―」",
+      "occurrences": "2026年10月27日（火）～2027年2月7日（日） / 9時30分～16時30分（11月21日は10時～16時）",
+      "year": "2027年2月7日（日）",
+      "venue_name": "地質標本館　１階ホール",
+      "address": "茨城県つくば市東1-1-1（https://www.gsj.jp/Muse/access/access.html）",
+      "fee_text": "入館料: 無料（https://www.gsj.jp/Muse/access/index.html）",
+      "summary": "地質の調査により明らかになった日本の鉱物資源に関する展示 / 毎週月曜日(休日の場合は翌平日)、年末年始（12月28日～1月4日）、臨時休館日（11月28日）"
+    }
+  },
+  {
+    "key": "gsj-izuoshima-exhibition-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "地質標本館 企画展「伊豆大島火山　―1986年噴火から40年、最新の研究成果―」",
+    "city_slug": "tsukuba",
+    "category_slug": "exhibition-workshop",
+    "summary": "伊豆大島火山を取り上げる企画展です。火山の紹介に加え、産総研の若手研究者による研究成果を展示します。月曜と1月4日までの年末年始は休館です。月曜が休日のときは、翌平日が休館になります。",
+    "occurrences": [
+      { "starts_on": "2026-11-10", "ends_on": "2027-02-07", "start_time": "09:30", "end_time": "16:30" }
+    ],
+    "venue_name": "地質標本館 1階ホール",
+    "address": "茨城県つくば市東1-1-1",
+    "is_free": true,
+    "fee_text": "入館無料",
+    "organizer_name": "産業技術総合研究所 地質調査総合センター",
+    "official_url": "https://www.gsj.jp/Muse/event/archives/20261110_event.html",
+    "evidence": {
+      "name": "地質標本館 企画展「伊豆大島火山　―1986年噴火から40年、最新の研究成果―」",
+      "occurrences": "2026年11月10日（火）～2027年2月7日（日） / 9時30分～16時30分（11月21日は10時～16時）",
+      "year": "2027年2月7日（日）",
+      "venue_name": "地質標本館　1階ホール",
+      "address": "茨城県つくば市東1-1-1（https://www.gsj.jp/Muse/access/access.html）",
+      "fee_text": "入館料: 無料（https://www.gsj.jp/Muse/access/index.html）",
+      "summary": "伊豆大島火山の紹介と、産総研若手研究者による最新の研究成果を紹介します。 / 毎週月曜日(休日の場合は翌平日)、年末年始（12月28日～1月4日）、臨時休館日（11月28日）"
+    }
+  },
+  {
+    "key": "tamiyama-misaki-daichi-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "地から生まれ、離れて 三崎大地展",
+    "city_slug": "tsukuba",
+    "category_slug": "exhibition-workshop",
+    "summary": "身近な場所で集めた自然物でモビールを作る作家、三崎大地さんの展覧会です。筑波山、桜川、田水山を題にした作品が並びます。1月4日までは年末年始の休館で、月曜は祝日を除いて休みです。",
+    "occurrences": [
+      { "starts_on": "2026-12-01", "ends_on": "2027-01-11", "start_time": "10:00", "end_time": "18:00" }
+    ],
+    "venue_name": "つくばアートスタジオたみやま 2F ギャラリー",
+    "address": "茨城県つくば市水守620",
+    "is_free": true,
+    "fee_text": "無料",
+    "organizer_name": "つくば市",
+    "official_url": "https://tsukuba-tamiyama.jp/events/misaki-20261201-20270111",
+    "evidence": {
+      "name": "地から生まれ、離れて 三崎大地展",
+      "occurrences": "2026年12月1日（火）〜2027年1月11日（月・祝） / 10:00〜18:00",
+      "year": "2027年1月11日（月・祝）",
+      "venue_name": "つくばアートスタジオたみやま 2F ギャラリー",
+      "address": "〒300-4245 茨城県つくば市水守620（サイトのトップページ）",
+      "fee_text": "無料",
+      "summary": "第一弾は、身近な場所で採集した自然物を用いて、モビール（動く彫刻）を制作する作家、三崎大地（みさき・だいち）を紹介します。 / 「水景 −筑波山−」、「水景 -桜川-」、「水景 −田水山−」 / 月曜日（祝、休日の場合は翌平日が休館）、年末年始（12月28日～1月4日）"
+    }
+  },
+  {
+    "key": "iias-ema-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "良明日神社 新春絵馬掛け",
+    "city_slug": "tsukuba",
+    "category_slug": "festival",
+    "summary": "新年の願いごとを絵馬に書いて掛ける催しです。集まった絵馬は、期間が終わったあとに奉納します。絵馬の数には限りがあり、最終日は19時までです。",
+    "occurrences": [
+      { "starts_on": "2027-01-01", "ends_on": "2027-01-03" }
+    ],
+    "venue_name": "イーアスつくば 1F イーアスコート",
+    "address": "茨城県つくば市研究学園5丁目19番地",
+    "official_url": "https://tsukuba.iias.jp/event/detail/718",
+    "evidence": {
+      "name": "良明日神社 新春絵馬掛け",
+      "occurrences": "1月1日（元旦）～1月3日（日） / 最終日1月3日（日）は19:00まで",
+      "year": "2027年01月01日",
+      "venue_name": "1F イーアスコート",
+      "summary": "新年の願いごとを絵馬に書いて、ぜひお掛けください♪ / 皆さまにお書きいただいた絵馬は、イベント期間終了後に奉納いたします。 / 絵馬は数に限りがございますので、あらかじめご了承ください"
+    }
+  },
+  {
+    "key": "iias-kagamibiraki-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "イーアスつくば 鏡開き・ふるまい甘酒",
+    "city_slug": "tsukuba",
+    "category_slug": "festival",
+    "summary": "元日にイーアスつくばで開く、鏡開きのイベントです。干支の入った枡と、来福酒造のノンアルコールの甘酒を配ります。1組1セットで先着250名、なくなり次第終わります。",
+    "occurrences": [
+      { "starts_on": "2027-01-01", "ends_on": "2027-01-01", "start_time": "11:00" }
+    ],
+    "venue_name": "イーアスつくば 1F センターコート",
+    "address": "茨城県つくば市研究学園5丁目19番地",
+    "official_url": "https://tsukuba.iias.jp/event/detail/713",
+    "evidence": {
+      "name": "鏡開き・ふるまい甘酒",
+      "occurrences": "1月1日（元日） / 11：00〜",
+      "year": "2027年01月01日",
+      "venue_name": "1F センターコート",
+      "address": "〒305-0817 茨城県つくば市研究学園5丁目19番地",
+      "summary": "先着250名様に、干支入り枡と来福酒造特製の甘酒をプレゼント！※ノンアルコールの甘酒をご用意します！ / ※1組様につき、1セットのお渡しとなります。 / ※なくなり次第終了とさせていただきます。"
+    }
+  },
+  {
+    "key": "iias-wadaiko-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "常陸乃国上郷 中央囃子会　和太鼓パフォーマンス",
+    "city_slug": "tsukuba",
+    "category_slug": "music-culture",
+    "summary": "伝統芸能の継承と新生をテーマに活動する、中央囃子会の和太鼓の演奏です。各回の15分ほど前には、獅子舞が会場の周りと館内を練り歩きます。悪天候の場合は中止です。",
+    "occurrences": [
+      { "starts_on": "2027-01-01", "ends_on": "2027-01-01", "start_time": "13:00" },
+      { "starts_on": "2027-01-01", "ends_on": "2027-01-01", "start_time": "15:00" },
+      { "starts_on": "2027-01-02", "ends_on": "2027-01-02", "start_time": "12:30" },
+      { "starts_on": "2027-01-02", "ends_on": "2027-01-02", "start_time": "14:30" }
+    ],
+    "venue_name": "イーアスつくば カツラギロード イベントプラザ",
+    "address": "茨城県つくば市研究学園5丁目19番地",
+    "official_url": "https://tsukuba.iias.jp/event/detail/716",
+    "evidence": {
+      "name": "常陸乃国上郷 中央囃子会　和太鼓パフォーマンス",
+      "occurrences": "1月1日(元日)①13:00〜　②15:00〜 / 1月2日(土)　①12:30〜　②14:30〜",
+      "year": "2027年01月01日",
+      "venue_name": "カツラギロード イベントプラザ",
+      "summary": "伝統芸能の継承と新生をテーマに活動する和太鼓パフォーマンス集団、 常陸乃国上郷 中央囃子会 / ※各回15分前頃に獅子舞が会場周辺・館内を練り歩きます。 / ※悪天候の場合は中止とさせていただきます"
+    }
+  },
+  {
+    "key": "mt-tsukuba-hatsuhinode-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "筑波山ケーブルカー・ロープウェイ 2027年元旦 初日の出早朝運転",
+    "city_slug": "tsukuba",
+    "category_slug": "other",
+    "summary": "初日の出に合わせて、筑波山のケーブルカーとロープウェイが早朝から動きます。どちらも乗車制限があり、日の出に間に合わない場合があります。積雪や強風のときは、運行を中止する場合があります。",
+    "occurrences": [
+      { "starts_on": "2027-01-01", "ends_on": "2027-01-01", "start_time": "04:30" }
+    ],
+    "venue_name": "筑波山ケーブルカー・筑波山ロープウェイ",
+    "organizer_name": "筑波観光鉄道株式会社",
+    "official_url": "https://mt-tsukuba.com/2027%e5%b9%b4%e3%80%90%e5%85%83%e6%97%a6%e3%80%91%e5%88%9d%e6%97%a5%e3%81%ae%e5%87%ba%e6%97%a9%e6%9c%9d%e9%81%8b%e8%bb%a2/",
+    "evidence": {
+      "name": "2027年【元旦】初日の出早朝運転",
+      "occurrences": "ケーブルカー | １月１日　午前４時３０分より運転 / ロープウェイ　１月１日　午前４時３０分より運転",
+      "year": "2027年１月１日（金）",
+      "venue_name": "ケーブルカー・ロープウェイ共に",
+      "summary": "ケーブルカー・ロープウェイ共に乗車制限がございます。 / 日の出に間に合わない場合もございますのでご了承ください。 / 前日、または当日の天候状況（積雪・強風）によってはケーブルカー・ロープウェイのどちらか、もしくは両方とも運行を中止する場合がございます。"
+    }
+  },
+  {
+    "key": "mt-tsukuba-koma-rooftop-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "筑波山 コマ展望台 2027年元旦早朝の屋上開放",
+    "city_slug": "tsukuba",
+    "category_slug": "other",
+    "summary": "元旦の早朝に、筑波山のコマ展望台で店の屋上に入れます。入れるのは100名までで、当日の朝に店の前のテントで入場券を売ります。券にはカイロとホットココアが付きます。",
+    "occurrences": [
+      { "starts_on": "2027-01-01", "ends_on": "2027-01-01", "start_time": "06:00", "end_time": "07:30" }
+    ],
+    "venue_name": "コマ展望台店屋上",
+    "is_free": false,
+    "fee_text": "屋上入場券 1名（小学生以上）1,000円。7時30分以降は無料",
+    "organizer_name": "筑波観光鉄道株式会社",
+    "official_url": "https://mt-tsukuba.com/%ef%bc%92%ef%bc%90%ef%bc%92%ef%bc%97%e5%b9%b4%e3%80%90%e5%85%83%e6%97%a6%e3%80%91%e6%97%a9%e6%9c%9d%e3%80%81%e3%82%b3%e3%83%9e%e5%b1%95%e6%9c%9b%e5%8f%b0%e5%ba%97%e5%b1%8b%e4%b8%8a%e3%81%ae%e9%96%8b/",
+    "evidence": {
+      "name": "２０２７年【元旦】早朝、コマ展望台店屋上の開放について",
+      "occurrences": "【日時】２０２７年【元旦】６時００分～７時３０分",
+      "year": "２０２７年【元旦】",
+      "venue_name": "【場所】コマ展望台店屋上",
+      "fee_text": "屋上入場券は１名（小学生以上）1,000円（カイロ１枚・ホットココア付き） / ※７時３０分以降は人数制限もなく無料で眺望をお楽しみいただけます。",
+      "summary": "４時５０分～コマ展望台店前特設テントにて屋上入場券を販売いたします。※１００名限定 / お客様の安全確保のため、１００名（有料）に限定させていただきます。"
+    }
+  },
+  {
+    "key": "iias-owarai-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "サンシャイン池崎・金の国　新春お笑いステージ",
+    "city_slug": "tsukuba",
+    "category_slug": "music-culture",
+    "summary": "サンシャイン池崎と金の国が出演するお笑いステージです。観覧エリアに入る整理券を、当日の10時から各回200名分配ります。整理券は1人1枚で、どちらか1回分だけ受け取れます。",
+    "occurrences": [
+      { "starts_on": "2027-01-02", "ends_on": "2027-01-02", "start_time": "11:30" },
+      { "starts_on": "2027-01-02", "ends_on": "2027-01-02", "start_time": "15:00" }
+    ],
+    "venue_name": "イーアスつくば 1F センターコート",
+    "address": "茨城県つくば市研究学園5丁目19番地",
+    "is_free": true,
+    "fee_text": "観覧無料",
+    "official_url": "https://tsukuba.iias.jp/event/detail/719",
+    "evidence": {
+      "name": "サンシャイン池崎・金の国　新春お笑いステージ",
+      "occurrences": "開催日 1月2日（土） / ①11:30～ ②15:00～",
+      "year": "2027年01月02日",
+      "venue_name": "場所：1F センターコート",
+      "fee_text": "観覧：無料",
+      "summary": "サンシャイン池崎と金の国がイーアスつくばに登場！ / 当日10:00より、1F センターコートにて、各回200名様分の観覧エリア整理券を配布いたします。 / 整理券は観覧される方お一人につき1枚のお渡しとなります。 / 整理券は11:30または15:00のいずれか1回分のみのお渡しとなります"
+    }
+  },
+  {
+    "key": "iias-shamisen-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "津軽三味線 あべや 阿部金三郎・銀三郎",
+    "city_slug": "tsukuba",
+    "category_slug": "music-culture",
+    "summary": "津軽三味線の全国チャンピオン、阿部金三郎さんと銀三郎さんの兄弟による演奏です。イベント中の撮影と録音は禁止です。",
+    "occurrences": [
+      { "starts_on": "2027-01-03", "ends_on": "2027-01-03", "start_time": "13:00" },
+      { "starts_on": "2027-01-03", "ends_on": "2027-01-03", "start_time": "15:00" }
+    ],
+    "venue_name": "イーアスつくば 1F センターコート",
+    "address": "茨城県つくば市研究学園5丁目19番地",
+    "is_free": true,
+    "fee_text": "観覧無料",
+    "official_url": "https://tsukuba.iias.jp/event/detail/720",
+    "evidence": {
+      "name": "津軽三味線 あべや 阿部金三郎・銀三郎",
+      "occurrences": "■開催日：2027年1月3日（日） / ①13:00～ ②15:00～",
+      "year": "2027年1月3日（日）",
+      "venue_name": "■場所：1F センターコート",
+      "fee_text": "■観覧：無料",
+      "summary": "津軽三味線全国チャンピオンの阿部金三郎・銀三郎兄弟による、躍動感溢れる津軽三味線の旋律 / ※イベント中の撮影・録音行為は禁止とさせていただきます"
+    }
+  },
+  {
+    "key": "gsi-map-works-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "第30回全国児童生徒地図優秀作品展",
+    "city_slug": "tsukuba",
+    "category_slug": "exhibition-workshop",
+    "summary": "全国の児童と生徒が作った地図の優秀作品展です。各地の地図作品展から推薦された作品を展示します。1月は12日と18日と25日、2月は1日と8日と15日が休館です。",
+    "occurrences": [
+      { "starts_on": "2027-01-05", "ends_on": "2027-02-21", "start_time": "09:30", "end_time": "16:30" }
+    ],
+    "venue_name": "国土地理院 地図と測量の科学館",
+    "address": "茨城県つくば市北郷1番",
+    "organizer_name": "国土地理院",
+    "official_url": "https://www.gsi.go.jp/MUSEUM/index.html",
+    "evidence": {
+      "name": "第３０回全国児童生徒地図優秀作品展",
+      "occurrences": "令和９年１月５日（火）から２月２１日（日）まで / ９時３０分から１６時３０分（入館の受付は１６時まで）",
+      "year": "令和９年１月５日（火）",
+      "venue_name": "国土地理院「地図と測量の科学館」",
+      "address": "茨城県つくば市北郷１番",
+      "summary": "全国児童生徒地図優秀作品展は、全国の児童生徒地図作品展連絡協議会（事務局：国土地理院）加盟団体から推薦された優秀な作品を展示するもので、 / １月１２日・１８日・２５日、２月１日・８日・１５日"
+    }
+  },
+  {
+    "key": "suiyoru-science-cafe-5-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "水夜サイエンスカフェ第5回",
+    "city_slug": "tsukuba",
+    "category_slug": "exhibition-workshop",
+    "summary": "つくば市内の研究教育機関が話題を出すサイエンスカフェです。この回はKEKの山本康史教授が登壇し、ILC計画の超伝導の装置を国際協力で建設する話をします。申込は要らず、ライブ配信もあります。",
+    "occurrences": [
+      { "starts_on": "2027-01-06", "ends_on": "2027-01-06", "start_time": "19:00", "end_time": "20:00" }
+    ],
+    "venue_name": "つくばセンタービル co-en イベントスペース",
+    "is_free": true,
+    "fee_text": "参加無料",
+    "audiences": [
+      "どなたでも"
+    ],
+    "organizer_name": "つくばサイエンスツアーオフィス",
+    "official_url": "https://www.kek.jp/ja/event/202701061900",
+    "evidence": {
+      "name": "水夜（すいよる）サイエンスカフェ第5回に登壇します",
+      "occurrences": "2027年1月6日（水） 19:00～20:00",
+      "year": "2027年1月6日（水）",
+      "venue_name": "つくばセンタービルco-enイベントスペース（つくば駅A3出口から徒歩3分）",
+      "fee_text": "参加無料",
+      "audiences": "どなたでも",
+      "summary": "この企画は、つくば市内に数ある研究教育機関が話題提供し、気軽に科学を楽しむ場を提供するものです。 / 宇宙の謎に挑む日本の技術～ILCのための国際協力による超伝導クライオモジュールの建設～ / KEK応用超伝導加速器イノベーションセンター 山本 康史教授が登壇します。 / 申し込み不要ですので、どうぞお気軽にお立ち寄りください。ライブ配信もあります。"
+    }
+  },
+  {
+    "key": "tsukuba-shicho-tenken-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "つくば市消防本部 新春市長特別点検",
+    "city_slug": "tsukuba",
+    "category_slug": "community",
+    "summary": "つくば市の消防本部で毎年続く、新春の点検行事です。整列した消防職員約200名の姿勢と服装を、市長が点検します。見学もできます。荒天のときは点検を中止し、庁舎内で式典だけを開きます。",
+    "occurrences": [
+      { "starts_on": "2027-01-06", "ends_on": "2027-01-06", "start_time": "09:30", "end_time": "10:30" }
+    ],
+    "venue_name": "つくば市消防本部",
+    "organizer_name": "つくば市消防本部",
+    "official_url": "https://www.city.tsukuba.lg.jp/material/files/group/3/202701_01-16.pdf",
+    "evidence": {
+      "name": "新春市長特別点検",
+      "occurrences": "2027年1月6日（水） / 9:30〜10:30",
+      "year": "2027年1月6日（水）",
+      "venue_name": "消防本部",
+      "summary": "市長が、整列した消防職員約200名の姿勢および服装などについて点検を行う、市消防本部の恒例行事です。 / ぜひ見学にご来場ください。",
+      "second_page": "https://www.city.tsukuba.lg.jp/material/files/group/177/261225No132.pdf 「【日時】 令和９年１月６日（水）9:30～10:30（予定）」「【場所】 つくば市消防本部車庫棟前」"
+    }
+  },
+  {
+    "key": "tsukuba-meguruten-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "めぐる展 2026－表現ってなんだ？いばらきのいまー",
+    "city_slug": "tsukuba",
+    "category_slug": "exhibition-workshop",
+    "summary": "茨城県内に住む障害のある人と、その支援者や家族が作った作品の展覧会です。絵画、写真、陶芸、映像などが並びます。1月12日は休館で、最終日は12時に閉まります。",
+    "occurrences": [
+      { "starts_on": "2027-01-07", "ends_on": "2027-01-17", "start_time": "09:30", "end_time": "17:00" }
+    ],
+    "venue_name": "茨城県つくば美術館",
+    "address": "茨城県つくば市吾妻2-8",
+    "is_free": true,
+    "fee_text": "入場無料",
+    "organizer_name": "茨城県",
+    "official_url": "https://www.tsukuba.museum.ibk.ed.jp/index.html",
+    "evidence": {
+      "name": "めぐる展 2026－表現ってなんだ？いばらきのいまー",
+      "occurrences": "会期：1月7日(木)～1月17日(日) / 9:30－17:00（入場は16:30まで）",
+      "year": "茨城県のページ https://www.pref.ibaraki.jp/hokenfukushi/shofuku/kikaku/shofuku/paraart_eventinfo/paraart_meguruten2025.html 「令和９年１月７日（木曜日）～１月17日（日曜日）」",
+      "venue_name": "つくば美術館（第１展示室＋第２展示室） / 〒305-0031 茨城県つくば市吾妻2-8（茨城県のページ）",
+      "fee_text": "入場無料",
+      "summary": "茨城県内にお住まいの表現をしている／表現をしたいと思っている障害のある方、その支援者やご家族が制作された作品(絵画・写真・陶芸・映像など)を紹介する展覧会 / ※1月12日(火) 休館日 / ※最終日は12:00閉館"
+    }
+  },
+  {
+    "key": "mt-tsukuba-cablecar-lastrun-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "5代目ケーブルカーラストラン記念特別イベント【ありがとう、わかば号・もみじ号】",
+    "city_slug": "tsukuba",
+    "category_slug": "other",
+    "summary": "運行を終える5代目の筑波山ケーブルカーの記念イベントです。半券付きの記念乗車券を200セット限定で売り、山頂のブースには福袋が並びます。運行最終日は、乗車券に記念のスタンプを押します。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-11" }
+    ],
+    "venue_name": "筑波山ケーブルカー 宮脇駅・山頂特設ブース",
+    "is_free": false,
+    "fee_text": "記念乗車券 1,860円（税込、200セット）",
+    "organizer_name": "筑波観光鉄道株式会社",
+    "official_url": "https://mt-tsukuba.com/5%e4%bb%a3%e7%9b%ae%e7%ad%91%e6%b3%a2%e5%b1%b1%e3%82%b1%e3%83%bc%e3%83%96%e3%83%ab%e3%82%ab%e3%83%bc-%e3%83%a9%e3%82%b9%e3%83%88%e3%83%a9%e3%83%b3%e3%82%ad%e3%83%a3%e3%83%b3%e3%83%9a%e3%83%bc-2/",
+    "evidence": {
+      "name": "5代目ケーブルカーラストラン記念特別イベント【ありがとう、わかば号・もみじ号】",
+      "occurrences": "【開催期間】2027年1月9日（土）～11日（月・祝）",
+      "year": "2027年1月9日（土）～11日（月・祝）",
+      "venue_name": "発売場所】ケーブルカー宮脇駅、山頂特設ブース",
+      "fee_text": "【発売価格】1,860円(税込) / 【発売個数】200セット",
+      "summary": "2027年1月11日(月・祝)をもって役割を終える現行車両 / 半券付き記念乗車券 / ケーブルカーに関するグッズが満載のお得な福袋がお買い求めいただける、山頂特設ブースを設置いたします。 / ケーブルカーの最終運行日に乗車したことを証明するスタンプを、乗車券に押印いたします。"
+    }
+  },
+  {
+    "key": "mt-tsukuba-stardust-2nd-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "筑波山ロープウェイ サンセット＆スターダストクルージング-2nd Season-",
+    "city_slug": "tsukuba",
+    "category_slug": "other",
+    "summary": "筑波山ロープウェイの夜間運行です。女体山駅のとなりのSky deck2983では照明を消し、夜景を紹介するアナウンスを流します。竹あかりも展示します。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-10", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-01-16", "ends_on": "2027-01-16", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-01-17", "ends_on": "2027-01-17", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-01-24", "ends_on": "2027-01-24", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-01-30", "ends_on": "2027-01-30", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-01-31", "ends_on": "2027-01-31", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-02-06", "ends_on": "2027-02-06", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-02-07", "ends_on": "2027-02-07", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-02-13", "ends_on": "2027-02-13", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-02-14", "ends_on": "2027-02-14", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-02-20", "ends_on": "2027-02-20", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-02-21", "ends_on": "2027-02-21", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-02-27", "ends_on": "2027-02-27", "start_time": "17:00", "end_time": "20:00" },
+      { "starts_on": "2027-02-28", "ends_on": "2027-02-28", "start_time": "17:00", "end_time": "20:00" }
+    ],
+    "venue_name": "筑波山ロープウェイ",
+    "is_free": false,
+    "fee_text": "大人（中学生以上）1,860円、小児（小学生）800円、未就学児無料",
+    "organizer_name": "筑波観光鉄道株式会社",
+    "official_url": "https://mt-tsukuba.com/%e7%ad%91%e6%b3%a2%e5%b1%b1%e3%83%ad%e3%83%bc%e3%83%97%e3%82%a6%e3%82%a7%e3%82%a4-%e3%82%b5%e3%83%b3%e3%82%bb%e3%83%83%e3%83%88%ef%bc%86%e3%82%b9%e3%82%bf%e3%83%bc%e3%83%80%e3%82%b9%e3%83%88%e3%82%af/",
+    "evidence": {
+      "name": "筑波山ロープウェイ サンセット＆スターダストクルージング-2nd Season-",
+      "occurrences": "2027年 1月9日(土)～2月28日(日) / ※土日のみ開催となります。 / １７時００分～２０時００分",
+      "year": "2027年 1月9日(土)～2月28日(日)",
+      "venue_name": "筑波山ロープウェイ",
+      "fee_text": "大人中学生以上 1,860円 / 小児(小学生) 800円 / 未就学児 無料",
+      "summary": "ロープウェイ女体山駅となりのSky deck2983の照明を消灯する「ライトダウン」を実施します。 / 筑波山の夜景の魅力や見どころを紹介するアナウンスを実施します！ / ケーブルカー宮脇駅周辺にて開催した「竹あかり」がロープウェイに登場！"
+    }
+  },
+  {
+    "key": "tsukuba-hatachi-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "令和9年つくば市二十歳の集い",
+    "city_slug": "tsukuba",
+    "category_slug": "community",
+    "summary": "つくば市の二十歳の式典です。卒業した中学校などによって、午前の部と午後の部に分かれます。案内状が届かない方や市内に住民票の無い方は、登録フォームで申請します。保護者は、介助が必要な場合を除き式典会場に入れません。",
+    "occurrences": [
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-10", "start_time": "11:00", "end_time": "11:30" },
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-10", "start_time": "14:30", "end_time": "15:00" }
+    ],
+    "venue_name": "つくばカピオ",
+    "address": "つくば市竹園一丁目10番地1",
+    "audiences": [
+      "2006年4月2日から2007年4月1日生まれの方"
+    ],
+    "organizer_name": "つくば市",
+    "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kyoikukyokushogaigakushusuishinka/info/27581.html",
+    "evidence": {
+      "name": "令和9年つくば市二十歳の集い",
+      "occurrences": "令和9年（2027年）1月10日(日曜日) / 【午前の部】11：00～11：30(10：20受付開始) / 【午後の部】14：30～15：00(13：50受付開始)",
+      "year": "令和9年（2027年）1月10日(日曜日)",
+      "venue_name": "つくばカピオ / (つくば市竹園一丁目10番地1)",
+      "audiences": "平成18年（2006年）4月2日から平成19年（2007年）4月1日生まれの方",
+      "summary": "保護者の方の式典会場への御入場は、受け付けておりません。（介助が必要な方を除く。） / 下記の「市内に住民票の無い方、案内状の届かない方、案内状を紛失した方」向け登録フォームにて申請してください。"
+    }
+  },
+  {
+    "key": "oda-dondoyaki-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "第39回小田地区どんど焼き・つくば冬のグルメフェスタ",
+    "city_slug": "tsukuba",
+    "category_slug": "festival",
+    "summary": "正月飾りなどを燃やす、小田地区のどんど焼きです。10時に受付が始まり、火入れ式は16時です。13時からキッズダンス、書道、太鼓の出演があり、キッチンカーや屋台も並びます。雨天の場合は翌日に順延します。",
+    "occurrences": [
+      { "starts_on": "2027-01-16", "ends_on": "2027-01-16", "start_time": "10:00", "end_time": "18:00" }
+    ],
+    "venue_name": "小田城跡歴史ひろば",
+    "address": "つくば市小田2377近辺",
+    "organizer_name": "七色武士",
+    "official_url": "https://www.city.tsukuba.lg.jp/kankobunka/event/30045.html",
+    "evidence": {
+      "name": "第39回小田地区どんど焼き・つくば冬のグルメフェスタ",
+      "occurrences": "令和9年1月16日（土曜日）10時～18時",
+      "year": "令和9年1月16日（土曜日）",
+      "venue_name": "小田城跡歴史ひろば(つくば市小田2377近辺)",
+      "summary": "地元有志の七色武士による「小田地区どんど焼き」を開催します。 / 16時 どんど焼き 火入れ式 / 13時 キッズダンスステージ / 15時 書道パフォーマンス / 16時30分 二の宮太鼓會 / 当日は、キッチンカーや屋台が集まる「グルメフェスタ」や、ボランティアによる史跡案内も行われます。 / ※雨天の場合は17日（日曜日）に順延。順延の場合、一部内容が変更になります。"
+    }
+  },
+  {
+    "key": "tonarie-nominoichi-2027-01",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "つくば蚤の市",
+    "city_slug": "tsukuba",
+    "category_slug": "festival",
+    "summary": "アンティーク雑貨、植物、クラフト作品の店が並ぶ蚤の市です。キッチンカーも出ます。雨天でも開き、荒天のときは中止です。",
+    "occurrences": [
+      { "starts_on": "2027-01-16", "ends_on": "2027-01-16", "start_time": "10:00", "end_time": "16:00" },
+      { "starts_on": "2027-01-17", "ends_on": "2027-01-17", "start_time": "10:00", "end_time": "16:00" }
+    ],
+    "venue_name": "トナリエクレオ2F ペデストリアンデッキ",
+    "address": "茨城県つくば市吾妻1丁目6-1",
+    "is_free": true,
+    "fee_text": "入場無料",
+    "organizer_name": "IKINA MARKET",
+    "official_url": "https://www.tonarie-tsukuba.jp/event/detail/index_cd-000607.html",
+    "evidence": {
+      "name": "つくば蚤の市",
+      "occurrences": "2027/1/16（土）17（日） / 10:00～16:00",
+      "year": "2027/1/16（土）17（日）",
+      "venue_name": "トナリエクレオ２F ペデストリアンデッキ",
+      "address": "〒305-0031 茨城県つくば市吾妻１丁目6−１",
+      "fee_text": "入場無料。",
+      "summary": "アンティーク雑貨、植物、クラフト作品まで取り扱うショップ様による蚤の市を開催。 / 県外からも個性あふれるショップが集結し、キッチンカーも並ぶ蚤の市。 / 雨天決行、荒天中止。"
+    }
+  },
+  {
+    "key": "tsukuba-museum-card-2027-01",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "とびだす！カード作り「つくぞうつくるぞう！」 テーマ：豆まき",
+    "city_slug": "tsukuba",
+    "category_slug": "kids",
+    "summary": "節分の豆まきを題にした、とびだすカードを作るワークショップです。イラストに色鉛筆で色を塗り、はさみで切り抜いてカードに貼ります。事前の申込は要らず、当日の先着20名程度が参加できます。",
+    "occurrences": [
+      { "starts_on": "2027-01-16", "ends_on": "2027-01-16", "start_time": "13:30", "end_time": "14:30" }
+    ],
+    "venue_name": "茨城県つくば美術館 2階講座室",
+    "is_free": true,
+    "fee_text": "不要",
+    "audiences": [
+      "幼児・小学生（幼児は保護者と一緒に）"
+    ],
+    "organizer_name": "茨城県つくば美術館",
+    "official_url": "https://www.tsukuba.museum.ibk.ed.jp/card.html",
+    "evidence": {
+      "name": "とびだす！カード作り 「つくぞう つくるぞう！」 / テーマ：豆まき",
+      "occurrences": "1月16日(土) / 13:30～14:30 ※受付開始 13:00～",
+      "year": "【令和8年度 第10回】 1月16日(土)（令和8年度の1月は2027年。2027年の1月16日は土曜日）",
+      "venue_name": "つくば美術館 2階講座室",
+      "fee_text": "不要",
+      "audiences": "幼児・小学生（幼児は保護者の方と一緒に）",
+      "summary": "テーマにちなんだイラストに色鉛筆で色を塗って、はさみで切りぬき、カードに貼って飾り付けよう！ / 当日受付 先着20名程度"
+    }
+  },
+  {
+    "key": "tsukuba-bunka-geijutsuten-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "つくば市文化協会 第35回芸術展",
+    "city_slug": "tsukuba",
+    "category_slug": "exhibition-workshop",
+    "summary": "つくば市文化協会の会員による作品展です。絵画や書道、写真、陶芸、俳句短歌など118名の253点を展示します。特別展示でステンドグラスも出ます。最終日は13時に閉まります。",
+    "occurrences": [
+      { "starts_on": "2027-01-19", "ends_on": "2027-01-24", "start_time": "09:30", "end_time": "17:00" }
+    ],
+    "venue_name": "茨城県つくば美術館",
+    "address": "つくば市吾妻2-8",
+    "is_free": true,
+    "fee_text": "入場無料",
+    "organizer_name": "つくば市文化協会",
+    "official_url": "https://tsukubabunka.main.jp/activity/a2026/15/15.html",
+    "evidence": {
+      "name": "第35回 芸術展（主催 つくば市文化協会。美術館の年間予定では「つくば市文化協会 第35回芸術展」）",
+      "occurrences": "令和9年1月19日（火）～24日（日） / 9:30-17:00　（最終日は13:00まで）",
+      "year": "令和9年1月19日（火）～24日（日）",
+      "venue_name": "茨城県つくば美術館（つくば市吾妻2-8）",
+      "fee_text": "入場無料",
+      "summary": "絵画、書道、写真、陶芸、俳句短歌、筆文字アート、パンフラワー / 会員118名による全展示数253点の作品が一堂に会します。 / 特別展示としてステンドグラスが披露されます。"
+    }
+  },
+  {
+    "key": "shimana-forest-walk-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "気になっていた隣の森「散策フィールドワーク」",
+    "city_slug": "tsukuba",
+    "category_slug": "community",
+    "summary": "島名地区緑地の森に入るフィールドワークです。森の専門家と一緒に森を観察し、絵を描いたり読書をしたりして過ごしたあと、感じたことを参加者同士で語り合います。申込制で定員は先着20人、集合場所はメールで届きます。",
+    "occurrences": [
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "10:00", "end_time": "12:00" }
+    ],
+    "venue_name": "島名地区緑地",
+    "is_free": true,
+    "fee_text": "無料",
+    "audiences": [
+      "どなたでも"
+    ],
+    "application_url": "https://apply.e-tumo.jp/city-tsukuba-ibaraki-u/offer/offerList_detail?tempSeq=98833",
+    "official_url": "https://www.city.tsukuba.lg.jp/shinrinbank/25513.html",
+    "evidence": {
+      "name": "【1月23日開催】気になっていた隣の森「散策フィールドワーク」",
+      "occurrences": "令和9年1月23日（土曜日）10:00~12:00 ※小雨実施",
+      "year": "令和9年1月23日（土曜日）",
+      "venue_name": "島名地区緑地 ※集合場所は後日参加者の方へメールにて連絡します。",
+      "fee_text": "無料",
+      "audiences": "どなたでも",
+      "summary": "森の専門家と一緒に森を観察し、それぞれが自由に過ごした後には、森で感じたことや、これから森でしてみたいことを参加者同士で語り合います。 / 絵を描いたり、お茶を楽しんだり、ヨガをしたり、読書をしたり。 / 先着20人"
+    }
+  },
+  {
+    "key": "tsukuba-museum-video-2027-01",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "ビデオ鑑賞会 世界・美の旅シリーズ レンブラント／ラ・トゥール",
+    "city_slug": "tsukuba",
+    "category_slug": "music-culture",
+    "summary": "美術の映像を上映する鑑賞会です。画家のレンブラントとラ・トゥールを取り上げた2本を見ます。事前の申込は要らず、当日の受付で30名程度が入れます。",
+    "occurrences": [
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "13:30", "end_time": "14:30" }
+    ],
+    "venue_name": "茨城県つくば美術館 2階講座室",
+    "is_free": true,
+    "fee_text": "参加費不要",
+    "audiences": [
+      "どなたでも"
+    ],
+    "organizer_name": "茨城県つくば美術館",
+    "official_url": "https://www.tsukuba.museum.ibk.ed.jp/video.html",
+    "evidence": {
+      "name": "【令和8年度 ビデオ鑑賞会 第7回】 / 世界・美の旅シリーズ レンブラント／ラ・トゥール",
+      "occurrences": "［日時］1月23日(土)13:30～14:30 ※受付開始 13:15～",
+      "year": "2027年1月23日(土)13:30～ 当日受付 定員30名（美術館トップページ index.html）",
+      "venue_name": "［場所］つくば美術館 2階講座室",
+      "fee_text": "［参加費］不要",
+      "audiences": "［対象］どなたでも",
+      "summary": "＜レンブラント　～光と影の自画像～＞ / ＜ラ・トゥール　～蘇った光の画家～＞ / ［事前受付］不要　※当日受付 30名程度"
+    }
+  },
+  {
+    "key": "tsukuba-art-master-exhibition-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "令和８年度 筑波大学大学院 芸術学学位プログラム（博士前期課程）修了制作展",
+    "city_slug": "tsukuba",
+    "category_slug": "exhibition-workshop",
+    "summary": "筑波大学の大学院で芸術学を学んだ学生の修了制作展です。前期と後期で展示を入れ替え、月曜は休館です。内容や会期が変わる場合があり、来館前に美術館のページで確認が必要です。",
+    "occurrences": [
+      { "starts_on": "2027-01-26", "ends_on": "2027-02-07" }
+    ],
+    "venue_name": "茨城県つくば美術館",
+    "official_url": "https://www.tsukuba.museum.ibk.ed.jp/schedule.html",
+    "evidence": {
+      "name": "令和８年度 筑波大学大学院 人間総合科学学術院人間総合科学研究群 芸術学学位プログラム(博士前期課程) 修了制作展",
+      "occurrences": "1/26(火)～2/7(日)※",
+      "year": "「2027年」の見出しの下（2027年の1月26日は火曜日）",
+      "venue_name": "全室",
+      "summary": "※会期中、前期・後期の展示替えがあります / ※都合により展覧会名や内容、開催週は変更する場合があります。事前にトップページの展覧会情報やカレンダーをご確認の上、ご来館ください。 / 休館日 月曜日（ただし祝日の場合は開館、翌日休館）及び年末年始（https://www.tsukuba.museum.ibk.ed.jp/guide.html）"
+    }
+  },
+  {
+    "key": "tsukuba-mokuiku-toys-2027-01",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "親子木育おもちゃ広場",
+    "city_slug": "tsukuba",
+    "category_slug": "kids",
+    "summary": "木のおもちゃで親子が遊べる広場です。1回60分で、各回の定員は親子15組程度です。事前の申込は要らず、当日の先着順で入れます。",
+    "occurrences": [
+      { "starts_on": "2027-01-27", "ends_on": "2027-01-27", "start_time": "10:00", "end_time": "11:00" },
+      { "starts_on": "2027-01-27", "ends_on": "2027-01-27", "start_time": "11:00", "end_time": "12:00" },
+      { "starts_on": "2027-01-27", "ends_on": "2027-01-27", "start_time": "13:00", "end_time": "14:00" },
+      { "starts_on": "2027-01-27", "ends_on": "2027-01-27", "start_time": "14:00", "end_time": "15:00" },
+      { "starts_on": "2027-01-28", "ends_on": "2027-01-28", "start_time": "10:00", "end_time": "11:00" },
+      { "starts_on": "2027-01-28", "ends_on": "2027-01-28", "start_time": "11:00", "end_time": "12:00" },
+      { "starts_on": "2027-01-28", "ends_on": "2027-01-28", "start_time": "13:00", "end_time": "14:00" },
+      { "starts_on": "2027-01-28", "ends_on": "2027-01-28", "start_time": "14:00", "end_time": "15:00" }
+    ],
+    "venue_name": "つくば市役所コミュニティ棟1階会議室2",
+    "is_free": true,
+    "fee_text": "無料",
+    "audiences": [
+      "未就学児とその保護者"
+    ],
+    "organizer_name": "つくば市",
+    "official_url": "https://www.city.tsukuba.lg.jp/kankobunka/event/23952.html",
+    "evidence": {
+      "name": "親子木育おもちゃ広場【月2回開催】",
+      "occurrences": "①令和9年1月27日（水曜日）、28日（木曜日） / 午前10:00～11:00 / 11:00～12:00 / 午後13:00～14:00 / 14:00～15:00（全4回、60分間）",
+      "year": "令和9年1月27日（水曜日）、28日（木曜日）",
+      "venue_name": "つくば市役所コミュニティ棟1階会議室2",
+      "fee_text": "無料",
+      "audiences": "未就学児・親御様",
+      "summary": "お子さんと保護者の方が、さまざまな木のおもちゃで自由に遊べます。 / 各回親子15組程度 / 事前申込は必要ありません。当日先着順となります。"
+    }
+  },
+  {
+    "key": "gsj-izuoshima-lecture-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "地質標本館　講演会「伊豆大島火山　―1986年噴火から40年、最新の研究成果―」",
+    "city_slug": "tsukuba",
+    "category_slug": "exhibition-workshop",
+    "summary": "伊豆大島火山の研究者2名による講演会です。1986年の噴火から40年で分かったことと、海底まで調べて作った地質図の話を聞けます。事前の予約が必要で、定員は50名です。",
+    "occurrences": [
+      { "starts_on": "2027-01-30", "ends_on": "2027-01-30", "start_time": "14:00", "end_time": "15:30" }
+    ],
+    "venue_name": "地質標本館 映像室",
+    "address": "茨城県つくば市東1-1-1",
+    "is_free": true,
+    "fee_text": "無料",
+    "audiences": [
+      "一般（主に小学校5年生以上）"
+    ],
+    "organizer_name": "産業技術総合研究所 地質調査総合センター",
+    "official_url": "https://www.gsj.jp/Muse/event/archives/20261110_event.html",
+    "evidence": {
+      "name": "地質標本館　講演会 「伊豆大島火山　―1986年噴火から40年、最新の研究成果―」",
+      "occurrences": "2027年1月30日（土）14:00～15:30",
+      "year": "2027年1月30日（土）",
+      "venue_name": "地質標本館映像室",
+      "address": "茨城県つくば市東1-1-1（https://www.gsj.jp/Muse/access/access.html）",
+      "fee_text": "無料",
+      "audiences": "一般 ※主に小学校5年生以上を対象としています",
+      "summary": "50名（地質標本館ウェブサイトより事前予約） / 川邉禎久（地質情報基盤センター） / 石塚　治（活断層・火山研究部門） / 火山学的にも火山防災上も大きな影響を残した1986年伊豆大島噴火から40年。その間に伊豆大島の何がわかったのか、まだわからないことは何かについて語ります。 / 伊豆大島火山の陸上部に加えて海底部も調査し、火山の全体像にせまる地質図を出版しました。"
+    }
+  },
+  {
+    "key": "tsukuba-okaiko-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "お蚕さんがつなぐつくばの物語",
+    "city_slug": "tsukuba",
+    "category_slug": "exhibition-workshop",
+    "summary": "つくばに伝わる養蚕の文化を取り上げる講座です。文化人類学者の沢辺満智子氏が、神郡の蚕影山神社に残る絹の伝説や、養蚕と信仰の関わりを話します。事前の申込が必要で、定員は先着70人です。",
+    "occurrences": [
+      { "starts_on": "2027-01-31", "ends_on": "2027-01-31", "start_time": "14:00", "end_time": "16:00" }
+    ],
+    "venue_name": "つくば市民センター 3階大会議室",
+    "address": "つくば市吾妻一丁目10番地1（コリドイオ内）",
+    "is_free": false,
+    "fee_text": "300円",
+    "audiences": [
+      "市内在住・在勤・在学の方"
+    ],
+    "organizer_name": "つくば市民センター",
+    "application_url": "https://apply.e-tumo.jp/city-tsukuba-ibaraki-u/offer/offerList_detail?tempSeq=97911",
+    "official_url": "https://www.city.tsukuba.lg.jp/kankobunka/event/30030.html",
+    "evidence": {
+      "name": "お蚕さんがつなぐつくばの物語【1月31日開催】",
+      "occurrences": "1月31日（日曜日） / 14:00〜16:00",
+      "year": "更新日：2026年11月30日 / 1月31日（日曜日）（2027年の1月31日は日曜日） / 1月6日（水曜日）12:00から（2027年の1月6日は水曜日）",
+      "venue_name": "つくば市民センター 3階大会議室 / つくば市吾妻一丁目10番地1（コリドイオ内）",
+      "fee_text": "300円",
+      "audiences": "市内在住・在勤・在学の方",
+      "summary": "つくば市神郡にある蚕影山神社に伝わる絹の伝説、養蚕がもたらした繁栄と信仰 / 沢辺満智子氏（文化人類学者） / 先着70人"
+    }
+  },
+  {
+    "key": "yoshinuma-asaichi-2027",
+    "checked_at": "2026-12-28T09:22:00+09:00",
+    "name": "吉沼朝市",
+    "city_slug": "tsukuba",
+    "category_slug": "festival",
+    "summary": "吉沼地区で開く朝市です。野菜やハンドメイドの品物、グルメの店が集まります。",
+    "occurrences": [
+      { "starts_on": "2027-01-31", "ends_on": "2027-01-31", "start_time": "10:00", "end_time": "14:00" },
+      { "starts_on": "2027-02-28", "ends_on": "2027-02-28", "start_time": "10:00", "end_time": "14:00" },
+      { "starts_on": "2027-03-28", "ends_on": "2027-03-28", "start_time": "10:00", "end_time": "14:00" }
+    ],
+    "venue_name": "ミートショップいちむら前広場",
+    "address": "つくば市吉沼996-8",
+    "organizer_name": "吉沼、元気！協議会",
+    "official_url": "https://www.city.tsukuba.lg.jp/syuhenshigaichi/news/14417.html",
+    "evidence": {
+      "name": "「吉沼朝市」＆「吉沼マルシェ」",
+      "occurrences": "2027年1月31日（日曜日） / 2027年2月28日（日曜日） / 2027年3月28日（日曜日） / 10時～14時",
+      "year": "2027年1月31日（日曜日）",
+      "venue_name": "ミートショップいちむら前広場（吉沼996-8）",
+      "summary": "新鮮な野菜やハンドメイドの品物、グルメなどが集まる朝の市場です。"
+    }
+  },
+  {
+    "key": "tsukubamirai-itabashi-fudo-hatsumode-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "板橋不動尊 お正月の護摩祈祷",
+    "city_slug": "tsukubamirai",
+    "category_slug": "community",
+    "summary": "不動院（板橋不動尊）のお正月の護摩祈祷です。元日は年が明けてすぐに3回あり、朝からまた始まります。最後の回は元日が17時、2日から7日が16時です。申込は各回の15分前までに済ませます。",
+    "occurrences": [
+      { "starts_on": "2027-01-01", "ends_on": "2027-01-01", "start_time": "00:00" },
+      { "starts_on": "2027-01-01", "ends_on": "2027-01-01", "start_time": "08:30" },
+      { "starts_on": "2027-01-02", "ends_on": "2027-01-02", "start_time": "09:00" },
+      { "starts_on": "2027-01-03", "ends_on": "2027-01-03", "start_time": "09:00" },
+      { "starts_on": "2027-01-04", "ends_on": "2027-01-04", "start_time": "10:00" },
+      { "starts_on": "2027-01-05", "ends_on": "2027-01-05", "start_time": "10:00" },
+      { "starts_on": "2027-01-06", "ends_on": "2027-01-06", "start_time": "10:00" },
+      { "starts_on": "2027-01-07", "ends_on": "2027-01-07", "start_time": "10:00" }
+    ],
+    "venue_name": "不動院（板橋不動尊）",
+    "address": "茨城県つくばみらい市板橋2370",
+    "organizer_name": "不動院（板橋不動尊）",
+    "official_url": "https://itabashifudoson.jp/20270101info/",
+    "evidence": {
+      "name": "2027年お正月祈祷/受付/お守り授与時間のおしらせ",
+      "occurrences": "護摩祈祷時間 大晦日 0:00　0:30　1:00 / 1月1日 8:30　9:00 … 16:30　17:00 / 2日 9:00 … 16:00 / 3日 9:00 … 16:00 / 4日～7日 10:00 … 16:00",
+      "year": "2027年お正月祈祷/受付/お守り授与時間のおしらせ（2026.12.10）",
+      "venue_name": "不動院（板橋不動尊） 〒300-2307　茨城県つくばみらい市板橋2370",
+      "summary": "護摩祈祷受付時間 大晦日 23:00 ～1:00 / 1月1日 7:30 ～17:00 / ※祈祷時間15分前までに申込みを済ませてください"
+    }
+  },
+  {
+    "key": "ushiku-hitachino-illumination-2026",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "ひたち野うしくウインターイルミネーション2026",
+    "city_slug": "ushiku",
+    "category_slug": "festival",
+    "summary": "ひたち野うしく駅の西口周辺を照らす冬のイルミネーションです。ひたち野ひがし通りとみずべ通りに明かりがともります。",
+    "occurrences": [
+      { "starts_on": "2026-11-21", "ends_on": "2027-02-28" }
+    ],
+    "venue_name": "ひたち野うしく駅西口「御輿の広場」周辺",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1798183150_doc_257_0.pdf",
+    "evidence": {
+      "name": "ひたち野うしくウインターイルミネーション2026",
+      "occurrences": "11月21日、ひたち野うしく駅西口「御輿の広場」で点灯式が行われ / イルミネーションの点灯は2月28日（日）まで行われます。",
+      "year": "広報うしく 2027年1月1日号（2月28日（日）は2027年の曜日と一致）",
+      "venue_name": "ひたち野うしく駅西口「御輿の広場」",
+      "summary": "ひたち野ひがし通りとみずべ通りがイルミネーションで彩られました。"
+    }
+  },
+  {
+    "key": "ushiku-daibutsu-shushoe-2027",
+    "checked_at": "2026-12-28T09:16:00+09:00",
+    "name": "牛久大仏 初詣「修正会」",
+    "city_slug": "ushiku",
+    "category_slug": "festival",
+    "summary": "牛久大仏の年越しと三が日の初詣です。大晦日は23時45分に歳末勤行、年明けの0時30分に新春勤行があります。2日と3日は牛久かっぱ太鼓の演奏があります。花火の打ち上げはなく、エレベーターが止まるため高さ85mの展望階には上がれません。",
+    "occurrences": [
+      { "starts_on": "2026-12-31", "ends_on": "2026-12-31", "start_time": "23:00", "end_time": "01:00" },
+      { "starts_on": "2027-01-01", "ends_on": "2027-01-01", "start_time": "09:30", "end_time": "16:30" },
+      { "starts_on": "2027-01-02", "ends_on": "2027-01-02", "start_time": "09:30", "end_time": "16:30" },
+      { "starts_on": "2027-01-03", "ends_on": "2027-01-03", "start_time": "09:30", "end_time": "16:30" }
+    ],
+    "venue_name": "牛久大仏",
+    "fee_text": "大仏3階までの拝観は無料。三が日のふれあいガーデンテラスは大人600円、子供400円",
+    "official_url": "https://daibutu.net/cgi/news/index.cgi",
+    "evidence": {
+      "name": "【年末年始】牛久大仏初詣「修正会（しゅうしょうえ）」",
+      "occurrences": "大晦日12月31日（木）午後11時開門 ～1月1日(金)午前1時閉門 / 1月1日（金）～3日（日）午前9時30分開門～午後4時30分閉門(入園は午後4時まで)",
+      "year": "更新日：2026年12月27日(日)16：46：38（12月31日（木）、1月1日(金)は2026-27年の曜日と一致）",
+      "venue_name": "牛久大仏",
+      "fee_text": "12/31（夜間）大仏三階まで拝観無料 / 大仏三階まで拝観無料",
+      "summary": "23：45　歳末勤行（法要） / 0：30　新春勤行　大仏胎内3階 お名號下付（読経） / 【テラスステージ】　1月2日・3日…牛久かっぱ太鼓　　11:30～/13:30～/14:30～ / 【今年から花火の打ち上げはありません】"
+    }
+  },
+  {
+    "key": "ushiku-dezomeshiki-2027",
+    "checked_at": "2026-12-28T09:26:00+09:00",
+    "name": "令和9年牛久市消防出初式",
+    "city_slug": "ushiku",
+    "category_slug": "community",
+    "summary": "牛久市消防団と牛久消防署による新年の式です。駐車場で消防車両の観閲と放水の披露があり、11時40分から消防車両36台が市内を行進します。行進は沿道から見られます。荒天などで一部を取りやめる場合があります。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "11:00" }
+    ],
+    "venue_name": "中央生涯学習センター駐車場",
+    "organizer_name": "牛久市",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1796793304_doc_257_0.pdf",
+    "evidence": {
+      "name": "牛久市消防団と牛久消防署による「牛久市消防出初式」を開催します。 / 9 土 令和9年牛久市消防出初式（https://www.city.ushiku.lg.jp/data/doc/1798329546_doc_380_0.pdf）",
+      "occurrences": "令和9年 / 土 / ① 午前11時～ 消防車両観閲・放水披露 / 文化ホール　１月予定表：9 土 令和9年牛久市消防出初式（https://www.city.ushiku.lg.jp/data/doc/1798329546_doc_380_0.pdf）",
+      "year": "令和9年",
+      "venue_name": "（中央生涯学習センター駐車場）",
+      "summary": "② 午前11時40分～ 市内パレード / 消防車両36台が市内を行進します！ / 消防車両が市内を行進しますので、沿道よりご観覧ください。 / 荒天・火災出動などにより式典の一部を取りやめる場合があります。 / 第1部 表彰式典 (関係者式典）午前9時15分～（文化ホール）"
+    }
+  },
+  {
+    "key": "ushiku-ohanashikai-2027-01",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "おはなし会（牛久市立中央図書館）",
+    "city_slug": "ushiku",
+    "category_slug": "kids",
+    "summary": "牛久市の中央図書館が開く、乳幼児からのおはなし会です。1月15日の回は0～2歳児が対象で、会場は2階の視聴覚室になります。ほかの回は1階のおはなしのへやで開きます。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "14:00" },
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-10", "start_time": "11:00" },
+      { "starts_on": "2027-01-15", "ends_on": "2027-01-15", "start_time": "10:30" },
+      { "starts_on": "2027-01-16", "ends_on": "2027-01-16", "start_time": "14:00" },
+      { "starts_on": "2027-01-22", "ends_on": "2027-01-22", "start_time": "10:30" },
+      { "starts_on": "2027-01-30", "ends_on": "2027-01-30", "start_time": "14:00" }
+    ],
+    "venue_name": "牛久市立中央図書館",
+    "audiences": [
+      "乳幼児から"
+    ],
+    "organizer_name": "牛久市立中央図書館",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1798076683_doc_257_0.pdf",
+    "evidence": {
+      "name": "◆おはなし会",
+      "occurrences": "・1月9日（土）午後2時～（乳幼児～） / ・1月10日（日）午前11時～（乳幼児～） / ・1月15日（金）午前10時30分～（0～2歳児） / ・1月16日（土）午後2時～（乳幼児～） / ・1月22日（金）午前10時30分～（乳幼児～） / ・1月30日（土）午後2時～（乳幼児～）",
+      "year": "広報うしく 2027年1月1日号",
+      "venue_name": "【場所】おはなしのへや（1階） / 【場所】視聴覚室（2階） / 問 中央図書館☎871-1400",
+      "summary": "【場所】視聴覚室（2階） ・1月15日（金）午前10時30分～（0～2歳児） / 【場所】おはなしのへや（1階）"
+    }
+  },
+  {
+    "key": "ushiku-yacho-photo-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "野鳥写真展",
+    "city_slug": "ushiku",
+    "category_slug": "exhibition-workshop",
+    "summary": "牛久自然観察の森を拠点にする写真クラブが、主に野鳥を写した作品を並べる展示です。初日は10時に開き、最終日は14時に閉まります。1月12日と18日は休園です。",
+    "occurrences": [
+      { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "10:00", "end_time": "15:45" },
+      { "starts_on": "2027-01-10", "ends_on": "2027-01-11", "start_time": "09:00", "end_time": "15:45" },
+      { "starts_on": "2027-01-13", "ends_on": "2027-01-17", "start_time": "09:00", "end_time": "15:45" },
+      { "starts_on": "2027-01-19", "ends_on": "2027-01-23", "start_time": "09:00", "end_time": "15:45" },
+      { "starts_on": "2027-01-24", "ends_on": "2027-01-24", "start_time": "09:00", "end_time": "14:00" }
+    ],
+    "venue_name": "牛久自然観察の森 ネイチャーセンター",
+    "is_free": true,
+    "fee_text": "無料",
+    "organizer_name": "牛久ネイチャーフォトクラブ",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1798076683_doc_257_0.pdf",
+    "evidence": {
+      "name": "■野鳥写真展",
+      "occurrences": "１月９日（土）〜24日（日） / 午前９時～午後３時45分 / 初日は午前10時から、最終日は午後２時まで。 / 12日（火）・18日（月）は休園。",
+      "year": "広報うしく 2027年1月1日号（１月９日（土）は2027年の曜日と一致）",
+      "venue_name": "牛久自然観察の森ネイチャーセンター",
+      "fee_text": "※入場無料。",
+      "summary": "牛久自然観察の森を拠点とした写真クラブが主に野鳥を撮影した写真展を開催します。 / 12日（火）・18日（月）は休園。"
+    }
+  },
+  {
+    "key": "ushiku-city-marathon-2027",
+    "checked_at": "2026-12-28T09:26:00+09:00",
+    "name": "第49回牛久シティマラソン",
+    "city_slug": "ushiku",
+    "category_slug": "sports",
+    "summary": "一般の10キロと5キロのほか、中学生の3キロ、小学生の2キロ、ウォーキングなどがある大会です。参加の申込期間は10月31日で終わりました。開会式のあと、最初の種目が8時50分に始まります。雨天でも開きます。",
+    "occurrences": [
+      { "starts_on": "2027-01-11", "ends_on": "2027-01-11", "start_time": "08:00" }
+    ],
+    "venue_name": "茨城トヨタスポーツパークうしく（牛久運動公園）",
+    "address": "茨城県牛久市下根町1400番地",
+    "is_free": false,
+    "fee_text": "参加料300円～4,500円（種目による。申込は終了）",
+    "organizer_name": "牛久市、牛久市教育委員会、牛久市スポーツ協会",
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sportsjigyo-torikumi/ushiku-city-marathon/page014224.html",
+    "evidence": {
+      "name": "牛久市市制施行40周年記念 第49回牛久シティマラソン",
+      "occurrences": "令和9年1月11日（月・成人の日）雨天決行 / 開会式 午前８時（募集要項 https://www.city.ushiku.lg.jp/data/doc/1787532345_doc_387_0.pdf）",
+      "year": "令和9年1月11日（月・成人の日）",
+      "venue_name": "茨城トヨタ スポーツパークうしく（牛久運動公園） / 所在地：茨城県牛久市下根町1400番地",
+      "fee_text": "10km（一般男子、一般女子）　4,500円 / 7kmウォーキング（年齢制限なし）　300円",
+      "summary": "令和8年9月7日(月)午前10時00分～令和8年10月31日(土)午後11時59分まで / 3km（中学生） / 2km（小学4～6年生） / 10km車イス（15歳以上男女） / 1.2kmジョギング（小学生以上） / ウォーキング（7km）8：50（募集要項） / 雨天決行"
+    }
+  },
+  {
+    "key": "ushiku-rakugo-ajiwaitei-53",
+    "checked_at": "2026-12-28T09:32:00+09:00",
+    "name": "第53回落語会「牛久味わい亭」",
+    "city_slug": "ushiku",
+    "category_slug": "music-culture",
+    "summary": "「牛久味わい亭」が開く53回目の落語会で、4人の演者が出ます。予約はいらず、席は先着順です。",
+    "occurrences": [
+      { "starts_on": "2027-01-11", "ends_on": "2027-01-11", "start_time": "13:30" }
+    ],
+    "venue_name": "中央生涯学習センター 大講座室",
+    "is_free": true,
+    "fee_text": "無料",
+    "organizer_name": "落語会「牛久味わい亭」",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1796793312_doc_257_0.pdf",
+    "evidence": {
+      "name": "■牛久味わい亭 / 53回落語会",
+      "occurrences": "令和９年１月 / 11日 （月・祝） / 午後１時 / 15分開場、 午後１時 / 30分開演",
+      "year": "令和９年１月 / 11日 （月・祝）",
+      "venue_name": "座室※入場無料。中央生涯学習センター大講",
+      "fee_text": "※入場無料。",
+      "summary": "※先着順、予約不要。 / ▼出演／ / 文亭梅朝 / 神 / 牛 ぎゅうきゅうてい くうにょ 久亭空女 / 牛 ぎゅうきゅうてい がっつ 久亭学津（ふりがなで分断。4人）"
+    }
+  },
+  {
+    "key": "ushiku-shizenkko-2027-01",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "しぜんっこくらぶ ～カブトムシの幼虫のお家訪問～",
+    "city_slug": "ushiku",
+    "category_slug": "kids",
+    "summary": "雑木林を探検しながら、カブトムシの幼虫が冬を越す様子を観察する親子の催しです。豆まき用の箱を工作し、的当てや手遊び、絵本の時間もあります。定員は15組で事前の予約が必要です。雨天時は中止します。",
+    "occurrences": [
+      { "starts_on": "2027-01-16", "ends_on": "2027-01-16", "start_time": "09:30", "end_time": "10:30" }
+    ],
+    "venue_name": "牛久自然観察の森",
+    "is_free": false,
+    "fee_text": "1家族500円（保険代・材料費込み）",
+    "audiences": [
+      "3～5歳の幼児とその保護者"
+    ],
+    "organizer_name": "牛久自然観察の森",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1798076666_doc_257_0.pdf",
+    "evidence": {
+      "name": "しぜんっこくらぶ / ～カブトムシの幼虫のお家訪問～",
+      "occurrences": "16日（土）午前9時30分～10時30分 / 牛久自然観察の森 １月の イベント情報",
+      "year": "広報うしく 2027年1月1日号（16日（土）は2027年の曜日と一致）",
+      "venue_name": "□集　合：牛久自然観察の森第一駐車場（雨天時中止）",
+      "fee_text": "□参加費：1 家族 500 円（保険代・材料費込み）",
+      "summary": "しょう。1月は雑木林を探検しながら、カブトムシの / 幼虫の冬を越す様子を観察します。工作では豆まき / 用の箱を作り、的当てにも挑戦します。手遊びや絵本 / □対　象：３～５歳の幼児とその保護者 / 事前予約 （定員：15 組） / 【上記イベントは1日より受付開始します】"
+    }
+  },
+  {
+    "key": "ushiku-omocha-byoin-2027-01",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "牛久おもちゃ病院",
+    "city_slug": "ushiku",
+    "category_slug": "kids",
+    "summary": "牛久市の中央図書館に、2時間だけ開く「牛久おもちゃ病院」です。場所は2階の視聴覚室です。",
+    "occurrences": [
+      { "starts_on": "2027-01-17", "ends_on": "2027-01-17", "start_time": "10:00", "end_time": "12:00" }
+    ],
+    "venue_name": "牛久市立中央図書館 2階視聴覚室",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1798076683_doc_257_0.pdf",
+    "evidence": {
+      "name": "◆牛久おもちゃ病院",
+      "occurrences": "1月17日（日）午前10時～正午",
+      "year": "広報うしく 2027年1月1日号（1月17日（日）は2027年の曜日と一致）",
+      "venue_name": "【場所】視聴覚室（2階） / 問 中央図書館☎871-1400",
+      "summary": "◆牛久おもちゃ病院 【場所】視聴覚室（2階）　1月17日（日）午前10時～正午"
+    }
+  },
+  {
+    "key": "ushiku-rekishi-katariau-2027-01",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "歴史を語り合う会（牛久史談会）",
+    "city_slug": "ushiku",
+    "category_slug": "community",
+    "summary": "牛久史談会が開く、公害の歴史を振り返る会です。足尾銅山鉱毒事件や4大公害病、福島原発事故による放射能汚染を取り上げます。講師は杉森弘之さんで、定員は40人です。",
+    "occurrences": [
+      { "starts_on": "2027-01-17", "ends_on": "2027-01-17", "start_time": "14:00", "end_time": "16:30" }
+    ],
+    "venue_name": "エスカード生涯学習センター 第1講座室",
+    "is_free": false,
+    "fee_text": "300円（資料代）",
+    "organizer_name": "牛久史談会",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1798076683_doc_257_0.pdf",
+    "evidence": {
+      "name": "■歴史を語り合う会",
+      "occurrences": "１月17日（日） / 午後２時～４時30分",
+      "year": "広報うしく 2027年1月1日号（１月17日（日）は2027年の曜日と一致）",
+      "venue_name": "エスカード生涯学習センター第１講座室",
+      "fee_text": "３００円（資料代）",
+      "summary": "産業革命の煙害から、足尾 / 銅山鉱毒事件、４大公害病、 / 福島原発事故放射能汚染等 / の歴史を振り返る。 / 講杉森弘之氏 / 40人 / 牛久史談会（杉森）"
+    }
+  },
+  {
+    "key": "ushiku-gospel-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "新春ゴスペルコンサート",
+    "city_slug": "ushiku",
+    "category_slug": "music-culture",
+    "summary": "新しい年の始まりに、ゴスペルソングを歌うコンサートです。VOUKやHOLY BRIGHTなどが主催、共催し、定員は230人です。",
+    "occurrences": [
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "14:00" }
+    ],
+    "venue_name": "エスカードホール",
+    "is_free": true,
+    "fee_text": "無料",
+    "organizer_name": "ゴスペル同好会VOUK",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1796793312_doc_257_0.pdf",
+    "evidence": {
+      "name": "■新春ゴスペルコンサート",
+      "occurrences": "令和９年１月 / 23日（土） / 午後１時 / 30分開場、 午後２時開演",
+      "year": "令和９年１月 / 23日（土）",
+      "venue_name": "所エスカードホール",
+      "fee_text": "※参加無料。",
+      "summary": "しい年をゴスペルソングで迎 / えましょう。 / 定２３０人 / 主・共ＶОＵＫ、ＨＯＬＹＢＲＩＧＨＴ、Freedom records（小滝コージ）"
+    }
+  },
+  {
+    "key": "ushiku-lgbtq-koza-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "男女共同参画講座「LGBTQってなに？～お互いの性を大切に～」",
+    "city_slug": "ushiku",
+    "category_slug": "community",
+    "summary": "LGBTQとお互いの性を大切にすることを学ぶ、牛久市の講座です。LGBTQコミュニティ「にじっぺ」代表の永瀬大紀さんが話します。定員は先着45人で、事前の申込が必要です。1歳以上の託児があります。",
+    "occurrences": [
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "14:00", "end_time": "15:30" }
+    ],
+    "venue_name": "中央生涯学習センター 視聴覚室",
+    "is_free": true,
+    "fee_text": "無料",
+    "audiences": [
+      "市内在住または在学・在勤の人"
+    ],
+    "organizer_name": "牛久市",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1796793312_doc_257_0.pdf",
+    "evidence": {
+      "name": "男女共同参画講座 / LGBTQってなに？ / ～お互いの性を大切に～",
+      "occurrences": "令和9年1月23日●土 午後2時～3時30分",
+      "year": "令和9年1月23日●土",
+      "venue_name": "中央生涯学習センター 視聴覚室",
+      "fee_text": "参加無料",
+      "summary": "【講師】永ながせ瀬 大だいき紀氏(LGBTQコミュニティ にじっぺ代表) / 先着45人 / 【申込方法】右記二次元コードまたは電話で申し込み / ※託児ご希望の方はお問い合わせください / （1歳児以上／定員5人)"
+    }
+  },
+  {
+    "key": "ushiku-oyako-shizen-2027-01",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "親子自然教室 ～越冬する昆虫を探そう～",
+    "city_slug": "ushiku",
+    "category_slug": "kids",
+    "summary": "冬を越す昆虫を親子で探す教室です。オオムラサキやゴマダラチョウの幼虫、オオカマキリの卵、成虫で越冬するチョウの仲間を探します。定員は15組で、事前の予約が必要です。雨天時は中止します。",
+    "occurrences": [
+      { "starts_on": "2027-01-23", "ends_on": "2027-01-23", "start_time": "09:30", "end_time": "10:30" }
+    ],
+    "venue_name": "牛久自然観察の森",
+    "is_free": false,
+    "fee_text": "500円（保険代・材料費込み）",
+    "audiences": [
+      "5歳～小学生とその保護者"
+    ],
+    "organizer_name": "牛久自然観察の森",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1798076666_doc_257_0.pdf",
+    "evidence": {
+      "name": "親子自然教室 / ～越冬する昆虫を探そう～",
+      "occurrences": "23日（土）午前9時30分～10時30分 / 牛久自然観察の森 １月の イベント情報",
+      "year": "広報うしく 2027年1月1日号（23日（土）は2027年の曜日と一致）",
+      "venue_name": "□集　合：牛久自然観察の森バッタの原（雨天時中止）",
+      "fee_text": "□参加費：500 円（保険代・材料費込み）",
+      "summary": "まったのでしょうか？ １月はオオムラサキやゴマダラ / チョウの幼虫、オオカマキリの卵、成虫で越冬する / チョウの仲間をみんなで探します。 / □対　象：５歳～小学生とその保護者 / 事前予約 （定員：15 組） / 【上記イベントは1日より受付開始します】"
+    }
+  },
+  {
+    "key": "ushiku-nihonbuyo-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "第28回文化協会カフェ「はじめての日本舞踊体験」",
+    "city_slug": "ushiku",
+    "category_slug": "music-culture",
+    "summary": "日本舞踊を初めての人が体験する講座です。すり足や簡単な踊りを、音楽に合わせて習います。定員は先着50人で事前の申込が必要です。靴下か足袋を持参します。",
+    "occurrences": [
+      { "starts_on": "2027-01-24", "ends_on": "2027-01-24", "start_time": "13:30", "end_time": "15:00" }
+    ],
+    "venue_name": "中央生涯学習センター 和室",
+    "is_free": true,
+    "fee_text": "無料",
+    "audiences": [
+      "小学1年生から大人まで"
+    ],
+    "organizer_name": "牛久市文化協会",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1796793312_doc_257_0.pdf",
+    "evidence": {
+      "name": "第28回文化協会カフェ / 「はじめての日本舞踊体験」",
+      "occurrences": "令和９年１月 / 24日 （日） / 午後 / １時 / 30分～３時 （受付 ： 午後 / １時～）",
+      "year": "令和９年１月 / 24日 （日）",
+      "venue_name": "所中央生涯学習センター和室",
+      "fee_text": "参加無料",
+      "summary": "る講座です。すり足や簡単な / 踊りも体験できます。動きに加え、音楽に合わせて / 対小学１年生から大人まで / 先着50人 / 持靴下または足袋 / 電話かＦＡＸ、Ｅ / メールにて氏名と連絡先を / お知らせください。"
+    }
+  },
+  {
+    "key": "ushiku-srilanka-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "第2回国際理解教育講座「スリランカを知ろう！」",
+    "city_slug": "ushiku",
+    "category_slug": "community",
+    "summary": "紅茶の産地として知られるスリランカを紹介する講座です。講師は赤塚ダヤナンダニさんです。1月14日までに申し込みが必要で、定員の80人を超えると抽選になります。",
+    "occurrences": [
+      { "starts_on": "2027-01-28", "ends_on": "2027-01-28", "start_time": "10:00", "end_time": "11:30" }
+    ],
+    "venue_name": "中央生涯学習センター 大講座室",
+    "is_free": true,
+    "fee_text": "無料",
+    "audiences": [
+      "市内在住または在学・在勤の人"
+    ],
+    "organizer_name": "牛久市国際交流協会都市交流部会",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1796793312_doc_257_0.pdf",
+    "evidence": {
+      "name": "■第２回国際理解教育講座「スリランカを知ろう！」",
+      "occurrences": "令和９年１月 / 28 / 日 / (木 / )午前 / 10時～ / 11 / 時 / 30分 （受付 ： 午前９時50分～）",
+      "year": "令和９年１月 / 28 / 日 / (木",
+      "venue_name": "所中央生涯学習センター大講座室",
+      "fee_text": "※参加無料。",
+      "summary": "世界有数の紅茶の産地とし / て知られるスリランカ。 / 講赤塚ダヤナン / ダニ氏 / 80人※定員を超えた場合は、 / 優先し抽選。 / 締令和９年１月 / 14 / 日 / (木)"
+    }
+  },
+  {
+    "key": "ushiku-vietnam-cooking-2027",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "第85回世界家庭料理の会 ～ベトナム料理編～",
+    "city_slug": "ushiku",
+    "category_slug": "community",
+    "summary": "ベトナム出身のレー・ティ・フェさんに、家庭料理を習う会です。牛肉のフォー、揚げ春巻き、大根とにんじんの甘酢漬けを作ります。申し込みは1月4日までで、15人程度の定員を超えると抽選です。",
+    "occurrences": [
+      { "starts_on": "2027-01-30", "ends_on": "2027-01-30", "start_time": "10:30", "end_time": "14:00" }
+    ],
+    "venue_name": "中央生涯学習センター 調理実習室",
+    "is_free": false,
+    "fee_text": "1,000円（当日集金）",
+    "audiences": [
+      "市内在住・在勤・在学の高校生以上の人"
+    ],
+    "organizer_name": "牛久市国際交流協会世界家庭料理の会",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1796793312_doc_257_0.pdf",
+    "evidence": {
+      "name": "第85回世界家庭料理の会 / 初めてでも簡単！本場の味 / ～ベトナム料理編～",
+      "occurrences": "令和９年１月 / 30 / 日 / (土 / )午前 / 10 / 時 / 30分～午後 / 2時ごろ",
+      "year": "令和９年１月 / 30 / 日 / (土",
+      "venue_name": "実習室中央生涯学習センター調理",
+      "fee_text": "￥１０００円 （当日集金）",
+      "summary": "レー・ティ・ / トナム出身）フェさん （ベ / ▼メニュー／フォー・ボー （牛 / 肉のフォー） 、 ネムザン （ベトナ / ム風揚げ春巻き） 、 ドー ・ チュア / （大根とにんじんの甘酢漬け） / 15人程度※申込多数の場合 / 抽選。 / 締令和９年１月 / 4日 （月） / 市内在住・在勤・在学の高 / 校生以上の方"
+    }
+  },
+  {
+    "key": "ushiku-weekend-concert-4",
+    "checked_at": "2026-12-28T09:25:00+09:00",
+    "name": "うしくウィークエンド・コンサート Vol.4",
+    "city_slug": "ushiku",
+    "category_slug": "music-culture",
+    "summary": "土曜日の昼前に45分間開かれるコンサートです。席は先着253人で、未就学児は膝の上なら無料です。当日券は10時40分から会場の受付で販売します。",
+    "occurrences": [
+      { "starts_on": "2027-01-30", "ends_on": "2027-01-30", "start_time": "11:30", "end_time": "12:15" }
+    ],
+    "venue_name": "エスカードホール",
+    "is_free": false,
+    "fee_text": "500円（未就学児の膝上鑑賞は無料）",
+    "organizer_name": "うしくウィークエンド・コンサート実行委員会",
+    "official_url": "https://www.city.ushiku.lg.jp/data/doc/1798076683_doc_257_0.pdf",
+    "evidence": {
+      "name": "■うしくウィークエンド・Vol.４ / うしくウィークエンド・コンサート実行委員会",
+      "occurrences": "１月30日（土） / 午前11時30分～午後0時15分（午前11時開場）",
+      "year": "広報うしく 2027年1月1日号（１月30日（土）は2027年の曜日と一致）",
+      "venue_name": "所エスカードホール",
+      "fee_text": "５００円（未就学児：膝上鑑賞無料）",
+      "summary": "先着２５３人 / ※当日券は午前10時40分～会場受付にて販売。"
+    }
+  }
+]

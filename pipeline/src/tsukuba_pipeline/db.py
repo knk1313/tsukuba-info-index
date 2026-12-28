@@ -8,7 +8,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from tsukuba_pipeline.adapters.base import SourceSpec
+from tsukuba_pipeline.adapters.base import EVENT_PICKS_SLUG, SourceSpec
 from tsukuba_pipeline.reconcile import AUTO_APPROVED_REASONS, Change
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
 
@@ -318,6 +318,53 @@ class Repository:
             id=entity_id, kind=row["kind"], status=row["status"], field_origins=origins, snapshot=snapshot
         )
 
+    def public_events_on_the_same_day(self, record: EventRecord) -> list[dict[str, Any]]:
+        return self._all(
+            """
+            select e.id, e.name, ev.venue_name,
+              exists (
+                select 1 from public.entity_sources s join public.sources src on src.id = s.source_id
+                where s.entity_id = e.id and src.slug = %s
+              ) as picked
+            from public.events ev join public.entities e on e.id = ev.entity_id
+            where e.status in ('published', 'stale') and e.city_id is not distinct from %s
+              and exists (
+                select 1 from public.event_occurrences o where o.event_id = e.id and o.starts_on = any(%s)
+              )
+            order by e.created_at, e.id
+            """,
+            (EVENT_PICKS_SLUG, self.city_id(record.city_slug), [o.starts_on for o in record.occurrences]),
+        )
+
+    def is_picked_by_hand(self, entity_id: str) -> bool:
+        row = self._one(
+            """
+            select 1 from public.entity_sources s join public.sources src on src.id = s.source_id
+            where s.entity_id = %s and src.slug = %s
+            """,
+            (entity_id, EVENT_PICKS_SLUG),
+        )
+        return row is not None
+
+    def set_event_status(self, entity_id: str, status: str, origin: str, extraction_id: str) -> None:
+        self._exec("update public.events set event_status = %s where entity_id = %s", (status, entity_id))
+        self._exec(
+            "update public.entities set field_origins = field_origins || %s where id = %s",
+            (Jsonb({"event_status": {"by": origin, "extraction_id": extraction_id}}), entity_id),
+        )
+
+    def add_entity_source(
+        self, entity_id: str, source_id: str, external_key: str, source_url: str, document_id: str, now: datetime
+    ) -> None:
+        self._exec(
+            """
+            insert into public.entity_sources
+              (entity_id, source_id, external_key, source_url, last_document_id, first_seen_at, last_seen_at)
+            values (%s, %s, %s, %s, %s, %s, %s)
+            """,
+            (entity_id, source_id, external_key, source_url, document_id, now, now),
+        )
+
     def load_snapshot(self, entity_id: str, kind: str) -> dict[str, Any]:
         base = self._one(
             """
@@ -427,14 +474,7 @@ class Repository:
         assert row is not None
         entity_id = str(row["id"])
         self._write_detail(entity_id, record, insert=True)
-        self._exec(
-            """
-            insert into public.entity_sources
-              (entity_id, source_id, external_key, source_url, last_document_id, first_seen_at, last_seen_at)
-            values (%s, %s, %s, %s, %s, %s, %s)
-            """,
-            (entity_id, source_id, record.external_key, record.source_url, document_id, now, now),
-        )
+        self.add_entity_source(entity_id, source_id, record.external_key, record.source_url, document_id, now)
         return entity_id
 
     def update_entity(
@@ -529,9 +569,13 @@ class Repository:
                 select 1 from public.events ev
                 where ev.entity_id = e.id and ev.ends_at is not null and ev.ends_at < now()
               )
+              and not exists (
+                select 1 from public.entity_sources s join public.sources src on src.id = s.source_id
+                where s.entity_id = e.id and src.slug = %s and s.missed_count = 0
+              )
             returning id
             """,
-            (entity_id,),
+            (entity_id, EVENT_PICKS_SLUG),
         )
         if row is None:
             return False
