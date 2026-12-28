@@ -84,6 +84,21 @@ def is_same_event(name: str, other_name: str, venue: str | None, other_venue: st
     return len(key) >= DISTINCT_NAME_LENGTH
 
 
+HALL_ROOMS = {
+    "ノバホール",
+    "ノバホール大ホール",
+    "ノバホール小ホール",
+    "つくばカピオホール",
+    "つくばカピオアリーナ",
+    "市民ホールつくばね",
+}
+
+
+def is_same_room(venue: str | None, other_venue: str | None) -> bool:
+    rooms = {normalize_name(name or "") for name in (venue, other_venue)}
+    return len(rooms) == 1 and rooms <= {normalize_name(room) for room in HALL_ROOMS}
+
+
 PART_SUFFIX = re.compile(
     r"^(?:(?:野球場|球場|町民球場|テニスコート|テニス練習場|陸上競技場|競技場|プール|体育館|武道館|弓道場|管理棟|"
     r"グラウンド|グランド|運動場|多目的広場|広場|駐車場|相撲場|ゲートボール場|ソフトボール場|サッカー場)・?)+$"

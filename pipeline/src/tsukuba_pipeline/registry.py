@@ -6,6 +6,7 @@ from tsukuba_pipeline.adapters.facilities import AMI_FACILITIES, JOSO_FACILITIES
 from tsukuba_pipeline.adapters.moriya_facilities import MORIYA_FACILITIES
 from tsukuba_pipeline.adapters.parks import AMI_SPOTS, MORIYA_PARKS, TSUKUBA_PARKS
 from tsukuba_pipeline.adapters.tsukuba_facilities import TSUKUBA_FACILITIES
+from tsukuba_pipeline.adapters.tsukuba_halls import TSUKUBA_HALLS
 from tsukuba_pipeline.adapters.tsukuba_monthly import TSUKUBA_MONTHLY
 from tsukuba_pipeline.adapters.venues import VENUES
 from tsukuba_pipeline.adapters.workspaces import WORKSPACES
@@ -28,6 +29,7 @@ RULE_ADAPTERS: dict[str, Adapter] = {
         TSUKUBA_MONTHLY,
         VENUES,
         WORKSPACES,
+        TSUKUBA_HALLS,
         EVENT_PICKS,
     )
 }
