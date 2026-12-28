@@ -45,6 +45,8 @@ export interface PlaceRow {
   total_count: number;
 }
 
+export type PlaceCardRow = Omit<PlaceRow, "last_verified_at" | "source_names" | "total_count">;
+
 const AMENITY_KEYS: Record<string, PlaceAmenityKey> = {
   playground: "playground",
   sandbox: "sandbox",
@@ -196,7 +198,7 @@ export function orderedAmenities(kind: PlaceKind, amenities: Record<string, stri
   return placeAmenities(amenities, isFree).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
 }
 
-export interface NearbyPlaceRow extends Omit<PlaceRow, "last_verified_at" | "source_names" | "total_count"> {
+export interface NearbyPlaceRow extends PlaceCardRow {
   kind: string;
   distance_m: number;
 }
@@ -207,7 +209,7 @@ export function distanceLabel(meters: number): string {
   return hundreds === 1 ? "約100m以内" : `約${hundreds * 100}m`;
 }
 
-export function toPlaceSummary(row: Omit<PlaceRow, "last_verified_at" | "source_names" | "total_count">, kind: string): PlaceSummary {
+export function toPlaceSummary(row: PlaceCardRow, kind: string): PlaceSummary {
   return {
     id: row.public_id,
     name: row.name,

@@ -7,7 +7,7 @@ import { pickShortcuts, spareShortcuts } from "@/lib/home-shortcuts";
 import { withIcons } from "./shortcut-icons";
 import { resolveDatePreset } from "@/lib/search/dates";
 import { SEASONS_PATH, SEASON_GUIDES, promotedGuides, seasonPath, type SeasonGuide } from "@/lib/seasons";
-import { toEventSummary, toPlaceSummary, type EventRow, type PlaceRow } from "@/lib/search/mappers";
+import { toEventSummary, toPlaceSummary, type EventRow, type PlaceCardRow } from "@/lib/search/mappers";
 import { daysLabel } from "@/lib/seo/metadata";
 import type { Weekend } from "@/lib/weekend";
 import { DayStrip, LONG_HEADING } from "./Calendar";
@@ -22,8 +22,8 @@ export interface HomeData {
   days: readonly CalendarDay[];
   weekend: Weekend | null;
   latest: EventList;
-  facilities: PlaceRow[];
-  spots: PlaceRow[];
+  facilities: PlaceCardRow[];
+  spots: PlaceCardRow[];
   cities: readonly CityWithCounts[];
   categories: HomeCategories;
 }
@@ -62,7 +62,7 @@ function EventGrid({ events, now }: { events: EventRow[]; now: Date }) {
   );
 }
 
-function PlaceGrid({ places, kind }: { places: PlaceRow[]; kind: "facility" | "spot" }) {
+function PlaceGrid({ places, kind }: { places: PlaceCardRow[]; kind: "facility" | "spot" }) {
   return (
     <div className="app__event-grid">
       {places.map((row) => (
