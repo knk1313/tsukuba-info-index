@@ -59,7 +59,7 @@ const MARKS: Record<string, ReactNode> = {
       <path d="M3.5 13.5q7-1.5 11 .6l5.5-2-1.5 4 1.7 3.5-5.7-2Q10 19.5 3.5 18.5z" fill="#c8412c" />
       <path d="M3.5 4l3-.3q1 3 0 6.5l-3-.2zM3.5 13.5l2.7-.3q.8 2.7 0 5.5l-2.7-.2z" fill="#fffaf0" />
       <path d="M3.9 7q1-1.7 2 0M3.9 16.2q.9-1.5 1.8 0" fill="none" stroke="#33302f" strokeWidth="1" strokeLinecap="round" />
-      <path d="M6.2 8.7h0M6 17.7h0" stroke="#f2b5a7" strokeWidth="1.3" strokeLinecap="round" />
+      <path d="M5.8 8.7h0M5.6 17.4h0" stroke="#f2b5a7" strokeWidth="1.1" strokeLinecap="round" />
     </>
   ),
   natsumatsuri: (
