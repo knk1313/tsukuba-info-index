@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { EventCard, PlaceCard, ShortcutLinks } from "@/components";
 import { CALENDAR_PATH, type CalendarDay } from "@/lib/calendar";
 import { WEEKEND_HREF, WEEKEND_KIDS_HREF, categoryLinkGroups, homeShortcuts, weekendPicks, type HomeCategories } from "@/lib/home";
+import { pickShortcuts, spareShortcuts } from "@/lib/home-shortcuts";
 import { withIcons } from "./shortcut-icons";
 import { resolveDatePreset } from "@/lib/search/dates";
 import { SEASONS_PATH, SEASON_GUIDES, promotedGuides, seasonPath, type SeasonGuide } from "@/lib/seasons";
@@ -26,7 +27,7 @@ export interface HomeData {
   categories: HomeCategories;
 }
 
-const SEASON_INDEX_LINK = { label: "季節の催しと花", href: SEASONS_PATH };
+const SEASON_INDEX_LINK = { label: "季節の催し", href: SEASONS_PATH };
 const seasonLink = (guide: SeasonGuide) => ({ label: guide.linkLabel, href: seasonPath(guide) });
 
 function Section({ heading, more, children }: { heading: string; more?: { label: string; href: string }; children: ReactNode }) {
@@ -76,7 +77,7 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
   });
   return (
     <>
-      <ShortcutLinks label="目的から探す" links={withIcons(shortcuts)} />
+      <ShortcutLinks label="目的から探す" links={withIcons(pickShortcuts([...shortcuts, ...spareShortcuts({ events: categories.event.length, cities: cities.length })]))} />
       {nextDays.some((day) => day.entries.length > 0) && (
         <Section heading="2週間のイベント" more={{ label: "カレンダー", href: CALENDAR_PATH }}>
           <DayStrip days={nextDays} />

@@ -102,24 +102,14 @@ describe("HomeContent", () => {
     const categories = { ...data.categories, facility: [{ slug: "childcare", name: "児童館・子育て支援" }, { slug: "library", name: "図書館" }] };
     const markup = render({ categories, weekendKids: { items: [event("e2", "親子工作")] } }, new Date("2027-02-27T09:00:00+09:00"));
     const links = [...markup.slice(0, markup.indexOf("</nav>")).matchAll(/<a [^>]*>(.*?)<\/a>/g)].map((m) => m[1]);
-    expect(links.map((link) => link.replace(/<[^>]*>/g, ""))).toEqual([
-      "今週末の子供向けイベント",
-      "今週末のイベント",
-      "季節の催しと花",
-      "梅の名所",
-      "桜の名所",
-      "公園",
-      "公園マップ",
-      "児童館・子育て支援",
-      "図書館",
-    ]);
+    expect(links.map((link) => link.replace(/<[^>]*>/g, ""))).toEqual(["今週末の子供向けイベント", "今週末のイベント", "季節の催し", "梅の名所", "桜の名所", "公園マップ"]);
     const icons = links.map((link) => link.match(/^<svg[^>]*aria-hidden="true"[^>]*>(.*?)<\/svg>/)?.[1]);
     expect(icons.every(Boolean)).toBe(true);
     expect(new Set(icons).size).toBe(links.length);
   });
 
-  it("has an icon ready for the map of parks and the calendar, unlike any other, so they fit in once they are linked", () => {
-    const hrefs = ["/spots/map", "/calendar", "/events?date=weekend", "/spots?category=park"];
+  it("has an icon ready for the map of parks, the calendar and the regions, unlike any other, so they fit in once they are linked", () => {
+    const hrefs = ["/spots/map", "/calendar", "/areas", "/events?date=weekend", "/spots?category=park"];
     const icons = withIcons(hrefs.map((href) => ({ label: href, href }))).map(({ icon }) => renderToStaticMarkup(icon));
     expect(icons.every(Boolean)).toBe(true);
     expect(new Set(icons).size).toBe(hrefs.length);
@@ -136,7 +126,7 @@ describe("HomeContent", () => {
   it("links the page of all season things, not only flowers, from both the shortcuts and the list of kinds all year", () => {
     const markup = render();
     expect(markup.slice(0, markup.indexOf("</nav>"))).toContain('href="/seasons">');
-    expect(markup).toContain('<a href="/seasons">季節の催しと花</a>');
+    expect(markup).toContain('<a href="/seasons">季節の催し</a>');
   });
 
   it("ends with the cities laid out as on a map, and a link to every region", () => {
