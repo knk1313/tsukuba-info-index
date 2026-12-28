@@ -5,7 +5,7 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import { CloseIcon, ExternalIcon } from "@/components";
 import { BLOOM_STAGES } from "@/lib/seasons/bloom";
-import { groupPins } from "@/lib/seasons/pins";
+import { backgroundMissing, groupPins } from "@/lib/seasons/pins";
 import type { BloomStage } from "@/lib/seasons/types";
 
 export interface MapPlace {
@@ -31,8 +31,19 @@ const CARD_SPACE = 230;
 const STAGE_ORDER = Object.keys(BLOOM_STAGES) as BloomStage[];
 
 export function PlaceCard({ place, onClose }: { place: MapPlace; onClose: () => void }) {
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => card.current?.focus({ preventScroll: true }), [place.id]);
   return (
-    <div className="app__season-card" role="status">
+    <div
+      ref={card}
+      className="app__season-card"
+      role="group"
+      aria-label={place.name}
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onClose();
+      }}
+    >
       <button type="button" className="app__season-close" onClick={onClose} aria-label="閉じる">
         <CloseIcon size={18} />
       </button>
@@ -75,17 +86,25 @@ function pinElement(group: readonly MapPlace[], named: boolean): HTMLElement {
   return pin;
 }
 
-function pinName(group: readonly MapPlace[]): string {
-  if (group.length > 1) return `${group.length}か所をまとめた印。押すと近づきます`;
+export function pinName(group: readonly MapPlace[]): string {
+  const stage = bestStage(group);
+  if (group.length > 1) return `${group.length}か所をまとめた印${stage ? `、いちばん見ごろに近い所は${BLOOM_STAGES[stage].label}` : ""}。押すと近づきます`;
   const [place] = group;
   return place.bloom ? `${place.name}、${place.bloom.text}` : place.name;
 }
 
+const NOTICES = {
+  waiting: "地図を読み込んでいます。場所の一覧は下にもあります。",
+  failed: "地図を読み込めませんでした。場所の一覧は下にあります。",
+};
+
 export function SeasonMap({ places, label }: { places: readonly MapPlace[]; label: string }) {
   const box = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
-  const [tilesFailed, setTilesFailed] = useState(false);
-  const [selected, setSelected] = useState<MapPlace | null>(null);
+  const pinsById = useRef(new Map<string, HTMLElement>());
+  const [status, setStatus] = useState<"waiting" | "ready" | "failed">("waiting");
+  const [bare, setBare] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = places.find((place) => place.id === selectedId);
 
   useEffect(() => {
     const element = box.current;
@@ -99,7 +118,7 @@ export function SeasonMap({ places, label }: { places: readonly MapPlace[]; labe
       const bounds = L.latLngBounds(places.map(({ lat, lng }) => [lat, lng]));
       const created = L.map(target, {
         scrollWheelZoom: false,
-        dragging: !window.matchMedia("(pointer: coarse)").matches,
+        dragging: !window.matchMedia("(any-pointer: coarse)").matches,
         minZoom: MIN_ZOOM,
         maxZoom: MAX_ZOOM,
         zoomControl: false,
@@ -108,43 +127,64 @@ export function SeasonMap({ places, label }: { places: readonly MapPlace[]; labe
       target.style.fontFamily = "inherit";
       created.attributionControl.setPrefix(false);
       L.control.zoom({ zoomInTitle: "地図を拡大する", zoomOutTitle: "地図を縮小する" }).addTo(created);
-      const tiles = L.tileLayer(TILES, { attribution: CREDIT, maxZoom: MAX_ZOOM });
-      tiles.on("tileerror", () => setTilesFailed(true));
-      tiles.on("tileload", () => setTilesFailed(false));
-      tiles.addTo(created);
-      const pins: LayerGroup = L.layerGroup().addTo(created);
 
+      const count = { loaded: 0, failed: 0 };
+      const tiles = L.tileLayer(TILES, { attribution: CREDIT, maxZoom: MAX_ZOOM });
+      tiles.on("loading", () => Object.assign(count, { loaded: 0, failed: 0 }));
+      tiles.on("tileload", () => (count.loaded += 1));
+      tiles.on("tileerror", () => (count.failed += 1));
+      tiles.on("load", () => setBare(backgroundMissing(count)));
+      tiles.addTo(created);
+
+      const pins: LayerGroup = L.layerGroup().addTo(created);
       const draw = () => {
         const zoom = created.getZoom();
         const named = zoom >= NAMED_FROM_ZOOM || places.length <= FEW_PLACES;
         const projected = places.map((place) => ({ ...place, ...created.project([place.lat, place.lng], zoom) }));
         pins.clearLayers();
+        pinsById.current.clear();
         for (const group of groupPins(projected, zoom >= MAX_ZOOM ? 0 : PIN_DISTANCE)) {
           const icon: DivIcon = L.divIcon({ html: pinElement(group, named), className: "app__season-pin", iconSize: [32, 32] });
           const area = L.latLngBounds(group.map(({ lat, lng }) => [lat, lng]));
           const marker = L.marker(area.getCenter(), { icon, riseOnHover: true });
-          marker.on("add", () => marker.getElement()?.setAttribute("aria-label", pinName(group)));
-          marker.on("click", () => {
-            if (group.length > 1) created.fitBounds(area, { padding: [56, 56], maxZoom: MAX_ZOOM });
-            else {
-              setSelected(places.find((place) => place.id === group[0].id) ?? null);
-              created.panInside(area.getCenter(), { paddingTopLeft: [24, 24], paddingBottomRight: [24, CARD_SPACE] });
+          const press = () => {
+            if (group.length > 1) {
+              setSelectedId(null);
+              target.focus({ preventScroll: true });
+              created.fitBounds(area, { padding: [56, 56], maxZoom: MAX_ZOOM });
+              return;
             }
+            setSelectedId(group[0].id);
+            created.panInside(area.getCenter(), { paddingTopLeft: [24, 24], paddingBottomRight: [24, CARD_SPACE] });
+          };
+          marker.on("click", press);
+          marker.on("add", () => {
+            const pin = marker.getElement();
+            if (!pin) return;
+            pin.setAttribute("aria-label", pinName(group));
+            pin.addEventListener("keydown", (event) => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              press();
+            });
+            if (group.length === 1) pinsById.current.set(group[0].id, pin);
           });
           marker.addTo(pins);
         }
       };
       created.on("zoomend", draw);
-      created.on("click", () => setSelected(null));
+      created.on("click", () => setSelectedId(null));
       created.fitBounds(bounds, { paddingTopLeft: [28, 48], paddingBottomRight: [28, 40], animate: false });
-      setReady(true);
+      setStatus("ready");
     }
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
-        void start(element);
+        start(element).catch(() => {
+          if (!stopped) setStatus("failed");
+        });
       },
       { rootMargin: "200px" },
     );
@@ -153,16 +193,25 @@ export function SeasonMap({ places, label }: { places: readonly MapPlace[]; labe
       stopped = true;
       observer.disconnect();
       map?.remove();
+      setSelectedId(null);
+      setBare(false);
+      setStatus("waiting");
     };
   }, [places]);
+
+  const close = () => {
+    const pin = selectedId && pinsById.current.get(selectedId);
+    setSelectedId(null);
+    (pin || box.current)?.focus({ preventScroll: true });
+  };
 
   return (
     <div className={`app__season-map${places.some((place) => place.bloom) ? "" : " is-plain"}`}>
       <div ref={box} className="app__season-canvas" role="region" aria-label={label} />
-      {!ready && <p className="app__season-wait">地図を読み込んでいます。場所の一覧は下にもあります。</p>}
-      {tilesFailed && <p className="app__season-failed">背景の地図を読み込めませんでした。場所の一覧は下にもあります。</p>}
-      {ready && !selected && !tilesFailed && <p className="app__season-hint">2本の指で動かせます</p>}
-      {selected && <PlaceCard place={selected} onClose={() => setSelected(null)} />}
+      {status !== "ready" && <p className="app__season-wait">{NOTICES[status]}</p>}
+      {status === "ready" && bare && <p className="app__season-tip is-shown">背景の地図を読み込めませんでした。場所の一覧は下にもあります。</p>}
+      {status === "ready" && !bare && !selected && <p className="app__season-tip">2本の指で動かせます</p>}
+      {selected && <PlaceCard place={selected} onClose={close} />}
     </div>
   );
 }

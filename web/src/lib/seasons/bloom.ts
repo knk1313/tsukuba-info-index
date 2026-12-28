@@ -24,7 +24,7 @@ export function currentReports(reports: readonly BloomReport[], now: Date): Bloo
     if (age < 0 || age > CURRENT_DAYS) continue;
     const key = `${report.spot}/${report.variety ?? ""}`;
     const known = newest.get(key);
-    if (!known || known.date < report.date) newest.set(key, report);
+    if (!known || known.date <= report.date) newest.set(key, report);
   }
   return [...newest.values()];
 }

@@ -4,7 +4,7 @@ import { SEASON_GUIDES, type BloomReport, type SeasonGuide } from "@/lib/seasons
 import css from "../site.css?raw";
 import source from "./SeasonMap.tsx?raw";
 import section from "./SeasonMapSection.tsx?raw";
-import { PlaceCard } from "./SeasonMap";
+import { PlaceCard, pinName } from "./SeasonMap";
 import { SeasonMapSection, mapPlaces } from "./SeasonMapSection";
 
 const sakura = SEASON_GUIDES.find((g) => g.slug === "sakura") as SeasonGuide;
@@ -71,7 +71,7 @@ describe("season map", () => {
 
   it("never catches a page scroll: the wheel passes through, and one finger moves the page while two move the map", () => {
     expect(source).toContain("scrollWheelZoom: false");
-    expect(source).toContain('dragging: !window.matchMedia("(pointer: coarse)").matches');
+    expect(source).toContain('dragging: !window.matchMedia("(any-pointer: coarse)").matches');
   });
 
   it("credits the tiles of the Geospatial Information Authority with the link its terms ask for, and says that the pins were added", () => {
@@ -88,9 +88,30 @@ describe("season map", () => {
     expect(css).toContain(".is-plain .app__season-dot {");
   });
 
-  it("tells the reader when the background cannot be loaded, since the pins alone look like a broken page", () => {
-    expect(source).toContain('tiles.on("tileerror"');
+  it("tells the reader when the background, or the map itself, cannot be loaded, instead of waiting forever", () => {
     expect(source).toContain("背景の地図を読み込めませんでした");
+    expect(source).toContain("start(element).catch(");
+    expect(source).toContain("地図を読み込めませんでした");
+  });
+
+  it("lets the keyboard press a pin with Enter or Space, which Leaflet leaves out", () => {
+    expect(source).toContain('if (event.key !== "Enter" && event.key !== " ") return;');
+  });
+
+  it("says the best stage in a group of pins in words, since a group shows a number in place of the letter of the stage", () => {
+    const places = mapPlaces(sakura, [report], at("2027-03-26"));
+    const group = places.filter((place) => ["hannyain", "ryugaoka-park"].includes(place.id));
+    expect(pinName(group)).toBe("2か所をまとめた印、いちばん見ごろに近い所は咲き始め。押すと近づきます");
+    expect(pinName(mapPlaces(sakura, [], at("2026-12-28")).slice(0, 3))).toBe("3か所をまとめた印。押すと近づきます");
+  });
+
+  it("forgets the open card and starts again when the reader leaves the page and comes back, since the page is kept while hidden", () => {
+    const cleanup = source.slice(source.indexOf("return () => {\n      stopped = true;"));
+    for (const reset of ["setSelectedId(null);", "setBare(false);", 'setStatus("waiting");']) expect(cleanup).toContain(reset);
+  });
+
+  it("outranks the style sheet of Leaflet, which the build puts after ours", () => {
+    for (const name of ["app__season-pin", "app__season-canvas"]) expect(css).toContain(`.app__season-map .${name} {`);
   });
 
   it("sends the browser only what the card shows, not the whole guide with its sources", () => {

@@ -24,7 +24,8 @@ function MapTransmission() {
           <tr>
             <th scope="row">送り先での扱い</th>
             <td>
-              <a href="https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html">国土地理院コンテンツ利用規約</a>
+              <a href="https://www.gsi.go.jp/GSI/puraibasi-porisi.htm">国土地理院のプライバシーポリシー</a>
+              （同院のウェブサイトのもので、地図の画像のサーバーについては書かれていません）
             </td>
           </tr>
         </tbody>

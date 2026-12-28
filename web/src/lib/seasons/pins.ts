@@ -13,3 +13,7 @@ export function groupPins<T extends Pin>(pins: readonly T[], distance: number): 
   }
   return groups;
 }
+
+export function backgroundMissing({ loaded, failed }: { loaded: number; failed: number }): boolean {
+  return failed > 0 && failed >= loaded;
+}

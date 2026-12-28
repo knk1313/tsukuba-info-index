@@ -31,6 +31,11 @@ describe("current state of bloom", () => {
     expect(currentReports([report(), newer, weeping], at("2027-03-31"))).toEqual([newer, weeping]);
   });
 
+  it("takes the later line of two reports of the same day, so a correction added below wins", () => {
+    const fixed = report({ stage: "peak", words: "満開" });
+    expect(currentReports([report(), fixed], at("2027-03-28"))).toEqual([fixed]);
+  });
+
   it("colours a place by its best kind of tree, since one kind in full bloom is reason enough to go even while another is over", () => {
     const reports = [report({ variety: "河津桜", stage: "over", words: "終わり" }), report({ variety: "ソメイヨシノ", stage: "peak", words: "満開" })];
     expect(currentBloom(reports, "a", at("2027-03-28"))?.words).toBe("満開");
@@ -46,13 +51,15 @@ describe("current state of bloom", () => {
   });
 });
 
+const OFFICIAL_HOSTS = ["www.city.tsuchiura.lg.jp", "www.city.ryugasaki.ibaraki.jp", "www.city.toride.ibaraki.jp", "www.shimotsuma-kankou.jp", "umematsuri.jp"];
+
 describe("bloom reports on file", () => {
-  it.each(SEASON_GUIDES.map((guide) => [guide.slug, guide] as const))("%s: each names a place on the page, a real date and an official page", (slug, guide) => {
+  it.each(SEASON_GUIDES.map((guide) => [guide.slug, guide] as const))("%s: each names a place on the page, a real date and a page of the city, the tourist office or the festival that saw the trees", (slug, guide) => {
     for (const { spot, date, words, source: from } of BLOOM_REPORTS[slug] ?? []) {
       expect(guide.spots.map((s) => s.id), spot).toContain(spot);
       expect(new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10)).toBe(date);
       expect(words).not.toBe("");
-      expect(from.url).toMatch(/^https:\/\//);
+      expect(OFFICIAL_HOSTS, from.url).toContain(new URL(from.url).host);
     }
   });
 });
