@@ -29,7 +29,6 @@
   white-space: nowrap;
 }
 .app__nearby-map .app__nearby-number {
-  font-size: min(var(--text-sm), 18px);
   box-shadow: 0 0 0 2px #ffffff, 0 1px 5px 2px rgb(0 0 0 / 0.4);
 }
 .app__nearby-map .app__season-label {
