@@ -15,7 +15,10 @@ export function VisitCountState({ counted }: { counted: boolean | null }) {
   );
 }
 
-const subscribe = () => () => {};
+function subscribe(notify: () => void) {
+  window.addEventListener("pageshow", notify);
+  return () => window.removeEventListener("pageshow", notify);
+}
 
 export function BrowserVisitCountState() {
   return <VisitCountState counted={useSyncExternalStore<boolean | null>(subscribe, () => isCounted(document.cookie), () => null)} />;

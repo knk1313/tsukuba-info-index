@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { VisitCountState } from "./VisitCountState";
+import state from "./VisitCountState.tsx?raw";
 import page from "./page.tsx?raw";
 import { GET as leaveOut } from "./off/route";
 import { GET as countAgain } from "./on/route";
@@ -41,8 +42,12 @@ describe("page to leave a browser out of the visit count", () => {
   });
 
   it("changes the state with a plain link, since a prefetched or client-side move would set the mark unasked or leave the tag of the old state running", () => {
-    expect(page).not.toContain("next/link");
+    expect(state).not.toContain("next/link");
     expect(renderToStaticMarkup(<VisitCountState counted />)).toMatch(/<a [^>]*href="\/count\/off"/);
+  });
+
+  it("reads the cookie again when the Back button restores the page, so it never shows the state from before the change", () => {
+    expect(state).toContain('window.addEventListener("pageshow", notify);');
   });
 
   it("stays out of search results and is linked from nowhere, but is not named in robots.txt, which would show the address and hide the noindex", () => {
