@@ -70,7 +70,7 @@ describe("titles too long for a search result", () => {
     ["土浦市立図書館 学習室（アルカス土浦）", "土浦市", "土浦市立図書館 学習室（アルカス土浦）の利用時間・休み・料金"],
     ["龍ヶ崎市立中央図書館 学習室・学習スペース", "龍ケ崎市", "龍ヶ崎市立中央図書館 学習室・学習スペースの利用時間・休み・料金"],
     ["土浦市立図書館 新治地区分館（新治地区公民館内）", "土浦市", "土浦市立図書館 新治地区分館（新治地区公民館内）の利用時間・休み"],
-  ])("of a place first drop the city that its name already says, and then facts from the end: %s", (name, city, expected) => {
+  ])("of a place first drop the city that its name already says, and then facts: %s", (name, city, expected) => {
     expect(place(name, city)).toBe(expected);
     expect(width(expected)).toBeLessThanOrEqual(32);
   });
@@ -87,6 +87,16 @@ describe("titles too long for a search result", () => {
     expect(place(name, "つくば市")).toBe(`${name}（つくば市）の利用時間`);
     expect(place(name, "つくば市", { parking: "yes" })).toBe(`${name}（つくば市）の駐車場`);
     expect(place(name, "つくば市", {})).toBe(`${name}（つくば市）`);
+  });
+
+  it("of a place drop 料金 first and then 休み, and hold on to 予約 and 駐車場, since people type those two after the name of a place, and never shrink below one fact", () => {
+    const name = "茎崎運動公園 野球場・多目的広場";
+    const { hours, closed, fee, reservation, parking } = ALL;
+    expect(place(name, "つくば市", { hours, closed, reservation })).toBe(`${name}（つくば市）の利用時間・予約`);
+    expect(place(name, "つくば市", { hours, fee, reservation })).toBe(`${name}（つくば市）の利用時間・予約`);
+    expect(place(name, "つくば市", { hours, closed, parking })).toBe(`${name}（つくば市）の利用時間・駐車場`);
+    expect(place(`${name}（南側）`, "つくば市", { closed, reservation, parking })).toBe(`${name}（南側）（つくば市）の予約`);
+    expect(place(`${name}（南側入口）`, "つくば市", { closed, fee })).toBe(`${name}（南側入口）（つくば市）の休み`);
   });
 
   it("of an event drop the city that its name already says, and leave the date where it is when that is enough", () => {

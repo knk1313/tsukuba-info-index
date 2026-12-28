@@ -184,6 +184,14 @@ function cityUnlessNamed(name: string, city: string | null): string | null {
   return city && plain(name).includes(plain(city)) ? null : (city ?? "つくば周辺");
 }
 
+const FACTS_BY_NEED: readonly (string | null)[] = ["利用時間", "予約", "駐車場", "休み", "料金"];
+
+function withoutLeastNeeded(facts: readonly (string | null)[]): (string | null)[] {
+  const rank = (fact: string | null) => (FACTS_BY_NEED.includes(fact) ? FACTS_BY_NEED.indexOf(fact) : FACTS_BY_NEED.length);
+  const least = facts.reduce((found, fact, index) => (rank(fact) >= rank(facts[found]) ? index : found), 0);
+  return facts.filter((_, index) => index !== least);
+}
+
 export interface EventHeading {
   name: string;
   city: string | null;
@@ -243,10 +251,13 @@ export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "hours" |
     facts.reservation?.trim() ? "予約" : null,
     facts.parking === "yes" ? "駐車場" : null,
   ].filter(Boolean);
-  const heading = (city: string | null, count: number) =>
-    `${headingPlace(facts.name, [city])}${known.length ? `の${known.slice(0, count).join("・")}` : ""}`;
+  const heading = (city: string | null, shown: readonly (string | null)[]) =>
+    `${headingPlace(facts.name, [city])}${shown.length ? `の${shown.join("・")}` : ""}`;
   const shortCity = cityUnlessNamed(facts.name, facts.city);
-  return firstFitting([heading(facts.city ?? "つくば周辺", HEADING_FACTS), ...[3, 2, 1].map((count) => heading(shortCity, count))]);
+  const three = known.slice(0, HEADING_FACTS);
+  const two = three.length > 1 ? withoutLeastNeeded(three) : three;
+  const one = two.length > 1 ? withoutLeastNeeded(two) : two;
+  return firstFitting([heading(facts.city ?? "つくば周辺", three), ...[three, two, one].map((shown) => heading(shortCity, shown))]);
 }
 
 function parkingText(parking: string | null | undefined, access: string | null | undefined): string | null {
