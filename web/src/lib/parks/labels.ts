@@ -6,6 +6,9 @@ const PADDING = 8;
 const PIN_RADIUS = 14;
 const NAME_TOP = 11;
 const NAME_HEIGHT = 20;
+const STATION_NAME_TOP = 36;
+const STATION_NAME_PADDING = 12;
+const STATION_RADIUS = 9;
 
 interface NamedPin {
   id: string;
@@ -28,8 +31,16 @@ function nameBox({ x, y }: NamedPin, name: string): Box {
   return { left: x - half, right: x + half, top: y + NAME_TOP, bottom: y + NAME_TOP + NAME_HEIGHT };
 }
 
-export function namesWithRoom(pins: readonly NamedPin[]): Set<string> {
-  const taken = pins.map(({ id, x, y }) => ({ id, box: { left: x - PIN_RADIUS, right: x + PIN_RADIUS, top: y - PIN_RADIUS, bottom: y + PIN_RADIUS } }));
+export function stationBox({ x, y, name }: { x: number; y: number; name: string }): Box {
+  const half = (name.length * LETTER + STATION_NAME_PADDING) / 2;
+  return { left: x - half, right: x + half, top: y - STATION_NAME_TOP, bottom: y + STATION_RADIUS };
+}
+
+export function namesWithRoom(pins: readonly NamedPin[], kept: readonly Box[] = []): Set<string> {
+  const taken = [
+    ...kept.map((box, i) => ({ id: `kept-${i}`, box })),
+    ...pins.map(({ id, x, y }) => ({ id, box: { left: x - PIN_RADIUS, right: x + PIN_RADIUS, top: y - PIN_RADIUS, bottom: y + PIN_RADIUS } })),
+  ];
   const named = new Set<string>();
   for (const pin of pins) {
     if (!pin.name) continue;

@@ -123,7 +123,7 @@ discovered → extracted → pending_review → published ⇄ stale
 | `/calendar` | 今月と来月の、日ごとの件数と催しの一覧。31日を超える催しは件数に入れずに分け、180日以上と中止は出さない。トップにも14日分を出す | Should |
 | `/facilities`、`/facilities/[id]` | 公共施設の一覧と詳細 | Must |
 | `/spots`、`/spots/[id]` | 公園・スポットの一覧と詳細 | Should |
-| `/spots/map` | 公園だけの地図と一覧。遊具などで絞れない博物館などは出さない | Should |
+| `/spots/map` | 公園だけの地図と一覧。一覧は市町村ごとか、駅から近い順（直線距離）。遊具などで絞れない博物館などは出さない | Should |
 | `/workspaces`、`/workspaces/[id]` | 作業場所の一覧と詳細 | Should |
 | `/areas` | 地域の一覧。市町村は実際の位置関係に並べたマスで、これからの催しと全体の件数を出す。トップも同じ図にする | Should |
 | `/areas/[slug]`、`/areas/[slug]/[kind]`、`/areas/[slug]/[kind]/[category]` | 市町村またはエリアのまとめと、種類別、カテゴリ別の一覧。`[slug]`は市町村とエリアで重ならないように決める | Should |

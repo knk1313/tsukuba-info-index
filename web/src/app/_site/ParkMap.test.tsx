@@ -1,13 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NO_FILTER, toParks, type ParkFeature, type ParkRow } from "@/lib/parks/parks";
+import { STATIONS } from "@/lib/parks/stations";
 import repository from "@/lib/search/repository.ts?raw";
 import seasonMap from "./SeasonMap.tsx?raw";
 import css from "./ParkFinder.css?raw";
 import finder from "./ParkFinder.tsx?raw";
 import source from "./ParkMap.tsx?raw";
 import region from "./RegionPages.tsx?raw";
-import { ParkCount, ParkFilters, ParkFinder, ParkList, PositionNote, UnknownNote } from "./ParkFinder";
+import { NearestParks, ParkCount, ParkFilters, ParkFinder, ParkList, PositionNote, StationSelect, UnknownNote } from "./ParkFinder";
 import { ParkCard, pinName, type PlacedPark } from "./ParkMap";
 import { ParkMapContent, parkMapMetadata } from "./ParkMapPage";
 
@@ -101,8 +102,8 @@ describe("park filters", () => {
     expect(finder).not.toMatch(/replaceState|pushState|useRouter/);
   });
 
-  it("move the map only when the city changes, so someone who has zoomed to their own streets keeps them while switching 遊具 on", () => {
-    expect(finder).toContain("}, [placed, city]);");
+  it("move the map only when the city or the station changes, so someone who has zoomed to their own streets keeps them while switching 遊具 on", () => {
+    expect(finder).toContain("}, [placed, city, station]);");
     expect(source).toContain("}, [frame]);");
   });
 });
@@ -132,9 +133,78 @@ describe("park card and list", () => {
     expect(html(<ParkList parks={[byId("p2")]} />)).not.toContain("app__park-features");
   });
 
+  it("gives the name of a park the height of its lines and some room below, so a name in two lines does not run into 遊具 and 駐車場", () => {
+    const link = css.match(/\.app__park-list > li > a \{([^}]*)\}/)?.[1];
+    expect(link).toContain("min-height: 44px;");
+    expect(link).toContain("padding-block: 10px;");
+  });
+
   it("names a pin by its park, and a pin that stands for several by their number and what pressing it does", () => {
     expect(pinName([byId("p1")])).toBe("二の宮公園");
     expect(pinName([byId("p1"), byId("p2")])).toBe("公園2か所、拡大");
+  });
+});
+
+describe("parks by distance from a station", () => {
+  const [tsukuba, kenkyu] = STATIONS;
+  const many = (count: number) => toParks(Array.from({ length: count }, (_, i) => row(`n${String(i).padStart(2, "0")}`, `公園${String(i).padStart(2, "0")}`)));
+  const nearest = (own = parks) => html(<NearestParks parks={own} station={tsukuba} />);
+
+  it("starts by city as before, with the stations beside the city menu in the same kind of menu", () => {
+    const markup = html(<StationSelect stations={[tsukuba, kenkyu]} station={null} onChange={() => {}} />);
+    expect(markup).toContain('<option value="" selected="">市町村ごと</option>');
+    expect([...markup.matchAll(/<option[^>]*>([^<]+駅から近い順)</g)].map((m) => m[1])).toEqual(["つくば駅から近い順", "研究学園駅から近い順"]);
+    expect(markup).toContain("app__park-select");
+  });
+
+  it("offers no menu of one choice when no station has parks around it, and the first view has neither distances nor the credit for stations", () => {
+    expect(html(<StationSelect stations={[]} station={null} onChange={() => {}} />)).toBe("");
+    const markup = html(<ParkFinder parks={many(3)} />);
+    for (const word of ["直線で", "位置の情報なし", "鉄道データ"]) expect(markup).not.toContain(word);
+  });
+
+  it("is one list across the cities, each park with its straight distance, said to be one, in steps of 100m since the pins are only near the parks", () => {
+    const markup = nearest();
+    expect(markup).toContain("<h2>つくば駅から近い順（2件）</h2>");
+    expect(markup).toMatch(/<ol[^>]*><li><a href="\/spots\/p\d">[^<]+<\/a><div class="app__park-facts"><span>直線で約3\.9km<\/span>/);
+    expect(markup).not.toContain("<h2>つくば市");
+  });
+
+  it("puts the parks without a position after the list under a heading of their own, with no distance", () => {
+    const [near, rest] = nearest().split("位置の情報なし（1件）");
+    expect(near).not.toContain("中央公園");
+    expect(rest).toContain("中央公園");
+    expect(rest).not.toContain("直線で");
+    expect(nearest([byId("p2")])).not.toContain("位置の情報なし");
+    expect(nearest([byId("p3")])).not.toContain("駅から近い順");
+  });
+
+  it("shows twenty at first and says on the button how many are left, with no button when there are twenty or fewer", () => {
+    expect(nearest(many(20)).match(/<li>/g)).toHaveLength(20);
+    expect(nearest(many(20))).not.toContain("<button");
+    const markup = nearest(many(21));
+    expect(markup.match(/<li>/g)).toHaveLength(20);
+    expect(markup).toContain("もっと見る（残り1件）");
+  });
+
+  it("goes back to the first twenty when the station, the city or a filter changes, and moves the focus to the first park that a press added, since the button may be gone", () => {
+    expect(finder).toContain('key={[station.id, city, ...features].join()}');
+    expect(finder).toContain('list.current?.children[shown]?.querySelector("a")?.focus();');
+  });
+
+  it("keeps the station while the filters change, and starts by city again when a link opens the map for another city, whose parks may be far from it", () => {
+    expect(finder).toContain("const { filter, station } = choice?.search === search ? choice : { filter: { ...NO_FILTER, city: linkedCity }, station: null };");
+    expect(finder).toContain("setChoice({ search, station, filter: next })");
+  });
+
+  it("credits the railway data of the ministry, as its terms ask, while a station is chosen", () => {
+    expect(html(<PositionNote parks={[byId("p2")]} station={tsukuba} />)).toContain("駅の位置は国土交通省「国土数値情報（鉄道データ）」（2023年）を加工して作成。");
+    expect(html(<PositionNote parks={parks} />)).not.toContain("鉄道データ");
+  });
+
+  it("marks the station on the map with a square and its name, not a round pin, and leaves it out of the pins that can be pressed", () => {
+    expect(css).toMatch(/\.app__park-station \{[^}]*border-radius: 2px;/);
+    expect(source).toContain("interactive: false, keyboard: false");
   });
 });
 
