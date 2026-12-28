@@ -48,6 +48,13 @@ describe("season index", () => {
     expect(markup.indexOf('id="flowers"') < markup.indexOf('id="newyear"')).toBe(first);
   });
 
+  it("shows the whole year before the first section, and links in it only to the themes the page has", () => {
+    const markup = render();
+    expect(markup.indexOf('id="year"')).toBeLessThan(markup.indexOf('id="newyear"'));
+    const year = markup.slice(markup.indexOf('id="year"'), markup.indexOf('id="newyear"'));
+    expect([...year.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(["#newyear", "#dondoyaki", "/seasons/ume", "/seasons/sakura"]);
+  });
+
   it("says when each flower blooms and when its festival is, so the season is clear without opening the page", () => {
     const markup = render();
     expect(markup).toContain("<dt>咲く時期</dt><dd>2月〜3月</dd>");
@@ -61,7 +68,7 @@ describe("season index", () => {
   it("still leads to the flowers when no event is found so the header never leads to an empty page", () => {
     const markup = render([]);
     expect(markup).toContain('href="/seasons/ume"');
-    expect([...markup.matchAll(/<h2>([^<]+)</g)].map((m) => m[1])).toEqual(["花の名所"]);
+    expect([...markup.matchAll(/<h2>([^<]+)</g)].map((m) => m[1])).toEqual(["季節のカレンダー", "花の名所"]);
   });
 
   it("asks for up to 100 events a word, the most the search gives, since it also matches words in the summary and the names are picked only afterwards", () => {

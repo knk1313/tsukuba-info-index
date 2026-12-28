@@ -13,6 +13,7 @@ import { regionMetadata } from "@/lib/seo/metadata";
 import { SeasonFacts } from "./SeasonFacts";
 import { SeasonBand } from "./SeasonLook";
 import { SeasonMark } from "./SeasonMark";
+import { SeasonYear } from "./SeasonYear";
 
 const HEADING = "つくば周辺の季節の催しと花の名所";
 const DESCRIPTION =
@@ -76,6 +77,7 @@ export function SeasonIndexContent({ themes, now }: { themes: readonly ShownThem
       <SeasonBand now={now} />
       <EntityHeader breadcrumbs={breadcrumbs} title={HEADING} />
       <ShortcutLinks label="季節のものから探す" links={flowersFirst ? [...flowerLinks, ...eventLinks] : [...eventLinks, ...flowerLinks]} />
+      <SeasonYear now={now} shown={themes.map(({ theme }) => theme.slug)} />
       {flowersFirst && <FlowerSection now={now} />}
       {themes.map(({ theme, events }) => (
         <section key={theme.slug} id={theme.slug} className="app__detail">
