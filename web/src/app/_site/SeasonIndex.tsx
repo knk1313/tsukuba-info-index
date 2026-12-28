@@ -11,6 +11,7 @@ import { loadSeasonThemes, type ShownTheme } from "@/lib/seasons/themes";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
 import { SeasonFacts } from "./SeasonFacts";
+import { SeasonYear } from "./SeasonYear";
 
 const HEADING = "つくば周辺の季節の催しと花の名所";
 const DESCRIPTION =
@@ -71,6 +72,7 @@ export function SeasonIndexContent({ themes, now }: { themes: readonly ShownThem
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(breadcrumbs, SEASONS_PATH)) }} />
       <EntityHeader breadcrumbs={breadcrumbs} title={HEADING} summary={LEAD} />
       <ShortcutLinks label="季節のものから探す" links={flowersFirst ? [...flowerLinks, ...eventLinks] : [...eventLinks, ...flowerLinks]} />
+      <SeasonYear now={now} shown={themes.map(({ theme }) => theme.slug)} />
       {flowersFirst && <FlowerSection now={now} />}
       {themes.map(({ theme, events }) => (
         <section key={theme.slug} id={theme.slug} className="app__detail">
