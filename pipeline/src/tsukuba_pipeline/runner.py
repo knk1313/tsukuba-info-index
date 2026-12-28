@@ -35,7 +35,7 @@ from tsukuba_pipeline.reconcile import (
     withhold_rejected_summary,
     withhold_unverified_facts,
 )
-from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
+from tsukuba_pipeline.records import BloomRecord, EventRecord, Occurrence, PlaceRecord, Record
 from tsukuba_pipeline.storage import RawStore, content_hash, storage_path
 
 STALE_AFTER_MISSES = 2
@@ -160,6 +160,10 @@ class Runner:
             summary.records += 1
             try:
                 with self.repo.conn.transaction():
+                    if isinstance(record, BloomRecord):
+                        outcome = self.repo.save_bloom_report(record, source_id, document_id)
+                        setattr(summary, outcome, getattr(summary, outcome) + 1)
+                        continue
                     self.apply_record(
                         record,
                         source_id,
@@ -174,7 +178,8 @@ class Runner:
                     )
             except Exception as error:
                 summary.errors += 1
-                detail = {"external_key": record.external_key, "retry": isinstance(error, MissingCategoryError)}
+                retry = isinstance(record, BloomRecord) or isinstance(error, MissingCategoryError)
+                detail = {"external_key": record.external_key, "retry": retry}
                 self.repo.record_error(job_id, source_id, "reconcile", repr(error), document_id, detail)
 
     def apply_record(

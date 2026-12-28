@@ -1,0 +1,48 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select plan(7);
+
+insert into public.sources (id, slug, name, url, fetch_method, license, attribution, commercial_use, permission_required, enabled)
+values ('00000000-0000-0000-0000-0000000000b1', 'bloom-example', '市「開花情報」', 'https://example.com', 'html', '事実とリンクだけ', '市', 'allowed', false, true);
+
+insert into public.bloom_reports (guide, spot, variety, observed_on, stage, words, source_id, source_url) values
+  ('sakura', 'example-park', null, '2027-03-27', 'opening', '3分咲き', '00000000-0000-0000-0000-0000000000b1', 'https://example.com');
+
+select throws_ok(
+  $$ insert into public.bloom_reports (guide, spot, variety, observed_on, stage, words, source_id, source_url) values
+       ('sakura', 'example-park', null, '2027-03-27', 'peak', '満開', '00000000-0000-0000-0000-0000000000b1', 'https://example.com') $$,
+  '23505', null,
+  'a source has one state for a place on one day, also when it does not name the kind of tree'
+);
+select lives_ok(
+  $$ insert into public.bloom_reports (guide, spot, variety, observed_on, stage, words, source_id, source_url) values
+       ('sakura', 'example-park', '枝垂れ桜', '2027-03-27', 'peak', '満開', '00000000-0000-0000-0000-0000000000b1', 'https://example.com') $$,
+  'two kinds of tree at one place can be in different states on the same day'
+);
+select throws_ok(
+  $$ insert into public.bloom_reports (guide, spot, observed_on, stage, words, source_id, source_url) values
+       ('sakura', 'other-park', '2027-03-27', 'half', '5分咲き', '00000000-0000-0000-0000-0000000000b1', 'https://example.com') $$,
+  '23514', null,
+  'a stage that the map has no colour for is refused'
+);
+select throws_ok(
+  $$ insert into public.bloom_reports (guide, spot, observed_on, stage, words, source_id, source_url) values
+       ('sakura', 'other-park', '2027-03-27', 'peak', '満開', '00000000-0000-0000-0000-0000000000b1', 'javascript:alert(1)') $$,
+  '23514', null,
+  'a report links only to a web page'
+);
+
+set local role anon;
+select is((select count(*)::int from public.bloom_reports), 2, 'visitors can read the reports without logging in');
+select throws_ok(
+  $$ insert into public.bloom_reports (guide, spot, observed_on, stage, words, source_id, source_url) values
+       ('sakura', 'other-park', '2027-03-27', 'peak', '満開', '00000000-0000-0000-0000-0000000000b1', 'https://example.com') $$,
+  '42501', null,
+  'visitors cannot write a report'
+);
+update public.bloom_reports set stage = 'over';
+reset role;
+select is((select count(*)::int from public.bloom_reports where stage = 'over'), 0, 'visitors cannot change a report');
+
+select * from finish();
+rollback;
