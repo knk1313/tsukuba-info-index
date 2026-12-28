@@ -41,6 +41,7 @@ describe("llms.txt", () => {
     const urls = [...llmsText().matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
     expect(urls).toEqual([
       "https://example.org/events",
+      "https://example.org/calendar",
       "https://example.org/seasons",
       "https://example.org/facilities",
       "https://example.org/spots",

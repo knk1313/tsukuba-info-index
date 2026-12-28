@@ -11,7 +11,7 @@ describe("home page top", () => {
 
   it("shows one visible h1 above the sections, styled like other page titles and naming the same three things as the page title in search results", () => {
     expect(source.match(/<h1\b/g)).toHaveLength(1);
-    expect(source).toContain('<h1 className="app__page-title app__home-title">\n        つくば周辺の<wbr />\n        イベント・<wbr />\n        公共施設・<wbr />\n        公園を探す\n      </h1>');
+    expect(source).toContain('<h1 className="app__page-title app__home-title">\n          つくば周辺の<wbr />\n          イベント・<wbr />\n          公共施設・<wbr />\n          公園を探す\n        </h1>');
     expect(source).not.toContain("app__sr-only");
   });
 
@@ -45,6 +45,12 @@ describe("home page top", () => {
     expect(source).toContain("weekendRows((page) => searchEvents({ ...parseEventQuery({ date: \"weekend\", ...filter }), page }, now, WEEKEND_CANDIDATES))");
     expect(source).toContain("loadWeekend(),");
     expect(source).toContain('loadWeekend({ category: "kids" }),');
+  });
+
+  it("keeps the rest of the page when the calendar cannot be read, since the two weeks are an extra way in", () => {
+    const code = source.slice(source.indexOf("async function daysAhead"), source.indexOf("\n}\n", source.indexOf("async function daysAhead")));
+    expect(code).toContain("unstable_rethrow(error);");
+    expect(code).toContain("return [];");
   });
 
   it("links only the categories that have something to show, for events, facilities, spots and workspaces, since a list with nothing in it is kept out of search results", () => {

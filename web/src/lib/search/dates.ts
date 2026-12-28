@@ -20,7 +20,7 @@ export function tokyoToday(now: Date): string {
   return tokyoDate.format(now);
 }
 
-function addDays(isoDate: string, days: number): string {
+export function addDays(isoDate: string, days: number): string {
   const date = new Date(`${isoDate}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
@@ -30,7 +30,7 @@ export function endDay(startsOn: string, endsOn: string, startTime: string | nul
   return startsOn === endsOn && startTime && endTime && endTime < startTime ? addDays(endsOn, 1) : endsOn;
 }
 
-function endOfMonth(isoDate: string): string {
+export function endOfMonth(isoDate: string): string {
   const [year, month] = isoDate.split("-").map(Number);
   return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
 }

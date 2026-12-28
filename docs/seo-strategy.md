@@ -6,9 +6,10 @@ SEO（検索エンジンでの見つけやすさ）の方針を決める。検�
 
 | ページ | インデックス | 条件 |
 | --- | --- | --- |
-| トップ、種類の一覧（`/events`など） | する | なし |
+| トップ、種類の一覧（`/events`など）、公園の地図（`/spots/map`） | する | なし |
 | 詳細（`/events/[id]`など） | する | `published`か`stale`。`archived`は`404`を返す。終了したイベントは、翌日にサイトマップと一覧から外れ、ページは30日間「終了」と出してから`archived`になる |
 | 季節のページ（`/seasons`、`/seasons/ume`、`/seasons/sakura`） | する | なし。見ごろの前から載せるため、一年中載せる（[season-pages.md](season-pages.md)） |
+| イベントカレンダー（`/calendar`） | する | なし。titleに今月と来月を入れ、URLは変えない |
 | 市町村またはエリアのまとめ（`/areas/[slug]`） | する | 公開データが合計10件以上 |
 | 種類別、カテゴリ別の一覧（`/areas/[slug]/[kind]`、`/areas/[slug]/[kind]/[category]`） | する | その組み合わせの公開データが5件以上。市町村のイベントの一覧（`/areas/tsuchiura/events`など）だけは1件以上とする。「土浦 イベント」のような検索語を受けるページであり、件数が日ごとに増減しても、検索から外れる日を減らすためである |
 | カテゴリ1つだけで絞った一覧（`/events?category=kids`など）と、今週末のイベント（`/events?date=weekend`） | する | 結果が1件以上。canonicalは条件を残した自身に向け、titleと見出しにカテゴリ名か「今週末」を入れる。今週末の一覧は、titleと見出しに日付（「12/26(土)・27(日)」）も入れる。descriptionには件数を入れる。0件のときは`noindex` |
@@ -29,9 +30,11 @@ SEO（検索エンジンでの見つけやすさ）の方針を決める。検�
 | つくば イベント 今週末 | `/events?date=weekend`と`/areas/tsukuba/events` |
 | つくば 今週末 子連れ、つくば イベント 子供 | `/events?date=weekend&category=kids`と`/events?category=kids` |
 | 土浦 イベント | `/areas/tsuchiura/events` |
+| つくば イベント 1月、つくば イベント カレンダー | `/calendar` |
 | つくば 図書館 | `/areas/tsukuba/facilities/library` |
 | 牛久 成人式 | 「二十歳のつどい」などの詳細。titleと説明文に「（成人式）」を足す（`web/src/lib/former-name.ts`） |
 | つくば 公園 駐車場、{公園名} 駐車場 | `/areas/tsukuba/spots`と公園の詳細。駐車場の有無を一覧に、台数と有料かどうかを詳細とdescriptionに出す |
+| つくば 公園 マップ、つくば 公園 遊具 | `/spots/map` |
 | つくば 児童館、つくば 子育て支援センター | `/areas/tsukuba/facilities/childcare` |
 | つくば 勉強できる場所、つくば コワーキングスペース | `/areas/tsukuba/workspaces` |
 | つくば 無料 遊び場、守谷 子供 遊び場 | `/areas/tsukuba`と`/areas/moriya`で、無料と子供向けの一覧への導線を出す |
