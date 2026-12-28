@@ -13,6 +13,7 @@ const PUBLIC_READS = [
   "loadListCities",
   "loadListCategories",
   "listIndexableEntities",
+  "loadContentChanges",
   "loadCalendarEvents",
   "loadListRegions",
   "loadRegionCounts",

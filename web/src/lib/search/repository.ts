@@ -202,7 +202,6 @@ async function loadListCategories(kind: string): Promise<Option[]> {
 export interface IndexableEntity {
   public_id: string;
   kind: "event" | "facility" | "spot" | "workspace";
-  last_verified_at: string | null;
 }
 
 const SITEMAP_KINDS = ["event", "facility", "spot", "workspace"];
@@ -215,7 +214,7 @@ export async function listIndexableEntities(pageSize = 1000): Promise<IndexableE
   for (let from = 0; ; from += pageSize) {
     const { data, error } = await publicClient()
       .from("entities")
-      .select("public_id, kind, last_verified_at, events(event_occurrences(ends_on))")
+      .select("public_id, kind, events(event_occurrences(ends_on))")
       .in("status", ["published", "stale"])
       .in("kind", SITEMAP_KINDS)
       .order("public_id")
@@ -225,9 +224,41 @@ export async function listIndexableEntities(pageSize = 1000): Promise<IndexableE
     all.push(
       ...rows
         .filter((row) => isListed(row, now))
-        .map(({ public_id, kind, last_verified_at }) => ({ public_id, kind, last_verified_at })),
+        .map(({ public_id, kind }) => ({ public_id, kind })),
     );
     if (rows.length < pageSize) return all;
+  }
+}
+
+interface ContentChange {
+  public_id: string;
+  changed_at: string;
+}
+
+async function loadContentChanges(pageSize = 1000): Promise<ContentChange[]> {
+  "use cache: remote";
+  publicCache();
+  const all: ContentChange[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await publicClient()
+      .rpc("entity_content_changes")
+      .select("public_id, changed_at")
+      .order("public_id")
+      .range(from, from + pageSize - 1);
+    if (error) fail("entity_content_changes", error);
+    const rows = (data ?? []) as ContentChange[];
+    all.push(...rows);
+    if (rows.length < pageSize) return all;
+  }
+}
+
+export async function contentChangedAt(): Promise<Map<string, string>> {
+  try {
+    return new Map((await loadContentChanges()).map((row) => [row.public_id, row.changed_at]));
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    return new Map();
   }
 }
 

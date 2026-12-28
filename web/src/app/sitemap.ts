@@ -5,9 +5,10 @@ import { PARK_MAP_PATH } from "@/lib/parks/parks";
 import { eventPath, placePath } from "@/lib/search/mappers";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
 import { PLACE_KINDS } from "@/lib/places";
-import { listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { contentChangedAt, listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { SEASON_GUIDES, seasonPath } from "@/lib/seasons";
 import { INDEX_THRESHOLDS, absoluteUrl, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
+import { detailLastmod } from "@/lib/seo/lastmod";
 
 async function regionUrls(): Promise<string[]> {
   const urls: string[] = [];
@@ -52,7 +53,8 @@ async function landingUrls(now: Date): Promise<string[]> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheLife("hours");
-  const [entities, regions, landings] = await Promise.all([listIndexableEntities(), regionUrls(), landingUrls(new Date())]);
+  const now = new Date();
+  const [entities, changedAt, regions, landings] = await Promise.all([listIndexableEntities(), contentChangedAt(), regionUrls(), landingUrls(now)]);
   return [
     ...["/", "/events", "/calendar", "/facilities", "/spots", "/workspaces", "/areas", "/seasons"].map((path) => ({ url: absoluteUrl(path) })),
     ...SEASON_GUIDES.map((guide) => ({ url: absoluteUrl(seasonPath(guide)), lastModified: guide.checkedAt })),
@@ -60,7 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...regions.map((path) => ({ url: absoluteUrl(path) })),
     ...entities.map((entity) => ({
       url: absoluteUrl(entity.kind === "event" ? eventPath(entity.public_id) : placePath(entity.kind, entity.public_id)),
-      lastModified: entity.last_verified_at ?? undefined,
+      lastModified: detailLastmod(entity.kind, changedAt.get(entity.public_id), now),
     })),
   ];
 }

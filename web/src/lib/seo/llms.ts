@@ -20,7 +20,7 @@ export function llmsText(): string {
     "",
     "## すべてのページ",
     "",
-    `- [サイトマップ](${absoluteUrl("/sitemap.xml")}): 検索エンジン向けに公開している全ページの一覧と、最終確認日時`,
+    `- [サイトマップ](${absoluteUrl("/sitemap.xml")}): 検索エンジン向けに公開している全ページの一覧と、詳細ページの更新日`,
     "",
   ].join("\n");
 }

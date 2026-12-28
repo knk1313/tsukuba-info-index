@@ -76,9 +76,9 @@ Schema.org（検索エンジンが共通で読む語彙）に沿った構造化�
 
 ## サイトマップと`robots.txt`
 
-- `web/src/app/sitemap.ts`で、インデックスするページだけをDBから出す。`lastmod`には`last_verified_at`を使う
-- カテゴリ別の一覧と今週末の一覧は、結果が1件以上あるものだけを載せる
-- 件数が増えたら、種類ごとにサイトマップを分ける
+- `web/src/app/sitemap.ts`で、インデックスするページだけを出す
+- 詳細の`lastmod`は、見える値の変わった日時（`entity_content_changes`）と、作りを変えた日の遅い方。値の日時を読めないときと、一覧には出さない
+- ある種類の詳細のほぼ全件でtitle、表、枠を変えたら、`web/src/lib/seo/lastmod.ts`の日付を公開日にする
 - `web/src/app/robots.ts`で、`/admin`、`/canvas`、`/search`を禁じ、サイトマップの場所を書く
 
 ## AIの検索と回答（LLMO）
@@ -99,9 +99,9 @@ AIの回答で出典として引かれることを狙う。
 
 ## 検索エンジンへの登録
 
-2026-12-10に、Google Search Consoleに`tsukuba-about.com`を「ドメイン」のプロパティとして登録した。所有権は、VercelのDNSに足したTXTレコードで確かめた。サイトマップは`https://tsukuba-about.com/sitemap.xml`を送信した。Bing Webmaster Toolsには、Search Consoleから取り込んで登録した。
+2026-12-10に、Google Search Consoleに`tsukuba-about.com`を「ドメイン」のプロパティとして登録した。所有権は、VercelのDNSに足したTXTレコードで確かめた。サイトマップは`/sitemap.xml`を送信した。Bing Webmaster Toolsには、Search Consoleから取り込んで登録した。
 
-HTMLタグで所有権を確かめる方法に切り替えるときは、`content`の値を環境変数`GOOGLE_SITE_VERIFICATION`に入れる。サイトマップは、DBから1,000件ずつ読んで全件を出す。
+HTMLタグで所有権を確かめるなら、`content`の値を環境変数`GOOGLE_SITE_VERIFICATION`に入れる。
 
 ## アクセス解析
 
