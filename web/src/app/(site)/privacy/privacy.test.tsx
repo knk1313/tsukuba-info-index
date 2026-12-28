@@ -44,10 +44,10 @@ describe("external transmission notice", () => {
     expect(renderToStaticMarkup(<ExternalTransmission analytics={false} />)).toContain('class="bu-prose bu-prose--md"');
   });
 
-  it("says what the page is for before the details, whether or not anything is sent", () => {
+  it("says that information leaves this site before naming where it goes, with or without analytics, since the map sends it either way", () => {
     for (const analytics of [true, false]) {
       expect(renderToStaticMarkup(<ExternalTransmission analytics={analytics} />)).toContain(
-        "このサイトを見たときに、利用者の情報を外部の事業者に送るかどうかと、その内容をお知らせします。",
+        "このサイトでは、利用者の情報を次の外部サービスに送っています。",
       );
     }
   });

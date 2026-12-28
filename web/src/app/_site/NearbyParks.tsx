@@ -17,7 +17,7 @@ export function NearbyParks({ parks, heading }: { parks: readonly NearbyPlaceRow
         ))}
       </div>
       <p className="app__note">
-        距離は、住所などから求めたおおよその直線距離です。位置の一部は、国土交通省「街区レベル位置参照情報」（2025年）を加工して作成しています。
+        おおよその直線距離です。位置の一部は、国土交通省「街区レベル位置参照情報」（2025年）を加工して作成しています。
       </p>
     </section>
   );

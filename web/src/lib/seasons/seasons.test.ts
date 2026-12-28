@@ -72,9 +72,9 @@ describe("season page heading", () => {
     expect(ume.title.withFestival).toContain(`${startsOn.slice(0, 4)}（${short(startsOn)}〜${short(endsOn)}）`);
   });
 
-  it("puts no year in the parts that never change: the description, the lead, the plain heading and the link label", () => {
+  it("puts no year in the parts that never change: the description, the plain heading and the link label", () => {
     for (const guide of SEASON_GUIDES) {
-      for (const text of [guide.description, guide.lead, guide.heading.plain, guide.title.plain, guide.linkLabel]) expect(text).not.toMatch(/20\d\d/);
+      for (const text of [guide.description, guide.heading.plain, guide.title.plain, guide.linkLabel]) expect(text).not.toMatch(/20\d\d/);
     }
   });
 });

@@ -34,7 +34,7 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
     return (
       <>
         <h1 className="app__page-title">キーワードで探す</h1>
-        <p className="app__empty">上の検索欄にキーワードを入れてください。</p>
+        <p className="app__empty">キーワードを入れてください。</p>
       </>
     );
   }
@@ -56,7 +56,7 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
         </div>
         {events.items.length === 0 ? (
           <p className="app__empty">
-            合うイベントはありません。<Link href="/events">イベントの一覧</Link>で条件を変えて探せます。
+            合うイベントはありません。<Link href="/events">すべてのイベント</Link>
           </p>
         ) : (
           <div className="app__event-grid">
@@ -73,7 +73,7 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
         </div>
         {places.items.length === 0 ? (
           <p className="app__empty">
-            合う施設はありません。<Link href="/facilities">公共施設の一覧</Link>で条件を変えて探せます。
+            合う施設はありません。<Link href="/facilities">すべての公共施設</Link>
           </p>
         ) : (
           <div className="app__event-grid">
@@ -90,7 +90,7 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
         </div>
         {spots.items.length === 0 ? (
           <p className="app__empty">
-            合う公園・スポットはありません。<Link href="/spots">公園・スポットの一覧</Link>で条件を変えて探せます。
+            合う公園・スポットはありません。<Link href="/spots">すべての公園・スポット</Link>
           </p>
         ) : (
           <div className="app__event-grid">
@@ -107,7 +107,7 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
         </div>
         {workspaces.items.length === 0 ? (
           <p className="app__empty">
-            合う作業場所はありません。<Link href="/workspaces">作業場所の一覧</Link>で条件を変えて探せます。
+            合う作業場所はありません。<Link href="/workspaces">すべての作業場所</Link>
           </p>
         ) : (
           <div className="app__event-grid">
