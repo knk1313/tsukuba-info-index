@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(22);
 
 create function pg_temp.a_place(p_public_id text, p_status public.entity_status default 'published') returns uuid
 language sql
@@ -41,6 +41,9 @@ select is(pg_temp.changed_on('c000000002'), '2026-02-01', 'a change of a shown v
 
 select pg_temp.revised(pg_temp.revised(pg_temp.a_place('c000000003'), '2026-02-01', '{"name": {"before": "旧", "after": "新"}}'), '2026-03-01', '{}', 'not found in source');
 select is(pg_temp.changed_on('c000000003'), '2026-02-01', 'a source that lost the record changes nothing on the page, so the change before it still counts');
+
+select pg_temp.revised(pg_temp.a_place('c0000000f1'), '2026-03-01', '[]');
+select is(pg_temp.changed_on('c0000000f1'), '2026-01-01', 'a note that is not an object is skipped, so one odd row never takes the dates away from every page');
 
 select pg_temp.revised(pg_temp.a_place('c000000004'), '2026-03-01', '{"status": {"before": "stale", "after": "published"}}', 'found in source again');
 select is(pg_temp.changed_on('c000000004'), '2026-01-01', 'a move of the status is not a change of the content; a page that returns after being archived is missed on purpose');

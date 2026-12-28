@@ -30,7 +30,7 @@ security definer
 set search_path = ''
 as $$
   select e.public_id, greatest(e.published_at, max(r.created_at) filter (where exists (
-    select 1 from jsonb_each(r.changes) c
+    select 1 from jsonb_each(case when jsonb_typeof(r.changes) = 'object' then r.changes end) c
     where private.shown_value(e.kind, c.key, c.value -> 'before', r.created_at)
       is distinct from private.shown_value(e.kind, c.key, c.value -> 'after', r.created_at)
   )))
