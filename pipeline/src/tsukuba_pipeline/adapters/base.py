@@ -54,6 +54,12 @@ class FetchedDocuments(list[FetchResult]):
         self.failures = list(failures)
 
 
+class BloomReports(list[BloomRecord]):
+    def __init__(self, reports: Iterable[BloomRecord], since: date) -> None:
+        super().__init__(reports)
+        self.since = since
+
+
 class Adapter(Protocol):
     spec: SourceSpec
 

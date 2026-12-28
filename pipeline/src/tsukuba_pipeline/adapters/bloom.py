@@ -2,17 +2,17 @@ import json
 import re
 import unicodedata
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from typing import TypedDict
 from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
-from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError, SourceSpec
+from tsukuba_pipeline.adapters.base import BloomReports, ExtractContext, PermanentExtractError, SourceSpec
 from tsukuba_pipeline.adapters.event_pages import readable, text_lines
 from tsukuba_pipeline.adapters.events import SITE_FACTS_LICENSE, japan_today
-from tsukuba_pipeline.bloom_state import state_in_brackets, state_of, states_by_kind
+from tsukuba_pipeline.bloom_state import state_in_cell, state_of, states_by_kind
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import BloomRecord
 
@@ -22,7 +22,13 @@ LONGEST_FROM_PHOTO_TO_UPDATE = timedelta(days=31)
 _REIWA = re.compile(r"令和(\d+|元)年")
 _MONTH_DAY = re.compile(r"(\d{1,2})月(\d{1,2})日")
 _FULL_DATE = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日")
-_DATED_LINE = re.compile(r"(\d{1,2})月(\d{1,2})日(?!か|に|ま|は|の|[~〜(・])(.*)")
+_DATED_LINE = re.compile(
+    r"(?:令和\d+年|\d{4}年)?(\d{1,2})月 ?(\d{1,2}) ?日(?!から|まで|に|は|の|より|[~〜-])"
+    r"(?:\([月火水木金土日](?:曜日?)?(?:・祝)?\))?(?:現在|更新|撮影)?:?(?! ?[・、,]) ?(.*)"
+)
+_LOOKS_DATED = re.compile(
+    r"(?:(?:令和\d+年|\d{4}年)?\d{1,2}月 ?\d{1,2} ?日(?!から|まで|に|は|の|より|[~〜-])|\d{1,2}[/.]\d{1,2}(?!\d))"
+)
 _SHIMOTSUMA_PHOTO = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日撮影@(.+?)\s*【(.+?)】")
 
 
@@ -115,7 +121,7 @@ def read_toride(html: bytes) -> list[Entry]:
     year = _reiwa_year(_text(soup.find("h1")))
     entries: list[Entry] = []
     for heading in soup.find_all("h2"):
-        found = re.match(_MONTH_DAY.pattern + r"\s*(.*)", _text(heading))
+        found = _DATED_LINE.fullmatch(_text(heading))
         if year and found:
             entries += _entry(_day(year, found[1], found[2]), "toride-city-hall", found[3])
     return entries
@@ -143,15 +149,17 @@ def read_kasumigaura(html: bytes) -> list[Entry]:
     article = soup.find("article") or soup
     dated: list[tuple[date | None, list[str]]] = [(None, [])]
     for line in (_plain(line) for line in text_lines([article])):
-        found = _DATED_LINE.fullmatch(re.sub(r"^(\d+)月 ?(\d+) ?日", r"\1月\2日", line))
+        found = _DATED_LINE.fullmatch(line)
         if found:
-            dated.append((_day(year, found[1], found[2]) if year else None, [found[3].strip()]))
+            dated.append((_day(year, found[1], found[2]) if year else None, [found[3]]))
+        elif _LOOKS_DATED.match(line):
+            dated.append((None, []))
         else:
             dated[-1][1].append(line)
     return [entry for on, lines in dated for entry in _entry(on, "kasumigaura-park", "\n".join(filter(None, lines)))]
 
 
-def _records(entry: Entry, url: str, split_by_kind: bool, brackets: bool) -> Iterable[BloomRecord]:
+def _records(entry: Entry, url: str, split_by_kind: bool, cells: bool) -> Iterable[BloomRecord]:
     on = date.fromisoformat(entry["on"])
     if split_by_kind:
         for (guide, variety), state in states_by_kind(entry["text"]).items():
@@ -159,7 +167,7 @@ def _records(entry: Entry, url: str, split_by_kind: bool, brackets: bool) -> Ite
                 guide=guide, spot=entry["spot"], variety=variety, observed_on=on, source_url=url, **state._asdict()
             )
         return
-    state = state_in_brackets(entry["text"]) if brackets else state_of(entry["text"])
+    state = state_in_cell(entry["text"]) if cells else state_of(entry["text"])
     if state:
         yield BloomRecord(guide="sakura", spot=entry["spot"], observed_on=on, source_url=url, **state._asdict())
 
@@ -170,7 +178,7 @@ class BloomAdapter:
     read: Reader
     listed_as: Callable[[bytes], str | None] | None = None
     split_by_kind: bool = False
-    brackets: bool = False
+    cells: bool = False
     today: Callable[[], date] = japan_today
 
     def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
@@ -179,9 +187,7 @@ class BloomAdapter:
         page = fetcher.get(self.spec.url)
         if self.listed_as:
             url = self.listed_as(page.body)
-            if url is None:
-                raise LookupError(f"{self.spec.name}の一覧に、開花情報のページが見つからない")
-            page = fetcher.get(url)
+            page = fetcher.get(url) if url else replace(page, body=b"")
         body = json.dumps(self.read(page.body), ensure_ascii=False).encode()
         return [FetchResult(page.url, page.status, "application/json", body)]
 
@@ -193,9 +199,9 @@ class BloomAdapter:
             (record.guide, record.spot, record.variety, record.observed_on): record
             for entry in reversed(entries)
             if date.fromisoformat(entry["on"]) <= context.today
-            for record in _records(entry, document.url, self.split_by_kind, self.brackets)
+            for record in _records(entry, document.url, self.split_by_kind, self.cells)
         }
-        return list(newest.values())
+        return BloomReports(newest.values(), since=min(date.fromisoformat(entry["on"]) for entry in entries))
 
 
 def _spec(slug: str, name: str, url: str, attribution: str, notes: str) -> SourceSpec:
@@ -239,6 +245,7 @@ RYUGASAKI_BLOOM = BloomAdapter(
         "サイトは文書と画像の無断使用を禁じ、リンクは自由",
     ),
     read=read_ryugasaki,
+    cells=True,
 )
 TORIDE_BLOOM = BloomAdapter(
     _spec(
@@ -261,6 +268,6 @@ SHIMOTSUMA_BLOOM = BloomAdapter(
     ),
     read=read_shimotsuma,
     listed_as=lambda html: first_listed(html, SHIMOTSUMA_LIST, re.compile("花のまちしもつま.*開花情報")),
-    brackets=True,
+    cells=True,
 )
 BLOOM_ADAPTERS = (KASUMIGAURA_BLOOM, RYUGASAKI_BLOOM, TORIDE_BLOOM, SHIMOTSUMA_BLOOM)

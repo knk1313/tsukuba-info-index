@@ -10,7 +10,9 @@ class State(NamedTuple):
     words: str
 
 
-KINDS: dict[str, tuple[str, str | None]] = {
+Kind = tuple[str, str | None]
+
+KINDS: dict[str, Kind] = {
     "ソメイヨシノ": ("sakura", "ソメイヨシノ"),
     "枝垂れ桜": ("sakura", "枝垂れ桜"),
     "枝垂桜": ("sakura", "枝垂れ桜"),
@@ -22,24 +24,79 @@ KINDS: dict[str, tuple[str, str | None]] = {
     "紅梅": ("ume", "紅梅"),
     "梅": ("ume", None),
 }
-
-_KIND = re.compile(
-    "(" + "|".join(KINDS) + ")"
-    r"(?=(?:の(?:大木|木|花びら|花|蕾|つぼみ|開花))?(?:[がはもとや・]|$)|[がはも、,・]|$)"
-)
-_SAME_TREE = re.compile("(?:ほとんど|まだ|すでに|既に|もう|今)*(?:花びら|花|葉桜|葉|蕾|つぼみ|見頃|見ごろ|満開)")
-_NOT_THE_STATE_NOW = re.compile(
-    "そう(?:で|だ|な)|でしょう|もうすぐ|まもなく|間もなく|もう少し|あと少し|近づ|近い|予想|見込|予報|かもしれ|楽しみ|頃には|"
-    "ません|ない|まで(?!も)|昨年|去年|一昨年|前年|昨シーズン|例年[はな]|期待|待ち|はず|来週|週明け|見頃はまだ"
-)
-_ONLY_SOME_TREES = re.compile(
-    "一部|日陰|日影|陽当たり|日当たり|日なた|ところ(?:で|も|では)|場所(?:で|も|では)|付近では|周辺では|木も|木では|枝では"
-)
-_BRACKETED_SOME = re.compile("一部.*")
-_KANJI_DIGITS = {kanji: number for number, kanji in enumerate("一二三四五六七八九", start=1)}
-_TENTHS = re.compile(r"(?:([1-9])分?(?:から|[~〜・-]))?([1-9])分咲き")
-_BLOOMING_NOW = re.compile("開花(?!状況|情報|確認日|宣言|記録|時期)|咲いて")
 FIRST_PEAK_TENTH = 5
+
+_KIND = "(?:" + "|".join(KINDS) + ")"
+_NAMED = re.compile(rf"(?<![蝋黄]){_KIND}")
+_TENTHS = "(?:(?P<low>[1-9])分?(?:から|[~〜・-]))?(?P<high>[1-9])分咲き(?:程度|ほど|くらい)?"
+_IS_NOW = (
+    "(?:です(?:が|よ)?|で|(?:に|と)(?:なりました|なっています|なっており(?:ます)?|なり)|"
+    "を?迎え(?:ました|ています|ております)?)"
+)
+_BEST = "(?:見頃|見ごろ)"
+_CAME = "(?:きました|きています|います)"
+
+_PREDICATES: tuple[tuple[str, BloomStage, str], ...] = tuple(
+    (pattern, stage, words)
+    for pattern, stage, words in (
+        (f"満開(?:で{_BEST}|の{_BEST})?{_IS_NOW}", "peak", "満開"),
+        (f"{_BEST}(?:{_IS_NOW}|が続いています)", "peak", "見ごろ"),
+        ("散り始め(?:ました|ています|ております|です)?", "falling", "散り始め"),
+        (f"散って(?:しまい(?:ました)?|{_CAME})|散り(?:ました)?", "falling", "散り始め"),
+        (f"葉が目立(?:つようになりました|つようになって{_CAME}|って{_CAME})", "falling", "葉が目立つ"),
+        (f"葉桜(?:{_IS_NOW}|(?:が|も)目立つようになりました)", "over", "葉桜"),
+        (
+            f"(?:ほとんど花が散り|葉が目立つようになり)?{_BEST}(?:は|を|も|が)?"
+            "(?:過ぎ|すぎ|終え|終わり)(?:てしまい|てい)?(?:ました|ます)?",
+            "over",
+            "終わり",
+        ),
+        (
+            "(?:咲き|開花し|咲き?)(?:始|はじ)め(?:ました|ています|ております)?|少しずつ咲いてきています",
+            "opening",
+            "咲き始め",
+        ),
+        (
+            "開花(?:し(?:ました|ています|ております)?|中です|を確認しました|が始まりました)|"
+            "咲いて(?:います|おります|いて)|咲きました",
+            "opening",
+            "開花",
+        ),
+        (f"(?:蕾|つぼみ)(?:です|が膨らんで{_CAME})", "bud", "つぼみ"),
+        (
+            f"(?:蕾|つぼみ)(?:が|は|も)(?:[^。]*?)(?:膨らんで|色づいて){_CAME}|(?:蕾|つぼみ)(?:が|は|も).{{0,8}}色づき",
+            "bud",
+            "つぼみ",
+        ),
+    )
+)
+_CELLS: tuple[tuple[str, BloomStage, str], ...] = (
+    ("つぼみ|蕾", "bud", "つぼみ"),
+    ("咲き始め", "opening", "咲き始め"),
+    ("開花", "opening", "開花"),
+    ("(?:ほぼ)?満開", "peak", "満開"),
+    (_BEST, "peak", "見ごろ"),
+    ("散り始め|満開(?:過ぎ|すぎ)", "falling", "散り始め"),
+    ("葉桜", "over", "葉桜"),
+    (f"終わり|{_BEST}(?:過ぎ|すぎ|終了)", "over", "終わり"),
+)
+
+_ADVERBS = (
+    "(?:公園内?各所で|園内各所で|各所で|ほぼ|ほとんどの木で|全体的に|すっかり|まだまだ|まだ|今が|いま|ただいま|現在|もう|"
+    "きれいに|綺麗に|美しく|続々と|少しずつ|だいぶ|ちょうど|早くも|ついに|いよいよ|ようやく|見事に|どんどん|一斉に|"
+    "例年より早く|一輪の|新たに|複数の木で|(?:花びら|花)(?:が|は|も))*"
+)
+_WHERE = "(?:[^はがも]{0,16}(?:の|で))?"
+_SUBJECT = re.compile(
+    rf"{_WHERE}(?P<kinds>{_KIND}(?:(?:と|や|・){_KIND})*)"
+    r"(?:(?:の(?:大木|木|花びら|花))?(?:が|は|も)|の(?=蕾|つぼみ))"
+)
+_BLOOM_WORD = re.compile("咲|満開|見頃|見ごろ|開花|散|葉|蕾|つぼみ|終|過ぎ|すぎ")
+_ONLY_SOME_TREES = re.compile(
+    "一部|日陰|日影|陽当たり|日当たり|日なた|付近|周辺|[東西南北]側|だけ|のみ|[0-9一二三四五六七八九十数]本|"
+    "昨年|去年|前年|昨シーズン|明日|来週|週末"
+)
+_KANJI_DIGITS = {kanji: number for number, kanji in enumerate("一二三四五六七八九", start=1)}
 
 
 def _plain(text: str) -> str:
@@ -47,73 +104,72 @@ def _plain(text: str) -> str:
     return re.sub("([一二三四五六七八九])(?=分)", lambda m: str(_KANJI_DIGITS[m[1]]), plain)
 
 
-def _stage_named_in(clause: str) -> State | None:
-    if re.search("(?:見頃|見ごろ)[はをも]?(?:過ぎ|終)|(?:ほとんど|すっかり|全て|すべて).*散|^終わり", clause):
-        return State("over", "終わり")
-    if "葉桜" in clause and not re.search("葉桜に(?:なりつつ|なり始め|なりはじめ|変わりつつ|近)", clause):
-        return State("over", "葉桜")
-    if re.search("散り始|散りはじ|葉桜|満開を過ぎ|花びらが散|散って|花が散", clause):
-        return State("falling", "散り始め")
-    if "葉が目立" in clause:
-        return State("falling", "葉が目立つ")
-    if tenths := _TENTHS.search(clause):
-        low = int(tenths[1] or tenths[2])
-        words = f"{tenths[1]}〜{tenths[2]}分咲き" if tenths[1] else f"{tenths[2]}分咲き"
-        return State("peak" if low >= FIRST_PEAK_TENTH else "opening", words)
-    if "満開" in clause:
-        return State("peak", "満開")
-    if re.search("見頃|見ごろ", clause):
-        return State("peak", "見ごろ")
-    if re.search("(?:咲き|開花し|咲)(?:始|はじ)|少しずつ咲|ちらほら", clause):
-        return State("opening", "咲き始め")
-    if _BLOOMING_NOW.search(clause):
-        return State("opening", "開花")
-    if re.search("蕾|つぼみ", clause):
-        return State("bud", "つぼみ")
-    return None
+def _tenths(found: re.Match[str]) -> State:
+    low = int(found["low"] or found["high"])
+    words = f"{found['low']}〜{found['high']}分咲き" if found["low"] else f"{found['high']}分咲き"
+    return State("peak" if low >= FIRST_PEAK_TENTH else "opening", words)
 
 
-def _clauses(text: str) -> list[list[str]]:
-    sentences = re.split(r"[。!?！？\n]", text)
-    return [[plain for part in re.split("[、,]", s) if (plain := _plain(part))] for s in sentences]
+def state_in_cell(text: str) -> State | None:
+    plain = re.sub("一部.*", "", _plain(text))
+    if found := re.fullmatch(_TENTHS, plain):
+        return _tenths(found)
+    return next((State(stage, words) for pattern, stage, words in _CELLS if re.fullmatch(pattern, plain)), None)
 
 
-def _state_now(clause: str) -> State | None:
-    if _NOT_THE_STATE_NOW.search(clause) or _ONLY_SOME_TREES.search(clause):
+def _state_told_by(predicate: str) -> State | None:
+    if _ONLY_SOME_TREES.search(predicate):
         return None
-    return _stage_named_in(clause)
+    if found := re.fullmatch(_ADVERBS + _TENTHS + _IS_NOW, predicate):
+        return _tenths(found)
+    matches = (
+        State(stage, words)
+        for pattern, stage, words in _PREDICATES
+        if re.fullmatch(f"{_ADVERBS}(?:{pattern})", predicate)
+    )
+    return next(matches, None)
 
 
-def _newer(known: State | None, state: State | None) -> State | None:
-    return state if state and (known is None or known.stage != state.stage) else known
+def _sentences(text: str) -> list[list[str]]:
+    sentences = re.split(r"[。!?！？\n]", text)
+    return [
+        [plain for part in re.split("[、,]|(?<=ですが)|(?<=ますが)", s) if (plain := _plain(part))] for s in sentences
+    ]
+
+
+def _add(found: dict[Kind | None, State], kind: Kind | None, clause: str, state: State | None) -> None:
+    known = found.get(kind)
+    if state:
+        if known is None or known.stage != state.stage:
+            found[kind] = state
+    elif known and known.stage == "peak" and _BLOOM_WORD.search(clause):
+        del found[kind]
 
 
 def state_of(text: str) -> State | None:
-    now: State | None = None
-    for clause in (clause for sentence in _clauses(text) for clause in sentence):
-        now = _newer(now, _state_now(clause))
-    return now
-
-
-def state_in_brackets(text: str) -> State | None:
-    return state_of(_BRACKETED_SOME.sub("", _plain(text)))
-
-
-def _about_another_plant(clause: str) -> bool:
-    subject = re.match(r"(.*?)[がはも]", clause)
-    return subject is not None and not _SAME_TREE.fullmatch(subject[1])
-
-
-def states_by_kind(text: str) -> dict[tuple[str, str | None], State]:
-    found: dict[tuple[str, str | None], State] = {}
-    for sentence in _clauses(text):
-        subjects: list[tuple[str, str | None]] = []
+    found: dict[Kind | None, State] = {}
+    for sentence in _sentences(text):
         for clause in sentence:
-            if named := [KINDS[match[1]] for match in _KIND.finditer(clause)]:
-                subjects = named
-            elif _about_another_plant(clause):
+            _add(found, None, clause, _state_told_by(clause))
+    return found.get(None)
+
+
+def states_by_kind(text: str) -> dict[Kind, State]:
+    found: dict[Kind | None, State] = {}
+    for sentence in _sentences(text):
+        subjects: list[Kind] = []
+        for clause in sentence:
+            subject = None if _ONLY_SOME_TREES.search(clause) else _SUBJECT.match(clause)
+            if subject:
+                subjects = [KINDS[name] for name in re.findall(_KIND, subject["kinds"])]
+                predicate = clause[subject.end() :]
+                state = _state_told_by(predicate)
+            elif named := _NAMED.findall(clause):
+                subjects, state = [KINDS[name] for name in named], None
+            else:
+                state = _state_told_by(clause)
+            for kind in subjects:
+                _add(found, kind, clause, state)
+            if state is None and not (subject and subject.end() == len(clause)):
                 subjects = []
-            for subject in subjects:
-                if state := _newer(found.get(subject), _state_now(clause)):
-                    found[subject] = state
-    return found
+    return {kind: state for kind, state in found.items() if kind}

@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime
 import psycopg
 import pytest
 
+from tsukuba_pipeline.adapters.base import BloomReports
 from tsukuba_pipeline.adapters.bloom import RYUGASAKI_BLOOM
 from tsukuba_pipeline.db import Repository, connect
 from tsukuba_pipeline.http import FetchResult
@@ -45,7 +46,7 @@ class Pages:
         return [FetchResult("https://example.com/bloom", 200, "application/json", self.body)]
 
     def extract(self, document, context):
-        return self.records
+        return BloomReports(self.records, since=min(record.observed_on for record in self.records))
 
 
 def report(**over) -> BloomRecord:
@@ -84,6 +85,13 @@ def test_follows_a_correction_of_the_same_day_instead_of_adding_a_second_report(
     assert run(repo, [report()], b"2").unchanged == 1
     assert run(repo, [report(stage="peak", words="満開")], b"3").updated == 1
     assert saved(repo) == [(date(2027, 3, 26), None, "peak", "満開")]
+
+
+def test_takes_away_a_report_that_the_city_withdrew_or_dated_anew_since_it_would_colour_the_map_for_a_week(repo):
+    first, wrong = report(), report(observed_on=date(2027, 4, 5), stage="peak", words="満開")
+    run(repo, [first, wrong], b"1")
+    run(repo, [first, report(observed_on=date(2027, 4, 3), stage="peak", words="満開")], b"2")
+    assert [day for day, *_ in saved(repo)] == [date(2027, 3, 26), date(2027, 4, 3)]
 
 
 def test_a_report_that_cannot_be_saved_is_an_error_and_the_same_page_is_read_again_the_next_day(repo):

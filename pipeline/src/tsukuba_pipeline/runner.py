@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta
 
 from pydantic import ValidationError
 
-from tsukuba_pipeline.adapters.base import Adapter, ExtractContext, PermanentExtractError, standing
+from tsukuba_pipeline.adapters.base import Adapter, BloomReports, ExtractContext, PermanentExtractError, standing
 from tsukuba_pipeline.adapters.events import japan_today
 from tsukuba_pipeline.address_points import AddressPoints
 from tsukuba_pipeline.db import ExistingEntity, MissingCategoryError, Repository, utcnow
@@ -181,6 +181,8 @@ class Runner:
                 retry = isinstance(record, BloomRecord) or isinstance(error, MissingCategoryError)
                 detail = {"external_key": record.external_key, "retry": retry}
                 self.repo.record_error(job_id, source_id, "reconcile", repr(error), document_id, detail)
+        if isinstance(records, BloomReports):
+            self.repo.drop_withdrawn_bloom_reports(source_id, records, records.since)
 
     def apply_record(
         self,

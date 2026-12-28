@@ -267,6 +267,16 @@ class Repository:
             return "unchanged"
         return "created" if row["created"] else "updated"
 
+    def drop_withdrawn_bloom_reports(self, source_id: str, reports: Iterable[BloomRecord], since: date) -> None:
+        self._exec(
+            """
+            delete from public.bloom_reports
+            where source_id = %s and observed_on >= %s
+              and concat_ws('/', guide, spot, coalesce(variety, ''), observed_on::text) <> all(%s)
+            """,
+            (source_id, since, [report.external_key for report in reports]),
+        )
+
     def open_event_pages(self, source_id: str, now: datetime) -> list[str]:
         rows = self._all(
             """

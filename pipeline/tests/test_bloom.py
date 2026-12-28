@@ -117,9 +117,13 @@ def test_opens_the_page_of_the_newest_year_since_the_city_makes_a_new_address_ea
 
 def test_never_follows_a_listed_link_to_another_site():
     site = Site(html('<a href="https://example.com/x">令和9年の市庁舎河津桜開花情報</a>'))
-    with pytest.raises(LookupError):
-        replace(TORIDE_BLOOM, today=lambda: TODAY).fetch(site)
+    replace(TORIDE_BLOOM, today=lambda: TODAY).fetch(site)
     assert len(site.asked) == 1
+
+
+def test_records_an_error_without_failing_the_whole_import_when_the_list_has_no_page_of_reports_yet():
+    with pytest.raises(PermanentExtractError):
+        reports(SHIMOTSUMA_BLOOM, '<a href="/news/page1.html">菊まつり</a>')
 
 
 def test_shimotsuma_reads_the_captions_of_the_two_places_under_cherry_blossoms_only():
@@ -166,6 +170,23 @@ def test_kasumigaura_does_not_take_a_day_inside_a_sentence_for_the_day_of_a_new_
         "4月10日から工事をします。<br>枝垂れ桜は散り始めました。</p></article>"
     )
     assert {on for *_, on, _, _ in reports(KASUMIGAURA_BLOOM, KASUMIGAURA_LIST, page)} == {"2027-04-01"}
+
+
+@pytest.mark.parametrize("line", ["4月2日", "4月2日（金）", "4月2日（金曜日）", "令和9年4月2日", "4月2日更新"])
+def test_kasumigaura_reads_the_day_in_the_ways_a_city_may_write_it(line):
+    page = f"<h1>令和9年公園内花木の開花状況</h1><article><p>{line}<br>ソメイヨシノが満開です。</p></article>"
+    assert [on for *_, on, _, _ in reports(KASUMIGAURA_BLOOM, KASUMIGAURA_LIST, page)] == ["2027-04-02"]
+
+
+@pytest.mark.parametrize("line", ["4月2日・3日", "4/2"])
+def test_kasumigaura_drops_a_paragraph_under_an_unclear_day_instead_of_giving_it_the_day_above(line):
+    page = (
+        "<h1>令和9年公園内花木の開花状況</h1><article><p>4月4日<br>ソメイヨシノは葉桜になりました。</p>"
+        f"<p>{line}<br>ソメイヨシノが満開です。</p></article>"
+    )
+    assert [(on, words) for *_, on, _, words in reports(KASUMIGAURA_BLOOM, KASUMIGAURA_LIST, page)] == [
+        ("2027-04-04", "葉桜")
+    ]
 
 
 def test_drops_a_report_dated_after_today_which_can_only_be_a_typing_mistake():
