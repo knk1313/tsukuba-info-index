@@ -69,7 +69,8 @@ def run(repo: Repository, records: list[BloomRecord], body: bytes):
 def saved(repo: Repository) -> list[tuple]:
     rows = repo._all(
         "select b.observed_on, b.variety, b.stage, b.words from public.bloom_reports b "
-        "join public.sources s on s.id = b.source_id where s.slug = 'bloom-test' order by b.observed_on, b.variety"
+        "join public.sources s on s.id = b.source_id where s.slug = 'bloom-test' and b.withdrawn_at is null "
+        "order by b.observed_on, b.variety"
     )
     return [(row["observed_on"], row["variety"], row["stage"], row["words"]) for row in rows]
 
@@ -87,11 +88,19 @@ def test_follows_a_correction_of_the_same_day_instead_of_adding_a_second_report(
     assert saved(repo) == [(date(2027, 3, 26), None, "peak", "満開")]
 
 
-def test_takes_away_a_report_that_the_city_withdrew_or_dated_anew_since_it_would_colour_the_map_for_a_week(repo):
+def test_hides_a_report_that_the_city_withdrew_or_dated_anew_since_it_would_colour_the_map_for_a_week(repo):
     first, wrong = report(), report(observed_on=date(2027, 4, 5), stage="peak", words="満開")
     run(repo, [first, wrong], b"1")
     run(repo, [first, report(observed_on=date(2027, 4, 3), stage="peak", words="満開")], b"2")
     assert [day for day, *_ in saved(repo)] == [date(2027, 3, 26), date(2027, 4, 3)]
+
+
+def test_brings_a_hidden_report_back_when_the_page_has_it_again_so_a_typing_mistake_in_a_day_loses_nothing(repo):
+    run(repo, [report(observed_on=date(2027, 4, 1))], b"1")
+    run(repo, [report(observed_on=date(2027, 3, 1))], b"2")
+    assert [day for day, *_ in saved(repo)] == [date(2027, 3, 1)]
+    run(repo, [report(observed_on=date(2027, 4, 1))], b"3")
+    assert [day for day, *_ in saved(repo)] == [date(2027, 3, 1), date(2027, 4, 1)]
 
 
 def test_a_report_that_cannot_be_saved_is_an_error_and_the_same_page_is_read_again_the_next_day(repo):

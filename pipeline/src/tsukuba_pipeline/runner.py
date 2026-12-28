@@ -182,7 +182,7 @@ class Runner:
                 detail = {"external_key": record.external_key, "retry": retry}
                 self.repo.record_error(job_id, source_id, "reconcile", repr(error), document_id, detail)
         if isinstance(records, BloomReports):
-            self.repo.drop_withdrawn_bloom_reports(source_id, records, records.since)
+            self.repo.withdraw_bloom_reports(source_id, records, records.since)
 
     def apply_record(
         self,

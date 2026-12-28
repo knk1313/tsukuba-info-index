@@ -33,6 +33,7 @@ async function savedReports(guide: string, since: string): Promise<BloomReportRo
     .from("bloom_reports")
     .select("spot, variety, observed_on, stage, words, source_url, sources(name)")
     .eq("guide", guide)
+    .is("withdrawn_at", null)
     .gte("observed_on", since)
     .order("observed_on");
   if (error) throw new Error(`bloom_reports: ${error.message}`);

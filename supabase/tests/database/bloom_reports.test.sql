@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(8);
 
 insert into public.sources (id, slug, name, url, fetch_method, license, attribution, commercial_use, permission_required, enabled)
 values ('00000000-0000-0000-0000-0000000000b1', 'bloom-example', '市「開花情報」', 'https://example.com', 'html', '事実とリンクだけ', '市', 'allowed', false, true);
@@ -32,7 +32,14 @@ select throws_ok(
   'a report links only to a web page'
 );
 
+insert into public.bloom_reports (guide, spot, observed_on, stage, words, source_id, source_url, withdrawn_at) values
+  ('sakura', 'other-park', '2027-04-05', 'peak', '満開', '00000000-0000-0000-0000-0000000000b1', 'https://example.com', now());
+
 set local role anon;
+select is(
+  (select count(*)::int from public.bloom_reports where spot = 'other-park'), 0,
+  'a report that the city took back is kept for the record but visitors never see it'
+);
 select is((select count(*)::int from public.bloom_reports), 2, 'visitors can read the reports without logging in');
 select throws_ok(
   $$ insert into public.bloom_reports (guide, spot, observed_on, stage, words, source_id, source_url) values

@@ -24,7 +24,9 @@ def test_turns_a_cell_or_a_caption_into_a_stage_of_the_map_by_its_main_state(cel
     assert state_in_cell(cell) == (stage, words)
 
 
-@pytest.mark.parametrize("cell", ["", "-", "未開花", "開花前", "開花なし", "満開間近", "葉桜混じり", "一部満開"])
+@pytest.mark.parametrize(
+    "cell", ["", "-", "未開花", "開花前", "開花なし", "満開間近", "葉桜混じり", "一部満開", "満開 一部のみ"]
+)
 def test_leaves_a_cell_with_any_other_word_empty_instead_of_guessing(cell):
     assert state_in_cell(cell) is None
 
@@ -70,6 +72,9 @@ def test_keeps_full_bloom_when_the_same_report_goes_on_to_call_it_the_best_time_
         "まだ咲いていません",
         "昨年は4月5日に満開でした",
         "満開でした",
+        "まもなく、満開です",
+        "週末には、満開です",
+        "先週、満開になりました",
         "開花状況をお知らせします",
     ],
 )
@@ -83,6 +88,9 @@ def test_never_shows_a_forecast_a_denial_or_an_earlier_state_as_the_state_now(te
         "日陰の木が満開になりました",
         "陽当たりのいいところでは八分咲きです",
         "一部の木では満開です",
+        "一部の木では、満開です",
+        "日陰の木が、満開になりました",
+        "菜の花は、満開です",
         "1本だけ満開です",
         "数本が満開です",
         "南側は満開です",
@@ -102,7 +110,7 @@ WEEPING = ("sakura", "枝垂れ桜")
 
 
 def test_keeps_the_kinds_of_tree_at_one_park_apart():
-    text = "池の枝垂桜が満開です。ソメイヨシノの蕾は色づいてきました。\n梅の花が咲き始めました。"
+    text = "枝垂桜が満開です。ソメイヨシノの蕾は色づいてきました。\n梅の花が咲き始めました。"
     assert states_by_kind(text) == {
         WEEPING: ("peak", "満開"),
         SOMEI: ("bud", "つぼみ"),
@@ -131,6 +139,28 @@ def test_reads_the_rest_of_a_sentence_about_the_flowers_of_the_same_tree():
 )
 def test_never_takes_the_state_of_another_flower_or_of_an_unnamed_tree_for_that_of_a_cherry_tree(text):
     assert states_by_kind(text) == {}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "ソメイヨシノは満開になりました。現在は葉桜です",
+        "ソメイヨシノは満開です。見頃は過ぎました",
+        "ソメイヨシノは満開です。\n桜は散り始めています",
+    ],
+)
+def test_takes_full_bloom_back_when_a_later_sentence_says_that_unnamed_trees_are_past_it(text):
+    assert states_by_kind(text) == {}
+
+
+@pytest.mark.parametrize("before", ["隣の公園の", "入口の", "昨日の", "3月30日の", "来年の", "早咲きの", "まもなく、"])
+def test_reads_a_tree_with_words_before_it_only_when_they_mean_the_whole_park_or_its_rest_house(before):
+    assert states_by_kind(f"{before}ソメイヨシノは満開です") == {}
+    assert SOMEI in states_by_kind("公園各所でソメイヨシノは満開です")
+
+
+def test_reads_a_long_run_of_the_same_word_without_stalling():
+    assert state_of("まだ" * 5000 + "x") is None
 
 
 @pytest.mark.parametrize("text", ["蝋梅が満開です", "黄梅が見頃です", "ロウバイが満開です"])

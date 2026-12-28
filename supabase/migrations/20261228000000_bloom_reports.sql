@@ -9,6 +9,7 @@ create table public.bloom_reports (
   source_id uuid not null references public.sources (id),
   source_url text not null check (source_url ~ '^https?://'),
   document_id uuid references public.source_documents (id),
+  withdrawn_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique nulls not distinct (guide, spot, variety, observed_on, source_id)
@@ -27,4 +28,4 @@ create policy bloom_reports_admin_all on public.bloom_reports
   for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 create policy bloom_reports_public_read on public.bloom_reports
-  for select to anon, authenticated using (true);
+  for select to anon, authenticated using (withdrawn_at is null);

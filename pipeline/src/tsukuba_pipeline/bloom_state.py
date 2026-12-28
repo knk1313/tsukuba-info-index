@@ -82,16 +82,18 @@ _CELLS: tuple[tuple[str, BloomStage, str], ...] = (
 )
 
 _ADVERBS = (
-    "(?:公園内?各所で|園内各所で|各所で|ほぼ|ほとんどの木で|全体的に|すっかり|まだまだ|まだ|今が|いま|ただいま|現在|もう|"
+    "(?:公園内?各所で|園内各所で|各所で|ほぼ|ほとんどの木で|全体的に|すっかり|まだ|今が|いま|ただいま|現在|もう|"
     "きれいに|綺麗に|美しく|続々と|少しずつ|だいぶ|ちょうど|早くも|ついに|いよいよ|ようやく|見事に|どんどん|一斉に|"
     "例年より早く|一輪の|新たに|複数の木で|(?:花びら|花)(?:が|は|も))*"
 )
-_WHERE = "(?:[^はがも]{0,16}(?:の|で))?"
+_WHERE = "(?:公園内?各所[でのに]|園内各所[でのに]|各所[でのに]|公園内の|園内の|レストハウス水郷[^はがも]{0,3}の)?"
 _SUBJECT = re.compile(
     rf"{_WHERE}(?P<kinds>{_KIND}(?:(?:と|や|・){_KIND})*)"
     r"(?:(?:の(?:大木|木|花びら|花))?(?:が|は|も)|の(?=蕾|つぼみ))"
 )
 _BLOOM_WORD = re.compile("咲|満開|見頃|見ごろ|開花|散|葉|蕾|つぼみ|終|過ぎ|すぎ")
+_FADING = re.compile("葉桜|散|過ぎ|すぎ|終")
+_MAIN_STATE_AND_SOME = re.compile("一部(?:見頃|見ごろ|満開|咲き始め|散り始め|葉桜)$")
 _ONLY_SOME_TREES = re.compile(
     "一部|日陰|日影|陽当たり|日当たり|日なた|付近|周辺|[東西南北]側|だけ|のみ|[0-9一二三四五六七八九十数]本|"
     "昨年|去年|前年|昨シーズン|明日|来週|週末"
@@ -111,7 +113,7 @@ def _tenths(found: re.Match[str]) -> State:
 
 
 def state_in_cell(text: str) -> State | None:
-    plain = re.sub("一部.*", "", _plain(text))
+    plain = _MAIN_STATE_AND_SOME.sub("", _plain(text))
     if found := re.fullmatch(_TENTHS, plain):
         return _tenths(found)
     return next((State(stage, words) for pattern, stage, words in _CELLS if re.fullmatch(pattern, plain)), None)
@@ -146,11 +148,18 @@ def _add(found: dict[Kind | None, State], kind: Kind | None, clause: str, state:
         del found[kind]
 
 
+def _unless_hedged(state: State | None, hedged: bool) -> State | None:
+    return None if state and state.stage == "peak" and hedged else state
+
+
 def state_of(text: str) -> State | None:
     found: dict[Kind | None, State] = {}
     for sentence in _sentences(text):
+        hedged = False
         for clause in sentence:
-            _add(found, None, clause, _state_told_by(clause))
+            state = _unless_hedged(_state_told_by(clause), hedged)
+            _add(found, None, clause, state)
+            hedged = hedged or state is None
     return found.get(None)
 
 
@@ -158,18 +167,21 @@ def states_by_kind(text: str) -> dict[Kind, State]:
     found: dict[Kind | None, State] = {}
     for sentence in _sentences(text):
         subjects: list[Kind] = []
+        hedged = False
         for clause in sentence:
             subject = None if _ONLY_SOME_TREES.search(clause) else _SUBJECT.match(clause)
+            only_names_the_tree = subject is not None and subject.end() == len(clause)
             if subject:
                 subjects = [KINDS[name] for name in re.findall(_KIND, subject["kinds"])]
-                predicate = clause[subject.end() :]
-                state = _state_told_by(predicate)
+                state = _state_told_by(clause[subject.end() :])
             elif named := _NAMED.findall(clause):
                 subjects, state = [KINDS[name] for name in named], None
             else:
                 state = _state_told_by(clause)
-            for kind in subjects:
-                _add(found, kind, clause, state)
-            if state is None and not (subject and subject.end() == len(clause)):
-                subjects = []
+            state = _unless_hedged(state, hedged)
+            fading_trees_without_a_name = not subjects and _FADING.search(clause)
+            for kind in list(found) if fading_trees_without_a_name else subjects:
+                _add(found, kind, clause, None if fading_trees_without_a_name else state)
+            if state is None and not only_names_the_tree:
+                subjects, hedged = [], True
     return {kind: state for kind, state in found.items() if kind}

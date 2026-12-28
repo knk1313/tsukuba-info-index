@@ -246,9 +246,9 @@ class Repository:
             values (%s, %s, %s, %s, %s, %s, %s, %s, %s)
             on conflict (guide, spot, variety, observed_on, source_id) do update set
               stage = excluded.stage, words = excluded.words, source_url = excluded.source_url,
-              document_id = excluded.document_id
-            where (known.stage, known.words, known.source_url)
-              is distinct from (excluded.stage, excluded.words, excluded.source_url)
+              document_id = excluded.document_id, withdrawn_at = null
+            where (known.stage, known.words, known.source_url, known.withdrawn_at)
+              is distinct from (excluded.stage, excluded.words, excluded.source_url, null)
             returning (xmax = 0) as created
             """,
             (
@@ -267,11 +267,11 @@ class Repository:
             return "unchanged"
         return "created" if row["created"] else "updated"
 
-    def drop_withdrawn_bloom_reports(self, source_id: str, reports: Iterable[BloomRecord], since: date) -> None:
+    def withdraw_bloom_reports(self, source_id: str, reports: Iterable[BloomRecord], since: date) -> None:
         self._exec(
             """
-            delete from public.bloom_reports
-            where source_id = %s and observed_on >= %s
+            update public.bloom_reports set withdrawn_at = now()
+            where source_id = %s and observed_on >= %s and withdrawn_at is null
               and concat_ws('/', guide, spot, coalesce(variety, ''), observed_on::text) <> all(%s)
             """,
             (source_id, since, [report.external_key for report in reports]),

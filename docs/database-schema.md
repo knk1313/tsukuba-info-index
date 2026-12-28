@@ -112,7 +112,7 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 | `entity_revisions` | 変更履歴。変更前と後の差分、変えた主体（`ai`、`rule`、`human`、`open_data`、`system`）、理由、日時 |
 | `job_errors` | 取得と抽出のエラー。ジョブ、文書、段階、内容 |
 | `ai_usage` | AIの呼び出しごとの費用。日時、モデル、入力と出力のトークン数、費用（ドル）。1日の費用の上限に使う。公開用の鍵とログインした利用者からは読めない |
-| `bloom_reports` | 花の名所の、日ごとの咲き具合。ページ（`guide`）、場所（`spot`）、品種、日、段階、短い言葉、情報源。場所は`web/src/lib/seasons/`のIDで、`entities`とは結び付けない。誰でも読める |
+| `bloom_reports` | 花の名所の、日ごとの咲き具合。ページ（`guide`）、場所（`spot`）、品種、日、段階、短い言葉、情報源、市が取り下げた日時（`withdrawn_at`。入った行は見えない）。場所は`web/src/lib/seasons/`のIDで、`entities`とは結び付けない。ほかは誰でも読める |
 
 `sources`のライセンスと商用可否は、情報源を登録するときに必ず埋める。許諾が要る、または商用可否が分からない情報源は、`enabled`を真にできない。DBの制約（CHECK制約）で止める。
 

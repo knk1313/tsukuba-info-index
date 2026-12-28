@@ -22,14 +22,16 @@ LONGEST_FROM_PHOTO_TO_UPDATE = timedelta(days=31)
 _REIWA = re.compile(r"令和(\d+|元)年")
 _MONTH_DAY = re.compile(r"(\d{1,2})月(\d{1,2})日")
 _FULL_DATE = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日")
+_NOT_A_DAY_OF_ITS_OWN = r"(?! ?(?:から|まで|に|は|の|より|頃|ごろ|[~〜・、,(-]))"
 _DATED_LINE = re.compile(
-    r"(?:令和\d+年|\d{4}年)?(\d{1,2})月 ?(\d{1,2}) ?日(?!から|まで|に|は|の|より|[~〜-])"
-    r"(?:\([月火水木金土日](?:曜日?)?(?:・祝)?\))?(?:現在|更新|撮影)?:?(?! ?[・、,]) ?(.*)"
+    r"(?:令和(?P<reiwa>\d+)年|(?P<year>\d{4})年)?(?P<month>\d{1,2})月 ?(?P<day>\d{1,2}) ?日"
+    r"(?:\([月火水木金土日](?:曜日?)?(?:・祝)?\))?(?:現在|更新|撮影)?:?" + _NOT_A_DAY_OF_ITS_OWN + " ?(?P<text>.*)"
 )
 _LOOKS_DATED = re.compile(
     r"(?:(?:令和\d+年|\d{4}年)?\d{1,2}月 ?\d{1,2} ?日(?!から|まで|に|は|の|より|[~〜-])|\d{1,2}[/.]\d{1,2}(?!\d))"
+    "|.*(?:昨年|去年|前年|過去)"
 )
-_SHIMOTSUMA_PHOTO = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日撮影@(.+?)\s*【(.+?)】")
+_SHIMOTSUMA_PHOTO = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日撮影@(?:砂沼)?(南岸遊歩道|観桜苑)(?:周辺)?\s*【(.+?)】")
 
 
 class Entry(TypedDict):
@@ -59,6 +61,11 @@ def _day(year: int, month: str, day: str) -> date | None:
 def _reiwa_year(text: str) -> int | None:
     found = _REIWA.search(re.sub(r"\s", "", _plain(text)))
     return 2018 + (1 if found[1] == "元" else int(found[1])) if found else None
+
+
+def _written_day(line: re.Match[str], year_of_the_page: int | None) -> date | None:
+    year = 2018 + int(line["reiwa"]) if line["reiwa"] else int(line["year"] or year_of_the_page or 0)
+    return _day(year, line["month"], line["day"])
 
 
 def _entry(on: date | None, spot: str, text: str) -> list[Entry]:
@@ -122,8 +129,8 @@ def read_toride(html: bytes) -> list[Entry]:
     entries: list[Entry] = []
     for heading in soup.find_all("h2"):
         found = _DATED_LINE.fullmatch(_text(heading))
-        if year and found:
-            entries += _entry(_day(year, found[1], found[2]), "toride-city-hall", found[3])
+        if found:
+            entries += _entry(_written_day(found, year), "toride-city-hall", found["text"])
     return entries
 
 
@@ -137,9 +144,8 @@ def read_shimotsuma(html: bytes) -> list[Entry]:
             flower = text
             continue
         found = _SHIMOTSUMA_PHOTO.search(text)
-        spot = next((spot for name, spot in spots.items() if found and name in found[4]), None)
-        if found and spot and flower.startswith("桜"):
-            entries += _entry(_day(int(found[1]), found[2], found[3]), spot, found[5])
+        if found and flower.startswith("桜"):
+            entries += _entry(_day(int(found[1]), found[2], found[3]), spots[found[4]], found[5])
     return entries
 
 
@@ -151,7 +157,7 @@ def read_kasumigaura(html: bytes) -> list[Entry]:
     for line in (_plain(line) for line in text_lines([article])):
         found = _DATED_LINE.fullmatch(line)
         if found:
-            dated.append((_day(year, found[1], found[2]) if year else None, [found[3]]))
+            dated.append((_written_day(found, year), [found["text"]]))
         elif _LOOKS_DATED.match(line):
             dated.append((None, []))
         else:

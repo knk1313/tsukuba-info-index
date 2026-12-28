@@ -178,7 +178,7 @@ def test_kasumigaura_reads_the_day_in_the_ways_a_city_may_write_it(line):
     assert [on for *_, on, _, _ in reports(KASUMIGAURA_BLOOM, KASUMIGAURA_LIST, page)] == ["2027-04-02"]
 
 
-@pytest.mark.parametrize("line", ["4月2日・3日", "4/2"])
+@pytest.mark.parametrize("line", ["4月2日・3日", "4月2日（金）・3日（土）", "4月2日頃", "4/2", "昨年の様子"])
 def test_kasumigaura_drops_a_paragraph_under_an_unclear_day_instead_of_giving_it_the_day_above(line):
     page = (
         "<h1>令和9年公園内花木の開花状況</h1><article><p>4月4日<br>ソメイヨシノは葉桜になりました。</p>"
@@ -187,6 +187,18 @@ def test_kasumigaura_drops_a_paragraph_under_an_unclear_day_instead_of_giving_it
     assert [(on, words) for *_, on, _, words in reports(KASUMIGAURA_BLOOM, KASUMIGAURA_LIST, page)] == [
         ("2027-04-04", "葉桜")
     ]
+
+
+def test_goes_by_the_year_written_beside_a_day_so_a_photo_of_last_year_never_looks_new():
+    page = "<h1>令和9年の市庁舎河津桜開花情報</h1><h2>令和8年3月2日　満開です</h2>"
+    assert [on for *_, on, _, _ in reports(TORIDE_BLOOM, TORIDE_LIST, page)] == ["2026-03-02"]
+
+
+def test_shimotsuma_never_takes_other_flowers_at_the_same_garden_for_its_cherry_trees():
+    listing = '<a href="/news/page3.html">～花のまちしもつま～開花情報！</a>'
+    page = "<h3>桜：観桜苑</h3><h4>2027年4月3日撮影＠観桜苑の菜の花【満開】</h4>"
+    with pytest.raises(PermanentExtractError):
+        reports(SHIMOTSUMA_BLOOM, listing, page)
 
 
 def test_drops_a_report_dated_after_today_which_can_only_be_a_typing_mistake():
