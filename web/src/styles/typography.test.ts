@@ -1,3 +1,4 @@
+import nextTargets from "next/dist/shared/lib/modern-browserslist-target";
 import { describe, expect, it } from "vitest";
 import pkg from "../../package.json";
 import layout from "../app/layout.tsx?raw";
@@ -55,6 +56,21 @@ describe("typography follows the rules of note.com", () => {
 
   it("has one monospace stack, used by inline code and code blocks alike", () => {
     expect(rootValue("--font-mono")).toBe('ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace');
+  });
+
+  it("keeps every text at the size it asks for on a phone, where Safari on iOS otherwise enlarges only the wide blocks of text (on a 669px wide iPhone screen a 14px value came out near 19px beside its 14px label), for every page through the root element", () => {
+    const body = rule(tokens, "html");
+    expect(body).toContain("-webkit-text-size-adjust: 100%;");
+    expect(body).toContain(" text-size-adjust: 100%;");
+  });
+
+  it("builds for Safari on iOS beside the browsers Next.js targets by default, since iOS reads only the -webkit- form of text-size-adjust and the build drops that form when no iOS version is listed; an update of Next.js that moves its default fails here until the list follows", () => {
+    expect(pkg.browserslist).toEqual([...nextTargets, "ios_saf 16.4"]);
+  });
+
+  it("leaves enlarging the page to the reader: 100% and never none, which older browsers also apply to zoom, and no viewport setting that limits pinch zoom", () => {
+    for (const css of Object.values(all)) expect(css).not.toMatch(/text-size-adjust:\s*none/);
+    expect(layout).not.toMatch(/userScalable|maximumScale|user-scalable|maximum-scale/);
   });
 
   it("offers the size scale of note.com in rem, so text grows with the reader's browser setting", () => {
