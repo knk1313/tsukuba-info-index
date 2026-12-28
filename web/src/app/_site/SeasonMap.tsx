@@ -94,8 +94,8 @@ export function pinName(group: readonly MapPlace[]): string {
 }
 
 const NOTICES = {
-  waiting: "地図を読み込んでいます。場所の一覧は下にもあります。",
-  failed: "地図を読み込めませんでした。場所の一覧は下にあります。",
+  waiting: "地図を読み込んでいます",
+  failed: "地図を読み込めませんでした",
 };
 
 export function SeasonMap({ places, label }: { places: readonly MapPlace[]; label: string }) {
@@ -209,7 +209,7 @@ export function SeasonMap({ places, label }: { places: readonly MapPlace[]; labe
     <div className={`app__season-map${places.some((place) => place.bloom) ? "" : " is-plain"}`}>
       <div ref={box} className="app__season-canvas" role="region" aria-label={label} />
       {status !== "ready" && <p className="app__season-wait">{NOTICES[status]}</p>}
-      {status === "ready" && bare && <p className="app__season-tip is-shown">背景の地図を読み込めませんでした。場所の一覧は下にもあります。</p>}
+      {status === "ready" && bare && <p className="app__season-tip is-shown">背景の地図を読み込めませんでした</p>}
       {status === "ready" && !bare && !selected && <p className="app__season-tip">2本の指で動かせます</p>}
       {selected && <PlaceCard place={selected} onClose={close} />}
     </div>

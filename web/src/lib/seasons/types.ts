@@ -32,7 +32,7 @@ export interface SeasonSpot {
   name: string;
   city: string;
   address: string | null;
-  lead: string;
+  lead?: string;
   facts: readonly SeasonFact[];
   official: SeasonLink;
   sources: readonly SeasonSource[];
@@ -79,7 +79,6 @@ export interface SeasonGuide {
   heading: { withFestival: string | null; plain: string };
   title: { withFestival: string | null; plain: string };
   description: string;
-  lead: string;
   promoted: { from: string; to: string };
   eventWords: readonly string[];
   festivals: readonly Festival[];

@@ -1,6 +1,6 @@
 import { Prose } from "@/components";
 
-const LEAD = "このサイトを見たときに、利用者の情報を外部の事業者に送るかどうかと、その内容をお知らせします。";
+const LEAD = "このサイトでは、利用者の情報を次の外部サービスに送っています。";
 
 function MapTransmission() {
   return (
