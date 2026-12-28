@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { EventRow, PlaceRow } from "@/lib/search/mappers";
-import { calendarDays } from "@/lib/calendar";
+import { calendarDays, type CalendarEvent } from "@/lib/calendar";
+import { weekendTimetable } from "@/lib/weekend";
 import { HomeContent, type HomeData } from "./HomeContent";
 import { withIcons } from "./shortcut-icons";
 
@@ -20,10 +21,15 @@ const days = calendarDays(
   [{ public_id: "e1", name: "冬の市", city_name: null, category_slug: null, is_free: null, event_status: "scheduled", occurrences: [{ starts_on: "2027-01-02", ends_on: "2027-01-02", start_time: null, end_time: null }] }],
   SATURDAY,
 );
+const planned = (public_id: string, name: string, starts_on: string, ends_on = starts_on, category_slug: string | null = null): CalendarEvent => ({
+  public_id, name, city_name: "つくば市", category_slug, is_free: true, event_status: "scheduled", occurrences: [{ starts_on, ends_on, start_time: null, end_time: null }],
+});
+const weekendOf = (events: CalendarEvent[], now = SATURDAY) => weekendTimetable(calendarDays(events, now), events, now);
+const market = planned("e1", "冬の市", "2026-12-26");
+const craft = planned("e2", "親子工作", "2026-12-27", "2026-12-27", "kids");
 const data: HomeData = {
   days,
-  weekend: { items: [event("e1", "冬の市")] },
-  weekendKids: { items: [event("e2", "親子工作")] },
+  weekend: weekendOf([market, craft]),
   latest: { items: [event("e3", "健康相談")] },
   facilities: [place("f1", "中央図書館")],
   spots: [place("s1", "中央公園")],
@@ -40,7 +46,6 @@ describe("HomeContent", () => {
     expect(headings(markup)).toEqual([
       "2週間のイベント",
       "今週末のイベント 12/26(土)・27(日)",
-      "今週末の子供向けイベント 12/26(土)・27(日)",
       "公共施設",
       "公園・スポット",
       "新着のイベント",
@@ -61,46 +66,38 @@ describe("HomeContent", () => {
     expect(headings(render({}, new Date("2026-12-27T09:00:00+09:00")))[1]).toBe("今週末のイベント 12/27(日)");
   });
 
-  it("shows this weekend's own events first, then ones that run longer than a month, then ones already over, and keeps six, leaving out a programme that runs all year", () => {
-    const dated = (id: string, from: string, to: string, end: string | null = null): EventRow => ({
-      ...event(id, id), next_starts_on: from, next_ends_on: to, next_start_time: end ? "10:00:00" : null, next_end_time: end,
-    });
-    const items = [
-      dated("year", "2026-04-01", "2027-03-31"),
-      dated("season", "2026-11-28", "2027-02-26"),
-      dated("over", "2026-12-26", "2026-12-26", "11:00:00"),
-      ...["a", "b", "c", "d"].map((id) => dated(id, "2026-12-26", "2026-12-27")),
-      dated("month", "2026-12-01", "2026-12-31"),
-    ];
-    const markup = render({ weekend: { items } }, new Date("2026-12-26T15:00:00+09:00"));
-    const section = markup.slice(0, markup.indexOf("今週末の子供向けイベント 12"));
-    expect([...section.matchAll(/href="\/events\/(\w+)"/g)].map((m) => m[1])).toEqual(["a", "b", "c", "d", "month", "season"]);
+  it("shows the weekend as one timetable, with children's events among the others, and links both whole lists from its heading", () => {
+    const markup = render();
+    expect(markup).toContain('<h2>今週末のイベント 12/26(土)・27(日)</h2><a href="/events?date=weekend&amp;category=kids">子供向け</a><a href="/events?date=weekend">すべて見る</a>');
+    expect(markup.split("親子工作")).toHaveLength(2);
+    expect(markup).not.toContain("今週末の子供向けイベント 12");
   });
 
-  it("links the children's section to the whole list of this weekend's children's events", () => {
-    expect(render()).toContain('<h2>今週末の子供向けイベント 12/26(土)・27(日)</h2><a href="/events?date=weekend&amp;category=kids">すべて見る</a>');
-  });
-
-  it("drops the children's section and its shortcut when there is no such event, but keeps the weekend section and points to coming events", () => {
-    const empty = { items: [] };
-    const markup = render({ weekend: empty, weekendKids: empty });
+  it("drops the link to children's events and its shortcut when there is no such event", () => {
+    const markup = render({ weekend: weekendOf([market]) });
+    expect(markup).not.toContain("category=kids&");
     expect(markup).not.toContain("今週末の子供向けイベント");
-    expect(headings(markup)[1]).toBe("今週末のイベント 12/26(土)・27(日)");
-    expect(markup).toContain("今週末のイベントはまだありません。");
+    expect(markup).toContain('<h2>今週末のイベント 12/26(土)・27(日)</h2><a href="/events?date=weekend">すべて見る</a>');
   });
 
-  it("treats a weekend with nothing but year-long programmes as one without events: no children's section, no shortcut to either list, and the usual pointer to coming events", () => {
-    const programmes = { items: [{ ...event("p1", "1歳6か月児健康診査"), next_starts_on: "2026-04-01", next_ends_on: "2027-03-31" }] };
-    const markup = render({ weekend: programmes, weekendKids: programmes });
-    expect(markup).toContain("今週末のイベントはまだありません。");
-    expect(markup).not.toContain("1歳6か月児健康診査");
-    expect(markup).not.toContain("今週末の子供向けイベント");
-    expect(markup.slice(0, markup.indexOf("</nav>"))).not.toContain("今週末");
+  it("points to coming events when the weekend has none, or nothing but programmes of 180 days or more, and then offers no shortcut to its lists", () => {
+    const programme = planned("p1", "1歳6か月児健康診査", "2026-04-01", "2027-03-31", "kids");
+    for (const events of [[], [programme]]) {
+      const markup = render({ weekend: weekendOf(events) });
+      expect(headings(markup)[1]).toBe("今週末のイベント 12/26(土)・27(日)");
+      expect(markup).toContain('今週末のイベントはまだありません。<a href="/events">これからのイベント</a>');
+      expect(markup).not.toContain("1歳6か月児健康診査");
+      expect(markup.slice(0, markup.indexOf("</nav>"))).not.toContain("今週末");
+    }
+  });
+
+  it("says nothing about the weekend when the calendar could not be read, rather than that it is empty", () => {
+    expect(render({ days: [], weekend: null })).not.toContain("今週末");
   });
 
   it("gives every shortcut its own icon, whichever of them the season and the weekend bring out, hidden from screen readers since the text says the same", () => {
     const categories = { ...data.categories, facility: [{ slug: "childcare", name: "児童館・子育て支援" }, { slug: "library", name: "図書館" }] };
-    const markup = render({ categories, weekendKids: { items: [event("e2", "親子工作")] } }, new Date("2027-02-27T09:00:00+09:00"));
+    const markup = render({ categories, weekend: weekendOf([planned("e2", "親子工作", "2027-02-27", "2027-02-27", "kids")], new Date("2027-02-27T09:00:00+09:00")) }, new Date("2027-02-27T09:00:00+09:00"));
     const links = [...markup.slice(0, markup.indexOf("</nav>")).matchAll(/<a [^>]*>(.*?)<\/a>/g)].map((m) => m[1]);
     expect(links.map((link) => link.replace(/<[^>]*>/g, ""))).toEqual(["今週末の子供向けイベント", "今週末のイベント", "季節の催し", "梅の名所", "桜の名所", "公園マップ"]);
     const icons = links.map((link) => link.match(/^<svg[^>]*aria-hidden="true"[^>]*>(.*?)<\/svg>/)?.[1]);
