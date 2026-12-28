@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cx } from "@/components/cx";
-import { seasonDateYears, seasonYear, type YearRow } from "@/lib/seasons/year";
+import { sakuraKinds, seasonDateYears, seasonYear, type YearRow } from "@/lib/seasons/year";
 import "./SeasonYear.css";
 
 function Row({ row }: { row: YearRow }) {
@@ -58,7 +58,8 @@ export function SeasonYear({ now, shown }: { now: Date; shown: readonly string[]
           </span>
         </div>
       </div>
-      <p className="app__guide-note">{seasonDateYears()}の開催日から</p>
+      <p className="app__guide-note">{`${seasonDateYears()}の開催日と、花や紅葉の例年の見ごろから。次の日程がまだ出ていない催しもあります。`}</p>
+      <p className="app__guide-note">{sakuraKinds()}</p>
     </section>
   );
 }

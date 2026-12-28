@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SEASON_GUIDES } from ".";
 import { SEASON_THEMES } from "./themes";
-import { SEASON_DATES, seasonDateYears, seasonYear, tenDays, type SeasonDate } from "./year";
+import { SEASON_DATES, sakuraKinds, seasonDateYears, seasonYear, tenDays, type SeasonDate } from "./year";
 
 const at = (day: string) => new Date(`${day}T12:00:00+09:00`);
 const row = (day: string, slug: string, shown: string[] = [], dates?: Readonly<Record<string, readonly SeasonDate[]>>) =>
@@ -39,6 +39,18 @@ describe("the evidence behind each season", () => {
   it("tells the years it spans, so the page can say whose dates it draws", () => {
     expect(seasonDateYears({ hanabi: one("2026-08-08") })).toBe("2026年");
     expect(seasonDateYears({ hanabi: one("2026-08-08"), newyear: one("2026-12-31", "2028-01-03") })).toBe("2026〜2028年");
+  });
+
+  it("leaves the usual time that a city calendar gives for every year out of those years, since nothing was held on those days", () => {
+    expect(seasonDateYears({ hanabi: one("2026-08-08"), koyo: [{ ...one("2021-11-01", "2021-11-30")[0], usual: true }] })).toBe("2026年");
+    expect(seasonDateYears()).toBe("2026〜2027年");
+  });
+
+  it("takes the time of the autumn leaves from the calendar of flowers and trees by つくば市, which says 11月上旬〜下旬, not from the nights the cable car runs late", () => {
+    expect(SEASON_DATES.koyo.map(({ usual, url }) => ({ usual, url }))).toEqual([
+      { usual: true, url: "https://www.city.tsukuba.lg.jp/material/files/group/110/calendar.pdf" },
+    ]);
+    expect(row("2026-12-28", "koyo").when).toBe("11月上旬〜下旬");
   });
 
   it("leaves out Christmas, for which no dated event of this area was found", () => {
@@ -127,6 +139,13 @@ describe("the row of a season", () => {
 
   it("repeats the words of the guide for a flower, so the page does not state the same season in two ways", () => {
     for (const guide of SEASON_GUIDES) expect(row("2026-12-28", guide.slug).when).toBe(guide.blooms.text);
+  });
+
+  it("tells which cherries the long mark spans and when ソメイヨシノ bloom, in the words of the guide, since most readers take 桜 for that one kind", () => {
+    const { rows } = SEASON_GUIDES.find((guide) => guide.slug === "sakura")!.tables.find((table) => table.first)!;
+    expect(sakuraKinds()).toBe("桜は河津桜から八重桜まで。ソメイヨシノは3月下旬〜4月上旬。");
+    expect([rows[0].label, rows.at(-1)!.label]).toEqual(["河津桜", "八重桜"]);
+    expect(rows.find((r) => r.label === "ソメイヨシノ")!.when).toBe("3月下旬〜4月上旬");
   });
 
   it("comes in the order in which the seasons come from today, with what is on first and what has the longest to wait last", () => {

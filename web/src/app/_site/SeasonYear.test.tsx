@@ -35,8 +35,12 @@ describe("the year of seasons", () => {
     expect(markup.match(/class="app__year-track" aria-hidden="true"/g)).toHaveLength(12);
   });
 
-  it("states whose dates the marks come from, since a coming year is not announced", () => {
-    expect(render("2026-12-28")).toMatch(/20\d\d〜20\d\d年の開催日から/);
+  it("states whose dates the marks come from and that some coming ones are not announced, since a mark ahead of today looks like a set date", () => {
+    expect(render("2026-12-28")).toMatch(/20\d\d〜20\d\d年の開催日と、花や紅葉の例年の見ごろから。次の日程がまだ出ていない催しもあります。<\/p>/);
+  });
+
+  it("says under the chart when ソメイヨシノ bloom, on phones too, where the times beside the marks are not shown", () => {
+    expect(render("2026-12-28")).toContain('<p class="app__guide-note">桜は河津桜から八重桜まで。ソメイヨシノは3月下旬〜4月上旬。</p>');
   });
 
   it("names every other month where twelve numbers would touch, on the narrowest phones", () => {

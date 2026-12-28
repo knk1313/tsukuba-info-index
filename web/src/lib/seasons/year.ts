@@ -1,5 +1,6 @@
 import { tokyoToday } from "../search/dates";
 import { SEASON_GUIDES, seasonPath } from ".";
+import { SAKURA } from "./sakura";
 import { SEASON_THEMES } from "./themes";
 
 export interface SeasonDate {
@@ -7,6 +8,7 @@ export interface SeasonDate {
   startsOn: string;
   endsOn: string;
   url: string;
+  usual?: true;
 }
 
 export interface YearMark {
@@ -68,12 +70,7 @@ export const SEASON_DATES: Readonly<Record<string, readonly SeasonDate[]>> = {
     day("土浦全国花火競技大会", "2026-11-07", "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/news/page023705.html"),
   ],
   koyo: [
-    {
-      event: "筑波山ケーブルカー オータムナイトライド",
-      startsOn: "2026-10-24",
-      endsOn: "2026-11-29",
-      url: "https://mt-tsukuba.com/%E3%80%90%E3%82%B1%E3%83%BC%E3%83%96%E3%83%AB%E3%82%AB%E3%83%BC%E3%80%91%E3%82%AA%E3%83%BC%E3%82%BF%E3%83%A0%E3%83%8A%E3%82%A4%E3%83%88%E3%83%A9%E3%82%A4%E3%83%89%E3%81%AE%E9%96%8B%E5%82%AC%E3%81%AB/",
-    },
+    { event: "つくばの花木カレンダー モミジ", startsOn: "2021-11-01", endsOn: "2021-11-30", url: "https://www.city.tsukuba.lg.jp/material/files/group/110/calendar.pdf", usual: true },
   ],
   illumination: [
     { event: "ひたち野うしくウインターイルミネーション", startsOn: "2026-11-21", endsOn: "2027-02-28", url: "https://www.city.ushiku.lg.jp/data/doc/1798183150_doc_257_0.pdf" },
@@ -83,9 +80,20 @@ export const SEASON_DATES: Readonly<Record<string, readonly SeasonDate[]>> = {
 };
 
 export function seasonDateYears(dates = SEASON_DATES): string {
-  const years = Object.values(dates).flat().flatMap(({ startsOn, endsOn }) => [yearOf(startsOn), yearOf(endsOn)]);
+  const years = Object.values(dates)
+    .flat()
+    .filter(({ usual }) => !usual)
+    .flatMap(({ startsOn, endsOn }) => [yearOf(startsOn), yearOf(endsOn)]);
   const [first, last] = [Math.min(...years), Math.max(...years)];
   return first === last ? `${first}年` : `${first}〜${last}年`;
+}
+
+const MAIN_CHERRY = "ソメイヨシノ";
+
+export function sakuraKinds(): string {
+  const rows = SAKURA.tables.find((table) => table.first)?.rows ?? [];
+  const main = rows.find(({ label }) => label === MAIN_CHERRY);
+  return main ? `桜は${rows[0].label}から${rows[rows.length - 1].label}まで。${main.label}は${main.when}。` : "";
 }
 
 interface Span {
