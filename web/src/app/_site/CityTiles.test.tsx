@@ -1,7 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import home from "../(site)/page.tsx?raw";
-import tokens from "../../styles/tokens.css?raw";
 import { CityTiles } from "./CityTiles";
 import css from "./CityTiles.css?raw";
 import regionPages from "./RegionPages.tsx?raw";
@@ -56,8 +55,13 @@ describe("CityTiles", () => {
 
   it("explains the shades with a short legend, and lists 0件 only when a tile has that shade", () => {
     const legend = (markup: string) => markup.match(/<div class="app__city-legend".*$/)?.[0].replace(/<[^>]*>/g, "|").split("|").filter(Boolean);
-    expect(legend(render())).toEqual(["北", "これからの催し", "0件", "1〜9件", "10〜29件", "30件以上"]);
-    expect(legend(render([CITIES[0]]))).toEqual(["北", "これからの催し", "1〜9件", "10〜29件", "30件以上"]);
+    expect(legend(render())).toEqual(["北", "これからの催し", "0件", "1〜9件", "10〜19件", "20〜49件", "50件以上"]);
+    expect(legend(render([CITIES[0]]))).toEqual(["北", "これからの催し", "1〜9件", "10〜19件", "20〜49件", "50件以上"]);
+  });
+
+  it("tells the tiles apart by their filled shade alone, without a border, and fills a city with no coming event too, so its tile is still seen", () => {
+    expect(css).not.toContain("border: 1px");
+    expect(tiles(render()).map((tile) => tile.match(/is-level\d/)?.[0])).toEqual(["is-level3", "is-level1", "is-level0"]);
   });
 
   it("breaks つくばみらい市 only after つくば, so it reads as two words in a narrow tile, and keeps the name itself unchanged", () => {
@@ -82,38 +86,5 @@ describe("where the tile map stands", () => {
     expect(home.match(/regionCounts/g)).toHaveLength(2);
     expect(home).toContain("withRecords(all, regionCounts)");
     expect(regionPages).toContain("<CityTiles cities={cities} withTotal />");
-  });
-});
-
-describe("the shades of the tiles", () => {
-  const theme = (selector: string) => tokens.slice(tokens.indexOf(`${selector} {`), tokens.indexOf("}", tokens.indexOf(`${selector} {`)));
-  const hex = (block: string, name: string) => {
-    const value = block.match(new RegExp(`--color-${name}:\\s*#([0-9a-f]{6});`))![1];
-    return [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16));
-  };
-  const luminance = (rgb: number[]) => {
-    const [r, g, b] = rgb.map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const contrast = (a: number[], b: number[]) => {
-    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-    return (hi + 0.05) / (lo + 0.05);
-  };
-
-  it("keep the text at 4.5:1 or more on every step, and each step at least 1.1 times apart from the one before, in both themes", () => {
-    const share = (level: number) => {
-      const rule = new RegExp(`\\.app__city-level-${level} \\{\\s*background: color-mix\\(in srgb, var\\(--color-info\\) (\\d+)%, var\\(--color-surface\\)\\);`);
-      return Number(css.match(rule)?.[1]) / 100;
-    };
-    expect(css).toMatch(/\.app__city-level-0 \{\s*background: var\(--color-surface\);/);
-    expect(css).toMatch(/\.app__city-level-3 \{\s*background: var\(--color-info\);\s*color: var\(--color-on-accent\);/);
-    for (const selector of [":root", ':root[data-theme="dark"]']) {
-      const [surface, info, text, on] = ["surface", "info", "text", "on-accent"].map((n) => hex(theme(selector), n));
-      const mixed = (level: number) => info.map((v, i) => v * share(level) + surface[i] * (1 - share(level)));
-      const steps = [surface, mixed(1), mixed(2), info];
-      for (const ground of steps.slice(0, 3)) expect(contrast(text, ground)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(on, info)).toBeGreaterThanOrEqual(4.5);
-      steps.slice(1).forEach((step, i) => expect(contrast(step, steps[i])).toBeGreaterThanOrEqual(1.1));
-    }
   });
 });

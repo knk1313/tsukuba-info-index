@@ -1,0 +1,51 @@
+.bu-shade {
+  background: color-mix(in srgb, var(--color-success) var(--shade), var(--color-surface));
+}
+.bu-shade,
+.bu-shade:visited {
+  color: var(--color-text);
+}
+.bu-shade.is-level0 {
+  background: var(--color-surface-muted);
+}
+.bu-shade.is-level1 {
+  --shade: 12%;
+}
+.bu-shade.is-level2 {
+  --shade: 28%;
+}
+.bu-shade.is-level3 {
+  --shade: 50%;
+}
+.bu-shade.is-level4 {
+  --shade: 100%;
+}
+.bu-shade.is-level4,
+.bu-shade.is-level4:visited {
+  color: var(--color-on-accent);
+}
+.bu-shade-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.bu-shade-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bu-shade-legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bu-shade-legend__swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}

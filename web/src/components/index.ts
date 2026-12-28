@@ -10,6 +10,7 @@ export * from "./Breadcrumb";
 export { BREAKPOINTS, DEFAULT_BREAKPOINT, type Breakpoint } from "./breakpoint";
 export * from "./Button";
 export * from "./CodeBlock";
+export * from "./CountShade";
 export * from "./DataTable";
 export * from "./Dialog";
 export * from "./EntityHeader";
