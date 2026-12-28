@@ -4,6 +4,7 @@ import type { EventRow } from "../search/mappers";
 import {
   SEASON_GUIDES,
   festivalSchedule,
+  nightSpots,
   promotedGuides,
   regionSeasonLinks,
   loadSeasonEvents,
@@ -135,6 +136,32 @@ describe("where the guides are linked from", () => {
     expect(regionSeasonLinks("tsukuba", [ume])).toEqual([{ label: "つくば市の梅の名所（2か所）", href: "/seasons/ume#tsukuba" }]);
     expect(regionSeasonLinks("moriya", [ume])).toEqual([]);
     expect(regionSeasonLinks("kenkyu-gakuen", [ume])).toEqual([]);
+  });
+});
+
+describe("the cherry blossom guide", () => {
+  const sakura = SEASON_GUIDES.find((g) => g.slug === "sakura") as SeasonGuide;
+
+  it("states in its heading, title and description the number of places it really lists", () => {
+    for (const text of [sakura.heading.plain, sakura.title.plain, sakura.description]) expect(text).toContain(`${sakura.spots.length}か所`);
+  });
+
+  it("gives a place that is also in another guide the same name and address, so a correction to one is not forgotten in the other", () => {
+    const shared = sakura.spots.flatMap((spot) => ume.spots.filter((other) => other.id === spot.id).map((other) => [spot, other]));
+    expect(shared.length).toBeGreaterThan(0);
+    for (const [a, b] of shared) expect([a.name, a.city, a.address]).toEqual([b.name, b.city, b.address]);
+  });
+
+  it("gathers the places lit up at night with the year each was lit, since no lighting of the coming spring is announced yet", () => {
+    const night = nightSpots(sakura);
+    expect(night.length).toBeGreaterThan(5);
+    for (const { value } of night) expect(value).toMatch(/^20\d\d年/);
+    expect(night.find((spot) => spot.id === "kijo-park")).toEqual({ id: "kijo-park", name: "亀城公園", city: "土浦市", value: "2026年は18:00〜22:00（咲いている間）" });
+  });
+
+  it("gives no number of trees for 砂沼, since Shimotsuma says that felling has reduced the often quoted 1,000", () => {
+    const sanuma = sakura.spots.find((spot) => spot.id === "sanuma");
+    expect(sanuma?.facts.map((fact) => fact.term)).not.toContain("本数");
   });
 });
 

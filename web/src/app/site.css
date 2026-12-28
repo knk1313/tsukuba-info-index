@@ -341,6 +341,11 @@
 .app__guide-note {
   color: var(--color-text-muted);
 }
+.app__guide-jump {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .app__guide-links {
   display: flex;
   flex-wrap: wrap;

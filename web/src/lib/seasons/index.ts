@@ -3,11 +3,12 @@ import { tokyoToday } from "../search/dates";
 import type { EventRow } from "../search/mappers";
 import { SEASON_CITIES } from "./cities";
 import type { Festival, SeasonGuide, SeasonPeriod, SeasonSource, SeasonSpot } from "./types";
+import { SAKURA } from "./sakura";
 import { UME } from "./ume";
 
 export type * from "./types";
 
-export const SEASON_GUIDES: readonly SeasonGuide[] = [UME];
+export const SEASON_GUIDES: readonly SeasonGuide[] = [UME, SAKURA];
 
 export function seasonPath(guide: Pick<SeasonGuide, "slug">, city?: string): string {
   return `/seasons/${guide.slug}${city ? `#${city}` : ""}`;
@@ -69,6 +70,23 @@ export interface CitySpots {
 export function spotsByCity(guide: SeasonGuide): CitySpots[] {
   return SEASON_CITIES.map(({ slug, name }) => ({ slug, name, spots: guide.spots.filter((spot) => spot.city === slug) })).filter(
     (city) => city.spots.length > 0,
+  );
+}
+
+export interface NightSpot {
+  id: string;
+  name: string;
+  city: string;
+  value: string;
+}
+
+const NIGHT = "夜桜";
+
+export function nightSpots(guide: SeasonGuide): NightSpot[] {
+  return spotsByCity(guide).flatMap((city) =>
+    city.spots.flatMap(({ id, name, facts }) =>
+      facts.filter((fact) => fact.term === NIGHT).map(({ value }) => ({ id, name, city: city.name, value })),
+    ),
   );
 }
 
