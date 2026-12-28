@@ -29,7 +29,7 @@
 - 飲食店の網羅的なデータベース
 - ユーザー投稿、口コミ、お気に入り、パーソナライズ
 - 事業者向けの管理画面、広告、外部へのAPI提供
-- 施設とイベントの地図表示と自然言語検索（MVPでは作らず、後から足せる形にだけしておく）。花の名所のページだけは地図を出す（[season-pages.md](season-pages.md)）
+- 施設とイベントの地図表示と自然言語検索（後から足せる形にだけしておく）。花の名所のページ（[season-pages.md](season-pages.md)）と公園の地図（`/spots/map`。`knk1313`が2026-12-28に依頼）だけは地図を出す
 - 下の「対象地域」に挙げる10市町村より外の地域
 
 ## 対象地域
@@ -123,6 +123,7 @@ discovered → extracted → pending_review → published ⇄ stale
 | `/calendar` | 今月と来月の、日ごとの件数と催しの一覧。31日を超える催しは件数に入れずに分け、180日以上と中止は出さない。トップにも14日分を出す | Should |
 | `/facilities`、`/facilities/[id]` | 公共施設の一覧と詳細 | Must |
 | `/spots`、`/spots/[id]` | 公園・スポットの一覧と詳細 | Should |
+| `/spots/map` | 公園だけの地図と一覧。遊具などで絞れない博物館などは出さない | Should |
 | `/workspaces`、`/workspaces/[id]` | 作業場所の一覧と詳細 | Should |
 | `/areas/[slug]`、`/areas/[slug]/[kind]`、`/areas/[slug]/[kind]/[category]` | 市町村またはエリアのまとめと、種類別、カテゴリ別の一覧。`[slug]`は市町村とエリアで重ならないように決める | Should |
 | `/seasons`、`/seasons/ume`、`/seasons/sakura` | 季節のページ。これから開かれる季節の催しと、花の名所と祭りの日程（[season-pages.md](season-pages.md)） | Should |

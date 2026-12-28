@@ -1,5 +1,6 @@
 import type { ShortcutLink } from "@/components";
 import { getEventStatus, heldDaysUnknown } from "@/components/EventCard";
+import { PARK_MAP_LABEL, PARK_MAP_PATH } from "./parks/parks";
 import { REGION_KINDS, type RegionKind } from "./regions";
 import { toEventSummary, type EventRow } from "./search/mappers";
 import type { Page } from "./search/paging";
@@ -22,12 +23,17 @@ function categoryShortcut(path: string, slug: string, categories: readonly Optio
   return categories.filter((c) => c.slug === slug).map((c) => ({ label: c.name, href: `${path}?category=${c.slug}` }));
 }
 
+function parkShortcuts(spots: readonly Option[]): ShortcutLink[] {
+  const parks = categoryShortcut("/spots", "park", spots);
+  return parks.length > 0 ? [...parks, { label: PARK_MAP_LABEL, href: PARK_MAP_PATH }] : [];
+}
+
 export function homeShortcuts({ weekend, weekendKids, facilities, spots, season = [] }: ShortcutInput): ShortcutLink[] {
   return [
     ...(weekendKids > 0 ? [{ label: "今週末の子供向けイベント", href: WEEKEND_KIDS_HREF }] : []),
     ...(weekend > 0 ? [{ label: "今週末のイベント", href: WEEKEND_HREF }] : []),
     ...season,
-    ...categoryShortcut("/spots", "park", spots),
+    ...parkShortcuts(spots),
     ...categoryShortcut("/facilities", "childcare", facilities),
     ...categoryShortcut("/facilities", "library", facilities),
   ];

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Breadcrumb, EventCard, Pagination, PlaceCard, SortSelect, hiddenFieldsFrom } from "@/components";
+import { PARK_MAP_LABEL, parkMapHref } from "@/lib/parks/parks";
 import {
   regionKind,
   regionListLabel,
@@ -172,6 +173,13 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
                   </Link>
                 </li>
               ))}
+              {region.region_type === "city" && summary.kind.kind === "spot" && summary.categories.some((c) => c.slug === "park") && (
+                <li>
+                  <Link href={parkMapHref(slug)}>
+                    {region.name}の{PARK_MAP_LABEL}
+                  </Link>
+                </li>
+              )}
             </ul>
           )}
         </section>

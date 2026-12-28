@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { calendarRange, type CalendarEvent } from "../calendar";
+import { toParks, type Park, type ParkRow } from "../parks/parks";
 import { publicClient } from "../supabase";
 import { LONG_CLOSURE_LIKE, withClosures, type ClosedDaysRow } from "./closures";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, eventSearchArgs, type EventSearchArgs } from "./cache";
@@ -92,6 +93,21 @@ async function loadNearbyPlaces(publicId: string, category: string, limit: numbe
   const { data, error } = await publicClient().rpc("nearby_places", { p_public_id: publicId, p_category: category, p_limit: limit });
   if (error) fail("nearby_places", error);
   return (data ?? []) as NearbyPlaceRow[];
+}
+
+async function loadListParks(): Promise<Park[]> {
+  "use cache: remote";
+  publicCache();
+  const { data, error } = await publicClient()
+    .from("places")
+    .select(
+      "address, location, is_free, place_amenities(amenity, value), entities!inner(public_id, name, matched:field_origins->latitude->>matched, cities(slug, name, sort_order), categories!inner(slug))",
+    )
+    .in("entities.status", ["published", "stale"])
+    .eq("entities.kind", "spot")
+    .eq("entities.categories.slug", "park");
+  if (error) fail("places", error);
+  return toParks((data ?? []) as unknown as ParkRow[]);
 }
 
 export interface EntityDetail {
@@ -274,6 +290,8 @@ async function loadRegionCounts(slug: string): Promise<RegionCount[]> {
 }
 
 export const getEntity = cache(loadGetEntity);
+
+export const listParks = cache(loadListParks);
 
 export const listRegions = cache(loadListRegions);
 

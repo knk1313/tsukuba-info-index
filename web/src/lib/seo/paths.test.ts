@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { isImpossiblePath } from "./paths";
 
 describe("paths that can never exist are answered with a real 404", () => {
+  it("lets through every page that has a fixed name beside the details, such as the park map, but nothing below it", () => {
+    const routes = Object.keys(import.meta.glob("../../app/**/{events,facilities,spots,workspaces}/*/page.tsx"));
+    const fixed = routes.map((file) => file.replace(/^.*\(site\)|\/page\.tsx$/g, "")).filter((path) => !path.includes("["));
+    expect(fixed).toContain("/spots/map");
+    for (const path of fixed) expect(isImpossiblePath(path), path).toBe(false);
+    expect(isImpossiblePath("/spots/map/x")).toBe(true);
+    expect(isImpossiblePath("/events/map")).toBe(true);
+  });
+
   it("rejects detail ids that are not ten lowercase hex characters", () => {
     expect(isImpossiblePath("/facilities/doesnotexist")).toBe(true);
     expect(isImpossiblePath("/events/ABCDEF1234")).toBe(true);
