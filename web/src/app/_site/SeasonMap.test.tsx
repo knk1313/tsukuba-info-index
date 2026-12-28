@@ -36,11 +36,11 @@ describe("season map", () => {
   });
 
   it("says that a place without colour has no report, so an uncoloured pin is not read as not yet in bloom", () => {
-    expect(render("2027-03-26", [report])).toContain("色のない印は、発表がない場所です");
+    expect(render("2027-03-26", [report])).toContain("色のない場所は、この7日間に咲き具合の発表がありません");
   });
 
   it("says that the pins are approximate, since many come from an address and not from the trees", () => {
-    expect(render()).toContain("印は住所などから決めたおおよその位置です");
+    expect(render()).toContain("印はおおよその位置です");
   });
 
   it("shows on the card when to come, how to get there and what the pin stands on, without leaving the map", () => {

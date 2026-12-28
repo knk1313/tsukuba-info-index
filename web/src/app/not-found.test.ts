@@ -25,7 +25,7 @@ describe("not found pages", () => {
 
   it("says first that the event may be over and leads to this weekend's events, since most people who land here searched for an event that has ended", () => {
     const markup = renderToStaticMarkup(createElement(NotFoundContent));
-    expect(markup).toContain("終了したイベントか、掲載を終えた情報です。");
+    expect(markup).toContain("終了したイベントか、URLの間違いかもしれません。");
     expect(markup).toContain('href="/events?date=weekend"');
     expect(markup).toContain('href="/events?date=weekend&amp;category=kids"');
     expect(markup.indexOf("date=weekend")).toBeLessThan(markup.indexOf('href="/facilities"'));
