@@ -100,18 +100,17 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: end;
-  min-height: calc(2 * var(--text-sm) * var(--leading-normal) + var(--text-xs) * var(--leading-normal) + 21px);
-  padding: 5px 0;
+  min-height: calc((var(--text-sm) + var(--text-xs)) * var(--leading-normal) + 27px);
+  padding: 8px 0;
 }
 .app__week-list li > a {
-  display: -webkit-box;
+  display: block;
   overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--text-sm);
   font-weight: var(--font-weight-bold);
   line-height: var(--leading-normal);
-  overflow-wrap: anywhere;
 }
 .app__week-list li > a::after {
   content: "";
