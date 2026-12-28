@@ -101,7 +101,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
         {amenityNote && <p className="app__notice">{amenityNote}</p>}
         {result.items.length === 0 ? (
           <p className="app__empty">
-            条件に合う{config.label}はありません。<Link href={config.path}>条件をクリア</Link>して探し直せます。
+            条件に合う{config.label}はありません。<Link href={config.path}>条件をクリア</Link>
           </p>
         ) : (
           <div className="app__event-grid">

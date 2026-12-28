@@ -7,7 +7,7 @@ export function NotFoundContent() {
     <main className="app__main">
       <h1 className="app__page-title">ページが見つかりません</h1>
       <p className="app__empty">
-        終了したイベントか、掲載を終えた情報です。URLが間違っていることもあります。<Link href="/">トップ</Link>から探し直せます。
+        終了したイベントか、URLの間違いかもしれません。<Link href="/">トップへ</Link>
       </p>
       <ShortcutLinks
         label="これからのイベント"
