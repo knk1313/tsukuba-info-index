@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { EventCard, PlaceCard, ShortcutLinks } from "@/components";
 import { WEEKEND_HREF, WEEKEND_KIDS_HREF, categoryLinkGroups, homeShortcuts, weekendPicks, type HomeCategories } from "@/lib/home";
+import { withIcons } from "./shortcut-icons";
 import { resolveDatePreset } from "@/lib/search/dates";
 import { SEASONS_PATH, SEASON_GUIDES, promotedGuides, seasonPath, type SeasonGuide } from "@/lib/seasons";
 import { toEventSummary, toPlaceSummary, type EventRow, type PlaceRow } from "@/lib/search/mappers";
@@ -72,7 +73,7 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
   });
   return (
     <>
-      <ShortcutLinks label="目的から探す" links={shortcuts} />
+      <ShortcutLinks label="目的から探す" links={withIcons(shortcuts)} />
       <Section heading={`今週末のイベント ${days}`} more={all(WEEKEND_HREF)}>
         {weekendEvents.length === 0 ? (
           <p className="app__empty">

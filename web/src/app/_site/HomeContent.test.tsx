@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { EventRow, PlaceRow } from "@/lib/search/mappers";
 import { HomeContent, type HomeData } from "./HomeContent";
+import { withIcons } from "./shortcut-icons";
 
 const event = (public_id: string, name: string): EventRow => ({
   public_id, name, city_name: "つくば市", category_name: "子供向け", venue_name: null, is_free: true, fee_text: null, event_status: "scheduled",
@@ -82,6 +83,33 @@ describe("HomeContent", () => {
     expect(markup.slice(0, markup.indexOf("</nav>"))).not.toContain("今週末");
   });
 
+  it("gives every shortcut its own icon, whichever of them the season and the weekend bring out, hidden from screen readers since the text says the same", () => {
+    const categories = { ...data.categories, facility: [{ slug: "childcare", name: "児童館・子育て支援" }, { slug: "library", name: "図書館" }] };
+    const markup = render({ categories, weekendKids: { items: [event("e2", "親子工作")] } }, new Date("2027-02-27T09:00:00+09:00"));
+    const links = [...markup.slice(0, markup.indexOf("</nav>")).matchAll(/<a [^>]*>(.*?)<\/a>/g)].map((m) => m[1]);
+    expect(links.map((link) => link.replace(/<[^>]*>/g, ""))).toEqual([
+      "今週末の子供向けイベント",
+      "今週末のイベント",
+      "季節の催しと花",
+      "梅の名所",
+      "桜の名所",
+      "公園",
+      "児童館・子育て支援",
+      "図書館",
+    ]);
+    const icons = links.map((link) => link.match(/^<svg[^>]*aria-hidden="true"[^>]*>(.*?)<\/svg>/)?.[1]);
+    expect(icons.every(Boolean)).toBe(true);
+    expect(new Set(icons).size).toBe(links.length);
+  });
+
+  it("has an icon ready for the map of parks and the calendar, unlike any other, so they fit in once they are linked", () => {
+    const hrefs = ["/spots/map", "/calendar", "/events?date=weekend", "/spots?category=park"];
+    const icons = withIcons(hrefs.map((href) => ({ label: href, href }))).map(({ icon }) => renderToStaticMarkup(icon));
+    expect(icons.every(Boolean)).toBe(true);
+    expect(new Set(icons).size).toBe(hrefs.length);
+    expect(withIcons([{ label: "ほか", href: "/other" }])[0].icon).toBeUndefined();
+  });
+
   it("links the season pages from the list of kinds all year, so they are never left without a link, but from the shortcuts only in season", () => {
     const shortcuts = (markup: string) => markup.slice(0, markup.indexOf("</nav>"));
     expect(render()).toContain('<a href="/seasons/ume">梅の名所</a>');
@@ -91,7 +119,7 @@ describe("HomeContent", () => {
 
   it("links the page of all season things, not only flowers, from both the shortcuts and the list of kinds all year", () => {
     const markup = render();
-    expect(markup.slice(0, markup.indexOf("</nav>"))).toContain('href="/seasons">季節の催しと花</a>');
+    expect(markup.slice(0, markup.indexOf("</nav>"))).toContain('href="/seasons">');
     expect(markup).toContain('<a href="/seasons">季節の催しと花</a>');
   });
 
