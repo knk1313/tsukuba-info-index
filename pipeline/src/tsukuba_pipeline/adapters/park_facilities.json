@@ -1,7 +1,7 @@
 [
   {
     "name": "大池公園",
-    "checked_at": "2026-12-28T20:22:00+09:00",
+    "checked_at": "2026-12-28T20:32:00+09:00",
     "facilities": [
       {
         "name": "テニスコート",
@@ -10,13 +10,13 @@
       },
       {
         "name": "野球場",
-        "note": "2時間30分1,060円"
+        "note": "2時間30分1,060円、硬式は不可"
       }
     ],
     "free_parking": true,
     "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002806.html",
     "evidence": {
-      "facilities": "テニスコート 2面、使用料 1面につき 午前11時から午後1時まで 530円／野球場 あり、使用料 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
+      "facilities": "テニスコート 2面、使用料 1面につき 午前11時から午後1時まで 530円／野球場 あり、使用料 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）／野球場 利用可能種目 硬式野球 不可能、軟式野球 可能、ソフトボール 可能（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
       "free_parking": "駐車場 無料（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）"
     }
   },
@@ -39,7 +39,7 @@
   },
   {
     "name": "花畑近隣公園",
-    "checked_at": "2026-12-28T20:22:00+09:00",
+    "checked_at": "2026-12-28T20:32:00+09:00",
     "facilities": [
       {
         "name": "プール",
@@ -97,17 +97,17 @@
   },
   {
     "name": "大崎公園",
-    "checked_at": "2026-12-28T20:22:00+09:00",
+    "checked_at": "2026-12-28T20:32:00+09:00",
     "facilities": [
       {
         "name": "野球場",
-        "note": "2時間30分1,060円"
+        "note": "2時間30分1,060円、硬式は中学生以下だけ"
       }
     ],
     "free_parking": true,
     "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002807.html",
     "evidence": {
-      "facilities": "野球場 あり、使用料 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
+      "facilities": "野球場 あり、使用料 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）／野球場 利用可能種目 硬式野球 中学生以下に限る、軟式野球 可能、ソフトボール 可能（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
       "free_parking": "駐車場 無料（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）"
     }
   },
@@ -128,7 +128,7 @@
   },
   {
     "name": "さくら運動公園",
-    "checked_at": "2026-12-28T20:22:00+09:00",
+    "checked_at": "2026-12-28T20:32:00+09:00",
     "facilities": [
       {
         "name": "テニスコート",
@@ -137,13 +137,13 @@
       },
       {
         "name": "野球場",
-        "note": "2時間30分2,670円、照明30分2,670円、12〜2月は休み"
+        "note": "2時間30分2,670円、照明30分2,670円、12〜2月は休み、ソフトボールは不可"
       }
     ],
     "free_parking": true,
     "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002815.html",
     "evidence": {
-      "facilities": "テニスコート 5面、夜間照明あり(2面)、使用料 1面につき 午前11時から午後1時まで 530円、夜間照明点灯時間30分ごと 220円／野球場 あり、使用料 午前8時30分から午前11時まで 2,670円、夜間照明点灯時間30分ごと 2,670円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）／野球場：12月1日から2月末日まで（ https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002815.html 、2026-12-25の保存版）（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
+      "facilities": "テニスコート 5面、夜間照明あり(2面)、使用料 1面につき 午前11時から午後1時まで 530円、夜間照明点灯時間30分ごと 220円／野球場 あり、使用料 午前8時30分から午前11時まで 2,670円、夜間照明点灯時間30分ごと 2,670円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）／休館日 野球場、野球場設備：12月1日から2月末日まで（ https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002815.html ）／野球場 利用可能種目 硬式野球 可能、軟式野球 可能、ソフトボール 不可能（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
       "free_parking": "駐車場 無料（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）"
     }
   },
@@ -184,8 +184,12 @@
   },
   {
     "name": "中央公園",
-    "checked_at": "2026-12-28T20:22:00+09:00",
+    "checked_at": "2026-12-28T20:32:00+09:00",
     "facilities": [
+      {
+        "name": "さくら民家園",
+        "note": "無料"
+      },
       {
         "name": "水の広場"
       },
@@ -195,7 +199,7 @@
     ],
     "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002823.html",
     "evidence": {
-      "facilities": "その他 水の広場／その他 つくば市民ギャラリー（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）"
+      "facilities": "さくら民家園 入園料無料・団体利用は要事前申込／その他 水の広場／その他 つくば市民ギャラリー（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）"
     }
   },
   {
@@ -279,7 +283,7 @@
   },
   {
     "name": "手代木公園",
-    "checked_at": "2026-12-28T20:22:00+09:00",
+    "checked_at": "2026-12-28T20:32:00+09:00",
     "facilities": [
       {
         "name": "テニスコート",
@@ -288,19 +292,19 @@
       },
       {
         "name": "野球場",
-        "note": "2時間30分1,060円"
+        "note": "2時間30分1,060円、硬式は不可"
       }
     ],
     "free_parking": true,
     "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002825.html",
     "evidence": {
-      "facilities": "テニスコート 3面、使用料 1面につき 午前11時から午後1時まで 530円／野球場 あり、使用料 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
+      "facilities": "テニスコート 3面、使用料 1面につき 午前11時から午後1時まで 530円／野球場 あり、使用料 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）／野球場 利用可能種目 硬式野球 不可能、軟式野球 可能、ソフトボール 可能（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
       "free_parking": "駐車場 無料（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）"
     }
   },
   {
     "name": "桜南スポーツ公園",
-    "checked_at": "2026-12-28T20:22:00+09:00",
+    "checked_at": "2026-12-28T20:32:00+09:00",
     "facilities": [
       {
         "name": "テニスコート",
@@ -309,13 +313,13 @@
       },
       {
         "name": "野球場",
-        "note": "2時間30分1,060円"
+        "note": "2時間30分1,060円、硬式は不可"
       }
     ],
     "free_parking": true,
     "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002805.html",
     "evidence": {
-      "facilities": "テニスコート 2面、使用料 1面につき 午前11時から午後1時まで 530円／野球場 あり、使用料 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
+      "facilities": "テニスコート 2面、使用料 1面につき 午前11時から午後1時まで 530円／野球場 あり、使用料 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）／野球場 利用可能種目 硬式野球 不可能、軟式野球 可能、ソフトボール 可能（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
       "free_parking": "駐車場 無料（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）"
     }
   },
@@ -342,7 +346,7 @@
   },
   {
     "name": "羽成公園",
-    "checked_at": "2026-12-28T20:22:00+09:00",
+    "checked_at": "2026-12-28T20:32:00+09:00",
     "facilities": [
       {
         "name": "テニスコート",
@@ -351,19 +355,19 @@
       },
       {
         "name": "野球場",
-        "note": "2時間30分1,060円"
+        "note": "2時間30分1,060円、硬式は不可"
       }
     ],
     "free_parking": true,
     "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002831.html",
     "evidence": {
-      "facilities": "テニスコート 2面、使用料 1面につき 午前11時から午後1時まで 530円／野球場 あり、使用料 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
+      "facilities": "テニスコート 2面、使用料 1面につき 午前11時から午後1時まで 530円／野球場 あり、使用料 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）／野球場 利用可能種目 硬式野球 不可能、軟式野球 可能、ソフトボール 可能（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
       "free_parking": "駐車場 無料（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）"
     }
   },
   {
     "name": "茎崎運動公園",
-    "checked_at": "2026-12-28T20:22:00+09:00",
+    "checked_at": "2026-12-28T20:32:00+09:00",
     "facilities": [
       {
         "name": "テニスコート",
@@ -372,7 +376,7 @@
       },
       {
         "name": "野球場",
-        "note": "2時間30分2,670円、照明30分2,670円、12〜2月は休み"
+        "note": "2時間30分2,670円、照明30分2,670円、12〜2月は休み、ソフトボールは不可"
       },
       {
         "name": "多目的広場",
@@ -382,7 +386,7 @@
     "free_parking": true,
     "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002813.html",
     "evidence": {
-      "facilities": "テニスコート 8面、夜間照明あり、使用料 1面につき 午前11時から午後1時まで 530円、夜間照明点灯時間30分ごと 220円／野球場 あり、使用料 午前8時30分から午前11時まで 2,670円、夜間照明点灯時間30分ごと 2,670円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）／野球場：12月1日から2月末日まで（ https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002813.html 、2026-11-05の保存版）／多目的広場 使用料 午前11時から午後1時まで 全面 3,140円、半面 1,570円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
+      "facilities": "テニスコート 8面、夜間照明あり、使用料 1面につき 午前11時から午後1時まで 530円、夜間照明点灯時間30分ごと 220円／野球場 あり、使用料 午前8時30分から午前11時まで 2,670円、夜間照明点灯時間30分ごと 2,670円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）／休館日 野球場：12月1日から2月末日まで（ https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002813.html ）／多目的広場 使用料 午前11時から午後1時まで 全面 3,140円、半面 1,570円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）／野球場 利用可能種目 硬式野球 可能、軟式野球 可能、ソフトボール 不可能（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
       "free_parking": "駐車場 無料（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）"
     }
   },

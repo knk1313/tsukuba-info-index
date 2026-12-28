@@ -59,10 +59,12 @@ def tsukuba(*parks: tuple[str, str | None, str | None]) -> dict[str, PlaceRecord
 
 def test_a_park_lists_its_facilities_with_their_number_and_fee_before_the_features_of_the_spreadsheet():
     record = tsukuba(("大池公園", "150台", "桜・蓮"))["大池公園"]
-    assert record.summary == "施設：テニスコート2面（1面2時間530円）、野球場（2時間30分1,060円）。特徴：桜、蓮"
+    assert (
+        record.summary == "施設：テニスコート2面（1面2時間530円）、野球場（2時間30分1,060円、硬式は不可）。特徴：桜、蓮"
+    )
     assert record.access_text == "駐車場150台（無料）"
     assert record.official_url == "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002806.html"
-    assert record.verified_at == datetime(2026, 12, 28, 11, 22, tzinfo=UTC)
+    assert record.verified_at == datetime(2026, 12, 28, 11, 32, tzinfo=UTC)
     assert "1001688.html" in record.evidence["facilities"]
 
 
@@ -108,9 +110,11 @@ def test_free_parking_is_added_only_to_a_plain_number_of_spaces_and_never_over_a
 
 
 def test_a_park_whose_parking_the_city_page_does_not_call_free_does_not_say_so():
-    parks = tsukuba(("二の宮公園", "85台(有料)", None), ("松見公園", "53台", None))
+    parks = tsukuba(("二の宮公園", "85台(有料)", None), ("松見公園", "53台(有料)", None))
     assert parks["二の宮公園"].access_text == "駐車場85台（有料）"
-    assert parks["松見公園"].access_text == "駐車場53台"
+    assert parks["松見公園"].access_text == "駐車場53台（有料）"
+    [record] = with_facilities([park(access_text="駐車場10台")], checked())
+    assert record.access_text == "駐車場10台"
 
 
 def test_the_tower_and_the_go_karts_give_their_hours_and_closed_days_since_a_family_would_come_on_a_monday():
@@ -123,7 +127,23 @@ def test_the_tower_and_the_go_karts_give_their_hours_and_closed_days_since_a_fam
 
 
 def test_the_central_park_gives_no_amounts_because_they_are_what_an_organizer_pays_and_not_a_visitor():
-    assert CHECKED["中央公園"].text == "施設：水の広場、つくば市民ギャラリー"
+    assert CHECKED["中央公園"].text == "施設：さくら民家園（無料）、水の広場、つくば市民ギャラリー"
+
+
+def test_a_ball_field_says_which_ball_it_refuses_so_that_no_team_comes_for_nothing():
+    fields = {
+        name: facility.note
+        for name, facts in CHECKED.items()
+        for facility in facts.facilities
+        if facility.name == "野球場"
+    }
+    refused = {name: note.rsplit("、", 1)[-1] for name, note in fields.items()}
+    assert refused == {
+        **dict.fromkeys(("大池公園", "手代木公園", "桜南スポーツ公園", "羽成公園"), "硬式は不可"),
+        "大崎公園": "硬式は中学生以下だけ",
+        **dict.fromkeys(("さくら運動公園", "茎崎運動公園"), "ソフトボールは不可"),
+        "小貝川スポーツ公園": "2時間30分1,060円",
+    }
 
 
 def test_a_pool_and_a_ball_field_that_open_only_part_of_the_year_say_when():
