@@ -599,6 +599,31 @@ def test_what_the_pages_of_the_city_disagree_on_or_leave_out_is_not_written():
     assert checked["tennis:豊里ゆかりの森テニスコート"].booking is None
 
 
+def test_no_ball_field_shows_a_fee_for_the_sunrise_slot_that_only_the_older_fee_page_still_lists():
+    for key, facts in parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"].items():
+        if key.startswith("ground:") and facts.booking and facts.booking.fee_text:
+            assert not re.search("日の出|早朝", facts.booking.fee_text), key
+
+
+def test_the_tennis_court_of_yukari_no_mori_shows_no_fee_while_the_regulation_and_the_fee_page_give_different_amounts():
+    facts = tsukuba_facts("tennis:豊里ゆかりの森テニスコート")
+    assert (facts.fee_text, facts.booking) == (None, None)
+
+
+def test_a_field_in_a_park_is_said_to_be_bookable_online_only_when_the_service_lists_that_field():
+    parks = (
+        "大崎公園",
+        "小貝川スポーツ公園",
+        "手代木公園",
+        "桜南スポーツ公園",
+        "羽成公園",
+        "さくら運動公園",
+        "茎崎運動公園",
+    )
+    for park in parks:
+        assert f"「{park} / 野球場」" in tsukuba_facts(f"ground:{park}").booking.evidence["reservation_text"]
+
+
 def test_the_booking_service_is_called_by_its_name_since_september_2026_and_not_by_the_one_the_park_pages_still_give():
     checked = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"]
     rules = [
