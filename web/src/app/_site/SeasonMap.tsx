@@ -90,14 +90,9 @@ export function pinLook(group: readonly MapPlace[], flower: string, named: boole
 
 const escaped = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-function labelHtml({ name, bloom }: MapPlace): string {
-  const state = bloom ? `<span class="app__season-state">${BLOOM_STAGES[bloom.stage].label}</span>` : "";
-  return `<span class="app__season-label">${escaped(name)}${state}</span>`;
-}
-
 export function pinHtml(group: readonly MapPlace[], named: boolean, flower: string, someReported: boolean): string {
   const { className, text } = pinLook(group, flower, named, someReported);
-  const below = text ? `<span class="app__flower-text">${text}</span>` : labelHtml(group[0]);
+  const below = text ? `<span class="app__flower-text">${text}</span>` : `<span class="app__season-label">${escaped(group[0].name)}</span>`;
   return `<span class="${className}"><span class="app__flower-shape">${flowerSvg(flower, text !== "")}</span>${below}</span>`;
 }
 

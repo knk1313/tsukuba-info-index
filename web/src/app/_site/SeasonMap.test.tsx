@@ -37,8 +37,8 @@ describe("season map", () => {
     expect(markup).toContain('href="#hannyain"');
   });
 
-  it("says that a place without colour has no report, so an uncoloured pin is not read as not yet in bloom", () => {
-    expect(render("2027-03-26", [report])).toContain("色のない場所は、この7日間に咲き具合の発表がありません");
+  it("says that a white flower has no report, so it is read neither as not yet in bloom nor as one of the grey flowers that are falling or over", () => {
+    expect(render("2027-03-26", [report])).toContain("白い花の場所は、この7日間に咲き具合の発表がありません");
   });
 
   it("says that the pins are approximate, since many come from an address and not from the trees", () => {
@@ -127,15 +127,19 @@ describe("season map", () => {
     expect(pinLook([reported], "sakura", true, true)).toEqual({ className: "app__flower app__flower--sakura is-opening is-named", text: "" });
   });
 
-  it("says the state in words under the name, in the words of the legend, since a letter does not fit a small flower and colour alone does not reach everyone", () => {
+  it("puts only the name under a small flower and leaves the state to its colour, which the legend explains", () => {
     const places = mapPlaces(sakura, [report], at("2027-03-26"));
     const reported = places.find((p) => p.id === "hannyain")!;
-    const other = places.find((p) => p.id === "hojo-oike")!;
     const label = (html: string) => html.match(/<span class="app__season-label">(.*)<\/span><\/span>$/)?.[1];
-    expect(label(pinHtml([reported], true, "sakura", true))).toBe(`${reported.name}<span class="app__season-state">咲き始め</span>`);
-    expect(label(pinHtml([other], true, "sakura", true))).toBe(other.name);
+    expect(label(pinHtml([reported], true, "sakura", true))).toBe(reported.name);
     expect(label(pinHtml([reported], false, "sakura", true))).toBeUndefined();
     expect(label(pinHtml(places.slice(0, 3), true, "sakura", true))).toBeUndefined();
+  });
+
+  it("says the state in words to a screen reader and on the card of a pressed flower, since colour alone does not reach everyone", () => {
+    const reported = mapPlaces(sakura, [report], at("2027-03-26")).find((p) => p.id === "hannyain")!;
+    expect(pinName([reported])).toBe(`${reported.name}、3分咲き（シダレザクラ、3/25の発表）`);
+    expect(renderToStaticMarkup(<PlaceCard place={reported} onClose={() => {}} />)).toContain("3分咲き（シダレザクラ、3/25の発表）");
   });
 
   it("uses the same small flower in the legend as beside a name on the map, with the state in words", () => {

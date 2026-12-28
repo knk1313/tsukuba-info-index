@@ -503,10 +503,10 @@
   color: #ffffff;
 }
 .app__flower.is-over {
-  --petal: #8a5a2b;
-  --edge: #573514;
-  --heart: #ffe08a;
-  color: #ffffff;
+  --petal: #b4bcc0;
+  --edge: #737e84;
+  --heart: #4a5459;
+  color: #08131a;
 }
 .app__season-label {
   position: absolute;
@@ -516,13 +516,7 @@
   border-radius: var(--radius-sm);
   background: rgb(255 255 255 / 0.9);
   color: #08131a;
-  text-align: center;
   white-space: nowrap;
-}
-.app__season-state {
-  display: block;
-  margin-top: 2px;
-  font-weight: var(--font-weight-normal);
 }
 .app__season-wait,
 .app__season-tip {

@@ -55,7 +55,7 @@ export function SeasonMapSection({ guide, reports, now }: { guide: SeasonGuide; 
       )}
       <p className="app__guide-note">
         印はおおよその位置です。
-        {current.length > 0 && "色のない場所は、この7日間に咲き具合の発表がありません。"}
+        {current.length > 0 && "白い花の場所は、この7日間に咲き具合の発表がありません。"}
       </p>
       {current.length > 0 && (
         <DataTable

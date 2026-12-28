@@ -45,7 +45,7 @@ describe("current state of bloom", () => {
     expect(currentBloom([report({ spot: "b" })], "a", at("2027-03-28"))).toBeNull();
   });
 
-  it("calls each stage by words of its own, so the names on the map and the legend tell the states apart without the colours", () => {
+  it("calls each stage by words of its own, so the legend and the name read aloud for a group tell the states apart", () => {
     const labels = Object.values(BLOOM_STAGES).map((stage) => stage.label);
     expect(new Set(labels).size).toBe(labels.length);
   });
