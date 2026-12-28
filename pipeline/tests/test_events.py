@@ -239,14 +239,21 @@ RECEPTION = "受付：午前11時から12時15分まで"
         (f"{RECEPTION}　式典：午後1時～午後2時30分", time(14, 30)),
         (f"{RECEPTION}　開場：午後0時30分　式典：午後1時から", None),
         (f"式典：午後1時{RECEPTION}（注記）12時15分以降は混み合い、式典開始に遅れることがあります。", None),
+        ("式典：午後1時から午後2時30分まで（注記）予定の人数を超えたら締め切ります。", time(14, 30)),
     ],
 )
 def test_moriya_a_ceremony_listed_beside_its_reception_and_opening_starts_at_the_ceremony(text, end):
     assert moriya_sessions("2027/01/10", time_texts=text) == [(10, time(13, 0), end)]
 
 
-def test_moriya_an_end_of_the_ceremony_that_the_city_calls_provisional_is_left_out_and_the_start_stays():
-    text = f"オープニング：午後12時50分から式典：午後1時から午後2時30分まで（注記）終了時刻は予定{RECEPTION}"
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"オープニング：午後12時50分から式典：午後1時から午後2時30分まで（注記）終了時刻は予定{RECEPTION}",
+        f"式典：午後1時から午後2時30分まで　{RECEPTION}（注記）終了時刻は予定",
+    ],
+)
+def test_moriya_an_end_of_the_ceremony_that_the_city_calls_provisional_is_left_out_and_the_start_stays(text):
     assert moriya_sessions("2027/01/10", time_texts=text) == [(10, time(13, 0), None)]
 
 
@@ -257,6 +264,8 @@ def test_moriya_an_end_of_the_ceremony_that_the_city_calls_provisional_is_left_o
         f"午前の部　式典：午前10時から　{RECEPTION}",
         f"式典：午後1時頃から　{RECEPTION}",
         f"式典：午後1時から（注記）市外の方は午後3時から　{RECEPTION}",
+        f"式典：午後1時から（注記）市外の方は15:00から　{RECEPTION}",
+        f"式典：午後1時から　{RECEPTION}（注記）式典は午後2時に変更しました。",
         "式典：午後1時から　受付：随時",
         f"式典：午後1時から　受付：随時　{RECEPTION}",
         f"式典：午後1時から　交流会：午後3時から　{RECEPTION}",
@@ -267,6 +276,11 @@ def test_moriya_an_end_of_the_ceremony_that_the_city_calls_provisional_is_left_o
 )
 def test_moriya_a_ceremony_time_stays_empty_when_another_part_or_note_leaves_its_start_in_doubt(text):
     assert moriya_sessions("2027/01/10", time_texts=text) == [(10, None, None)]
+
+
+def test_moriya_a_ceremony_time_on_an_event_of_several_days_stays_empty_because_the_day_of_the_ceremony_is_not_known():
+    text = f"式典：午後1時から　{RECEPTION}"
+    assert moriya_sessions("2027/01/10", "2027/01/11", time_texts=text) == [(10, None, None), (11, None, None)]
 
 
 def test_moriya_notes_beside_the_time_the_city_registered_never_replace_it():

@@ -32,6 +32,9 @@ _CEREMONY = "式典"
 _PROGRAM_LABEL = re.compile(rf"({_CEREMONY}|オープニング|受付|開場):")
 _PROGRAM_TIME = re.compile(rf"{_STATED_RANGE}|(?P<only>{_STATED})(?:から)?")
 _NOTE = "(注記)"
+_CLOCK = re.compile(r"\d時|\d:\d|正午")
+_CEREMONY_MOVED = re.compile(rf"{_CEREMONY}[^。]*(?:{_CLOCK.pattern})")
+_PROVISIONAL_END = re.compile("終了[^。]*予定")
 
 Slot = tuple[time | None, time | None]
 
@@ -81,13 +84,14 @@ def _ceremony_slot(plain: str) -> Slot | None:
     if before or labels.count(_CEREMONY) != 1 or not all(times):
         return None
     index = labels.index(_CEREMONY)
-    ceremony, note = times[index], values[index][2]
-    if re.search(r"\d時|正午", note):
+    ceremony, own_note = times[index], values[index][2]
+    notes = [note for _, _, note in values]
+    if _CLOCK.search(own_note) or any(_CEREMONY_MOVED.search(note) for note in notes):
         return None
     if ceremony["only"]:
         return parse_japanese_time(ceremony["only"]), None
     start, end = _stated_range(ceremony)
-    return start, None if "予定" in note else end
+    return start, None if any(_PROVISIONAL_END.search(note) for note in notes) else end
 
 
 def stated_slots(text: str, one_day: bool) -> list[Slot]:
@@ -96,7 +100,7 @@ def stated_slots(text: str, one_day: bool) -> list[Slot]:
         return separate_slots([_stated_range(match)])
     if match := _ONE_START.fullmatch(plain):
         return separate_slots([(parse_japanese_time(match["after"] or match["before"]), None)])
-    if slot := _ceremony_slot(plain):
+    if one_day and (slot := _ceremony_slot(plain)):
         return separate_slots([slot])
     if one_day and not _NUMBERED_RANGE.sub("", plain):
         return separate_slots([_stated_range(match) for match in _NUMBERED_RANGE.finditer(plain)])
