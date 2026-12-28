@@ -97,7 +97,7 @@
 }
 .app__date-place {
   display: flex;
-  flex: 1 1 9em;
+  flex: 1 1 8em;
   min-width: 0;
   max-width: max-content;
   white-space: nowrap;
