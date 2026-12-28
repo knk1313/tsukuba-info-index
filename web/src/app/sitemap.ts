@@ -5,6 +5,7 @@ import { eventPath, placePath } from "@/lib/search/mappers";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
 import { PLACE_KINDS } from "@/lib/places";
 import { listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { SEASON_GUIDES, seasonPath } from "@/lib/seasons";
 import { INDEX_THRESHOLDS, absoluteUrl, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
 
 async function regionUrls(): Promise<string[]> {
@@ -52,6 +53,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [entities, regions, landings] = await Promise.all([listIndexableEntities(), regionUrls(), landingUrls(new Date())]);
   return [
     ...["/", "/events", "/facilities", "/spots", "/workspaces", "/areas"].map((path) => ({ url: absoluteUrl(path) })),
+    ...SEASON_GUIDES.map((guide) => ({ url: absoluteUrl(seasonPath(guide)), lastModified: guide.checkedAt })),
     ...landings.map((path) => ({ url: absoluteUrl(path).replaceAll("&", "&amp;") })),
     ...regions.map((path) => ({ url: absoluteUrl(path) })),
     ...entities.map((entity) => ({

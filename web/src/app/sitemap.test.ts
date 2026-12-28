@@ -26,6 +26,10 @@ describe("sitemap", () => {
     expect(repository).toContain('const SITEMAP_KINDS = ["event", "facility", "spot", "workspace"];');
   });
 
+  it("lists every season page all year with the day its facts were checked, since the pages exist before the season so that search engines know them in time", () => {
+    expect(source).toContain("...SEASON_GUIDES.map((guide) => ({ url: absoluteUrl(seasonPath(guide)), lastModified: guide.checkedAt })),");
+  });
+
   it("is rebuilt at most once an hour, so the checks above do not run on every request", () => {
     expect(source).toContain('cacheLife("hours");');
   });

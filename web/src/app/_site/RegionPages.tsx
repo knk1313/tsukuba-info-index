@@ -25,6 +25,7 @@ import {
   type RawParams,
 } from "@/lib/search/params";
 import { listRegions, regionCounts, searchEvents, searchPlaces, type Region } from "@/lib/search/repository";
+import { regionSeasonLinks } from "@/lib/seasons";
 import { INDEX_THRESHOLDS, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata, title } from "@/lib/seo/metadata";
@@ -134,6 +135,7 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
     searchPlaces("workspace", { ...parsePlaceQuery({}), ...scope }, SECTION_SIZE),
   ]);
   const items = crumbs(region);
+  const seasons = regionSeasonLinks(slug);
   const sections = [
     { summary: summaries[0], cards: events.items.map((row) => <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} layout="compact" />) },
     { summary: summaries[1], cards: facilities.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "facility")} layout="compact" />) },
@@ -175,6 +177,20 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
           )}
         </section>
       ))}
+      {seasons.length > 0 && (
+        <section className="app__section">
+          <div className="app__section-head">
+            <h2>季節の花</h2>
+          </div>
+          <ul className="app__links">
+            {seasons.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }
