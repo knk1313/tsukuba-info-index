@@ -50,7 +50,7 @@ const AMENITY_LABELS: Record<PlaceAmenityKey, Record<AmenityAvailability, string
   free: { yes: "無料", no: "有料", unknown: "料金不明" },
 };
 
-const AMENITY_ICONS: Record<PlaceAmenityKey, (props: { size: number }) => ReactNode> = {
+export const AMENITY_ICONS: Record<PlaceAmenityKey, (props: { size: number }) => ReactNode> = {
   wifi: WifiIcon,
   power: PlugIcon,
   parking: ParkingIcon,
