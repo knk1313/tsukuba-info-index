@@ -248,9 +248,9 @@ export async function regionListMetadata(
   const counts = summarize(await regionCounts(slug)).find((s) => s.kind.segment === segment);
   const categoryInfo = category ? counts?.categories.find((c) => c.slug === category) : null;
   if (category && !categoryInfo) return { title: title("ページが見つかりません"), robots: { index: false } };
-  const label = counts ? regionListLabel(counts, categoryInfo?.name) : kind.label;
+  const label = counts ? regionListLabel(counts, categoryInfo) : kind.label;
   const count = categoryInfo ? categoryInfo.count : (counts?.total ?? 0);
-  const subject = kind.kind === "workspace" ? `${region.name}で勉強や仕事に使える${label}` : `${region.name}の${label}`;
+  const subject = kind.kind === "workspace" && !label.includes("勉強") ? `${region.name}で勉強や仕事に使える${label}` : `${region.name}の${label}`;
   return regionMetadata(
     regionPath(slug, segment, category),
     `${regionPrefix(region)}の${label}一覧`,
@@ -304,7 +304,7 @@ async function RegionList({ params, searchParams }: { params: Promise<ListParams
     cards = result.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, kind.kind)} headingLevel={2} />);
     sortValue = queries.places.sort;
   }
-  const label = counts ? regionListLabel(counts, categoryInfo?.name) : kind.label;
+  const label = counts ? regionListLabel(counts, categoryInfo) : kind.label;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, path)) }} />

@@ -1,6 +1,7 @@
 import { parkingSpaces } from "../place-facts";
 import type { Metadata } from "next";
 import { OG_IMAGE, SITE_NAME } from "./config";
+import { searchedName } from "../regions";
 import type { RawParams } from "../search/params";
 
 const CONDITION_NAMES = new Set(["q", "city", "category", "date", "fee", "amenity", "sort"]);
@@ -89,11 +90,12 @@ export function listLanding(params: RawParams, { subject, categories, weekend }:
       tail: "を、開催日、市町村、料金で探せます。出典と最終確認日時つきです。",
     };
   }
+  const words = searchedName(category);
   return {
     query,
-    heading: `${category.name}を探す`,
-    title: `つくば周辺の${category.name}`,
-    lead: `つくば市と周辺の市町村の${category.name}`,
+    heading: `${words}を探す`,
+    title: `つくば周辺の${words}`,
+    lead: `つくば市と周辺の市町村の${words}`,
     tail: "を、市町村や設備で探せます。出典と最終確認日時つきです。",
   };
 }

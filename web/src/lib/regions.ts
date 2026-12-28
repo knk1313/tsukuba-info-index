@@ -13,6 +13,12 @@ export function regionKind(segment: string): RegionKind | null {
   return REGION_KINDS.find((k) => k.segment === segment) ?? null;
 }
 
+const STUDY_WORDS = "自習室・勉強スペース";
+
+export function searchedName({ slug, name }: { slug: string; name: string }): string {
+  return slug === "study-room" ? STUDY_WORDS : name;
+}
+
 export function listLabel(kind: RegionKind, categoryName: string | null | undefined): string {
   if (!categoryName) return kind.label;
   return kind.kind === "event" && !categoryName.endsWith(kind.label) ? `${categoryName}の${kind.label}` : categoryName;
@@ -34,12 +40,12 @@ export interface KindSummary {
 
 const SEARCHED_WORKSPACES = ["study-room", "coworking"];
 
-export function regionListLabel(summary: KindSummary, categoryName?: string | null): string {
+export function regionListLabel(summary: KindSummary, category?: { slug: string; name: string } | null): string {
   const { kind, total, categories } = summary;
   const searched = SEARCHED_WORKSPACES.flatMap((slug) => categories.filter((c) => c.slug === slug));
   const covered = total > 0 && searched.reduce((sum, c) => sum + c.count, 0) === total;
-  if (kind.kind !== "workspace" || categoryName || !covered) return listLabel(kind, categoryName);
-  return searched.map((c) => c.name).join("・");
+  if (kind.kind !== "workspace" || category || !covered) return listLabel(kind, category && searchedName(category));
+  return searched.map(searchedName).join("・");
 }
 
 export function summarize(counts: readonly RegionCount[]): KindSummary[] {
