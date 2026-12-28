@@ -1,3 +1,4 @@
+import nextTargets from "next/dist/shared/lib/modern-browserslist-target";
 import { describe, expect, it } from "vitest";
 import pkg from "../../package.json";
 import layout from "../app/layout.tsx?raw";
@@ -63,8 +64,8 @@ describe("typography follows the rules of note.com", () => {
     expect(body).toContain(" text-size-adjust: 100%;");
   });
 
-  it("builds for Safari on iOS beside the browsers Next.js targets by default, since iOS reads only the -webkit- form of text-size-adjust and the build drops that form when no iOS version is listed", () => {
-    expect(pkg.browserslist).toEqual(["chrome 111", "edge 111", "firefox 111", "safari 16.4", "ios_saf 16.4"]);
+  it("builds for Safari on iOS beside the browsers Next.js targets by default, since iOS reads only the -webkit- form of text-size-adjust and the build drops that form when no iOS version is listed; an update of Next.js that moves its default fails here until the list follows", () => {
+    expect(pkg.browserslist).toEqual([...nextTargets, "ios_saf 16.4"]);
   });
 
   it("leaves enlarging the page to the reader: 100% and never none, which older browsers also apply to zoom, and no viewport setting that limits pinch zoom", () => {
