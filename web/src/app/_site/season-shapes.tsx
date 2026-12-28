@@ -112,7 +112,8 @@ function Carp({ y, scale, color, pale }: { y: number; scale: number; color: stri
     <g transform={at(4, y, scale)}>
       <path d="M0-11q30-6 56 1t38 2l22-11-7 17 9 17-24-10q-16-2-38 5T0 12z" fill={color} />
       <path d="M0-11q9-2 18-2.5 6 12 0 25.5-9 .5-18-1z" fill="#fffaf0" />
-      <path d={discs([[9, -3, 4.2]])} fill="#33302f" />
+      <path d="M4-1.5q5-7 10 0" fill="none" stroke="#33302f" strokeWidth="2.2" strokeLinecap="round" />
+      <path d={discs([[9, 4.4, 2.6]])} fill="#f2b5a7" />
       <path d="M32-9q6 9 0 19M46-7q6 8 0 16M60-6q5 7 0 13M74-5q4 6 0 11" fill="none" stroke={pale} strokeWidth="3" strokeLinecap="round" />
       <path d="M0-11v23" stroke="#33302f" strokeWidth="2" />
     </g>
