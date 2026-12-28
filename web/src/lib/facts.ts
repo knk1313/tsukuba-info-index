@@ -35,7 +35,7 @@ function feeDetail(label: string | null, text: string | null): string | null {
 
 export function heldDaysNote({ schedule, officialUrl, open }: { schedule: EventSchedule | null; officialUrl: string | null; open: boolean }): string | null {
   if (!open || !heldDaysUnknown(schedule)) return null;
-  return `期間中の毎日に開かれるとは限りません。${isHttpUrl(officialUrl) ? "開催日は公式サイトで確かめてください。" : ""}`;
+  return `期間中、毎日開かれるとは限りません。${isHttpUrl(officialUrl) ? "開催日は公式サイトで確かめてください。" : ""}`;
 }
 
 export function eventFacts(input: EventFactsInput): EventFact[] {

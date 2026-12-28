@@ -77,7 +77,7 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
       <Section heading={`今週末のイベント ${days}`} more={all(WEEKEND_HREF)}>
         {weekendEvents.length === 0 ? (
           <p className="app__empty">
-            今週末のイベントはまだありません。<Link href="/events">これからのイベント</Link>から探せます。
+            今週末のイベントはまだありません。<Link href="/events">これからのイベント</Link>
           </p>
         ) : (
           <EventGrid events={weekendEvents} now={now} />
@@ -96,9 +96,7 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
       </Section>
       <Section heading="新着のイベント" more={all("/events?sort=new")}>
         {latest.items.length === 0 ? (
-          <p className="app__empty">
-            イベントはまだありません。<Link href="/facilities">公共施設</Link>から探せます。
-          </p>
+          <p className="app__empty">イベントはまだありません。</p>
         ) : (
           <EventGrid events={latest.items} now={now} />
         )}

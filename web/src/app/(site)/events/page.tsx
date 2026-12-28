@@ -97,7 +97,7 @@ async function EventResults({ searchParams }: { searchParams: Promise<RawParams>
         </div>
         {result.items.length === 0 ? (
           <p className="app__empty">
-            条件に合うイベントはありません。<Link href={LIST_PATH}>条件をクリア</Link>して探し直せます。
+            条件に合うイベントはありません。<Link href={LIST_PATH}>条件をクリア</Link>
           </p>
         ) : (
           <div className="app__event-grid">
