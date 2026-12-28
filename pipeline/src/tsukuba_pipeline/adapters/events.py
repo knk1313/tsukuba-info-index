@@ -28,6 +28,13 @@ _ONE_START = re.compile(
     r"(?:(?:\(注記\))?開場は\d+分前)?"
 )
 _NUMBERED_RANGE = re.compile(rf"第\d+回:?{_STATED_RANGE}")
+_CEREMONY = "式典"
+_PROGRAM_LABEL = re.compile(rf"({_CEREMONY}|オープニング|受付|開場):")
+_PROGRAM_TIME = re.compile(rf"{_STATED_RANGE}|(?P<only>{_STATED})(?:から)?")
+_NOTE = "(注記)"
+_CLOCK = re.compile(r"\d時|\d:\d|正午")
+_CEREMONY_MOVED = re.compile(rf"{_CEREMONY}[^。]*(?:{_CLOCK.pattern})")
+_PROVISIONAL_END = re.compile("終了[^。]*予定")
 
 Slot = tuple[time | None, time | None]
 
@@ -70,12 +77,31 @@ def _stated_range(match: re.Match[str]) -> Slot:
     return parse_japanese_time(start), parse_japanese_time(end)
 
 
+def _ceremony_slot(plain: str) -> Slot | None:
+    before, *parts = _PROGRAM_LABEL.split(plain)
+    labels, values = parts[::2], [value.partition(_NOTE) for value in parts[1::2]]
+    times = [_PROGRAM_TIME.fullmatch(value) for value, _, _ in values]
+    if before or labels.count(_CEREMONY) != 1 or not all(times):
+        return None
+    index = labels.index(_CEREMONY)
+    ceremony, own_note = times[index], values[index][2]
+    notes = [note for _, _, note in values]
+    if _CLOCK.search(own_note) or any(_CEREMONY_MOVED.search(note) for note in notes):
+        return None
+    if ceremony["only"]:
+        return parse_japanese_time(ceremony["only"]), None
+    start, end = _stated_range(ceremony)
+    return start, None if any(_PROVISIONAL_END.search(note) for note in notes) else end
+
+
 def stated_slots(text: str, one_day: bool) -> list[Slot]:
     plain = re.sub(r"\s", "", unicodedata.normalize("NFKC", text))
     if match := _ONE_RANGE.fullmatch(plain):
         return separate_slots([_stated_range(match)])
     if match := _ONE_START.fullmatch(plain):
         return separate_slots([(parse_japanese_time(match["after"] or match["before"]), None)])
+    if one_day and (slot := _ceremony_slot(plain)):
+        return separate_slots([slot])
     if one_day and not _NUMBERED_RANGE.sub("", plain):
         return separate_slots([_stated_range(match) for match in _NUMBERED_RANGE.finditer(plain)])
     return []
