@@ -1,7 +1,10 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { publicClient } from "../supabase";
+import { LONG_CLOSURE_LIKE, withClosures, type ClosedDaysRow } from "./closures";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, eventSearchArgs, type EventSearchArgs } from "./cache";
+import { tokyoToday } from "./dates";
 import { loadPage, type Page } from "./paging";
 import { PAGE_SIZE, type EventQuery, type PlaceQuery } from "./params";
 import { isListed, type EntitySourceRow, type EventRow, type ListedEntity, type NearbyPlaceRow, type PlaceRow } from "./mappers";
@@ -29,7 +32,35 @@ async function loadEvents(args: EventSearchArgs, page: number): Promise<Page<Eve
   });
 }
 
+async function closuresToday(): Promise<{ closed: ClosedDaysRow[]; today: string }> {
+  "use cache: remote";
+  publicCache();
+  const { data, error } = await publicClient()
+    .from("places")
+    .select("closed_days_text, entities!inner(public_id)")
+    .like("closed_days_text", LONG_CLOSURE_LIKE);
+  if (error) fail("places", error);
+  return { closed: (data ?? []) as unknown as ClosedDaysRow[], today: tokyoToday(new Date()) };
+}
+
+async function withTodaysClosures<Row extends { public_id: string; hours_text: string | null }>(rows: Row[]): Promise<Row[]> {
+  if (rows.length === 0) return rows;
+  try {
+    const { closed, today } = await closuresToday();
+    return withClosures(rows, closed, today);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    return rows;
+  }
+}
+
 export async function searchPlaces(kind: string, query: PlaceQuery, limit = PAGE_SIZE): Promise<Page<PlaceRow>> {
+  const page = await loadPlaces(kind, query, limit);
+  return { ...page, items: await withTodaysClosures(page.items) };
+}
+
+async function loadPlaces(kind: string, query: PlaceQuery, limit: number): Promise<Page<PlaceRow>> {
   "use cache: remote";
   publicCache();
   return loadPage(query.page, limit, async (p_limit, p_offset) => {
@@ -51,6 +82,10 @@ export async function searchPlaces(kind: string, query: PlaceQuery, limit = PAGE
 }
 
 export async function nearbyPlaces(publicId: string, category: string, limit = 6): Promise<NearbyPlaceRow[]> {
+  return withTodaysClosures(await loadNearbyPlaces(publicId, category, limit));
+}
+
+async function loadNearbyPlaces(publicId: string, category: string, limit: number): Promise<NearbyPlaceRow[]> {
   "use cache: remote";
   publicCache();
   const { data, error } = await publicClient().rpc("nearby_places", { p_public_id: publicId, p_category: category, p_limit: limit });
