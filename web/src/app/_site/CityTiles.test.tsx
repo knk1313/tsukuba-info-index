@@ -59,7 +59,7 @@ describe("CityTiles", () => {
     expect(legend(render([CITIES[0]]))).toEqual(["北", "これからの催し", "1〜9件", "10〜19件", "20〜49件", "50件以上"]);
   });
 
-  it("tells the tiles apart by their filled shade alone, without a border, and fills a city with no coming event too, so its tile is still seen", () => {
+  it("tells the tiles apart by their filled shade alone, without a border, and gives a city with no coming event the palest one, which the legend then names", () => {
     expect(css).not.toContain("border: 1px");
     expect(tiles(render()).map((tile) => tile.match(/is-level\d/)?.[0])).toEqual(["is-level3", "is-level1", "is-level0"]);
   });

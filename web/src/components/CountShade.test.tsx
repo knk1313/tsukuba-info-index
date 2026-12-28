@@ -26,6 +26,10 @@ describe("the shade of a number of events", () => {
     expect(words(true)[1]).toBe("0件");
   });
 
+  it("gets an edge where the browser drops background colours (forced colours), since there the fill alone would leave no shape", () => {
+    expect(css).toMatch(/@media \(forced-colors: active\) \{\s*\.bu-shade \{\s*border: 1px solid;/);
+  });
+
   const theme = (selector: string) => tokens.slice(tokens.indexOf(`${selector} {`), tokens.indexOf("}", tokens.indexOf(`${selector} {`)));
   const hex = (block: string, name: string) => {
     const value = block.match(new RegExp(`--color-${name}:\\s*#([0-9a-f]{6});`))![1];

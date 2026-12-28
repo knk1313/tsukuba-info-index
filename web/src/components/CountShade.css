@@ -49,3 +49,8 @@
   height: 14px;
   border-radius: 3px;
 }
+@media (forced-colors: active) {
+  .bu-shade {
+    border: 1px solid;
+  }
+}
