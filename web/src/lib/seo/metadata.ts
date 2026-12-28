@@ -215,10 +215,11 @@ export interface PlaceFacts {
 
 const HEADING_FACTS = 3;
 const BOOKED_CATEGORY = "sports";
+const NO_BOOKING = /^(?:席の)?予約(?:なし|は?不要|はできない)/;
 
 export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "categorySlug" | "hours" | "closed" | "fee" | "reservation" | "parking">): string {
   const fee = facts.fee?.trim() ? "料金" : null;
-  const reservation = facts.reservation?.trim() ? "予約" : null;
+  const reservation = facts.reservation?.trim() && !NO_BOOKING.test(facts.reservation.trim()) ? "予約" : null;
   const known = [
     facts.hours?.trim() ? "利用時間" : null,
     facts.closed?.trim() ? "休み" : null,

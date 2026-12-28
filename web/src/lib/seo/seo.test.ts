@@ -283,6 +283,15 @@ describe("detail titles", () => {
     }
   });
 
+  it("does not name 予約 when the page says that no booking is needed or possible, since the title would send people to look for one", () => {
+    const free = { ...place, name: "あしび野多目的広場", hours: null, fee: "無料", categorySlug: "sports" };
+    for (const reservation of ["予約なしで使える", "予約不要", "席の予約は不要。一時利用もビジター会員の登録が必要", "予約はできない（先着順、10名程度）"]) {
+      expect(placeHeading({ ...free, reservation })).toBe("あしび野多目的広場（つくば市）の料金");
+      expect(placeDescription({ ...free, category: null, address: null, reservation })).toContain("予約：");
+    }
+    expect(placeHeading({ ...free, reservation: "一時利用は予約不要。月額会員は申し込みが必要" })).toBe("あしび野多目的広場（つくば市）の予約・料金");
+  });
+
   it("promises nothing the page does not have", () => {
     expect(placeHeading({ ...place, hours: null, parking: "no" })).toBe("高崎サッカー場（つくば市）");
     expect(placeHeading({ name: "広場", city: null, hours: " " })).toBe("広場（つくば周辺）");
