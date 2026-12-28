@@ -18,7 +18,7 @@ import {
   withRecords,
   type RegionKind,
 } from "@/lib/regions";
-import { toEventSummary, toPlaceSummary, type PlaceCardRow } from "@/lib/search/mappers";
+import { toEventSummary, toPlaceSummary, type EventRow, type PlaceCardRow } from "@/lib/search/mappers";
 import {
   EVENT_SORTS,
   PLACE_SORTS,
@@ -28,15 +28,18 @@ import {
   toSearchParams,
   type RawParams,
 } from "@/lib/search/params";
-import { featuredPlaces, listRegions, regionCounts, searchEvents, searchPlaces, type Region } from "@/lib/search/repository";
+import { eventPlaces, featuredPlaces, listRegions, regionCounts, searchEvents, searchPlaces, type Region } from "@/lib/search/repository";
 import { SEASONS_PATH, regionSeasonLinks } from "@/lib/seasons";
 import { INDEX_THRESHOLDS, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata, title } from "@/lib/seo/metadata";
+import { venuesOf, type Venue } from "@/lib/venues";
 import { CityTiles } from "./CityTiles";
 import { EventDateRow, EventDateRows } from "./EventDateRows";
+import { VenueEvents } from "./VenueEvents";
 
 const SECTION_SIZE = 6;
+const MOST_AT_ONCE = 100;
 
 async function findRegion(slug: string): Promise<Region | null> {
   return (await listRegions()).find((r) => r.slug === slug) ?? null;
@@ -270,6 +273,14 @@ export function RegionListPage({ params, searchParams }: { params: Promise<ListP
   );
 }
 
+async function cityVenues(region: Region, now: Date): Promise<Venue[]> {
+  const read = (page: number) => searchEvents({ ...parseEventQuery({}), ...scopeFor(region), page }, now, MOST_AT_ONCE);
+  const [first, places] = await Promise.all([read(1), eventPlaces(region.slug)]);
+  const later = await Promise.all(Array.from({ length: first.totalPages - 1 }, (_, index) => read(index + 2)));
+  const events: EventRow[] = [first, ...later].flatMap((page) => page.items);
+  return venuesOf(events, places, region.name, now);
+}
+
 async function RegionList({ params, searchParams }: { params: Promise<ListParams>; searchParams: Promise<RawParams> }) {
   await connection();
   const { slug, kind: segment, category } = await params;
@@ -290,12 +301,14 @@ async function RegionList({ params, searchParams }: { params: Promise<ListParams
   let page = 1;
   let totalPages = 1;
   let cards: React.ReactNode[] = [];
+  let venues: Venue[] = [];
   let sortOptions: readonly { value: string; label: string }[] = PLACE_SORTS;
   let sortValue: string = "name";
   if (kind.kind === "event") {
     const result = await searchEvents(queries.events, now);
     ({ total, page, totalPages } = result);
     cards = result.items.map((row) => <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} headingLevel={2} />);
+    if (region.region_type === "city" && !category && page === 1) venues = await cityVenues(region, now);
     sortOptions = EVENT_SORTS;
     sortValue = queries.events.sort;
   } else {
@@ -312,6 +325,7 @@ async function RegionList({ params, searchParams }: { params: Promise<ListParams
       <h1 className="app__page-title">
         {regionPrefix(region)}の{label}
       </h1>
+      <VenueEvents venues={venues} now={now} />
       <div className="app__events-main">
         <div className="app__events-bar">
           <span>{total}件</span>
