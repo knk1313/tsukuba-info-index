@@ -1,0 +1,147 @@
+.app__open {
+  position: relative;
+  max-width: 26em;
+  margin-block: 4px 8px;
+  white-space: normal;
+}
+.app__open-chart {
+  --axis: 2.75em;
+  display: grid;
+  grid-template: 2.25em 11em / var(--axis) minmax(0, 1fr);
+  padding-bottom: 0.75em;
+  font-size: var(--text-xs);
+  line-height: var(--leading-none);
+  font-variant-numeric: tabular-nums;
+}
+.app__open-names,
+.app__open-days {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.app__open-names span {
+  place-self: center;
+  display: grid;
+  place-items: center;
+  width: min(1.75em, 100%);
+  height: 1.75em;
+  border-radius: var(--radius-full);
+}
+.app__open-names .is-off {
+  color: var(--color-danger);
+}
+.app__open-names .is-saturday {
+  color: var(--color-link);
+}
+.app__open-names .is-today {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-bold);
+}
+.app__open-axis {
+  position: relative;
+  grid-area: 2 / 1;
+  color: var(--color-text-muted);
+}
+.app__open-axis span {
+  position: absolute;
+  right: 6px;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.app__open-days {
+  position: relative;
+  grid-row: 2;
+}
+.app__open-days > i {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--color-surface);
+}
+.app__open-day {
+  position: relative;
+  background: var(--color-surface-muted);
+  border-radius: var(--radius-sm);
+}
+.app__open-slot {
+  position: absolute;
+  top: var(--from);
+  bottom: calc(100% - var(--to));
+  inset-inline: 0;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-success) 50%, var(--color-surface));
+}
+.app__open-day.has-note .app__open-slot {
+  background: color-mix(in srgb, var(--color-success) 12%, var(--color-surface));
+}
+.app__open-word {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
+.app__band {
+  position: relative;
+}
+.app__band-chart {
+  --label: 3.5em;
+  padding-right: 1em;
+  font-size: var(--text-xs);
+  line-height: var(--leading-none);
+  font-variant-numeric: tabular-nums;
+}
+.app__band-row {
+  display: flex;
+  align-items: center;
+  height: 1.5em;
+}
+.app__band-label {
+  flex: none;
+  width: var(--label);
+  white-space: nowrap;
+}
+.app__band-track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+}
+.app__band-track i {
+  position: absolute;
+  z-index: 1;
+  inset-block: 0;
+  width: 1px;
+  background: var(--color-surface);
+}
+.app__band-slot {
+  position: absolute;
+  inset-block: 0;
+  left: var(--from);
+  right: calc(100% - var(--to));
+  background: color-mix(in srgb, var(--color-success) 50%, var(--color-surface));
+}
+.app__band-axis {
+  position: relative;
+  height: 1.25em;
+  margin-left: var(--label);
+  color: var(--color-text-muted);
+}
+.app__band-axis span {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
