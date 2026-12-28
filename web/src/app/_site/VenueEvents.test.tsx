@@ -40,6 +40,11 @@ describe("finding a city's events by venue", () => {
     expect(css).toMatch(/\.app__venue-name \{[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/);
   });
 
+  it("opens a row where it stands: an open row takes no more columns than a closed one, since moving to a line of its own would pull it away from the pointer", () => {
+    expect(css).not.toContain("[open])");
+    expect(css).not.toContain("grid-column");
+  });
+
   it("stands above the first page of a city's event list only: not under a category, an area, another kind or a later page", () => {
     const events = region.slice(region.lastIndexOf('if (kind.kind === "event") {'), region.lastIndexOf("} else {"));
     expect(events).toContain('if (region.region_type === "city" && !category && page === 1) venues = await cityVenues(region, now);');
