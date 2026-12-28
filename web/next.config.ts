@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import { HTML_LIMITED_BOTS } from "./src/lib/seo/bots";
 import { gaMeasurementId } from "./src/lib/analytics";
-import { SHARE_IMAGE_ID } from "./src/lib/seo/paths";
+import { ANY_VERSION, SHARE_IMAGE_ID } from "./src/lib/seo/paths";
 import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
@@ -13,8 +13,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: "/:section(events|facilities|spots|workspaces)/:id/:image((?:opengraph|twitter)-image[^/]*)",
-        destination: `/:section/:id/:image/${SHARE_IMAGE_ID}`,
+        source: "/:section(events|facilities|spots|workspaces)/:id([0-9a-f]{10})/:image((?:opengraph|twitter)-image[^/]*)/:version?",
+        destination: `/:section/:id${ANY_VERSION}/:image/${SHARE_IMAGE_ID}`,
       },
     ];
   },

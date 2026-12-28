@@ -77,6 +77,25 @@ describe("detailOgElement", () => {
     for (const [token, color] of Object.entries(OG_COLORS)) expect(light).toContain(`--color-${token}: ${color};`);
   });
 
+  it("keeps both days of a range inside the leaf with room at the sides, even two five-character holidays, at one size for both days", () => {
+    const REAL = { digit: 0.59, slash: 0.4, kana: 1 };
+    const width = (text: string) => [...text].reduce((sum, c) => sum + (/\d/.test(c) ? REAL.digit : c === "/" ? REAL.slash : REAL.kana), 0);
+    const day = (date: string, weekday: string) => ({ date, weekday, tone: "off" as const });
+    const days = [day("1/9", "土"), day("1/11", "月・祝"), day("10/9", "土"), day("10/10", "日"), day("10/11", "月・祝"), day("11/23", "火・祝")];
+    for (const from of days) {
+      for (const to of days) {
+        const html = markup({ ...EVENT, leaf: { kind: "dates", years: "2027年", from, to, more: true, ended: false } } as ShareCard);
+        const parts = (text: string) => [...html.matchAll(new RegExp(`font-size:(\\d+)px;[^"]*">${text}<`, "g"))].map((m) => Number(m[1]));
+        const sizes = [...parts(from.date), ...parts(to.date)];
+        expect(new Set(sizes).size, `${from.date}〜${to.date}`).toBe(1);
+        expect(sizes[0]).toBeGreaterThanOrEqual(80);
+        for (const { date, weekday } of [from, to]) {
+          expect(width(date) * sizes[0] + 12 + width(weekday) * parts(weekday)[0], `${date} ${weekday}`).toBeLessThanOrEqual(392 - 16 * 2);
+        }
+      }
+    }
+  });
+
   it("keeps the city whole when the venue name is too long, and cuts the venue", () => {
     const html = markup({ ...EVENT, venue: "長い名前の会場".repeat(12), city: "かすみがうら市" } as ShareCard);
     expect(html).toContain("…");
@@ -226,12 +245,12 @@ describe("renderDetailOg", () => {
 });
 
 describe("deployment", () => {
-  it("still answers the image addresses without an id, which LINE and X keep for pages shared before the ids were added", async () => {
+  it("sends every image address, without an id or with an earlier one, to the one route that draws the picture as it is now, since LINE and X keep the address of the day a page was shared", async () => {
     const { default: config } = await import("../../../next.config");
     expect(await config.rewrites?.()).toEqual([
       {
-        source: "/:section(events|facilities|spots|workspaces)/:id/:image((?:opengraph|twitter)-image[^/]*)",
-        destination: "/:section/:id/:image/card",
+        source: "/:section(events|facilities|spots|workspaces)/:id([0-9a-f]{10})/:image((?:opengraph|twitter)-image[^/]*)/:version?",
+        destination: "/:section/:id~any/:image/card",
       },
     ]);
   });

@@ -105,11 +105,25 @@ function Lines({ text: { size, lines }, color }: { text: FittedText; color: stri
   );
 }
 
-function RangeDay({ day, ended }: { day: LeafDay; ended: boolean }) {
+const LEAF_ROOM = LEAF_WIDTH - 32;
+const RANGE_GAP = 12;
+const RANGE_SIZES = [104, 84];
+const DIGIT_EM = 0.59;
+const SLASH_EM = 0.4;
+
+const dateEm = ({ date }: LeafDay) => (date.length - 1) * DIGIT_EM + SLASH_EM;
+const weekdaySize = ({ weekday }: LeafDay) => (weekday.length > 1 ? 36 : 52);
+
+function rangeSize(days: readonly LeafDay[]): number {
+  const fits = (size: number) => days.every((day) => dateEm(day) * size + RANGE_GAP + day.weekday.length * weekdaySize(day) <= LEAF_ROOM);
+  return RANGE_SIZES.find(fits) ?? RANGE_SIZES[RANGE_SIZES.length - 1];
+}
+
+function RangeDay({ day, size, ended }: { day: LeafDay; size: number; ended: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "flex-end", color: ended ? C["text-muted"] : DAY_COLORS[day.tone] }}>
-      <div style={{ display: "flex", fontSize: 104, lineHeight: 1 }}>{day.date}</div>
-      <div style={{ display: "flex", fontSize: day.weekday.length > 1 ? 36 : 52, lineHeight: 1.2, marginLeft: 12 }}>{day.weekday}</div>
+      <div style={{ display: "flex", fontSize: size, lineHeight: 1 }}>{day.date}</div>
+      <div style={{ display: "flex", fontSize: weekdaySize(day), lineHeight: 1.2, marginLeft: RANGE_GAP }}>{day.weekday}</div>
     </div>
   );
 }
@@ -118,11 +132,12 @@ const DATE_SIZES: Record<number, number> = { 3: 196, 4: 160 };
 
 function LeafDates({ leaf }: { leaf: Extract<Leaf, { kind: "dates" }> }) {
   if (leaf.to) {
+    const size = rangeSize([leaf.from, leaf.to]);
     return (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <RangeDay day={leaf.from} ended={leaf.ended} />
+        <RangeDay day={leaf.from} size={size} ended={leaf.ended} />
         <div style={{ display: "flex", fontSize: 52, lineHeight: 1.2, color: C["text-muted"] }}>〜</div>
-        <RangeDay day={leaf.to} ended={leaf.ended} />
+        <RangeDay day={leaf.to} size={size} ended={leaf.ended} />
       </div>
     );
   }
