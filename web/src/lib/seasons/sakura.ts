@@ -121,7 +121,7 @@ const TSUCHIURA: SeasonSpot[] = [
   },
   {
     id: "jinguji", name: "神宮寺", city: "tsuchiura", address: "土浦市藤沢1535",
-    lead: "寺の入口に、淡い紅色のシダレザクラが咲きます。",
+    lead: "寺の入口に、淡い紅色の枝垂れ桜が咲きます。",
     facts: [],
     official: TSUCHIURA_LIST, sources: [],
   },
@@ -225,19 +225,19 @@ const USHIKU: SeasonSpot[] = [
   },
   {
     id: "hitachino-sakura-park", name: "ひたち野さくら公園", city: "ushiku", address: "牛久市ひたち野東5-32",
-    lead: "ひたち野うしく駅の近くの公園です。",
+    lead: "ひたち野うしく駅の近くで桜を見られる公園です。",
     facts: [{ term: "本数", value: "約100本" }, { term: "駐車場", value: "なし。駅のまわりの有料駐車場を使います" }],
     official: USHIKU_LIST, sources: [],
   },
   {
     id: "ushiku-sports-park", name: "茨城トヨタ スポーツパークうしく（牛久運動公園）", city: "ushiku", address: "牛久市下根町1400",
-    lead: "450台の駐車場がある運動公園です。",
+    lead: "運動公園の中で桜を見られます。",
     facts: [{ term: "本数", value: "約100本" }, { term: "駐車場", value: "450台" }],
     official: USHIKU_LIST, sources: [],
   },
   {
     id: "kamiike-park", name: "上池親水公園", city: "ushiku", address: "牛久市下根町・岡見町",
-    lead: "下根町と岡見町にまたがる公園です。",
+    lead: "下根町と岡見町にまたがる公園に桜があります。",
     facts: [{ term: "本数", value: "約50本" }, { term: "駐車場", value: "20台" }],
     official: USHIKU_LIST, sources: [],
   },
@@ -291,7 +291,7 @@ const SHIMOTSUMA: SeasonSpot[] = [
   {
     id: "kokaigawa-park", name: "ホーミックふれあい公園（小貝川ふれあい公園）", city: "shimotsuma", address: "下妻市堀篭1650-1",
     lead: "小貝川の堤防で、桜と菜の花を一緒に見られます。",
-    facts: [{ term: "見ごろ", value: "3月下旬" }, { term: "交通", value: "「比毛」バス停から徒歩" }],
+    facts: [{ term: "見ごろ", value: "3月下旬" }, { term: "交通", value: "「比毛」バス停で下車" }],
     official: { name: "下妻市観光協会「ホーミックふれあい公園」", url: "https://www.shimotsuma-kankou.jp/section.php?type=0&mode=detail&code=201" },
     sources: [{ name: "下妻市観光協会「ロケ地 小貝川ふれあい公園」", url: "https://www.shimotsuma-kankou.jp/fc/library/page000189.html" }],
   },
@@ -344,7 +344,7 @@ const RYUGASAKI: SeasonSpot[] = [
 const SPOTS = [...TSUKUBA, ...TSUCHIURA, ...MORIYA, ...TORIDE, ...JOSO, ...AMI, ...USHIKU, ...SHIMOTSUMA, ...RYUGASAKI];
 
 const HEADING = `つくば周辺の桜の名所${SPOTS.length}か所と見ごろ`;
-const TITLE = `つくば・土浦・牛久など周辺の桜の名所${SPOTS.length}か所｜見ごろ・夜桜・駐車場`;
+const TITLE = `つくば周辺（土浦・牛久など）の桜の名所${SPOTS.length}か所｜見ごろ・夜桜・駐車場`;
 
 export const SAKURA: SeasonGuide = {
   slug: "sakura",
@@ -352,10 +352,10 @@ export const SAKURA: SeasonGuide = {
   linkLabel: "桜の名所",
   heading: { withFestival: null, plain: HEADING },
   title: { withFestival: null, plain: TITLE },
-  description: `つくば市、土浦市、牛久市、守谷市など9市町の桜の名所${SPOTS.length}か所を、本数、見ごろ、ライトアップ、駐車場でくらべられます。桜まつりの日程と、咲く順番も載せています。`,
+  description: `つくば市、土浦市、牛久市、守谷市など9市町の桜の名所${SPOTS.length}か所の本数、見ごろ、ライトアップ、駐車場を、公式の案内で確かめて載せています。桜まつりの日程と、咲く順番もわかります。`,
   lead: "つくば市と周辺の市町村の桜を、咲く順番、夜桜、駐車場から選べるようにまとめました。市や施設の案内で確かめたことだけを載せています。",
   promoted: { from: "02-15", to: "04-20" },
-  eventWords: ["桜まつり", "さくらまつり"],
+  eventWords: ["桜まつり", "さくらまつり", "桜祭り"],
   checkedAt: "2026-12-28T09:00:00+09:00",
   festivals: [
     {
@@ -381,9 +381,9 @@ export const SAKURA: SeasonGuide = {
       columns: { label: "種類", when: "時期", where: "場所" },
       rows: [
         { label: "河津桜", when: "2月下旬〜3月中旬", where: "霞ヶ浦総合公園、取手市役所" },
-        { label: "枝垂れ桜", when: "3月下旬〜4月上旬", where: "般若院、神宮寺、霞ヶ浦総合公園" },
+        { label: "枝垂れ桜", when: "3月下旬〜4月上旬", where: "般若院、大宝八幡宮、霞ヶ浦総合公園など" },
         { label: "ソメイヨシノ", when: "3月下旬〜4月上旬", where: "北条大池、桜川堤、龍ヶ岡公園など" },
-        { label: "山桜", when: "4月上旬〜中旬", where: "筑波山" },
+        { label: "山桜", when: "3月下旬〜4月中旬", where: "宝篋山、筑波山" },
         { label: "八重桜", when: "4月中旬", where: "霞ヶ浦総合公園、乙戸沼公園" },
       ],
       source: { name: "水戸地方気象台「生物季節観測」", url: "https://www.data.jma.go.jp/mito/seibutsu/seibutsu.html" },

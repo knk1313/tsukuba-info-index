@@ -7,7 +7,7 @@ import {
   nightSpots,
   promotedGuides,
   regionSeasonLinks,
-  seasonEventRows,
+  loadSeasonEvents,
   seasonHeading,
   seasonSources,
   seasonTitle,
@@ -44,16 +44,16 @@ describe("festival dates", () => {
     expect(festivalSchedule(festival({ next: day }), CHECKED, at("2027-01-05")).text).toBe("2027年3月27日(土)");
   });
 
-  it("says that nothing is announced, as of the day it was checked, and gives last year's dates with their year, so they are never taken for this year's", () => {
+  it("says that nothing is announced, as of the day it was checked, and gives the latest known dates with their year rather than as 前回, so the line stays true even if a festival comes and goes before anyone looks again", () => {
     expect(festivalSchedule(festival({ next: null }), CHECKED, at("2027-01-05"))).toEqual({
       announced: false,
-      text: "次の日程は未発表です（2026/12/28時点）。前回は2026年2月7日(土)〜3月15日(日)でした",
+      text: "次の日程は未発表です（2026/12/28時点）。2026年は2月7日(土)〜3月15日(日)でした",
     });
   });
 
-  it("after the festival, calls it the previous one and does not claim that the next is unannounced, since nobody has looked since", () => {
+  it("after the festival, gives its dates in the past tense and does not claim that the next is unannounced, since nobody has looked since", () => {
     expect(festivalSchedule(festival(), CHECKED, at("2027-04-01")).text).toBe(
-      "次の日程はまだ載せていません。前回は2027年2月6日(土)〜3月7日(日)でした",
+      "次の日程はまだ載せていません。2027年は2月6日(土)〜3月7日(日)でした",
     );
   });
 });
@@ -146,6 +146,12 @@ describe("the cherry blossom guide", () => {
     for (const text of [sakura.heading.plain, sakura.title.plain, sakura.description]) expect(text).toContain(`${sakura.spots.length}か所`);
   });
 
+  it("gives a place that is also in another guide the same name and address, so a correction to one is not forgotten in the other", () => {
+    const shared = sakura.spots.flatMap((spot) => ume.spots.filter((other) => other.id === spot.id).map((other) => [spot, other]));
+    expect(shared.length).toBeGreaterThan(0);
+    for (const [a, b] of shared) expect([a.name, a.city, a.address]).toEqual([b.name, b.city, b.address]);
+  });
+
   it("gathers the places lit up at night with the year each was lit, since no lighting of the coming spring is announced yet", () => {
     const night = nightSpots(sakura);
     expect(night.length).toBeGreaterThan(5);
@@ -165,9 +171,17 @@ describe("events shown on a season page", () => {
     next_starts_on, next_ends_on: next_starts_on, next_start_time: null, next_end_time: null, audiences: null, last_verified_at: null, source_names: null, total_count: 1,
   });
 
-  it("keeps events whose name has the festival word, since the search also matches a venue or a summary, once each and earliest first", () => {
+  it("keeps events whose name has the festival word, since the search also matches a venue or a summary, once each and earliest first", async () => {
     const later = row("b", "第54回筑波山梅まつり", "2027-02-06");
     const sooner = row("a", "梅まつり前夜祭", "2027-02-05");
-    expect(seasonEventRows(ume, [[later, row("c", "梅園公園の清掃", "2027-02-01")], [later, sooner]]).map((r) => r.public_id)).toEqual(["a", "b"]);
+    const found: Record<string, EventRow[]> = { 梅: [later, row("c", "梅園公園の清掃", "2027-02-01")], 梅まつり: [later, sooner] };
+    const rows = await loadSeasonEvents({ eventWords: ["梅まつり"] }, async (word) => ({ items: [...found[word], ...found["梅"]] }));
+    expect(rows.map((r) => r.public_id)).toEqual(["a", "b"]);
+  });
+
+  it("goes on without event cards when the database cannot be read, since the page itself needs no database and must not stop the whole build", async () => {
+    const event = row("a", "梅まつり", "2027-02-05");
+    await expect(loadSeasonEvents({ eventWords: ["梅まつり", "観梅"] }, async (word) => (word === "観梅" ? Promise.reject(new Error("503")) : { items: [event] }))).resolves.toEqual([event]);
+    await expect(loadSeasonEvents(ume, () => Promise.reject(new Error("503")))).resolves.toEqual([]);
   });
 });

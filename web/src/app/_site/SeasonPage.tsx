@@ -11,8 +11,8 @@ import { searchEvents } from "@/lib/search/repository";
 import {
   SEASON_GUIDES,
   festivalSchedule,
+  loadSeasonEvents,
   nightSpots,
-  seasonEventRows,
   seasonHeading,
   seasonPath,
   seasonSources,
@@ -48,10 +48,10 @@ export async function SeasonPage({ slug }: { slug: string }) {
   cacheTag(PUBLIC_DATA_TAG);
   const guide = guideFor(slug);
   const now = new Date();
-  const found = await Promise.all(guide.eventWords.map((q) => searchEvents(parseEventQuery({ q }), now)));
+  const events = await loadSeasonEvents(guide, (q) => searchEvents(parseEventQuery({ q }), now));
   return (
     <main className="app__main app__article">
-      <SeasonContent guide={guide} events={seasonEventRows(guide, found.map((page) => page.items))} now={now} />
+      <SeasonContent guide={guide} events={events} now={now} />
     </main>
   );
 }
@@ -107,7 +107,7 @@ function SpotBlock({ spot, city }: { spot: SeasonSpot; city: string }) {
       <Facts facts={spot.address ? [...spot.facts, { term: "住所", value: spot.address }] : spot.facts} />
       <div className="app__guide-links">
         <OfficialLink to={spot.official} />
-        <MapLink name={spot.name} address={spot.address} city={city} />
+        <MapLink name={spot.name} address={spot.address} city={city} named />
         {spot.detail && <Link href={spot.detail}>{spot.name}の設備と周辺の情報</Link>}
       </div>
     </article>
@@ -147,10 +147,10 @@ function NightSection({ spots, flower }: { spots: readonly NightSpot[]; flower: 
         rowKey={(spot) => spot.id}
         columns={[
           { key: "name", header: "場所", cell: (spot) => <a className="app__guide-jump" href={`#${spot.id}`}>{spot.name}</a> },
-          { key: "value", header: "これまでの点灯", cell: (spot) => spot.value },
+          { key: "value", header: "点灯", cell: (spot) => spot.value },
         ]}
       />
-      <p className="app__guide-note">どれも前の年までの記録です。今年の点灯は、公式の案内で確かめてください。</p>
+      <p className="app__guide-note">書いてある年の点灯です。年によって変わるので、出かける前に公式の案内で確かめてください。</p>
     </section>
   );
 }

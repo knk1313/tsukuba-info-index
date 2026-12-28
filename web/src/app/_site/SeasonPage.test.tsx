@@ -26,7 +26,17 @@ describe("season page", () => {
     const markup = render("2027-03-08");
     expect(markup).not.toContain("<dt>規制</dt>");
     expect(markup).not.toContain("ケーブルカー");
-    expect(markup).toContain("前回は2027年2月6日(土)〜3月7日(日)でした");
+    expect(markup).toContain("2027年は2月6日(土)〜3月7日(日)でした");
+  });
+
+  it("keeps how to get to the plum grove, by bus and by car, after the festival, since people still come and the grove is there every year", () => {
+    const grove = render("2027-03-08").split('id="tsukubasan-bairin"')[1].split("</article>")[0];
+    expect(grove).toContain("<dt>駐車場</dt>");
+    expect(grove).toContain("筑波山シャトルバス");
+  });
+
+  it("names the place in each map link for screen readers, since many links would otherwise read the same", () => {
+    expect(render("2026-12-28")).toContain('<span class="bu-entity__sr">梅園公園を</span>地図で見る');
   });
 
   it("points to this year's event page when the event is in the database, and shows no empty section before that", () => {
@@ -60,7 +70,7 @@ describe("season page", () => {
     expect(order.every((at) => at > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(markup).toContain('href="#kijo-park"');
-    expect(markup).toContain("次の日程は未発表です（2026/12/28時点）。前回は2026年3月20日(金)〜4月12日(日)でした");
+    expect(markup).toContain("次の日程は未発表です（2026/12/28時点）。2026年は3月20日(金)〜4月12日(日)でした");
   });
 
   it("shows no night section for a flower without any night spot", () => {
