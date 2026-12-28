@@ -53,10 +53,8 @@ export function SeasonMapSection({ guide, reports, now }: { guide: SeasonGuide; 
         </ul>
       )}
       <p className="app__guide-note">
-        印を押すと、見ごろと行き方が出ます。印は住所などから決めたおおよその位置です。
-        {current.length > 0
-          ? "色は、市や観光協会が7日以内に発表した咲き具合です。色のない印は、発表がない場所です。"
-          : "市や観光協会が咲き具合を発表すると、発表の日付と一緒に色で表します。"}
+        印はおおよその位置です。
+        {current.length > 0 && "色のない場所は、この7日間に咲き具合の発表がありません。"}
       </p>
       {current.length > 0 && (
         <DataTable

@@ -92,7 +92,7 @@ function SpotBlock({ spot, city }: { spot: SeasonSpot; city: string }) {
   return (
     <article className="app__guide-item" id={spot.id}>
       <h3>{spot.name}</h3>
-      <p>{spot.lead}</p>
+      {spot.lead && <p>{spot.lead}</p>}
       <SeasonFacts facts={spot.address ? [...spot.facts, { term: "住所", value: spot.address }] : spot.facts} />
       <div className="app__guide-links">
         <OfficialLink to={spot.official} />
@@ -139,7 +139,7 @@ function NightSection({ spots, flower }: { spots: readonly NightSpot[]; flower: 
           { key: "value", header: "点灯", cell: (spot) => spot.value },
         ]}
       />
-      <p className="app__guide-note">書いてある年の点灯です。年によって変わるので、出かける前に公式の案内で確かめてください。</p>
+      <p className="app__guide-note">点灯の日時は年によって変わります。</p>
     </section>
   );
 }
@@ -159,7 +159,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
-      <EntityHeader breadcrumbs={breadcrumbs} title={heading} summary={guide.lead} />
+      <EntityHeader breadcrumbs={breadcrumbs} title={heading} />
       <ShortcutLinks label="市町村から探す" links={cities.map((c) => ({ label: `${c.name} ${c.spots.length}か所`, href: `#${c.slug}` }))} />
       {!festivalLeads && map}
       {guide.tables.filter((table) => table.first).map((table) => (
