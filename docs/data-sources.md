@@ -94,6 +94,7 @@ RSSと一覧の日付は掲載日であり、開催日ではない。開催日�
 | オープンデータで載せられない公共施設 | 市町と施設の公式サイトで、名称、住所、利用時間、休館日を確かめて入れる。[venues.md](venues.md) |
 | 研究機関の展示施設（公園・スポットの「博物館・美術館」） | 各機関の公式サイトで確かめて入れる |
 | 季節の催し（`event-picks`） | [event-picks.md](event-picks.md) |
+| つくば市の公園の施設、料金、無料の駐車場 | [有料公園施設](https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html)で確かめて`park_facilities.json`に書き、`tsukuba-parks`の取り込みで重ねる（2026-12-28に21件）。4月に料金が変わりうるので、年度が替わったら読み直す。遊具は市の一覧がないので書かない |
 | つくば市の公園の遊具と砂場（公園マップだけに出す） | [park-play.md](park-play.md) |
 
 作業場所は`workspaces.json`に書き、`workspaces`の取り込みで載せる。入れ方と載せていないものは[workspaces.md](workspaces.md)。
