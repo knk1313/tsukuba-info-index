@@ -36,6 +36,9 @@
 .app__date-leaf.is-off {
   color: var(--color-danger);
 }
+:root[data-theme="dark"] .app__date-leaf.is-off {
+  color: color-mix(in srgb, var(--color-danger) 75%, var(--color-text));
+}
 .app__date-leaf.is-saturday {
   color: var(--color-link);
 }

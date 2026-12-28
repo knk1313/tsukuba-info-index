@@ -174,17 +174,29 @@ describe("the look of the event rows", () => {
     expect(rule(".app__date-place > :last-child:not(.app__date-venue)")).toContain("flex: none;");
   });
 
-  it("keeps the coloured dates readable on the block, at 4.5 to 1 or more", () => {
-    const light = tokens.slice(0, tokens.indexOf("}"));
-    const luminance = (name: string) => {
-      const [r, g, b] = new RegExp(`${name}: #(..)(..)(..);`).exec(light)!.slice(1).map((part) => {
-        const c = parseInt(part, 16) / 255;
-        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      });
+  it("keeps the coloured dates readable on the block, at 4.5 to 1 or more, in both themes, though the red of the dark theme is too dark for this ground as it is", () => {
+    const DARK = ':root[data-theme="dark"]';
+    const block = (sheet: string, selector: string) => {
+      const from = sheet.indexOf(`\n${selector} {`);
+      return from < 0 ? "" : sheet.slice(from, sheet.indexOf("\n}", from));
+    };
+    const luminance = (color: number[]) => {
+      const [r, g, b] = color.map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
-    for (const ink of ["--color-text", "--color-danger", "--color-link"]) {
-      expect((luminance("--color-accent-soft") + 0.05) / (luminance(ink) + 0.05), ink).toBeGreaterThanOrEqual(4.5);
+    for (const theme of [":root", DARK]) {
+      const token = (name: string) => new RegExp(`--color-${name}: #(..)(..)(..);`).exec(block(`\n${tokens}`, theme))!.slice(1).map((part) => parseInt(part, 16) / 255);
+      const ink = (selector: string) => {
+        const declared = (theme === DARK && block(css, `${DARK} ${selector}`)) || block(css, selector);
+        const value = /\n  color: ([^;]+);/.exec(declared)?.[1] ?? "var(--color-text)";
+        const [name, other] = [...value.matchAll(/var\(--color-([a-z-]+)\)/g)].map((m) => token(m[1]));
+        const share = Number(/(\d+)%/.exec(value)?.[1] ?? 100) / 100;
+        return other ? name.map((c, i) => c * share + other[i] * (1 - share)) : name;
+      };
+      for (const selector of [".app__date-leaf", ".app__date-leaf.is-off", ".app__date-leaf.is-saturday"]) {
+        const [dark, light] = [luminance(ink(selector)), luminance(token("accent-soft"))].sort((a, b) => a - b);
+        expect((light + 0.05) / (dark + 0.05), `${theme} ${selector}`).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 });
