@@ -23,6 +23,9 @@ create trigger bloom_reports_touch before update on public.bloom_reports
 for each row execute function public.touch_updated_at();
 
 alter table public.bloom_reports enable row level security;
+revoke all on public.bloom_reports from anon, authenticated;
+grant select on public.bloom_reports to anon, authenticated;
+grant insert, update, delete on public.bloom_reports to authenticated;
 
 create policy bloom_reports_admin_all on public.bloom_reports
   for all to authenticated using (public.is_admin()) with check (public.is_admin());

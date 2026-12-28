@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(8);
+select plan(9);
 
 insert into public.sources (id, slug, name, url, fetch_method, license, attribution, commercial_use, permission_required, enabled)
 values ('00000000-0000-0000-0000-0000000000b1', 'bloom-example', '市「開花情報」', 'https://example.com', 'html', '事実とリンクだけ', '市', 'allowed', false, true);
@@ -47,9 +47,16 @@ select throws_ok(
   '42501', null,
   'visitors cannot write a report'
 );
-update public.bloom_reports set stage = 'over';
+select throws_ok(
+  $$ update public.bloom_reports set stage = 'over' $$,
+  '42501', null,
+  'visitors cannot change a report'
+);
 reset role;
-select is((select count(*)::int from public.bloom_reports where stage = 'over'), 0, 'visitors cannot change a report');
+select table_privs_are(
+  'public', 'bloom_reports', 'anon', array['SELECT'],
+  'the table itself lets visitors read, since a Supabase project no longer opens a new table to the site'
+);
 
 select * from finish();
 rollback;
