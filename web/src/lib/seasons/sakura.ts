@@ -19,7 +19,7 @@ const TSUCHIURA_NIGHT = "2026年は18:00〜22:00（咲いている間）";
 const TSUKUBA: SeasonSpot[] = [
   {
     id: "hojo-oike", name: "北条大池", city: "tsukuba", address: "つくば市北条1477-1",
-    lead: "池のまわりに桜が並び、水面に桜と筑波山が映ります。",
+    lead: "池のまわりの桜と筑波山が、水面に映ります。",
     facts: [
       { term: "本数", value: "250本（県の2015年の案内）" },
       { term: "見ごろ", value: USUAL },
@@ -31,13 +31,13 @@ const TSUKUBA: SeasonSpot[] = [
   },
   {
     id: "norin-sakura-dori", name: "農林さくら通り", city: "tsukuba", address: null,
-    lead: "観音台の農林研究団地を通る、約1.5kmの桜並木です。ソメイヨシノのほかに八重桜もあります。",
+    lead: "観音台の農林研究団地を通る、約1.5kmの桜並木です。ソメイヨシノと八重桜があります。",
     facts: [{ term: "見ごろ", value: USUAL }],
     official: TSUKUBA_LIST, sources: [TSUKUBA_CALENDAR],
   },
   {
     id: "expo-park", name: "科学万博記念公園", city: "tsukuba", address: "つくば市御幸が丘6",
-    lead: "科学万博の跡にある広い公園で、たくさんのソメイヨシノが咲きます。",
+    lead: "科学万博の跡地に、ソメイヨシノがたくさん咲きます。",
     facts: [{ term: "見ごろ", value: USUAL }, { term: "駐車場", value: "105台" }],
     official: TSUKUBA_LIST,
     sources: [TSUKUBA_CALENDAR, { name: "つくば市「科学万博記念公園」", url: "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002809.html" }],
@@ -51,20 +51,20 @@ const TSUKUBA: SeasonSpot[] = [
   },
   {
     id: "rinrin-road", name: "つくば霞ヶ浦りんりんロード（北条地区）", city: "tsukuba", address: null,
-    lead: "昔の筑波鉄道の跡のサイクリングロードで、桜のトンネルの中を走れます。",
+    lead: "筑波鉄道の廃線跡のサイクリングロードです。桜のトンネルの中を走れます。",
     facts: [{ term: "見ごろ", value: USUAL }],
     official: TSUKUBA_LIST, sources: [TSUKUBA_CALENDAR],
   },
   {
     id: "tsukubasan", name: "筑波山の山桜", city: "tsukuba", address: null,
-    lead: "筑波山梅林の付近と、山を通るパープルラインで山桜を見られます。",
+    lead: "筑波山梅林の付近と、山を通る道路「パープルライン」で見られます。",
     facts: [{ term: "見ごろ", value: "4月上旬〜中旬" }],
     official: { name: "つくば市「つくば市内の春のおすすめスポットのご紹介」", url: "https://www.city.tsukuba.lg.jp/soshikikarasagasu/keizaibukankosuishinka/gyomuannai/2/28221.html" },
     sources: [],
   },
   {
     id: "hokyosan", name: "宝篋山の山桜", city: "tsukuba", address: "つくば市小田4544",
-    lead: "小田休憩所から登る低い山で、春は山桜のほかに椿やコブシも咲きます。住所は小田休憩所のものです。",
+    lead: "低い山で、春は椿やコブシも咲きます。住所は、登り口の小田休憩所のものです。",
     facts: [
       { term: "見ごろ", value: `${USUAL}（2021年版の花木カレンダー）` },
       { term: "駐車場", value: "約70台、無料" },
@@ -77,32 +77,32 @@ const TSUKUBA: SeasonSpot[] = [
 const TSUCHIURA: SeasonSpot[] = [
   {
     id: "sakuragawa", name: "桜川堤", city: "tsuchiura", address: null,
-    lead: "霞ヶ浦の河口付近から虫掛の方まで、川沿いの道にソメイヨシノが続きます。",
+    lead: "霞ヶ浦の河口付近から虫掛の方まで、川沿いにソメイヨシノが続きます。",
     facts: [{ term: "本数", value: "約500本" }, { term: "夜桜", value: TSUCHIURA_NIGHT }],
     official: TSUCHIURA_LIST, sources: [TSUCHIURA_FESTIVAL, TSUCHIURA_NEWS, TSUCHIURA_KANKO],
   },
   {
     id: "shinkawa", name: "新川堤", city: "tsuchiura", address: null,
-    lead: "真鍋地区の川で、枝が水面にかぶさって桜のトンネルになります。",
+    lead: "真鍋地区の川に枝がかぶさり、桜のトンネルになります。",
     facts: [{ term: "本数", value: "約200本" }, { term: "夜桜", value: TSUCHIURA_NIGHT }],
     official: TSUCHIURA_LIST, sources: [TSUCHIURA_FESTIVAL, TSUCHIURA_NEWS, TSUCHIURA_KANKO],
   },
   {
     id: "kijo-park", name: "亀城公園", city: "tsuchiura", address: "土浦市中央一丁目13",
-    lead: "土浦城の跡の公園で、櫓や堀と一緒に桜を見られます。",
+    lead: "土浦城の跡で、櫓や堀と一緒に桜を見られます。",
     facts: [{ term: "本数", value: "約70本" }, { term: "夜桜", value: TSUCHIURA_NIGHT }],
     official: TSUCHIURA_LIST, sources: [TSUCHIURA_FESTIVAL, TSUCHIURA_NEWS, TSUCHIURA_KANKO],
   },
   {
     id: "otsutonuma-park", name: "乙戸沼公園", city: "tsuchiura", address: "土浦市中村西根50-10",
-    lead: "沼のまわりにソメイヨシノと八重桜があり、本数は市内でも多い公園です。",
+    lead: "沼のまわりに、ソメイヨシノと八重桜が咲きます。",
     facts: [{ term: "本数", value: "約900本" }, { term: "夜桜", value: TSUCHIURA_NIGHT }, { term: "駐車場", value: "あり（8:30〜22:00）" }],
     official: TSUCHIURA_LIST,
     sources: [TSUCHIURA_FESTIVAL, TSUCHIURA_NEWS, TSUCHIURA_KANKO, { name: "土浦市「乙戸沼公園」", url: "https://www.city.tsuchiura.lg.jp/kankyo-kotsu-machizukuri/koen/koenichiran/page000786.html" }],
   },
   {
     id: "kasumigaura-park", name: "霞ヶ浦総合公園", city: "tsuchiura", address: "土浦市大岩田145",
-    lead: "河津桜、枝垂れ桜、ソメイヨシノ、八重桜が順に咲き、2月下旬から4月中旬まで、時期を変えて楽しめます。",
+    lead: "河津桜、枝垂れ桜、ソメイヨシノ、八重桜が、2月下旬から4月中旬まで順に咲きます。",
     facts: [{ term: "見ごろ", value: "2026年は、河津桜が2/27、枝垂れ桜が3/27、ソメイヨシノが4/1に満開" }, { term: "交通", value: "土浦駅西口からバスで「大岩田二区」下車" }],
     official: TSUCHIURA_BLOOM, sources: [TSUCHIURA_LIST],
   },
@@ -114,20 +114,20 @@ const TSUCHIURA: SeasonSpot[] = [
   },
   {
     id: "manabe-school", name: "真鍋小学校", city: "tsuchiura", address: "土浦市真鍋四丁目3-1",
-    lead: "校庭に、県の天然記念物のソメイヨシノの大木が5本あります。小学校なので、入れる日を市や観光協会の案内で確かめてから出かけてください。",
+    lead: "校庭のソメイヨシノの大木は、県の天然記念物です。入れる日は、市や観光協会の案内で確かめてください。",
     facts: [{ term: "本数", value: "5本" }],
     official: TSUCHIURA_LIST,
     sources: [{ name: "茨城県教育委員会「真鍋のサクラ」", url: "https://kyoiku.pref.ibaraki.jp/bunkazai/ken-94/" }],
   },
   {
     id: "jinguji", name: "神宮寺", city: "tsuchiura", address: "土浦市藤沢1535",
-    lead: "寺の入口に、淡い紅色の枝垂れ桜が咲きます。",
+    lead: "入口に、淡い紅色の枝垂れ桜が咲きます。",
     facts: [],
     official: TSUCHIURA_LIST, sources: [],
   },
   {
     id: "kandatsu-park", name: "神立公園", city: "tsuchiura", address: "土浦市北神立町3",
-    lead: "枝ぶりのよい大きな桜の下を散歩できる、市が穴場と紹介する公園です。",
+    lead: "枝ぶりのよい大きな桜の下を散歩できます。市が穴場として紹介しています。",
     facts: [],
     official: TSUCHIURA_LIST, sources: [],
   },
@@ -136,14 +136,14 @@ const TSUCHIURA: SeasonSpot[] = [
 const MORIYA: SeasonSpot[] = [
   {
     id: "tatsuzawa-park", name: "立沢公園", city: "moriya", address: "守谷市久保ケ丘一丁目21番",
-    lead: "芝生の広場を桜が囲む、市内でも知られた花見の公園です。",
+    lead: "芝生の広場を桜が囲みます。",
     facts: [{ term: "本数", value: "100本以上" }],
     official: { name: "守谷市「立沢公園」", url: "https://www.city.moriya.ibaraki.jp/citypromotion/media/1010362/1011037/1011039.html" },
     sources: [{ name: "守谷市「立沢公園」（施設の案内）", url: "https://www.city.moriya.ibaraki.jp/shisetsu/sports/1004286/1004287/1004288/1004289.html" }], detail: "/spots/85543b1ea9",
   },
   {
     id: "keyakidai-park", name: "けやき台公園", city: "moriya", address: null,
-    lead: "春は桜が咲き、お弁当を食べに来る人でにぎわいます。",
+    lead: "春は、お弁当を食べに来る人でにぎわいます。",
     facts: [],
     official: { name: "守谷市「けやき台公園」", url: "https://www.city.moriya.ibaraki.jp/citypromotion/media/1010362/1011037/1011419.html" },
     sources: [], detail: "/spots/2ae4015f53",
@@ -165,7 +165,7 @@ const TORIDE: SeasonSpot[] = [
   },
   {
     id: "toride-city-hall", name: "取手市役所の河津桜", city: "toride", address: "取手市寺田5139",
-    lead: "議会棟の裏の土手に、ソメイヨシノより早く咲く河津桜があります。",
+    lead: "議会棟の裏の土手にあり、ソメイヨシノより早く咲きます。",
     facts: [{ term: "本数", value: "14本" }, { term: "見ごろ", value: "2025年は3/13に満開" }],
     official: TORIDE_KAWAZU, sources: [],
   },
@@ -174,7 +174,7 @@ const TORIDE: SeasonSpot[] = [
 const JOSO: SeasonSpot[] = [
   {
     id: "yoshino-park", name: "吉野公園", city: "joso", address: "常総市上蛇町1863",
-    lead: "へら鮒の釣り場がある公園で、桜の名所としても知られています。",
+    lead: "へら鮒の釣り場がある公園です。",
     facts: [
       { term: "見ごろ", value: "4月上旬" },
       { term: "時間", value: "4〜9月は5:30〜16:30、10〜3月は6:30〜15:30" },
@@ -186,7 +186,7 @@ const JOSO: SeasonSpot[] = [
   },
   {
     id: "kinu-park", name: "きぬ総合公園", city: "joso", address: "常総市坂手町3552",
-    lead: "冬は白鳥が来る自然の多い公園で、春は桜が咲きます。",
+    lead: "冬には白鳥が来る、自然の多い公園です。",
     facts: [{ term: "駐車場", value: "あり" }, { term: "交通", value: "水海道駅から車で10分" }],
     official: { name: "常総市観光物産協会「きぬ総合公園」", url: "https://www.joso-kankou.com/play/page000121.html" },
     sources: [],
@@ -196,7 +196,7 @@ const JOSO: SeasonSpot[] = [
 const AMI: SeasonSpot[] = [
   {
     id: "ami-sports-park", name: "阿見町総合運動公園「桜の森」", city: "ami", address: "阿見町吉原52-3",
-    lead: "ソメイヨシノや八重桜が咲く「桜の森」という一角があります。",
+    lead: "園内の一角に、ソメイヨシノや八重桜が咲きます。",
     facts: [],
     official: { name: "阿見町「ロケ地案内（公園・農園）」", url: "https://www.town.ami.lg.jp/promotion/0000009890.html" },
     sources: [],
@@ -206,7 +206,7 @@ const AMI: SeasonSpot[] = [
 const USHIKU: SeasonSpot[] = [
   {
     id: "ushiku-chateau", name: "牛久シャトー", city: "ushiku", address: "牛久市中央3-20-1",
-    lead: "明治時代にできたワイン醸造場の敷地に、桜が咲きます。",
+    lead: "明治時代にできたワイン醸造場の敷地に咲きます。",
     facts: [
       { term: "本数", value: "約250本" },
       { term: "夜桜", value: "2026年は3/20〜4/12の桜の催しに合わせてライトアップ" },
@@ -219,31 +219,28 @@ const USHIKU: SeasonSpot[] = [
   },
   {
     id: "inarigawa", name: "稲荷川外堤と観光アヤメ園", city: "ushiku", address: "牛久市城中町2831-1",
-    lead: "川の堤とアヤメ園の桜で、どちらもアヤメ園の駐車場を使います。住所はアヤメ園のものです。",
+    lead: "外堤へ行くときも、アヤメ園の駐車場を使います。住所はアヤメ園のものです。",
     facts: [{ term: "本数", value: "外堤が約100本、アヤメ園が約20本" }, { term: "駐車場", value: "43台（アヤメ園）" }],
     official: USHIKU_LIST, sources: [],
   },
   {
     id: "hitachino-sakura-park", name: "ひたち野さくら公園", city: "ushiku", address: "牛久市ひたち野東5-32",
-    lead: "ひたち野うしく駅の近くで桜を見られる公園です。",
-    facts: [{ term: "本数", value: "約100本" }, { term: "駐車場", value: "なし。駅のまわりの有料駐車場を使います" }],
+    lead: "ひたち野うしく駅の近くです。",
+    facts: [{ term: "本数", value: "約100本" }, { term: "駐車場", value: "なし（駅のまわりに有料駐車場）" }],
     official: USHIKU_LIST, sources: [],
   },
   {
     id: "ushiku-sports-park", name: "茨城トヨタ スポーツパークうしく（牛久運動公園）", city: "ushiku", address: "牛久市下根町1400",
-    lead: "運動公園の中で桜を見られます。",
     facts: [{ term: "本数", value: "約100本" }, { term: "駐車場", value: "450台" }],
     official: USHIKU_LIST, sources: [],
   },
   {
     id: "kamiike-park", name: "上池親水公園", city: "ushiku", address: "牛久市下根町・岡見町",
-    lead: "下根町と岡見町にまたがる公園に桜があります。",
     facts: [{ term: "本数", value: "約50本" }, { term: "駐車場", value: "20台" }],
     official: USHIKU_LIST, sources: [],
   },
   {
     id: "ushiku-daibutsu", name: "牛久大仏", city: "ushiku", address: "牛久市久野町2083",
-    lead: "園内のほか、まわりの道にも桜が並びます。",
     facts: [
       { term: "本数", value: "園内が約120本、街路が約300本" },
       { term: "見ごろ", value: "4月上旬〜中旬過ぎ（芝桜と合わせた目安）" },
@@ -257,7 +254,7 @@ const USHIKU: SeasonSpot[] = [
 const SHIMOTSUMA: SeasonSpot[] = [
   {
     id: "sanuma", name: "砂沼の遊歩道", city: "shimotsuma", address: null,
-    lead: "一周約6kmの遊歩道沿いに桜があります。伐採で本数は最盛期より減り、市は植樹に向けた土の整備を始めています。",
+    lead: "一周約6kmです。伐採で、桜の本数は最盛期より減っています。",
     facts: [
       { term: "見ごろ", value: USUAL },
       { term: "夜桜", value: "2026年は3/20〜4/10の日没〜22:00に、南岸であんどんを点灯" },
@@ -267,7 +264,7 @@ const SHIMOTSUMA: SeasonSpot[] = [
   },
   {
     id: "kanoen", name: "観桜苑", city: "shimotsuma", address: "下妻市下妻丙175",
-    lead: "砂沼広域公園の中で、約50種類の桜を見くらべられます。",
+    lead: "砂沼広域公園の中で、約50種類の桜が咲きます。",
     facts: [
       { term: "本数", value: "約350本（市の2013年の案内）" },
       { term: "見ごろ", value: USUAL },
@@ -279,7 +276,7 @@ const SHIMOTSUMA: SeasonSpot[] = [
   },
   {
     id: "daiho", name: "大宝八幡宮", city: "shimotsuma", address: "下妻市大宝667",
-    lead: "境内の桜のうち、枝垂れ桜は一足早く咲きます。",
+    lead: "枝垂れ桜は、境内のほかの桜より一足早く咲きます。",
     facts: [
       { term: "夜桜", value: "2025年は18:00ごろ〜22:00ごろにライトアップ" },
       { term: "駐車場", value: "あり、無料" },
@@ -300,7 +297,7 @@ const SHIMOTSUMA: SeasonSpot[] = [
 const RYUGASAKI: SeasonSpot[] = [
   {
     id: "hannyain", name: "般若院のシダレザクラ", city: "ryugasaki", address: "龍ケ崎市根町3341",
-    lead: "本堂の裏に立つ、樹齢500年以上と推定される県の天然記念物です。2025年は、龍ヶ岡公園のソメイヨシノより1週間早く満開になりました。",
+    lead: "本堂の裏に立つ県の天然記念物です。樹齢は500年以上と推定されています。",
     facts: [
       { term: "見ごろ", value: "2025年は3/26に満開" },
       { term: "夜桜", value: "2026年は18:00〜20:00（4/2で終了）" },
@@ -322,13 +319,13 @@ const RYUGASAKI: SeasonSpot[] = [
   },
   {
     id: "forest-park", name: "森林公園（アドベンチャーバレー龍ケ崎）", city: "ryugasaki", address: "龍ケ崎市泉町1966",
-    lead: "2025年に新しくなった公園で、子ども連れの花見に人気です。",
+    lead: "2025年に新しくなりました。子ども連れの花見に人気です。",
     facts: [{ term: "本数", value: "約200本" }, { term: "見ごろ", value: "2025年は4/2に満開" }, { term: "駐車場", value: "あり" }],
     official: RYUGASAKI_LIST, sources: [],
   },
   {
     id: "furusato-park", name: "ふるさとふれあい公園", city: "ryugasaki", address: "龍ケ崎市高須町4145",
-    lead: "旧小貝川のほとりの公園で、芝生の広場にたくさんの桜が咲きます。",
+    lead: "旧小貝川のほとりで、芝生の広場に桜がたくさん咲きます。",
     facts: [{ term: "見ごろ", value: "2025年は4/4に満開" }, { term: "駐車場", value: "あり" }],
     official: RYUGASAKI_LIST, sources: [],
   },
@@ -354,7 +351,6 @@ export const SAKURA: SeasonGuide = {
   heading: { withFestival: null, plain: HEADING },
   title: { withFestival: null, plain: TITLE },
   description: `つくば市、土浦市、牛久市、守谷市など9市町の桜の名所${SPOTS.length}か所の本数、見ごろ、ライトアップ、駐車場を、公式の案内で確かめて載せています。桜まつりの日程と、咲く順番もわかります。`,
-  lead: "つくば市と周辺の市町村の桜を、咲く順番、夜桜、駐車場から選べるようにまとめました。市や施設の案内で確かめたことだけを載せています。",
   promoted: { from: "02-15", to: "04-20" },
   eventWords: ["桜まつり", "さくらまつり", "桜祭り"],
   checkedAt: "2026-12-28T09:00:00+09:00",
@@ -378,7 +374,7 @@ export const SAKURA: SeasonGuide = {
     {
       first: true,
       heading: "咲く順番と、見られる場所",
-      note: "ソメイヨシノの前後にも桜を見られます。時期は、下の名所ごとの案内と記録からまとめました。気象庁がさくらを観測しているのは県内では水戸だけで、平年の開花は3月30日、満開は4月6日です。",
+      note: "気象庁が観測している水戸の桜は、平年だと3月30日に開花し、4月6日に満開になります。",
       columns: { label: "種類", when: "時期", where: "場所" },
       rows: [
         { label: "河津桜", when: "2月下旬〜3月中旬", where: "霞ヶ浦総合公園、取手市役所" },
