@@ -85,7 +85,7 @@ describe("season scene", () => {
     expect(markup).not.toMatch(/<(text|title|desc|animate|linearGradient|radialGradient|filter|image|use)|\sid="|NaN|undefined/);
   });
 
-  it("gives every carp streamer a smiling arc for an eye and a pink cheek to the right of it, toward the scales, never a filled black disc, which looks scary", () => {
+  it("gives every carp streamer a smiling arc for an eye and a pink cheek to the right of it, toward the scales and still on the white face, never a filled black disc, which looks scary", () => {
     const koinobori = scene(SEASON_LOOKS.find(({ slug }) => slug === "koinobori")!);
     const carps = koinobori.match(/fill="#fffaf0"/g)!.length;
     expect(koinobori.match(/<path d="M4-1\.5q5-7 10 0" fill="none"/g)).toHaveLength(carps);
@@ -95,7 +95,7 @@ describe("season scene", () => {
     expect(koinobori).not.toContain('fill="#33302f"');
     const mark = renderToStaticMarkup(<SeasonMark slug="koinobori" />);
     expect(mark).toContain('<path d="M3.9 7q1-1.7 2 0M3.9 16.2q.9-1.5 1.8 0" fill="none"');
-    expect(mark).toContain('<path d="M6.2 8.7h0M6 17.7h0" stroke="#f2b5a7"');
+    expect(mark).toContain('<path d="M5.8 8.7h0M5.6 17.4h0" stroke="#f2b5a7"');
   });
 
   it("shares one mountain in every season, with the higher peak on the right as it looks from Tsukuba city", () => {
