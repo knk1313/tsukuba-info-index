@@ -162,9 +162,11 @@
   border-radius: var(--radius-full);
   background: var(--color-accent-soft);
 }
-.app__week-track.is-timeless {
-  border-color: var(--timeless);
-  background: var(--timeless);
+@media (forced-colors: none) {
+  .app__week-track.is-timeless {
+    border-color: var(--timeless);
+    background: var(--timeless);
+  }
 }
 .app__week-noon,
 .app__week-bar,
@@ -243,8 +245,7 @@
     background: Canvas;
   }
   .app__week-track.is-timeless {
-    border-color: GrayText;
-    background: GrayText;
+    outline-style: dashed;
   }
   .app__week-noon {
     background: GrayText;

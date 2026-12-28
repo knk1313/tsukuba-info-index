@@ -166,7 +166,7 @@ describe("a mark on the axis", () => {
   it("starts at the left edge when the event starts before 6, and says so, whether or not its end is on the axis", () => {
     expect(marks([event("a", [slot(SAT, "00:00:00", "15:00:00")])])).toEqual([{ left: 0, width: 75, early: true, late: false }]);
     expect(marks([event("a", [slot(SAT, "00:00:00")])])).toEqual([{ left: 0, width: null, early: true, late: false }]);
-    expect(marks([event("a", [slot(SAT, "04:00:00", "06:00:00")])])).toEqual([{ left: 0, width: null, early: true, late: false }]);
+    expect(marks([event("a", [slot(SAT, "04:00:00", "06:00:00")])])).toEqual([{ left: 0, width: 0, early: true, late: false }]);
   });
 });
 
