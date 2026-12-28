@@ -1,4 +1,5 @@
 import type { ShortcutLink } from "@/components";
+import { FACILITY_INDEX_LABEL, FACILITY_INDEX_PATH } from "./facilities";
 import { PARK_MAP_LABEL, PARK_MAP_PATH } from "./parks/parks";
 import { REGION_KINDS, type RegionKind } from "./regions";
 import type { Option } from "./search/repository";
@@ -44,7 +45,10 @@ export interface LinkGroup {
 export function categoryLinkGroups(categories: HomeCategories): LinkGroup[] {
   return REGION_KINDS.map(({ kind, label, segment }) => ({
     label,
-    links: categories[kind].map((c) => ({ label: c.name, href: `/${segment}?category=${c.slug}` })),
+    links: [
+      ...categories[kind].map((c) => ({ label: c.name, href: `/${segment}?category=${c.slug}` })),
+      ...(kind === "facility" && categories[kind].length > 0 ? [{ label: FACILITY_INDEX_LABEL, href: FACILITY_INDEX_PATH }] : []),
+    ],
   })).filter((group) => group.links.length > 0);
 }
 

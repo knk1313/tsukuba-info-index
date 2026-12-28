@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { calendarRange, type CalendarEvent } from "../calendar";
+import type { FacilityRow } from "../facilities";
 import { placePositionFrom, type PlacePosition, type PlacePositionRow } from "../parks/nearby";
 import { toParks, type Park, type ParkRow } from "../parks/parks";
 import { publicClient } from "../supabase";
@@ -109,6 +110,25 @@ async function loadListParks(): Promise<Park[]> {
     .eq("entities.categories.slug", "park");
   if (error) fail("places", error);
   return toParks((data ?? []) as unknown as ParkRow[]);
+}
+
+async function loadListFacilities(pageSize = 1000): Promise<FacilityRow[]> {
+  "use cache: remote";
+  publicCache();
+  const all: FacilityRow[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await publicClient()
+      .from("entities")
+      .select("public_id, name, cities(slug, name, sort_order), categories(slug, name, sort_order)")
+      .in("status", ["published", "stale"])
+      .eq("kind", "facility")
+      .order("public_id")
+      .range(from, from + pageSize - 1);
+    if (error) fail("entities", error);
+    const rows = (data ?? []) as unknown as FacilityRow[];
+    all.push(...rows);
+    if (rows.length < pageSize) return all;
+  }
 }
 
 export async function placePosition(publicId: string): Promise<PlacePosition | null> {
@@ -338,6 +358,8 @@ async function loadRegionCounts(slug: string): Promise<RegionCount[]> {
 export const getEntity = cache(loadGetEntity);
 
 export const listParks = cache(loadListParks);
+
+export const listFacilities = cache(loadListFacilities);
 
 export const listRegions = cache(loadListRegions);
 

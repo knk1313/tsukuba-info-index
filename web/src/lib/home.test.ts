@@ -37,8 +37,14 @@ describe("categoryLinkGroups", () => {
   it("groups the categories by kind, so a link needs no 施設： prefix, and drops a kind without any category", () => {
     expect(categoryLinkGroups({ event: [{ slug: "kids", name: "子供向け" }], facility: [library], spot: [], workspace: [] })).toEqual([
       { label: "イベント", links: [{ label: "子供向け", href: "/events?category=kids" }] },
-      { label: "公共施設", links: [{ label: "図書館", href: "/facilities?category=library" }] },
+      { label: "公共施設", links: [{ label: "図書館", href: "/facilities?category=library" }, { label: "公共施設の一覧", href: "/facilities/all" }] },
     ]);
+  });
+
+  it("ends the public facilities with the page of all of them, and leaves that out with them when there is none", () => {
+    const [facility] = categoryLinkGroups({ event: [], facility: [library, culture], spot: [], workspace: [] });
+    expect(facility.links.map(({ href }) => href)).toEqual(["/facilities?category=library", "/facilities?category=culture", "/facilities/all"]);
+    expect(categoryLinkGroups({ event: [], facility: [], spot: [park], workspace: [] })).toEqual([{ label: "公園・スポット", links: [{ label: "公園", href: "/spots?category=park" }] }]);
   });
 });
 

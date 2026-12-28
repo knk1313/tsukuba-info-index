@@ -15,6 +15,7 @@ const PUBLIC_READS = [
   "listIndexableEntities",
   "loadContentChanges",
   "loadCalendarEvents",
+  "loadListFacilities",
   "loadListRegions",
   "loadRegionCounts",
 ];

@@ -122,6 +122,7 @@ discovered → extracted → pending_review → published ⇄ stale
 | `/events`、`/events/[id]` | イベントの一覧と詳細 | Must |
 | `/calendar` | 今月と来月の、日ごとの件数と催しの一覧。31日を超える催しは件数に入れずに分け、180日以上と中止は出さない。トップにも14日分を出す | Should |
 | `/facilities`、`/facilities/[id]` | 公共施設の一覧と詳細 | Must |
+| `/facilities/all` | 全ての公共施設の名称。市町村ごとに種類で分け、詳細へリンクする | Should |
 | `/spots`、`/spots/[id]` | 公園・スポットの一覧と詳細。一覧の上に`/spots/map`への入口を置く。場所の詳細（公共施設、作業場所も同じ）は、設備と料金の有無を見出しの下にアイコンで並べる | Should |
 | `/spots/map` | 公園だけの地図と一覧。一覧は市町村ごとか、駅から近い順（直線距離）。遊具などで絞れない博物館などは出さない | Should |
 | `/workspaces`、`/workspaces/[id]` | 作業場所の一覧と詳細 | Should |
