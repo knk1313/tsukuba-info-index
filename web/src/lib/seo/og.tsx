@@ -1,34 +1,60 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { SITE_NAME, absoluteUrl } from "./config";
+import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
+import { AMENITY_ICONS, amenityLabel, type PlaceAmenityKey } from "@/components/PlaceCard";
+import { SITE_NAME } from "./config";
+import { ENDED, FREE, MORE_DAYS, type EventShareCard, type Leaf, type LeafDay, type PlaceShareCard, type ShareCard } from "./og-cards";
+import { fitText, type FittedText } from "./og-text";
 
 export const FONT_FAMILY = "Noto Sans JP";
-export const NAME_MAX_LENGTH = 40;
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 export const OG_CONTENT_TYPE = "image/png";
 
 const FONT_CSS_ORIGIN = "https://fonts.googleapis.com/css2";
 const FONT_SOURCE = /src:\s*url\(([^)]+)\)\s*format\(['"]?(?:truetype|opentype)['"]?\)/;
 
-export interface DetailOgInput {
-  name: string;
-  city: string | null;
-  label: string;
-}
+export const OG_COLORS = {
+  bg: "#ffffff",
+  text: "#08131a",
+  "text-muted": "#5a656b",
+  accent: "#08131a",
+  "accent-soft": "#eef1f3",
+  "on-accent": "#ffffff",
+  link: "#3657bf",
+  danger: "#b22323",
+  "danger-soft": "#fdf3f3",
+  warning: "#916626",
+  "warning-soft": "#fefbea",
+  "success-soft": "#e6f6f2",
+} as const;
 
-export function truncateName(name: string): string {
-  const chars = [...name.replace(/\s+/g, " ").trim()];
-  if (chars.length <= NAME_MAX_LENGTH) return chars.join("");
-  return `${chars.slice(0, NAME_MAX_LENGTH - 1).join("")}…`;
-}
+const C = OG_COLORS;
+const PADDING = 52;
+const LEAF_WIDTH = 392;
+const LEAF_GAP = 48;
+const FULL_WIDTH = OG_SIZE.width - PADDING * 2;
+const LINE_HEIGHT = 1.25;
+const DAY_COLORS = { saturday: C.link, off: C.danger, weekday: C.text } as const;
+const STATUS_FACES = {
+  danger: { background: C["danger-soft"], color: C.danger },
+  warning: { background: C["warning-soft"], color: C.warning },
+} as const;
 
-export function ogCaption(city: string | null, label: string): string {
-  return city ? `${city}・${label}` : label;
-}
+type AnyElement = ReactElement<{ children?: ReactNode }>;
 
-export function ogDrawnText(name: string, caption: string): string {
-  return [...new Set([...name, ...caption, ...SITE_NAME])].join("");
+export function ogDrawnText(node: ReactNode): string {
+  const texts: string[] = [];
+  const visit = (value: ReactNode): void => {
+    Children.forEach(value, (child) => {
+      if (typeof child === "string" || typeof child === "number") texts.push(String(child));
+      if (!isValidElement(child)) return;
+      const { type, props } = child as AnyElement;
+      visit(typeof type === "function" ? (type as (p: unknown) => ReactNode)(props) : props.children);
+    });
+  };
+  visit(node);
+  return [...new Set(texts.join(""))].sort().join("");
 }
 
 export function fontCssUrl(text: string): string {
@@ -62,42 +88,215 @@ export async function loadFont(
   }
 }
 
-async function staticOgResponse(): Promise<Response> {
-  try {
-    const bytes = await readFile(join(process.cwd(), "public", "og.png"));
-    return new Response(new Uint8Array(bytes), { headers: { "content-type": OG_CONTENT_TYPE } });
-  } catch {
-    return Response.redirect(absoluteUrl("/og.png"), 307);
-  }
+async function staticOg(): Promise<ArrayBuffer> {
+  const bytes = await readFile(join(process.cwd(), "public", "og.png"));
+  return new Uint8Array(bytes).buffer;
 }
 
-export async function renderDetailOg(input: DetailOgInput | null): Promise<Response> {
-  if (!input) return staticOgResponse();
-  const name = truncateName(input.name);
-  const caption = ogCaption(input.city, input.label);
-  const font = await loadFont(ogDrawnText(name, caption));
-  if (!font) return staticOgResponse();
-  return new ImageResponse(
-    (
+function Lines({ text: { size, lines }, color }: { text: FittedText; color: string }) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", fontSize: size, lineHeight: LINE_HEIGHT, color }}>
+      {lines.map((line, i) => (
+        <div key={i} style={{ display: "flex", whiteSpace: "nowrap" }}>
+          {line}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RangeDay({ day, ended }: { day: LeafDay; ended: boolean }) {
+  return (
+    <div style={{ display: "flex", alignItems: "flex-end", color: ended ? C["text-muted"] : DAY_COLORS[day.tone] }}>
+      <div style={{ display: "flex", fontSize: 104, lineHeight: 1 }}>{day.date}</div>
+      <div style={{ display: "flex", fontSize: day.weekday.length > 1 ? 36 : 52, lineHeight: 1.2, marginLeft: 12 }}>{day.weekday}</div>
+    </div>
+  );
+}
+
+const DATE_SIZES: Record<number, number> = { 3: 196, 4: 160 };
+
+function LeafDates({ leaf }: { leaf: Extract<Leaf, { kind: "dates" }> }) {
+  if (leaf.to) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <RangeDay day={leaf.from} ended={leaf.ended} />
+        <div style={{ display: "flex", fontSize: 52, lineHeight: 1.2, color: C["text-muted"] }}>〜</div>
+        <RangeDay day={leaf.to} ended={leaf.ended} />
+      </div>
+    );
+  }
+  const { date, weekday, tone } = leaf.from;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", color: leaf.ended ? C["text-muted"] : DAY_COLORS[tone] }}>
+      <div style={{ display: "flex", fontSize: DATE_SIZES[date.length] ?? 132, lineHeight: 1 }}>{date}</div>
+      <div style={{ display: "flex", fontSize: 76, lineHeight: 1, marginTop: 28 }}>{weekday}</div>
+    </div>
+  );
+}
+
+function LeafFace({ leaf }: { leaf: Leaf }) {
+  const shape = { display: "flex", flexDirection: "column", width: LEAF_WIDTH, height: "100%", borderRadius: 28, overflow: "hidden" } as const;
+  if (leaf.kind === "status") {
+    return (
+      <div style={{ ...shape, ...STATUS_FACES[leaf.tone], alignItems: "center", justifyContent: "center", fontSize: 144, lineHeight: LINE_HEIGHT }}>
+        {leaf.lines.map((line) => (
+          <div key={line} style={{ display: "flex" }}>
+            {line}
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div style={{ ...shape, background: C["accent-soft"] }}>
       <div
         style={{
-          width: "100%",
-          height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          background: "#ffffff",
-          color: "#111111",
-          padding: "64px 80px",
-          fontFamily: FONT_FAMILY,
-          fontWeight: 700,
+          alignItems: "center",
+          justifyContent: "center",
+          height: 92,
+          fontSize: leaf.ended && leaf.years.length > 5 ? 36 : 44,
+          background: leaf.ended ? C["text-muted"] : C.accent,
+          color: C["on-accent"],
         }}
       >
-        <div style={{ display: "flex", fontSize: 36, color: "#555555" }}>{SITE_NAME}</div>
-        <div style={{ display: "flex", fontSize: 72, lineHeight: 1.3, wordBreak: "break-all" }}>{name}</div>
-        <div style={{ display: "flex", fontSize: 40, color: "#333333" }}>{caption}</div>
+        {leaf.ended ? `${leaf.years} ${ENDED}` : leaf.years}
       </div>
-    ),
-    { ...OG_SIZE, fonts: [{ name: FONT_FAMILY, data: font, style: "normal", weight: 700 }] },
+      <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, alignItems: "center", justifyContent: "center" }}>
+        <LeafDates leaf={leaf} />
+        {leaf.more && <div style={{ display: "flex", fontSize: 40, lineHeight: 1, marginTop: 32, color: C["text-muted"] }}>{MORE_DAYS}</div>}
+      </div>
+    </div>
   );
+}
+
+function fitPlace(venue: string | null, city: string | null, width: number): FittedText | null {
+  const box = { width, height: 110, lineHeight: LINE_HEIGHT, maxLines: 2, sizes: [44] };
+  if (!venue || !city) return venue || city ? fitText(venue ?? city ?? "", box) : null;
+  const oneLine = { ...box, maxLines: 1 };
+  if (fitText(`${venue}・${city}`, oneLine).cut && !fitText(venue, oneLine).cut) return { size: box.sizes[0], lines: [venue, city], cut: false };
+  const chars = [...venue];
+  let fitted = fitText(`${venue}・${city}`, box);
+  while (fitted.cut && chars.length > 1) {
+    chars.pop();
+    fitted = fitText(`${chars.join("")}…・${city}`, box);
+  }
+  return fitted;
+}
+
+function SiteName() {
+  return <div style={{ display: "flex", fontSize: 32, lineHeight: 1, color: C["text-muted"] }}>{SITE_NAME}</div>;
+}
+
+function EventOg({ card }: { card: EventShareCard }) {
+  const width = card.leaf ? FULL_WIDTH - LEAF_WIDTH - LEAF_GAP : FULL_WIDTH;
+  const facts = card.time !== null || card.free;
+  const name = fitText(card.name, { width, height: facts ? 240 : 300, lineHeight: LINE_HEIGHT, maxLines: 3, sizes: [88, 80, 72, 64, 56, 48] });
+  const place = fitPlace(card.venue, card.city, width);
+  return (
+    <div style={{ display: "flex", width: "100%", height: "100%" }}>
+      {card.leaf && <LeafFace leaf={card.leaf} />}
+      <div style={{ display: "flex", flexDirection: "column", width, marginLeft: card.leaf ? LEAF_GAP : 0 }}>
+        <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center" }}>
+          <Lines text={name} color={C.text} />
+          {facts && (
+            <div style={{ display: "flex", alignItems: "center", marginTop: 24 }}>
+              {card.time && <div style={{ display: "flex", fontSize: 56, lineHeight: 1.2, marginRight: 24 }}>{card.time}</div>}
+              {card.free && (
+                <div style={{ display: "flex", padding: "10px 24px", borderRadius: 14, fontSize: 44, lineHeight: 1.1, background: C["success-soft"] }}>
+                  {FREE}
+                </div>
+              )}
+            </div>
+          )}
+          {place && (
+            <div style={{ display: "flex", marginTop: 16 }}>
+              <Lines text={place} color={C.text} />
+            </div>
+          )}
+        </div>
+        <SiteName />
+      </div>
+    </div>
+  );
+}
+
+function AmenityChip({ amenity }: { amenity: PlaceAmenityKey }) {
+  const AmenityIcon = AMENITY_ICONS[amenity];
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        padding: "12px 24px",
+        margin: "0 16px 16px 0",
+        borderRadius: 16,
+        fontSize: 42,
+        lineHeight: 1.1,
+        background: amenity === "free" ? C["success-soft"] : C["accent-soft"],
+      }}
+    >
+      <AmenityIcon size={46} />
+      <div style={{ display: "flex", marginLeft: 12 }}>{amenityLabel(amenity, "yes")}</div>
+    </div>
+  );
+}
+
+function PlaceOg({ card }: { card: PlaceShareCard }) {
+  const name = fitText(card.name, { width: FULL_WIDTH, height: card.amenities.length > 5 ? 200 : 250, lineHeight: LINE_HEIGHT, maxLines: 3, sizes: [112, 100, 88, 76, 64, 56] });
+  return (
+    <div style={{ display: "flex", flexDirection: "column", width: "100%", height: "100%" }}>
+      <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "center" }}>
+        <div style={{ display: "flex", fontSize: 48, lineHeight: 1.2, marginBottom: 12, color: C["text-muted"] }}>{card.caption}</div>
+        <Lines text={name} color={C.text} />
+        {card.amenities.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", marginTop: 28 }}>
+            {card.amenities.map((amenity) => (
+              <AmenityChip key={amenity} amenity={amenity} />
+            ))}
+          </div>
+        )}
+      </div>
+      <SiteName />
+    </div>
+  );
+}
+
+export function detailOgElement(card: ShareCard): ReactElement {
+  return (
+    <div
+      style={{
+        display: "flex",
+        width: "100%",
+        height: "100%",
+        padding: PADDING,
+        background: C.bg,
+        color: C.text,
+        fontFamily: FONT_FAMILY,
+        fontWeight: 700,
+      }}
+    >
+      {card.kind === "event" ? <EventOg card={card} /> : <PlaceOg card={card} />}
+    </div>
+  );
+}
+
+export interface DetailOg {
+  png: ArrayBuffer;
+  drawn: boolean;
+}
+
+export async function renderDetailOg(card: ShareCard | null): Promise<DetailOg> {
+  if (!card) return { png: await staticOg(), drawn: false };
+  const element = detailOgElement(card);
+  const font = await loadFont(ogDrawnText(element));
+  if (!font) return { png: await staticOg(), drawn: false };
+  try {
+    const image = new ImageResponse(element, { ...OG_SIZE, fonts: [{ name: FONT_FAMILY, data: font, style: "normal", weight: 700 }] });
+    return { png: await image.arrayBuffer(), drawn: true };
+  } catch (error) {
+    console.error(error);
+    return { png: await staticOg(), drawn: false };
+  }
 }
