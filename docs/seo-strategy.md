@@ -35,6 +35,7 @@ SEO（検索エンジンでの見つけやすさ）の方針を決める。検�
 | つくば 児童館、つくば 子育て支援センター | `/areas/tsukuba/facilities/childcare` |
 | つくば 勉強できる場所、つくば コワーキングスペース | `/areas/tsukuba/workspaces` |
 | つくば 無料 遊び場、守谷 子供 遊び場 | `/areas/tsukuba`と`/areas/moriya`で、無料と子供向けの一覧への導線を出す |
+| つくば 初詣、土浦 花火、つくば イルミネーション | `/seasons`と各イベントの詳細 |
 | 筑波山 梅まつり 2027、つくば 梅 名所 | `/seasons/ume` |
 | つくば 桜 名所、土浦 桜 ライトアップ、茨城 県南 桜 | `/seasons/sakura` |
 | 筑波大学 周辺 施設 | `/areas/tsukuba-univ`（エリアのまとめ） |

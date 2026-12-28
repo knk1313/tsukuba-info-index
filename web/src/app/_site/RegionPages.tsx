@@ -25,7 +25,7 @@ import {
   type RawParams,
 } from "@/lib/search/params";
 import { listRegions, regionCounts, searchEvents, searchPlaces, type Region } from "@/lib/search/repository";
-import { regionSeasonLinks } from "@/lib/seasons";
+import { SEASONS_PATH, regionSeasonLinks } from "@/lib/seasons";
 import { INDEX_THRESHOLDS, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata, title } from "@/lib/seo/metadata";
@@ -188,6 +188,9 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
                 <Link href={link.href}>{link.label}</Link>
               </li>
             ))}
+            <li>
+              <Link href={SEASONS_PATH}>季節の催しと花</Link>
+            </li>
           </ul>
         </section>
       )}

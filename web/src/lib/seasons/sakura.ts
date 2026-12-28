@@ -350,7 +350,7 @@ export const SAKURA: SeasonGuide = {
   slug: "sakura",
   flower: "桜",
   linkLabel: "桜の名所",
-  blooms: "2月下旬〜4月中旬",
+  blooms: { text: "2月下旬〜4月中旬", from: "02-20", to: "04-20" },
   heading: { withFestival: null, plain: HEADING },
   title: { withFestival: null, plain: TITLE },
   description: `つくば市、土浦市、牛久市、守谷市など9市町の桜の名所${SPOTS.length}か所の本数、見ごろ、ライトアップ、駐車場を、公式の案内で確かめて載せています。桜まつりの日程と、咲く順番もわかります。`,

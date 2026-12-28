@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { EventRow } from "@/lib/search/mappers";
 import { SEASON_THEMES, type ShownTheme } from "@/lib/seasons/themes";
 import source from "./SeasonIndex.tsx?raw";
-import { SeasonIndexContent } from "./SeasonIndex";
+import { SeasonIndexContent, seasonIndexMetadata } from "./SeasonIndex";
 
 const row = (public_id: string, name: string, day: string) =>
   ({
@@ -36,32 +36,49 @@ describe("season index", () => {
     expect(markup.indexOf('id="newyear"')).toBeLessThan(markup.indexOf('id="dondoyaki"'));
   });
 
-  it("puts the flowers after the events while no flower is in season, and before them once one is", () => {
-    const at = (markup: string) => [markup.indexOf('id="flowers"'), markup.indexOf('id="newyear"')];
-    const [flowersInDecember, eventsInDecember] = at(render());
-    expect(flowersInDecember).toBeGreaterThan(eventsInDecember);
-    const [flowersInFebruary, eventsInFebruary] = at(render(shown, "2027-02-06"));
-    expect(flowersInFebruary).toBeLessThan(eventsInFebruary);
+  it.each([
+    ["2026-12-28", false],
+    ["2027-01-01", false],
+    ["2027-01-16", false],
+    ["2027-02-01", true],
+    ["2027-04-20", true],
+    ["2027-04-21", false],
+  ])("on %s puts the flowers before the events: %s, so the first shrine visit is not pushed down by flowers that bloom a month later", (day, first) => {
+    const markup = render(shown, day);
+    expect(markup.indexOf('id="flowers"') < markup.indexOf('id="newyear"')).toBe(first);
   });
 
   it("says when each flower blooms and when its festival is, so the season is clear without opening the page", () => {
     const markup = render();
     expect(markup).toContain("<dt>咲く時期</dt><dd>2月〜3月</dd>");
-    expect(markup).toContain("<dt>筑波山梅まつり</dt><dd>2027年2月6日(土)〜3月7日(日)</dd>");
+    expect(markup).toContain("<dt>祭り</dt><dd>筑波山梅まつり 2027年2月6日(土)〜3月7日(日)</dd>");
   });
 
   it("shows no date for a festival that has not announced one, and leaves that to the page of the flower", () => {
     expect(render()).not.toContain("未発表");
   });
 
-  it("still leads to the flowers when no event is found or the database cannot be read, so the header never leads to an empty page", () => {
+  it("still leads to the flowers when no event is found so the header never leads to an empty page", () => {
     const markup = render([]);
     expect(markup).toContain('href="/seasons/ume"');
-    expect(markup).not.toContain("<h2></h2>");
+    expect([...markup.matchAll(/<h2>([^<]+)</g)].map((m) => m[1])).toEqual(["花の名所"]);
+  });
+
+  it("asks for up to 100 events a word, the most the search gives, since it also matches words in the summary and the names are picked only afterwards", () => {
+    expect(source).toContain("const EVENTS_PER_WORD = 100;");
+    expect(source).toContain("searchEvents(parseEventQuery({ q }), now, EVENTS_PER_WORD)");
+  });
+
+  it("is indexed under its own address, with a description that holds in any season", () => {
+    const meta = seasonIndexMetadata();
+    expect(meta.alternates?.canonical).toBe("/seasons");
+    expect(meta.robots).toBeUndefined();
+    expect(meta.description).toContain("一年の季節の催し");
   });
 
   it("is cached and refreshed like the other public pages", () => {
     const body = source.slice(source.indexOf("export async function SeasonIndexPage"));
+    expect(body).toContain('"use cache";');
     expect(body.indexOf('"use cache";')).toBeLessThan(body.indexOf("new Date()"));
     expect(body).toContain("cacheLife(PUBLIC_CACHE_LIFE);");
     expect(body).toContain("cacheTag(PUBLIC_DATA_TAG);");

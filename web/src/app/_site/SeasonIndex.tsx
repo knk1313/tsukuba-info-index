@@ -6,7 +6,7 @@ import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { toEventSummary } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { searchEvents } from "@/lib/search/repository";
-import { SEASONS_PATH, SEASON_GUIDES, festivalSchedule, promotedGuides, seasonPath, type SeasonFact, type SeasonGuide } from "@/lib/seasons";
+import { SEASONS_PATH, SEASON_GUIDES, festivalSchedule, bloomingGuides, seasonPath, type SeasonFact, type SeasonGuide } from "@/lib/seasons";
 import { loadSeasonThemes, type ShownTheme } from "@/lib/seasons/themes";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
@@ -14,7 +14,8 @@ import { SeasonFacts } from "./SeasonFacts";
 
 const HEADING = "つくば周辺の季節の催しと花の名所";
 const DESCRIPTION =
-  "初詣、どんど焼き、イルミネーション、ひなまつりなど、つくば市と周辺の市町村でこれから開かれる季節の催しと、梅や桜の名所をまとめました。日時と場所を確かめて、公式の案内へ進めます。";
+  "初詣、ひなまつり、花火、紅葉、イルミネーションなど、一年の季節の催しのうち、つくば市と周辺の市町村でこれから開かれるものと、梅や桜の名所をまとめました。日時と場所を確かめて、公式の案内へ進めます。";
+const EVENTS_PER_WORD = 100;
 const LEAD = "これから開かれる季節の催しと、花の名所をまとめました。終わった催しは自動で消えます。";
 
 export function seasonIndexMetadata(): Metadata {
@@ -26,7 +27,7 @@ export async function SeasonIndexPage() {
   cacheLife(PUBLIC_CACHE_LIFE);
   cacheTag(PUBLIC_DATA_TAG);
   const now = new Date();
-  const themes = await loadSeasonThemes((q) => searchEvents(parseEventQuery({ q }), now));
+  const themes = await loadSeasonThemes((q) => searchEvents(parseEventQuery({ q }), now, EVENTS_PER_WORD), now);
   return (
     <main className="app__main app__article">
       <SeasonIndexContent themes={themes} now={now} />
@@ -36,10 +37,10 @@ export async function SeasonIndexPage() {
 
 function flowerFacts(guide: SeasonGuide, now: Date): SeasonFact[] {
   const festivals = guide.festivals
-    .map((festival) => ({ term: festival.name, schedule: festivalSchedule(festival, guide.checkedAt, now) }))
-    .filter(({ schedule }) => schedule.announced)
-    .map(({ term, schedule }) => ({ term, value: schedule.text }));
-  return [{ term: "咲く時期", value: guide.blooms }, ...festivals];
+    .map(({ name, ...festival }) => ({ name, ...festivalSchedule({ name, ...festival }, guide.checkedAt, now) }))
+    .filter(({ announced }) => announced)
+    .map(({ name, text }) => `${name} ${text}`);
+  return [{ term: "咲く時期", value: guide.blooms.text }, ...(festivals.length > 0 ? [{ term: "祭り", value: festivals.join("\n") }] : [])];
 }
 
 function FlowerSection({ now }: { now: Date }) {
@@ -62,7 +63,7 @@ function FlowerSection({ now }: { now: Date }) {
 
 export function SeasonIndexContent({ themes, now }: { themes: readonly ShownTheme[]; now: Date }) {
   const breadcrumbs = [{ label: "ホーム", href: "/" }, { label: "季節" }];
-  const flowersFirst = promotedGuides(now).length > 0;
+  const flowersFirst = bloomingGuides(now).length > 0;
   const eventLinks = themes.map(({ theme, events }) => ({ label: `${theme.name} ${events.length}件`, href: `#${theme.slug}` }));
   const flowerLinks = SEASON_GUIDES.map((guide) => ({ label: `${guide.linkLabel} ${guide.spots.length}か所`, href: seasonPath(guide) }));
   return (
