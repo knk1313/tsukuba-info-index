@@ -406,5 +406,106 @@
       "wifi": "https://www.town.ami.lg.jp/0000001017.html 公衆無線（Wi-Fiサービス）を無料でご利用できます",
       "food_allowed": "https://www.town.ami.lg.jp/0000001017.html 飲食は禁止"
     }
+  },
+  {
+    "key": "joso-lifelong-learning-center-study-room",
+    "checked_at": "2026-12-28T20:27:00+09:00",
+    "name": "常総市生涯学習センター 学習室",
+    "city_slug": "joso",
+    "category_slug": "study-room",
+    "address": "茨城県常総市水海道天満町4684番地",
+    "hours_text": "市内に住むか通学する中学生 9:00〜18:00、高校生 9:00〜20:50",
+    "closed_days_text": "月曜日（祝日のときは次の平日）、年末年始",
+    "is_free": true,
+    "reservation_text": "当日、受付で申請書を書く（先着順）",
+    "conditions_text": "常総市に住むか通学する中学生と高校生だけ。2階の40席で、学習以外には使えない。食事は原則昼食のときだけで、スマートフォンの充電はできない",
+    "official_url": "https://www.city.joso.lg.jp/",
+    "evidence": {
+      "category_slug": "https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/news/page004976.html 中学生・高校生の学校時間外における自習や学習の場として、令和8年７月１日（水曜日）から学習室を開放しています",
+      "address": "https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/news/page004976.html 住所：常総市水海道天満町4684番地",
+      "hours_text": "https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/news/page004976.html 市内在住または在学の中学生・高校生 中学生：9時～18時 高校生：9時～20時50分",
+      "closed_days_text": "https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/news/page004976.html 休館日(毎週月曜日、月曜日が祝日の場合は次の平日、年末年始）は除く",
+      "is_free": "https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/news/page004976.html 無料でご利用いただけます",
+      "reservation_text": "https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/news/page004976.html 利用日当日，受付窓口にて申請書をご記入の上，使用許可証の交付を受けてください",
+      "conditions_text": "https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/news/page004976.html 市内在住または在学の中学生・高校生 40席（先着順）"
+    }
+  },
+  {
+    "key": "tsukubamirai-library-study-room",
+    "checked_at": "2026-12-28T20:27:00+09:00",
+    "name": "つくばみらい市立図書館 本館 学習室",
+    "city_slug": "tsukubamirai",
+    "category_slug": "study-room",
+    "address": "茨城県つくばみらい市福田623番地",
+    "hours_text": "9:00〜18:45",
+    "closed_days_text": "月曜日（祝日を除く）、祝日の次の平日、第3金曜日（8月は第4金曜日）、12月29日〜1月4日、特別整理期間",
+    "conditions_text": "2階の会議室と特別研究室を、会議などに使わない日に開けている。使えない日は図書館のサイトで確かめる。ノートパソコンは特別研究室だけで、グループ学習はできない。飲食は休憩室だけ",
+    "amenities": {
+      "food_allowed": "no",
+      "parking": "yes"
+    },
+    "official_url": "https://lib.city.tsukubamirai.lg.jp/",
+    "evidence": {
+      "category_slug": "https://lib.city.tsukubamirai.lg.jp/facility-usage-2/ 市立図書館（本館）の会議室と特別研究室を学習室として開放しております",
+      "address": "https://lib.city.tsukubamirai.lg.jp/access/ つくばみらい市福田623番地",
+      "hours_text": "https://lib.city.tsukubamirai.lg.jp/facility-usage-2/ 午前9時から午後6時45分",
+      "closed_days_text": "https://lib.city.tsukubamirai.lg.jp/guidance/usage-guide/ 月曜日（祝日を除く）、祝日の翌平日、館内資料整理日（毎月第3金曜日、8月は第4金曜日）、年末年始（12月29日から翌年1月4日まで）、特別整理期間",
+      "conditions_text": "https://lib.city.tsukubamirai.lg.jp/guidance/usage-guide/ 会議などで使われる場合を除いて、会議室、特別研究室は自習のための学習室として開放しています。グループ学習はご遠慮ください。ノートパソコン（タブレット端末を含む）は特別研究室で持ち込みが可能です",
+      "parking": "https://lib.city.tsukubamirai.lg.jp/access/ 駐車台数：36台",
+      "food_allowed": "https://lib.city.tsukubamirai.lg.jp/guidance/usage-guide/ 館内（休憩室を除く）での飲食は禁止です"
+    }
+  },
+  {
+    "key": "fujishiro-library-study-seats",
+    "checked_at": "2026-12-28T20:27:00+09:00",
+    "name": "常陽建設ふじしろ図書館 勉強できる席",
+    "city_slug": "toride",
+    "category_slug": "study-room",
+    "address": "茨城県取手市藤代415",
+    "hours_text": "9:30〜18:00",
+    "closed_days_text": "図書館カレンダーで確認",
+    "conditions_text": "学習室はなく、勉強できる席がある。ノートパソコンを使えるのは1階のキャレル席28席と2階の8席。Wi-Fiはカウンターで尋ねる",
+    "access_text": "藤代駅北口から徒歩10分",
+    "amenities": {
+      "wifi": "yes",
+      "parking": "yes"
+    },
+    "official_url": "https://www.toride-toshokan.jp/toshow/asp/index.aspx",
+    "evidence": {
+      "category_slug": "https://www.toride-toshokan.jp/toshow/html/faq.html 常陽建設ふじしろ図書館、戸頭公民館図書室には、学習室のような部屋はありませんが、勉強できる席があります",
+      "address": "https://www.toride-toshokan.jp/toshow/html/access.html 取手市藤代415",
+      "hours_text": "https://www.toride-toshokan.jp/toshow/html/access.html 9:30-18:00",
+      "wifi": "https://www.toride-toshokan.jp/toshow/html/faq.html 利用をご希望のかたは、取手図書館、常陽建設ふじしろ図書館、戸頭公民館図書室の各カウンターにお尋ねください",
+      "parking": "https://www.toride-toshokan.jp/toshow/html/access.html ５７台分",
+      "access_text": "https://www.toride-toshokan.jp/toshow/html/access.html ＪＲ常磐線 藤代駅 北口より徒歩１０分",
+      "closed_days_text": "https://www.toride-toshokan.jp/toshow/html/faq.html 休館日は施設ごとに異なります。詳しくは図書館カレンダーをご覧下さい",
+      "conditions_text": "https://www.toride-toshokan.jp/toshow/html/faq.html 28席 1階 キャレル席、8席 2階 公開書庫前"
+    }
+  },
+  {
+    "key": "togashira-community-center-library-study-seats",
+    "checked_at": "2026-12-28T20:27:00+09:00",
+    "name": "戸頭公民館図書室 勉強できる席",
+    "city_slug": "toride",
+    "category_slug": "study-room",
+    "address": "茨城県取手市戸頭6-30-1",
+    "hours_text": "10:00〜17:00",
+    "closed_days_text": "図書館カレンダーで確認",
+    "conditions_text": "学習室はなく、勉強できる席がある。Wi-Fiはカウンターで尋ねる",
+    "access_text": "戸頭駅から徒歩5分",
+    "amenities": {
+      "wifi": "yes",
+      "parking": "yes"
+    },
+    "official_url": "https://www.toride-toshokan.jp/toshow/asp/index.aspx",
+    "evidence": {
+      "category_slug": "https://www.toride-toshokan.jp/toshow/html/faq.html 常陽建設ふじしろ図書館、戸頭公民館図書室には、学習室のような部屋はありませんが、勉強できる席があります",
+      "address": "https://www.toride-toshokan.jp/toshow/html/access.html 取手市戸頭6-30-1",
+      "hours_text": "https://www.toride-toshokan.jp/toshow/html/access.html 10:00-17:00",
+      "wifi": "https://www.toride-toshokan.jp/toshow/html/faq.html 利用をご希望のかたは、取手図書館、常陽建設ふじしろ図書館、戸頭公民館図書室の各カウンターにお尋ねください",
+      "parking": "https://www.toride-toshokan.jp/toshow/html/access.html ２０台分",
+      "access_text": "https://www.toride-toshokan.jp/toshow/html/access.html 関東鉄道常総線 戸頭駅 徒歩５分",
+      "closed_days_text": "https://www.toride-toshokan.jp/toshow/html/faq.html 休館日は施設ごとに異なります。詳しくは図書館カレンダーをご覧下さい"
+    }
   }
 ]
