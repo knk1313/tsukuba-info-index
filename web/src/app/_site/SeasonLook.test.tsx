@@ -73,6 +73,11 @@ describe("season scene", () => {
     expect(css).toMatch(/@media \(min-width: 60em\) \{[\s\S]*\.app__look--title \.app__look-wide \{\s*display: block;/);
   });
 
+  it("wraps the title before the art at the right end even when the reader enlarges the text", () => {
+    const right = Number(css.match(/@media \(min-width: 60em\) \{\s*\.app__look--title \{[^}]*padding-right: ([\d.]+)%/)?.[1]);
+    expect(right / 100).toBeGreaterThanOrEqual(1 - SCENE.wideLeft / SCENE.width);
+  });
+
   it.each(looks)("draws %s as decoration within 3KB, with no words, ids, emoji, gradients or motion", (_, look) => {
     const markup = scene(look);
     expect(markup).toMatch(/^<svg class="app__look-scene"[^>]* aria-hidden="true" focusable="false"/);
