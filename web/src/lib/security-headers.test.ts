@@ -29,6 +29,10 @@ describe("security headers", () => {
   it("lets the browser talk only to this site and Supabase", () => {
     expect(contentSecurityPolicy(true)).toContain("connect-src 'self' https://*.supabase.co");
   });
+
+  it("lets images come from the Geospatial Information Authority, whose map tiles the season pages show, and from no other site", () => {
+    expect(contentSecurityPolicy(true)).toContain("img-src 'self' data: blob: https://cyberjapandata.gsi.go.jp;");
+  });
 });
 
 describe("security headers with GA4", () => {

@@ -4,6 +4,7 @@ export interface Header {
 }
 
 const GA_SCRIPT = ["https://www.googletagmanager.com"];
+const MAP_TILES = "https://cyberjapandata.gsi.go.jp";
 const GA_BEACON = ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://*.googletagmanager.com"];
 
 export function contentSecurityPolicy(production: boolean, { analytics = false }: { analytics?: boolean } = {}): string {
@@ -13,7 +14,7 @@ export function contentSecurityPolicy(production: boolean, { analytics = false }
     "default-src 'self'",
     `script-src ${scripts.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src ${["'self'", "data:", "blob:", ...ga(GA_BEACON)].join(" ")}`,
+    `img-src ${["'self'", "data:", "blob:", MAP_TILES, ...ga(GA_BEACON)].join(" ")}`,
     "font-src 'self' data:",
     `connect-src ${["'self'", "https://*.supabase.co", ...ga(GA_BEACON)].join(" ")}`,
     "frame-ancestors 'none'",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DataTable, EntityHeader, EventCard, ExternalIcon, ShortcutLinks, SourceAttribution } from "@/components";
 import { MapLink } from "./MapLink";
 import { NextStep } from "./NextStep";
+import { SeasonMapSection } from "./SeasonMapSection";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { toEventSummary, type EventRow } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
@@ -26,6 +27,7 @@ import {
   type SeasonLink,
   type SeasonSpot,
 } from "@/lib/seasons";
+import { BLOOM_REPORTS } from "@/lib/seasons/bloom-reports";
 import { breadcrumbJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
 
@@ -160,6 +162,8 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
   const heading = seasonHeading(guide, now);
   const cities = spotsByCity(guide);
   const sources = seasonSources(guide);
+  const festivalLeads = heading === guide.heading.withFestival;
+  const map = <SeasonMapSection guide={guide} reports={BLOOM_REPORTS[guide.slug] ?? []} now={now} />;
   const breadcrumbs = [{ label: "ホーム", href: "/" }, { label: guide.linkLabel }];
   const structured = [
     breadcrumbJsonLd(breadcrumbs, path),
@@ -170,6 +174,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
       <EntityHeader breadcrumbs={breadcrumbs} title={heading} summary={guide.lead} />
       <ShortcutLinks label="市町村から探す" links={cities.map((c) => ({ label: `${c.name} ${c.spots.length}か所`, href: `#${c.slug}` }))} />
+      {!festivalLeads && map}
       {guide.tables.filter((table) => table.first).map((table) => (
         <BloomSection key={table.heading} table={table} />
       ))}
@@ -181,6 +186,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
           ))}
         </section>
       )}
+      {festivalLeads && map}
       {events.length > 0 && (
         <section className="app__detail">
           <h2>これからの{guide.flower}のイベント</h2>

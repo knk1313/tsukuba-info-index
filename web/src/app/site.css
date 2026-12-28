@@ -364,3 +364,192 @@
 .app__guide-links a:visited {
   color: var(--color-link-visited);
 }
+.app__season-map {
+  position: relative;
+  isolation: isolate;
+  height: 400px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+.app__season-canvas {
+  height: 100%;
+  background: transparent;
+}
+.app__season-canvas .leaflet-control-attribution {
+  padding: 2px 6px;
+  font-size: var(--text-xs);
+}
+.app__season-map .leaflet-touch .leaflet-bar a,
+.app__season-map .leaflet-bar a {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: #08131a;
+  line-height: var(--leading-none);
+}
+.app__season-pin {
+  display: grid;
+  place-items: center;
+}
+.app__season-pin:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+.app__season-dot {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #5a656b;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  color: #ffffff;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-none);
+}
+.is-plain .app__season-dot {
+  background: #c2255c;
+}
+.app__season-dot.is-group,
+.app__season-dot[class*=" is-"] {
+  width: 28px;
+  height: 28px;
+}
+.app__season-dot.is-peak {
+  background: #c2255c;
+}
+.app__season-dot.is-opening {
+  background: #ffc9de;
+  color: #08131a;
+}
+.app__season-dot.is-falling {
+  background: #7a4a9e;
+}
+.app__season-dot.is-bud {
+  background: #2f7d5b;
+}
+.app__season-dot.is-over {
+  background: #8a5a2b;
+}
+.app__season-label {
+  position: absolute;
+  top: 100%;
+  margin-top: 2px;
+  padding: 1px 4px;
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 0.9);
+  color: #08131a;
+  white-space: nowrap;
+}
+.app__season-wait,
+.app__season-failed,
+.app__season-hint {
+  position: absolute;
+  z-index: 1000;
+  margin: 0;
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+.app__season-wait {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  color: var(--color-text-muted);
+}
+.app__season-failed,
+.app__season-hint {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: rgb(255 255 255 / 0.92);
+  color: #08131a;
+}
+.app__season-failed {
+  top: 10px;
+  right: 10px;
+  left: 64px;
+}
+.app__season-hint {
+  bottom: 28px;
+  left: 10px;
+  display: none;
+}
+@media (pointer: coarse) {
+  .app__season-hint {
+    display: block;
+  }
+}
+.app__season-card {
+  position: absolute;
+  z-index: 1001;
+  right: 8px;
+  bottom: 24px;
+  left: 8px;
+  max-width: 420px;
+  padding: 12px 48px 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+.app__season-card p {
+  margin: 0;
+}
+.app__season-card .app__season-name {
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-bold);
+}
+.app__season-name span {
+  margin-left: 8px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-normal);
+}
+.app__season-bloom {
+  font-weight: var(--font-weight-bold);
+}
+.app__season-marks {
+  color: var(--color-text-muted);
+}
+.app__season-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.app__season-close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+.app__season-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  list-style: none;
+}
+.app__season-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
