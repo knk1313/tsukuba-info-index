@@ -37,6 +37,10 @@ export interface Park {
   features: ParkFeature[];
 }
 
+export type PlacedPark = Park & { point: Point };
+
+export const isPlaced = (park: Park): park is PlacedPark => park.point !== null;
+
 export interface ParkFilter {
   city: string | null;
   features: readonly ParkFeature[];

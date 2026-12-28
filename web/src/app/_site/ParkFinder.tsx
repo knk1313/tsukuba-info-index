@@ -3,13 +3,11 @@
 import Link from "next/link";
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronDownIcon } from "@/components";
-import { NO_FILTER, PARK_FEATURES, byCity, cityCounts, cityFromSearch, filterParks, unknownFeatureNote, type Park, type ParkFeature, type ParkFilter } from "@/lib/parks/parks";
+import { NO_FILTER, PARK_FEATURES, byCity, cityCounts, cityFromSearch, filterParks, isPlaced, unknownFeatureNote, type Park, type ParkFeature, type ParkFilter } from "@/lib/parks/parks";
 import { placePath } from "@/lib/search/mappers";
 import { FeatureName, ParkFeatures } from "./ParkFeatures";
-import { ParkMap, type PlacedPark } from "./ParkMap";
+import { ParkMap } from "./ParkMap";
 import "./ParkFinder.css";
-
-const isPlaced = (park: Park): park is PlacedPark => park.point !== null;
 
 function subscribe(changed: () => void) {
   window.addEventListener("popstate", changed);
