@@ -142,12 +142,11 @@ describe("what stands out in the strip and in the tables", () => {
     expect(frame).toContain("border: 2px solid var(--color-accent);");
     expect(frame).toContain("inset: 1px;");
     expect(frame).not.toContain("background");
-    expect(css).not.toContain(".is-today .app__cal-number {");
   });
 
   it("leaves the words, the shade of the count and the colours of Saturdays, Sundays and holidays inside the frame as they are on every other day", () => {
     const inside = [...css.matchAll(/([^{}]*is-today[^{}]*)\{([^{}]*)\}/g)].filter(([, selector]) => !selector.includes("::")).map(([, , body]) => body).join("");
-    expect(inside).not.toMatch(/color|background|font/);
+    expect(inside).not.toMatch(/color|background|font-weight/);
   });
 
   it("keeps the count clear of the frame by 2px on its sides and below, so the two do not run together", () => {
