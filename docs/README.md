@@ -13,6 +13,7 @@
 | [event-picks.md](event-picks.md) | 季節の催しを手で入れる決まり |
 | [data-pipeline.md](data-pipeline.md) | 取得から公開までの処理 |
 | [seo-strategy.md](seo-strategy.md) | 検索エンジンに載せるページとメタデータ |
+| [featured-places.md](featured-places.md) | トップと地域のページで先に出す施設と公園の選び方、見直し方 |
 | [season-pages.md](season-pages.md) | 季節のページの出し方、中身の書き方、見直す時期 |
 | [site-copy.md](site-copy.md) | 公開ページの文の書き方。出す文と出さない文 |
 | [ai-extraction.md](ai-extraction.md) | AIでの抽出の決まり、概要と対象者の生成、APIを使わない抽出 |

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { Breadcrumb, EventCard, Pagination, PlaceCard, SortSelect, hiddenFieldsFrom } from "@/components";
+import { featuredFirst, inRegion } from "@/lib/featured";
 import { PARK_MAP_LABEL, parkMapHref } from "@/lib/parks/parks";
 import {
   regionKind,
@@ -15,7 +16,7 @@ import {
   withRecords,
   type RegionKind,
 } from "@/lib/regions";
-import { toEventSummary, toPlaceSummary } from "@/lib/search/mappers";
+import { toEventSummary, toPlaceSummary, type PlaceCardRow } from "@/lib/search/mappers";
 import {
   EVENT_SORTS,
   PLACE_SORTS,
@@ -25,7 +26,7 @@ import {
   toSearchParams,
   type RawParams,
 } from "@/lib/search/params";
-import { listRegions, regionCounts, searchEvents, searchPlaces, type Region } from "@/lib/search/repository";
+import { featuredPlaces, listRegions, regionCounts, searchEvents, searchPlaces, type Region } from "@/lib/search/repository";
 import { SEASONS_PATH, regionSeasonLinks } from "@/lib/seasons";
 import { INDEX_THRESHOLDS, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
@@ -133,18 +134,20 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
   const now = new Date();
   const scope = scopeFor(region);
   const summaries = summarize(await regionCounts(slug));
-  const [events, facilities, spots, workspaces] = await Promise.all([
+  const [featured, events, facilities, spots, workspaces] = await Promise.all([
+    featuredPlaces(),
     searchEvents({ ...parseEventQuery({}), ...scope }, now, SECTION_SIZE),
     searchPlaces("facility", { ...parsePlaceQuery({}), ...scope }, SECTION_SIZE),
     searchPlaces("spot", { ...parsePlaceQuery({}), ...scope }, SECTION_SIZE),
     searchPlaces("workspace", { ...parsePlaceQuery({}), ...scope }, SECTION_SIZE),
   ]);
+  const placesOf = (kind: "facility" | "spot", usual: PlaceCardRow[]) => featuredFirst(featured[kind].filter(inRegion(region)), usual, SECTION_SIZE);
   const items = crumbs(region);
   const seasons = regionSeasonLinks(slug);
   const sections = [
     { summary: summaries[0], cards: events.items.map((row) => <EventDateRow key={row.public_id} row={row} now={now} />) },
-    { summary: summaries[1], cards: facilities.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "facility")} layout="compact" />) },
-    { summary: summaries[2], cards: spots.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "spot")} layout="compact" />) },
+    { summary: summaries[1], cards: placesOf("facility", facilities.items).map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "facility")} layout="compact" />) },
+    { summary: summaries[2], cards: placesOf("spot", spots.items).map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "spot")} layout="compact" />) },
     { summary: summaries[3], cards: workspaces.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "workspace")} layout="compact" />) },
   ];
   return (

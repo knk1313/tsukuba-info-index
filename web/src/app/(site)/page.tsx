@@ -5,10 +5,11 @@ import { categoriesWithRecords } from "../_site/CategoryLinks";
 import { HomeContent } from "../_site/HomeContent";
 import { SeasonHero } from "../_site/SeasonLook";
 import { calendarDays, stripDays, type CalendarDay } from "@/lib/calendar";
+import { featuredFirst } from "@/lib/featured";
 import { HOME_SECTION_SIZE } from "@/lib/home";
 import { withRecords } from "@/lib/regions";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
-import { calendarEvents, listCategories, listCities, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { calendarEvents, featuredPlaces, listCategories, listCities, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { serializeJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { weekendTimetable, type Weekend } from "@/lib/weekend";
 
@@ -51,9 +52,10 @@ async function HomeSections() {
   const now = new Date();
   const placeCategories = (kind: "facility" | "spot" | "workspace") =>
     categoriesWithRecords(listCategories(kind), async (c) => (await searchPlaces(kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0);
-  const [ahead, latest, facilities, spots, cities, event, facility, spot, workspace] = await Promise.all([
+  const [ahead, latest, featured, facilities, spots, cities, event, facility, spot, workspace] = await Promise.all([
     daysAhead(now),
     searchEvents(parseEventQuery({ sort: "new" }), now, HOME_SECTION_SIZE),
+    featuredPlaces(),
     searchPlaces("facility", parsePlaceQuery({ sort: "new" }), HOME_SECTION_SIZE),
     searchPlaces("spot", parsePlaceQuery({}), HOME_SECTION_SIZE),
     listCities().then((all) => withRecords(all, regionCounts)),
@@ -64,7 +66,14 @@ async function HomeSections() {
   ]);
   return (
     <HomeContent
-      data={{ ...ahead, latest, facilities: facilities.items, spots: spots.items, cities, categories: { event, facility, spot, workspace } }}
+      data={{
+        ...ahead,
+        latest,
+        facilities: featuredFirst(featured.facility, facilities.items, HOME_SECTION_SIZE),
+        spots: featuredFirst(featured.spot, spots.items, HOME_SECTION_SIZE),
+        cities,
+        categories: { event, facility, spot, workspace },
+      }}
       now={now}
     />
   );

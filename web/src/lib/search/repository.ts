@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { calendarRange, type CalendarEvent } from "../calendar";
+import { FEATURED_PLACES, toFeaturedPlaces, type FeaturedPlaces, type FeaturedRow } from "../featured";
 import { placePositionFrom, type PlacePosition, type PlacePositionRow } from "../parks/nearby";
 import { toParks, type Park, type ParkRow } from "../parks/parks";
 import { publicClient } from "../supabase";
@@ -82,6 +83,31 @@ async function loadPlaces(kind: string, query: PlaceQuery, limit: number): Promi
     if (error) fail("search_places", error);
     return (data ?? []) as PlaceRow[];
   });
+}
+
+export async function featuredPlaces(): Promise<FeaturedPlaces> {
+  try {
+    const { facility, spot } = await loadFeaturedPlaces();
+    return { facility: await withTodaysClosures(facility), spot: await withTodaysClosures(spot) };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    return { facility: [], spot: [] };
+  }
+}
+
+async function loadFeaturedPlaces(): Promise<FeaturedPlaces> {
+  "use cache: remote";
+  publicCache();
+  const { data, error } = await publicClient()
+    .from("places")
+    .select(
+      "address, hours_text, fee_text, is_free, place_amenities(amenity, value), entities!inner(public_id, name, kind, cities(slug, name), categories(name), entity_areas(areas(slug, name)))",
+    )
+    .in("entities.status", ["published", "stale"])
+    .in("entities.public_id", Object.values(FEATURED_PLACES).flat().map(({ id }) => id));
+  if (error) fail("places", error);
+  return toFeaturedPlaces((data ?? []) as unknown as FeaturedRow[]);
 }
 
 export async function nearbyPlaces(publicId: string, category: string, limit = 6): Promise<NearbyPlaceRow[]> {
