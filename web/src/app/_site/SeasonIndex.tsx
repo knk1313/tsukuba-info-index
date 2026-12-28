@@ -17,7 +17,6 @@ const HEADING = "つくば周辺の季節の催しと花の名所";
 const DESCRIPTION =
   "初詣、ひなまつり、花火、紅葉、イルミネーションなど、一年の季節の催しのうち、つくば市と周辺の市町村でこれから開かれるものと、梅や桜の名所をまとめました。日時と場所を確かめて、公式の案内へ進めます。";
 const EVENTS_PER_WORD = 100;
-const LEAD = "これから開かれる季節の催しと、花の名所をまとめました。終わった催しは自動で消えます。";
 
 export function seasonIndexMetadata(): Metadata {
   return regionMetadata(SEASONS_PATH, HEADING, DESCRIPTION, true);
@@ -70,7 +69,7 @@ export function SeasonIndexContent({ themes, now }: { themes: readonly ShownThem
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(breadcrumbs, SEASONS_PATH)) }} />
-      <EntityHeader breadcrumbs={breadcrumbs} title={HEADING} summary={LEAD} />
+      <EntityHeader breadcrumbs={breadcrumbs} title={HEADING} />
       <ShortcutLinks label="季節のものから探す" links={flowersFirst ? [...flowerLinks, ...eventLinks] : [...eventLinks, ...flowerLinks]} />
       <SeasonYear now={now} shown={themes.map(({ theme }) => theme.slug)} />
       {flowersFirst && <FlowerSection now={now} />}
