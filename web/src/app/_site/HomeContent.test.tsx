@@ -82,9 +82,16 @@ describe("HomeContent", () => {
     expect(markup.slice(0, markup.indexOf("</nav>"))).not.toContain("今週末");
   });
 
+  it("links the season pages from the list of kinds all year, so they are never left without a link, but from the shortcuts only in season", () => {
+    const shortcuts = (markup: string) => markup.slice(0, markup.indexOf("</nav>"));
+    expect(render()).toContain('<a href="/seasons/ume">梅の名所</a>');
+    expect(shortcuts(render())).not.toContain("/seasons/ume");
+    expect(shortcuts(render({}, new Date("2027-02-06T09:00:00+09:00")))).toContain("/seasons/ume");
+  });
+
   it("splits the categories under a subheading for each kind, without repeating the kind in every link", () => {
     const markup = render();
-    expect([...markup.matchAll(/<h3 class="app__link-heading">(.*?)<\/h3>/g)].map((m) => m[1])).toEqual(["イベント", "公共施設", "公園・スポット"]);
+    expect([...markup.matchAll(/<h3 class="app__link-heading">(.*?)<\/h3>/g)].map((m) => m[1])).toEqual(["イベント", "公共施設", "公園・スポット", "季節の花"]);
     expect(markup).not.toMatch(/(イベント|施設|スポット|作業場所)：/);
   });
 });

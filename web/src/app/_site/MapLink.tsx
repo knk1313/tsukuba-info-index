@@ -17,11 +17,12 @@ export function mapUrl({ name, address, city }: Destination): string | null {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
-export function MapLink(destination: Destination) {
+export function MapLink({ named = false, ...destination }: Destination & { named?: boolean }) {
   const href = mapUrl(destination);
   if (!href) return null;
   return (
     <a className="app__map-link" href={href} target="_blank" rel="noopener" data-outbound="map">
+      {named && <span className="bu-entity__sr">{destination.name}を</span>}
       地図で見る
       <ExternalIcon size={13} />
       <span className="bu-entity__sr">（新しいタブで開きます）</span>
