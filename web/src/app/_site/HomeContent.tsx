@@ -5,8 +5,8 @@ import { WEEKEND_HREF, WEEKEND_KIDS_HREF, categoryLinkGroups, homeShortcuts, wee
 import { resolveDatePreset } from "@/lib/search/dates";
 import { SEASONS_PATH, SEASON_GUIDES, promotedGuides, seasonPath, type SeasonGuide } from "@/lib/seasons";
 import { toEventSummary, toPlaceSummary, type EventRow, type PlaceRow } from "@/lib/search/mappers";
-import type { Option } from "@/lib/search/repository";
 import { daysLabel } from "@/lib/seo/metadata";
+import { CityTiles, type CityWithCounts } from "./CityTiles";
 
 interface EventList {
   items: EventRow[];
@@ -18,7 +18,7 @@ export interface HomeData {
   latest: EventList;
   facilities: PlaceRow[];
   spots: PlaceRow[];
-  cities: readonly Option[];
+  cities: readonly CityWithCounts[];
   categories: HomeCategories;
 }
 
@@ -119,13 +119,7 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
         </div>
       </Section>
       <Section heading="地域から探す" more={{ label: "すべての地域", href: "/areas" }}>
-        <ul className="app__links">
-          {cities.map((c) => (
-            <li key={c.slug}>
-              <Link href={`/areas/${c.slug}`}>{c.name}</Link>
-            </li>
-          ))}
-        </ul>
+        <CityTiles cities={cities} />
       </Section>
     </>
   );
