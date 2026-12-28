@@ -4,7 +4,6 @@ import Link from "next/link";
 import { DataTable, EntityHeader, EventCard, ExternalIcon, ShortcutLinks, SourceAttribution } from "@/components";
 import { MapLink } from "./MapLink";
 import { NextStep } from "./NextStep";
-import { SeasonFacts } from "./SeasonFacts";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { toEventSummary, type EventRow } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
@@ -29,6 +28,7 @@ import {
 } from "@/lib/seasons";
 import { breadcrumbJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
+import { SeasonFacts } from "./SeasonFacts";
 
 function guideFor(slug: string): SeasonGuide {
   const guide = SEASON_GUIDES.find((g) => g.slug === slug);
