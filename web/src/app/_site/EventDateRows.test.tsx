@@ -164,9 +164,10 @@ describe("the look of the event rows", () => {
     expect(css).not.toContain("border-bottom:");
   });
 
-  it("gives every row the same least height, that of a two-line name with one line below, so the dates stand at an even pace and no name has to lose its second line", () => {
-    expect(rule(".app__date-row")).toContain("min-height: calc(2 * var(--text-base) * var(--leading-normal) + 2px + var(--text-sm) * var(--leading-normal) + 12px);");
+  it("gives every row the same height, that of the date block, which is taller than a one-line name with one line below", () => {
+    expect(rule(".app__date-leaf")).toContain("min-height: 3.25rem;");
     expect(rule(".app__date-row")).toContain("padding: 6px 0;");
+    expect(rule(".app__date-row")).not.toContain("min-height:");
     expect(rule(".app__date-meta")).toContain("line-height: var(--leading-normal);");
     expect(rule(".app__date-place")).toContain("flex: 1 1 8em;");
     expect(rule(".app__date-free")).toContain("line-height: var(--leading-normal);");
@@ -183,8 +184,14 @@ describe("the look of the event rows", () => {
     expect(rule(".app__date-leaf")).not.toContain("align-self:");
   });
 
-  it("cuts a name at two lines and a venue at one, never the time or the city", () => {
-    expect(rule(".app__date-name")).toContain("-webkit-line-clamp: 2;");
+  it("keeps a name on one line and ends it with … when it does not fit, by style alone, so a screen reader and a search engine still get all of it", () => {
+    const name = "筑波山ケーブルカー・ロープウェイ 2027年元旦 初日の出早朝運転";
+    for (const part of ["display: block;", "overflow: hidden;", "text-overflow: ellipsis;", "white-space: nowrap;"]) expect(rule(".app__date-name a")).toContain(part);
+    expect(css).not.toContain("line-clamp");
+    expect(html(row({ name }))).toContain(`>${name}</a>`);
+  });
+
+  it("cuts a venue at one line too, never the time or the city", () => {
     expect(rule(".app__date-venue")).toContain("text-overflow: ellipsis;");
     expect(rule(".app__date-place > :last-child:not(.app__date-venue)")).toContain("flex: none;");
   });
