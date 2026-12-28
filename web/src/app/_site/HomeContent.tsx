@@ -2,15 +2,17 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { EventCard, PlaceCard, ShortcutLinks } from "@/components";
 import { CALENDAR_PATH, type CalendarDay } from "@/lib/calendar";
-import { WEEKEND_HREF, WEEKEND_KIDS_HREF, categoryLinkGroups, homeShortcuts, weekendPicks, type HomeCategories } from "@/lib/home";
+import { WEEKEND_HREF, WEEKEND_KIDS_HREF, categoryLinkGroups, homeShortcuts, type HomeCategories } from "@/lib/home";
 import { pickShortcuts, spareShortcuts } from "@/lib/home-shortcuts";
 import { withIcons } from "./shortcut-icons";
 import { resolveDatePreset } from "@/lib/search/dates";
 import { SEASONS_PATH, SEASON_GUIDES, promotedGuides, seasonPath, type SeasonGuide } from "@/lib/seasons";
 import { toEventSummary, toPlaceSummary, type EventRow, type PlaceRow } from "@/lib/search/mappers";
 import { daysLabel } from "@/lib/seo/metadata";
-import { DayStrip } from "./Calendar";
+import type { Weekend } from "@/lib/weekend";
+import { DayStrip, LONG_HEADING } from "./Calendar";
 import { CityTiles, type CityWithCounts } from "./CityTiles";
+import { WeekendTimetable } from "./WeekendTimetable";
 
 interface EventList {
   items: EventRow[];
@@ -18,8 +20,7 @@ interface EventList {
 
 export interface HomeData {
   days: readonly CalendarDay[];
-  weekend: EventList;
-  weekendKids: EventList;
+  weekend: Weekend | null;
   latest: EventList;
   facilities: PlaceRow[];
   spots: PlaceRow[];
@@ -30,12 +31,21 @@ export interface HomeData {
 const SEASON_INDEX_LINK = { label: "季節の催し", href: SEASONS_PATH };
 const seasonLink = (guide: SeasonGuide) => ({ label: guide.linkLabel, href: seasonPath(guide) });
 
-function Section({ heading, more, children }: { heading: string; more?: { label: string; href: string }; children: ReactNode }) {
+interface SectionLink {
+  label: string;
+  href: string;
+}
+
+function Section({ heading, more = [], children }: { heading: string; more?: SectionLink | readonly SectionLink[]; children: ReactNode }) {
   return (
     <section className="app__section">
       <div className="app__section-head">
         <h2>{heading}</h2>
-        {more && <Link href={more.href}>{more.label}</Link>}
+        {[more].flat().map((link) => (
+          <Link key={link.href} href={link.href}>
+            {link.label}
+          </Link>
+        ))}
       </div>
       {children}
     </section>
@@ -63,14 +73,13 @@ function PlaceGrid({ places, kind }: { places: PlaceRow[]; kind: "facility" | "s
 }
 
 export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
-  const { days: nextDays, weekend, weekendKids, latest, facilities, spots, cities, categories } = data;
+  const { days: nextDays, weekend, latest, facilities, spots, cities, categories } = data;
   const days = daysLabel(resolveDatePreset("weekend", now));
   const all = (href: string) => ({ label: "すべて見る", href });
-  const weekendEvents = weekendPicks(weekend.items, now);
-  const weekendKidsEvents = weekendPicks(weekendKids.items, now);
+  const kidsLink = { label: "子供向け", href: WEEKEND_KIDS_HREF };
   const shortcuts = homeShortcuts({
-    weekend: weekendEvents.length,
-    weekendKids: weekendKidsEvents.length,
+    weekend: weekend?.total ?? 0,
+    weekendKids: weekend?.kids ?? 0,
     facilities: categories.facility,
     spots: categories.spot,
     season: [SEASON_INDEX_LINK, ...promotedGuides(now).map(seasonLink)],
@@ -83,18 +92,22 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
           <DayStrip days={nextDays} />
         </Section>
       )}
-      <Section heading={`今週末のイベント ${days}`} more={all(WEEKEND_HREF)}>
-        {weekendEvents.length === 0 ? (
-          <p className="app__empty">
-            今週末のイベントはまだありません。<Link href="/events">これからのイベント</Link>
-          </p>
-        ) : (
-          <EventGrid events={weekendEvents} now={now} />
-        )}
-      </Section>
-      {weekendKidsEvents.length > 0 && (
-        <Section heading={`今週末の子供向けイベント ${days}`} more={all(WEEKEND_KIDS_HREF)}>
-          <EventGrid events={weekendKidsEvents} now={now} />
+      {weekend && (
+        <Section heading={`今週末のイベント ${days}`} more={[...(weekend.kids > 0 ? [kidsLink] : []), all(WEEKEND_HREF)]}>
+          {weekend.days.every(({ timed, others }) => timed.length + others.length === 0) ? (
+            <p className="app__empty">
+              {weekend.total > 0 ? (
+                <Link href={WEEKEND_HREF}>{LONG_HEADING}</Link>
+              ) : (
+                <>
+                  {weekend.days.some(({ today }) => today) ? "このあとのイベントはありません。" : "今週末のイベントはまだありません。"}
+                  <Link href="/events">これからのイベント</Link>
+                </>
+              )}
+            </p>
+          ) : (
+            <WeekendTimetable weekend={weekend} />
+          )}
         </Section>
       )}
       <Section heading="公共施設" more={all("/facilities")}>

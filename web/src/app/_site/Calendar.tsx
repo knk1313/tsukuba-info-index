@@ -23,7 +23,7 @@ import { regionMetadata } from "@/lib/seo/metadata";
 import "./Calendar.css";
 
 const HEADING = "つくば周辺のイベントカレンダー";
-const LONG_HEADING = "長期の展示など";
+export const LONG_HEADING = "長期の展示など";
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 const BREADCRUMBS = [{ label: "ホーム", href: "/" }, { label: "イベント", href: "/events" }, { label: "カレンダー" }];
 
