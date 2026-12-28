@@ -8,17 +8,15 @@ export function isCounted(cookie: string): boolean {
   return !LEFT_OUT.test(cookie);
 }
 
-function pathOnThisSite(to: string | null): string {
+function nextPage(address: string): string {
+  const { searchParams } = new URL(address);
+  const to = searchParams.get("to");
   const base = "https://site.invalid";
   if (!to?.startsWith("/") || !URL.canParse(to, base)) return STATE_PAGE;
   const url = new URL(to, base);
   if (url.origin !== base || url.pathname.startsWith("//")) return STATE_PAGE;
+  for (const [name, value] of searchParams) if (name !== "to") url.searchParams.append(name, value);
   return url.pathname + url.search;
-}
-
-function requestedPage(address: string): string | null {
-  const { search, searchParams } = new URL(address);
-  return search.startsWith("?to=/") ? search.slice("?to=".length) : searchParams.get("to");
 }
 
 function isChosenHere(request: Request): boolean {
@@ -28,7 +26,7 @@ function isChosenHere(request: Request): boolean {
 export function visitCountResponse(choice: "on" | "off", request: Request): Response {
   const chosen = isChosenHere(request);
   const headers = new Headers({
-    Location: chosen ? pathOnThisSite(requestedPage(request.url)) : STATE_PAGE,
+    Location: chosen ? nextPage(request.url) : STATE_PAGE,
     "Cache-Control": "no-store",
     "X-Robots-Tag": "noindex",
   });

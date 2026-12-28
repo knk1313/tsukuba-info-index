@@ -49,9 +49,14 @@ describe("leaving a browser out of the visit count", () => {
     expect(visitCountResponse("off", open("/")).headers.get("location")).toBe("/");
   });
 
-  it("keeps a page address with several conditions whole even when it is not encoded, since an agent that types it would otherwise check the wrong list without an error", () => {
-    const address = "https://tsukuba-about.com/count/off?to=/facilities?category=library&city=tsukuba";
-    expect(visitCountResponse("off", new Request(address)).headers.get("location")).toBe("/facilities?category=library&city=tsukuba");
+  it("keeps a page address with several conditions whole even when it is not encoded, since an agent that types it would otherwise check the wrong list without an error, and does so too after Next.js has encoded the first condition on the way in", () => {
+    for (const address of [
+      "https://tsukuba-about.com/count/off?to=/facilities?category=library&city=tsukuba",
+      "https://tsukuba-about.com/count/off?to=%2Ffacilities%3Fcategory%3Dlibrary&city=tsukuba",
+      "https://tsukuba-about.com/count/off?to=%2Ffacilities%3Fcategory%3Dlibrary%26city%3Dtsukuba",
+    ]) {
+      expect(visitCountResponse("off", new Request(address)).headers.get("location"), address).toBe("/facilities?category=library&city=tsukuba");
+    }
   });
 
   it("does not mark a visitor who follows a link on another site, since such a link would drop ordinary visitors from the count unnoticed, and shows the page with the choice instead", () => {
