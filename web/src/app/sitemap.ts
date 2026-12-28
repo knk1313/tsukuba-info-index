@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
 import { regionPath, regionTotal, summarize } from "@/lib/regions";
+import { PARK_MAP_PATH } from "@/lib/parks/parks";
 import { eventPath, placePath } from "@/lib/search/mappers";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
 import { PLACE_KINDS } from "@/lib/places";
@@ -39,6 +40,7 @@ async function landingUrls(now: Date): Promise<string[]> {
   const urls: string[] = [];
   if ((await searchEvents(parseEventQuery({ date: "weekend" }), now, 1)).total > 0) urls.push("/events?date=weekend");
   if ((await searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, 1)).total > 0) urls.push("/events?date=weekend&category=kids");
+  if ((await searchPlaces("spot", parsePlaceQuery({ category: "park" }), 1)).total > 0) urls.push(PARK_MAP_PATH);
   for (const list of lists) {
     for (const category of await listCategories(list.kind)) {
       if ((await list.total(category.slug)).total > 0) urls.push(`${list.path}?category=${category.slug}`);

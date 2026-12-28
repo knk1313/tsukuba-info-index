@@ -26,6 +26,10 @@ describe("sitemap", () => {
     expect(repository).toContain('const SITEMAP_KINDS = ["event", "facility", "spot", "workspace"];');
   });
 
+  it("lists the park map only while there is a park to put on it", () => {
+    expect(source).toContain('if ((await searchPlaces("spot", parsePlaceQuery({ category: "park" }), 1)).total > 0) urls.push(PARK_MAP_PATH);');
+  });
+
   it("lists the page of all season things, which always has at least the flowers", () => {
     expect(source).toContain('"/areas", "/seasons"]');
   });
