@@ -491,8 +491,8 @@
   color: #08131a;
 }
 .app__flower.is-falling {
-  --petal: #7a4a9e;
-  --edge: #4b2a66;
+  --petal: #6b7479;
+  --edge: #3a4246;
   --heart: #ffe08a;
   color: #ffffff;
 }

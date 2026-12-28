@@ -49,6 +49,13 @@ describe("flower marks", () => {
     for (const { name, petal, heart } of looks) expect(contrast(heart!, petal), `${name}の芯`).toBeGreaterThanOrEqual(3);
   });
 
+  it("greys the flowers that have begun to fall, filled so deep that they are not taken for the white flowers without a report", () => {
+    const { petal } = looks.find((look) => look.name === "falling")!;
+    const parts = [1, 3, 5].map((i) => parseInt(petal.slice(i, i + 2), 16));
+    expect(Math.max(...parts) - Math.min(...parts)).toBeLessThanOrEqual(16);
+    expect(contrast(petal, looks.find((look) => look.name === "unreported")!.petal)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("stands out from the pale map by its edge, and keeps its number readable on the petals, in every colour", () => {
     expect(looks.map((look) => look.name)).toEqual(["sakura", "ume", "unreported", "peak", "opening", "falling", "bud", "over"]);
     for (const { name, petal, edge, text } of looks) {
