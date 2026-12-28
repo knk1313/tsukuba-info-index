@@ -10,8 +10,10 @@ export type * from "./types";
 
 export const SEASON_GUIDES: readonly SeasonGuide[] = [UME, SAKURA];
 
+export const SEASONS_PATH = "/seasons";
+
 export function seasonPath(guide: Pick<SeasonGuide, "slug">, city?: string): string {
-  return `/seasons/${guide.slug}${city ? `#${city}` : ""}`;
+  return `${SEASONS_PATH}/${guide.slug}${city ? `#${city}` : ""}`;
 }
 
 function comingPeriod(festival: Festival, now: Date): SeasonPeriod | null {
@@ -99,9 +101,17 @@ export function seasonSources(guide: SeasonGuide): SeasonSource[] {
   return [...new Map(all.map((source) => [source.url ?? source.name, source])).values()];
 }
 
-export function promotedGuides(now: Date, guides: readonly SeasonGuide[] = SEASON_GUIDES): SeasonGuide[] {
+function within({ from, to }: { from: string; to: string }, now: Date): boolean {
   const monthDay = tokyoToday(now).slice(5);
-  return guides.filter(({ promoted }) => promoted.from <= monthDay && monthDay <= promoted.to);
+  return from <= monthDay && monthDay <= to;
+}
+
+export function promotedGuides(now: Date, guides: readonly SeasonGuide[] = SEASON_GUIDES): SeasonGuide[] {
+  return guides.filter(({ promoted }) => within(promoted, now));
+}
+
+export function bloomingGuides(now: Date, guides: readonly SeasonGuide[] = SEASON_GUIDES): SeasonGuide[] {
+  return guides.filter(({ blooms }) => within(blooms, now));
 }
 
 export function regionSeasonLinks(slug: string, guides: readonly SeasonGuide[] = SEASON_GUIDES): { label: string; href: string }[] {
@@ -111,6 +121,8 @@ export function regionSeasonLinks(slug: string, guides: readonly SeasonGuide[] =
   });
 }
 
+const startKey = (row: EventRow) => `${row.next_starts_on} ${row.next_start_time ?? ""}`;
+
 export async function loadSeasonEvents(
   guide: Pick<SeasonGuide, "eventWords">,
   search: (word: string) => Promise<{ items: EventRow[] }>,
@@ -119,10 +131,13 @@ export async function loadSeasonEvents(
     guide.eventWords.map((word) =>
       search(word).then(
         ({ items }) => items,
-        () => [],
+        (error: unknown) => {
+          console.error("季節の催しを読めませんでした", word, error);
+          return [];
+        },
       ),
     ),
   );
   const named = found.flat().filter((row) => guide.eventWords.some((word) => row.name.includes(word)));
-  return [...new Map(named.map((row) => [row.public_id, row])).values()].sort((a, b) => a.next_starts_on.localeCompare(b.next_starts_on));
+  return [...new Map(named.map((row) => [row.public_id, row])).values()].sort((a, b) => startKey(a).localeCompare(startKey(b)));
 }

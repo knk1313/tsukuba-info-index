@@ -26,6 +26,10 @@ describe("sitemap", () => {
     expect(repository).toContain('const SITEMAP_KINDS = ["event", "facility", "spot", "workspace"];');
   });
 
+  it("lists the page of all season things, which always has at least the flowers", () => {
+    expect(source).toContain('"/areas", "/seasons"]');
+  });
+
   it("lists every season page all year with the day its facts were checked, since the pages exist before the season so that search engines know them in time", () => {
     expect(source).toContain("...SEASON_GUIDES.map((guide) => ({ url: absoluteUrl(seasonPath(guide)), lastModified: guide.checkedAt })),");
   });

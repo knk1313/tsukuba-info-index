@@ -58,6 +58,7 @@ export interface SeasonGuide {
   slug: string;
   flower: string;
   linkLabel: string;
+  blooms: { text: string; from: string; to: string };
   heading: { withFestival: string | null; plain: string };
   title: { withFestival: string | null; plain: string };
   description: string;
