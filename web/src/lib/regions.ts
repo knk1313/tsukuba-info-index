@@ -61,9 +61,10 @@ export async function withRecords<T extends { slug: string }>(
   regions: readonly T[],
   loadCounts: (slug: string) => Promise<RegionCount[]>,
   chosen: readonly string[] = [],
-): Promise<(T & { total: number })[]> {
-  const totals = await Promise.all(regions.map(async (r) => regionTotal(summarize(await loadCounts(r.slug)))));
-  return regions.map((r, index) => ({ ...r, total: totals[index] })).filter((r) => r.total > 0 || chosen.includes(r.slug));
+): Promise<(T & { total: number; events: number })[]> {
+  const summaries = await Promise.all(regions.map(async (r) => summarize(await loadCounts(r.slug))));
+  const events = (kinds: readonly KindSummary[]) => regionTotal(kinds.filter((s) => s.kind.kind === "event"));
+  return regions.map((r, index) => ({ ...r, total: regionTotal(summaries[index]), events: events(summaries[index]) })).filter((r) => r.total > 0 || chosen.includes(r.slug));
 }
 
 export function regionTotal(summaries: readonly KindSummary[]): number {

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ShortcutLinks } from ".";
 import css from "./ShortcutLinks.css?raw";
+import source from "./ShortcutLinks.tsx?raw";
 
 const links = [
   { label: "今週末のイベント", href: "/events?date=weekend" },
@@ -15,6 +16,50 @@ describe("ShortcutLinks", () => {
         '<li><a class="bu-shortcuts__link" href="/events?date=weekend">今週末のイベント</a></li>' +
         '<li><a class="bu-shortcuts__link" href="/spots?category=park">公園</a></li></ul></nav>',
     );
+  });
+
+  it("draws an icon before the text only for a link that has one, and marks the list, so a list without icons stays exactly as above", () => {
+    const icon = <svg aria-hidden="true" />;
+    expect(renderToStaticMarkup(<ShortcutLinks label="目的から探す" links={[{ ...links[0], icon }, links[1]]} />)).toBe(
+      '<nav class="bu-shortcuts" aria-label="目的から探す"><ul class="bu-shortcuts__list has-icons">' +
+        '<li><a class="bu-shortcuts__link" href="/events?date=weekend"><svg aria-hidden="true"></svg><span class="bu-shortcuts__label">今週末の<wbr/>イベント</span></a></li>' +
+        '<li><a class="bu-shortcuts__link" href="/spots?category=park"><span class="bu-shortcuts__label">公園</span></a></li></ul></nav>',
+    );
+  });
+
+  it("breaks a label under an icon only between phrases, after の or ・ and before a katakana word, so a narrow tile never reads 児童館・子育て支／援", () => {
+    const label = (text: string) =>
+      renderToStaticMarkup(<ShortcutLinks label="近道" links={[{ label: text, href: "/", icon: <svg /> }]} />).match(/__label">(.*?)<\/span>/)?.[1].split("<wbr/>");
+    expect(label("今週末の子供向けイベント")).toEqual(["今週末の", "子供向け", "イベント"]);
+    expect(label("児童館・子育て支援")).toEqual(["児童館・", "子育て支援"]);
+    expect(label("季節の催し")).toEqual(["季節の", "催し"]);
+    expect(label("図書館")).toEqual(["図書館"]);
+    expect(css).toMatch(/\.has-icons \.bu-shortcuts__label \{[^}]*word-break: keep-all;/);
+  });
+
+  it("finds the phrases without a lookbehind, which stops the whole script it is bundled into on Safari before 16.4, on every page of the site", () => {
+    expect(source).not.toMatch(/\(\?<[=!]/);
+  });
+
+  it("puts the text in the middle of the tile when its link has no icon beside others that do, instead of leaving it at the top over an empty half", () => {
+    expect(css).toMatch(/\.has-icons \.bu-shortcuts__label:first-child \{\s*margin-block: auto;/);
+  });
+
+  it("sets icons three across on a phone, so six fill two rows and the first event stays close to the top", () => {
+    expect(css).toMatch(/\.has-icons \{[^}]*repeat\(3, minmax\(0, 1fr\)\)/);
+    expect(css).not.toContain("repeat(4");
+  });
+
+  it("keeps every tile as tall as the tallest one, in both rows, even when only one label takes two or three lines", () => {
+    expect(css).toMatch(/\.bu-shortcuts__list\.has-icons \{[^}]*grid-auto-rows: 1fr;/);
+    expect(css).toMatch(/\.has-icons > li \{\s*display: grid;/);
+  });
+
+  it("changes the look only under a list with icons, since the season pages, the lists of kinds and the not-found page show the same links as plain pills", () => {
+    const [plain, withIcons] = [css.slice(0, css.indexOf(".has-icons")), css.slice(css.indexOf(".has-icons"))];
+    expect(plain).not.toContain("svg");
+    expect(plain).not.toContain("@media");
+    for (const selector of withIcons.match(/^ *[.\w][^{}@]*(?=\{)/gm) ?? []) expect(selector).toContain(".has-icons");
   });
 
   it("is left out entirely when there is nothing to link to, instead of leaving an empty nav", () => {

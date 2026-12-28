@@ -1,0 +1,122 @@
+.app__bloom {
+  --name: 108px;
+  --axis: 46px;
+  position: relative;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding-inline: 12px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+.app__bloom.has-today {
+  --axis: 66px;
+}
+.app__bloom-axis {
+  display: grid;
+  grid-template-columns: repeat(var(--thirds), minmax(0, 1fr));
+  grid-template-rows: 20px 18px;
+  align-content: start;
+  height: var(--axis);
+  margin-inline-start: var(--name);
+  padding-top: 6px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+.app__bloom-month {
+  border-inline-start: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-weight: var(--font-weight-bold);
+}
+.app__bloom-rows {
+  margin: 0;
+}
+.app__bloom-row {
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  border-top: 1px solid var(--color-border);
+}
+.app__bloom-row dd {
+  margin: 0;
+}
+.app__bloom-name {
+  padding-top: 7px;
+}
+.app__bloom-row.is-on .app__bloom-name {
+  font-weight: var(--font-weight-bold);
+}
+.app__bloom-track {
+  position: relative;
+  grid-area: 1 / 2 / span 2;
+  min-height: 46px;
+  background: repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px calc(100% / var(--thirds)));
+}
+.app__bloom-track span {
+  position: absolute;
+  top: 50%;
+  height: 14px;
+  transform: translateY(-50%);
+  border-radius: var(--radius-full);
+  background: var(--color-like);
+}
+.app__bloom-when {
+  grid-area: 2 / 1;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.app__bloom-where {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  padding-block: 2px 8px;
+  text-wrap: pretty;
+  background: var(--color-surface);
+}
+.app__bloom-today {
+  position: absolute;
+  inset: 44px 12px 0 calc(12px + var(--name));
+  pointer-events: none;
+}
+.app__bloom-today > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-inline-start: 2px solid var(--color-text);
+}
+.app__bloom-today > span > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateX(-50%);
+  padding-inline: 4px;
+  background: var(--color-surface);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  white-space: nowrap;
+}
+
+@media (min-width: 641px) {
+  .app__bloom {
+    --name: 148px;
+    --where: 240px;
+  }
+  .app__bloom-axis,
+  .app__bloom-today {
+    margin-inline-end: var(--where);
+  }
+  .app__bloom-row {
+    grid-template-columns: var(--name) minmax(0, 1fr) var(--where);
+  }
+  .app__bloom-track {
+    min-height: 56px;
+  }
+  .app__bloom-when {
+    padding-bottom: 7px;
+  }
+  .app__bloom-where {
+    grid-area: 1 / 3 / span 2;
+    align-self: center;
+    padding: 7px 0 7px 16px;
+  }
+}

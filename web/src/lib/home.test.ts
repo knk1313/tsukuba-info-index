@@ -14,6 +14,7 @@ describe("homeShortcuts", () => {
       { label: "今週末の子供向けイベント", href: "/events?date=weekend&category=kids" },
       { label: "今週末のイベント", href: "/events?date=weekend" },
       { label: "公園", href: "/spots?category=park" },
+      { label: "公園マップ", href: "/spots/map" },
       { label: "児童館・子育て支援", href: "/facilities?category=childcare" },
       { label: "図書館", href: "/facilities?category=library" },
     ]);
@@ -22,7 +23,7 @@ describe("homeShortcuts", () => {
   it("puts a flower in season right after the weekend, since it answers the same question of where to go now", () => {
     const season = [{ label: "梅の名所", href: "/seasons/ume" }];
     const labels = homeShortcuts({ weekend: 1, weekendKids: 1, facilities: [], spots: [park], season }).map((link) => link.label);
-    expect(labels).toEqual(["今週末の子供向けイベント", "今週末のイベント", "梅の名所", "公園"]);
+    expect(labels).toEqual(["今週末の子供向けイベント", "今週末のイベント", "梅の名所", "公園", "公園マップ"]);
   });
 
   it("leaves out every list that would open empty", () => {

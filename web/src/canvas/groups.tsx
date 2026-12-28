@@ -35,6 +35,8 @@ import {
   BUTTON_SIZES,
   BUTTON_VARIANTS,
   BYLINE_SIZES,
+  BalloonIcon,
+  BookIcon,
   BookmarkIcon,
   Button,
   DIALOG_PLACEMENTS,
@@ -78,6 +80,7 @@ import {
   ShortcutLinks,
   Tag,
   TrashIcon,
+  TreeIcon,
 } from "../components";
 import { ADMIN_AUTHORS, ARTICLE_SETTING_FIELDS } from "./samples/sampleAdmin";
 import { adminPath } from "../routes";
@@ -262,6 +265,19 @@ export const GROUPS: readonly CanvasGroup[] = [
                 { label: "今週末の子供向けイベント", href: "#group-event-card" },
                 { label: "公園", href: "#group-place-card" },
                 { label: "図書館", href: "#group-entity-header" },
+              ]}
+            />
+          ),
+        },
+        {
+          label: "アイコンつき",
+          render: () => (
+            <ShortcutLinks
+              label="近道"
+              links={[
+                { label: "今週末の子供向けイベント", href: "#group-event-card", icon: <BalloonIcon size={24} /> },
+                { label: "公園", href: "#group-place-card", icon: <TreeIcon size={24} /> },
+                { label: "図書館", href: "#group-entity-header", icon: <BookIcon size={24} /> },
               ]}
             />
           ),
