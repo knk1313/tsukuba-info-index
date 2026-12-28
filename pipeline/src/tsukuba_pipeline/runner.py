@@ -195,7 +195,7 @@ class Runner:
         existing = self.repo.find_by_source(source_id, record.external_key)
         if existing is None and isinstance(record, EventRecord):
             same, their_rank = self._same_event(record, rank)
-            if same and rank > their_rank:
+            if same and rank > their_rank and record.event_status not in CALLED_OFF:
                 summary.unchanged += 1
                 return same
             if same:

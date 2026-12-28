@@ -1,4 +1,3 @@
-import json
 from datetime import date, time
 
 import pytest
@@ -63,14 +62,14 @@ def test_is_read_every_day_without_ai_before_the_hand_checked_events():
     assert not TSUKUBA_HALLS.spec.open_data
 
 
-def test_takes_the_name_day_start_venue_fee_and_organizer_and_links_the_page():
+def test_takes_the_name_day_start_venue_and_fee_and_links_the_page():
     [event] = read(row(), page(fee="一般（小学生以上）2,000円<br>0歳から未就学児 1,000円"))
     assert (event.name, event.venue_name, event.city_slug) == ("新春コンサート", "つくばカピオ ホール", "tsukuba")
     assert [(o.starts_on, o.start_time, o.end_time) for o in event.occurrences] == [
         (date(2027, 1, 16), time(10, 40), None)
     ]
     assert (event.fee_text, event.is_free) == ("一般(小学生以上)2,000円 0歳から未就学児 1,000円", False)
-    assert event.organizer_name == "テスト協会"
+    assert event.organizer_name is None
     assert event.source_url == event.official_url == f"{LIST_URL}027598/"
     assert event.external_key == "027598"
     assert event.summary is None
@@ -106,6 +105,18 @@ def test_reads_the_foundations_own_pages_whose_labels_are_plain_cells_beside_oth
             [("11:00", "11:30"), ("14:30", "15:30")],
         ),
         ("　開場　：11:00〜（観客）<br>競技開始：11:40<br>競技終了：17:00", [("11:40", None)]),
+        ("開場 17:30<br>開演 18:00<br>終演 20:00", [("18:00", None)]),
+        ("開演 18:00（開場 17:30）<br>終演 20:00", [("18:00", None)]),
+        ("開始 10:00<br>終了 16:00", [("10:00", None)]),
+        ("開演 18:00<br>開場 17:30", [("18:00", None)]),
+        ("開演18:00 開場17:30", [("18:00", None)]),
+        ("17:30 開場 18:00 開演", [("18:00", None)]),
+        ("開演 10:00 リハーサル 9:00", [("10:00", None)]),
+        ("物販開始 12:00<br>開場 13:00<br>開演 14:00", [("14:00", None)]),
+        ("受付開始 9:30<br>開演 10:00", [("10:00", None)]),
+        ("受付時間 9:00〜10:00<br>開演 10:30", [("10:30", None)]),
+        ("開場時間 13:00〜<br>試合時間 14:05〜16:00頃終了予定", [("14:05", None)]),
+        ("Dプログラム10：45開演　Eプログラム14：45開演", [("10:45", None), ("14:45", None)]),
     ],
 )
 def test_reads_the_start_and_never_the_time_the_doors_open(text, expected):
@@ -114,7 +125,21 @@ def test_reads_the_start_and_never_the_time_the_doors_open(text, expected):
     assert clock == expected
 
 
-@pytest.mark.parametrize("text", ["10:00", "開場 10:00", "12:00開演 12:00開演", "開演 10:00 リハーサル 9:00", ""])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "10:00",
+        "開場 10:00",
+        "12:00開演 12:00開演",
+        "",
+        "午後2：00開演",
+        "PM2:00開演",
+        "24:00開演",
+        "開演 14:00頃",
+        "開場時間 13:00〜16:00",
+        "開演 10:00<br>交流会 12:00",
+    ],
+)
 def test_leaves_the_time_out_when_what_it_means_is_not_written(text):
     [event] = read(row(), page(when=f"2027年1月16日（土）<br>{text}"))
     assert [(o.starts_on, o.start_time) for o in event.occurrences] == [(date(2027, 1, 16), None)]
@@ -138,7 +163,32 @@ def test_reads_several_days_and_periods():
         (date(2027, 1, 9), date(2027, 1, 9)),
         (date(2027, 1, 10), date(2027, 1, 10)),
     ]
-    assert listed_days("2027年1月9日（土）～2027年1月12日（火）") == [(date(2027, 1, 9), date(2027, 1, 12))]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("2027年1月9日（土）～2027年1月12日（火）", [(9, 12)]),
+        ("2027年1月9日（土）〜12日（火）", [(9, 12)]),
+        ("2027年1月9日（土）ー1月12日（火）", [(9, 12)]),
+        ("2027年1月9日（土）から2027年1月12日（火）", [(9, 12)]),
+        ("2027年1月9日（土）・10日（日）", [(9, 9), (10, 10)]),
+        ("2027年1月9日（土）、1月10日（日）", [(9, 9), (10, 10)]),
+        ("令和9年1月9日（土）", [(9, 9)]),
+        ("2027/1/9", [(9, 9)]),
+        ("ー", []),
+        ("1月9日（土）", []),
+        ("2027年1月32日", []),
+    ],
+)
+def test_reads_a_day_or_period_written_short_and_nothing_without_a_year(text, expected):
+    assert listed_days(text) == [(date(2027, 1, begin), date(2027, 1, end)) for begin, end in expected]
+
+
+def test_one_page_listed_on_two_rows_is_one_event_on_both_days():
+    rows = row(days="2027年1月16日（土）"), row(days="2027年1月17日（日）")
+    [found] = parse_list(listing(*rows), TODAY)
+    assert listed_days(found["days"]) == [(date(2027, 1, 16),) * 2, (date(2027, 1, 17),) * 2]
 
 
 @pytest.mark.parametrize(
@@ -163,7 +213,7 @@ def test_keeps_a_meeting_that_presents_research():
 
 
 def test_leaves_out_an_event_whose_own_page_says_it_is_closed_to_the_public():
-    assert read(row(), page(fee="関係者のみ")) == []
+    assert read(row(), page(fee="※関係者のみ")) == []
 
 
 def test_a_note_that_the_tickets_are_gone_is_not_part_of_the_name():
@@ -184,9 +234,23 @@ def test_a_name_that_tells_no_category_takes_the_one_its_room_is_built_for(name,
     assert event.category_slug == category
 
 
-def test_a_mark_that_an_event_is_called_off_is_followed():
-    [event] = read(row(name="【中止】新春コンサート"), page())
-    assert event.event_status == "cancelled"
+@pytest.mark.parametrize(
+    ("changed", "status"),
+    [
+        ({"name": "【中止】新春コンサート"}, "cancelled"),
+        ({"name": "新春コンサート（公演中止）"}, "cancelled"),
+        ({"name": "【公演延期】新春コンサート"}, "postponed"),
+        ({"note": "公演中止"}, "cancelled"),
+        ({"note": "開催は中止になりました"}, "cancelled"),
+        ({"days": "2027年1月16日（土）【公演中止】"}, "cancelled"),
+        ({"note": "荒天の場合は中止"}, "unknown"),
+        ({"note": "無料 ※雨天中止"}, "unknown"),
+        ({"note": "無料"}, "unknown"),
+    ],
+)
+def test_a_mark_that_an_event_is_called_off_is_followed_wherever_the_list_puts_it(changed, status):
+    [event] = read(row(**changed), page())
+    assert event.event_status == status
 
 
 @pytest.mark.parametrize(
@@ -199,6 +263,11 @@ def test_a_mark_that_an_event_is_called_off_is_followed():
         ),
         ("＜自由席＞<br>無料", ("<自由席> 無料", True)),
         ("有料<br>1部 5,000円", ("有料 1部 5,000円", False)),
+        ("無料（※予約制）", ("無料(予約制)", True)),
+        ("一般 2,000円（※当日500円増）", ("一般 2,000円(当日500円増)", False)),
+        ("無料<br>予約 09012345678", ("無料", True)),
+        ("無料<br>予約 03−6379−9770", ("無料", True)),
+        ("無料<br>TEL 029(858)0757", ("無料", True)),
         ("平成18年4月2日から平成19年4月1日生まれの方", (None, None)),
     ],
 )
@@ -207,16 +276,11 @@ def test_the_fee_is_what_stands_without_struck_out_text_and_notes(fee, expected)
     assert (event.fee_text, event.is_free) == expected
 
 
-@pytest.mark.parametrize(
-    "organizer",
-    ["テスト協会<br>☎ 029-000-0000<br>✉ a@example.com", "テスト協会 TEL 029-000-0000", "テスト協会（代表 山田）"],
-)
-def test_keeps_no_phone_number_address_or_name_of_a_contact(organizer):
-    detail = page(organizer=organizer, fee="無料<br>問合せ 029-000-0000")
+def test_keeps_nothing_about_the_organizer_or_whom_to_call():
+    detail = page(organizer="テスト協会<br>☎ 09000000000<br>山田<br>a@example.com", fee="無料<br>問合せ 029-000-0000")
     [document] = TSUKUBA_HALLS.fetch(Site({"": listing(row()), "027598": detail}))
     kept = document.body.decode()
-    assert json.loads(kept)["page"]["organizer"] == ["テスト協会"]
-    assert not any(contact in kept for contact in ("029-", "@", "山田"))
+    assert not any(contact in kept for contact in ("テスト協会", "0900", "029-", "@", "山田"))
 
 
 def test_the_saved_page_does_not_change_when_only_the_rest_of_the_page_does():
@@ -237,9 +301,9 @@ def test_stops_asking_after_three_failures_in_a_row():
     assert len(site.asked) == 4
 
 
-def test_an_event_whose_page_has_no_table_of_facts_is_shown_with_what_the_list_says():
-    [event] = read(row(), b"<html><body><p>2027</p></body></html>")
-    assert (event.name, event.occurrences[0].start_time, event.fee_text) == ("新春コンサート", None, None)
+def test_a_page_without_its_table_is_an_error_so_that_the_time_and_fee_already_shown_are_not_erased():
+    documents = TSUKUBA_HALLS.fetch(Site({"": listing(row()), "027598": "<p>メンテナンス中</p>".encode()}))
+    assert (list(documents), len(documents.failures)) == ([], 1)
 
 
 def test_a_list_without_its_table_is_an_error_so_that_no_event_is_taken_as_dropped():
@@ -256,7 +320,8 @@ def test_hand_checked_facts_stand_above_the_halls_and_the_halls_above_the_lists(
     ("venue", "other", "same"),
     [
         ("つくばカピオ ホール", "つくばカピオホール", True),
-        ("ノバホール", "ノバホール", True),
+        ("ノバホール 小ホール", "ノバホール小ホール", True),
+        ("ノバホール", "ノバホール", False),
         ("つくばカピオ ホール", "つくばカピオ アリーナ", False),
         ("ノバホール", "ノバホール 小ホール", False),
         ("つくばカピオ", "つくばカピオ", False),

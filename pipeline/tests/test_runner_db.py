@@ -2099,3 +2099,24 @@ def test_the_hall_adds_no_page_and_no_fact_to_a_hand_checked_event(repo):
 def test_two_events_of_the_hall_are_never_put_together(repo):
     records = [parade(**SHOW), parade(**SHOW | {"external_key": "second"})]
     assert runner(repo).run(FakeAdapter(HALLS, records)).created == 2
+
+
+def test_an_event_the_hall_calls_off_is_called_off_though_the_list_brought_it_first(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST)]))
+    r.run(FakeAdapter(HALLS, [parade(**SHOW)]))
+    shown = entity(repo, "t-from-a-list", "listed")
+    called_off = parade(**SHOW | {"name": "All that Music!（公演中止）"}, event_status="cancelled")
+    result = r.run(FakeAdapter(HALLS, [called_off], body=b"v2"))
+    assert (result.created, result.errors) == (0, 0)
+    assert row(repo, STATUS, shown["id"])["s"] == "cancelled"
+    assert "important_change" in auto_approved(repo, shown["id"])
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST)], body=b"v2"))
+    assert row(repo, STATUS, shown["id"])["s"] == "cancelled"
+
+
+def test_a_called_off_mark_in_the_name_does_not_make_it_another_event(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    marked = parade(name="【公演中止】新春消防パレード", event_status="cancelled")
+    assert r.run(FakeAdapter(HALLS, [marked])).created == 0
