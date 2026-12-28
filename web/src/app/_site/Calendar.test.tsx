@@ -135,18 +135,28 @@ describe("what stands out in the strip and in the tables", () => {
     return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
   };
 
-  it("fills the whole cell of today, from its weekday to its count, in the strip and in the tables alike, since those lines are one day", () => {
+  it("frames the whole cell of today, from its weekday to its count, in the strip and in the tables alike, since those lines are one day, and does not fill it", () => {
     expect(renderToStaticMarkup(<DayStrip days={calendarDays(events, NOW).slice(0, 14)} />)).toMatch(/<li class="app__cal-cell is-today" aria-current="date"/);
     expect(table(render())).toMatch(/<td class="is-today" aria-current="date"><div class="app__cal-cell">/);
-    expect(rule(".app__cal .is-today .app__cal-cell::before,\n.app__cal-strip .is-today::before")).toContain("background: var(--color-accent);");
+    const frame = rule(".app__cal .is-today .app__cal-cell::before,\n.app__cal-strip .is-today::before");
+    expect(frame).toContain("border: 2px solid var(--color-accent);");
+    expect(frame).toContain("inset: 1px;");
+    expect(frame).not.toContain("background");
     expect(css).not.toContain(".is-today .app__cal-number {");
   });
 
-  it("keeps the shade of the count and the colours of Saturdays, Sundays and holidays on the filled cell, the colours lightened so they stay readable", () => {
-    expect(rule(".app__cal .is-today .app__cal-cell,\n.app__cal-strip .is-today")).toContain("color: color-mix(in srgb, var(--tone, var(--color-on-accent)) 40%, var(--color-on-accent));");
-    expect(css).toMatch(/\.is-off \{\s*--tone: var\(--color-danger\);/);
-    expect(css).toMatch(/\.is-saturday \{\s*--tone: var\(--color-link\);/);
-    expect(rule(".is-today .app__cal-count")).not.toContain("background");
+  it("leaves the words, the shade of the count and the colours of Saturdays, Sundays and holidays inside the frame as they are on every other day", () => {
+    const inside = [...css.matchAll(/([^{}]*is-today[^{}]*)\{([^{}]*)\}/g)].filter(([, selector]) => !selector.includes("::")).map(([, , body]) => body).join("");
+    expect(inside).not.toMatch(/color|background|font/);
+  });
+
+  it("keeps the count clear of the frame by 2px on its sides and below, so the two do not run together", () => {
+    expect(rule(".app__cal-cell")).toContain("padding: 4px 1px;");
+    expect(rule(".is-today .app__cal-count")).toContain("max-width: min(64px, calc(100% - 8px));\n  margin-bottom: 1px;");
+  });
+
+  it("sets a date with its month, as in 12/28, smaller inside the frame below 390px, where it would touch the frame on both sides", () => {
+    expect(css).toMatch(/@media \(max-width: 389\.98px\) \{\s*\.app__cal-strip \.is-today \.app__cal-number \{\s*font-size: var\(--text-xs\);/);
   });
 
   it("draws the frame of a hovered day only where the pointer can hover, because a phone keeps the hover of the last touch and the frame stayed after coming back to the page", () => {
@@ -155,9 +165,9 @@ describe("what stands out in the strip and in the tables", () => {
     expect(css.slice(css.indexOf(".app__cal-count:focus-visible {"))).not.toContain(":hover");
   });
 
-  it("keeps the frame of the keyboard focus on every day, and on today draws it light and inside the filled cell, since a light frame on its edge would vanish into the page", () => {
+  it("keeps the frame of the keyboard focus on every day, and on today draws it inside the frame of the day, which would hide it otherwise", () => {
     expect(css).toMatch(/\n\.app__cal-count:focus-visible::after \{\s*outline: 2px solid var\(--color-focus\);/);
-    expect(rule(".is-today .app__cal-count:focus-visible::after")).toContain("outline-color: var(--color-on-accent);\n  outline-offset: -5px;");
+    expect(rule(".is-today .app__cal-count:focus-visible::after")).toContain("outline-offset: -5px;");
   });
 
   it("keeps the whole cell of every day as the target of its link, today included", () => {
