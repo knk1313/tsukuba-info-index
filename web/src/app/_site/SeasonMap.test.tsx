@@ -138,6 +138,11 @@ describe("season map", () => {
     for (const name of ["app__season-pin", "app__season-canvas"]) expect(css).toContain(`.app__season-map .${name} {`);
   });
 
+  it("keeps the number and the letter in front of the flower, though Leaflet lifts every drawing in the map to z-index 200", () => {
+    expect(css).toMatch(/\.app__flower \.app__flower-shape svg \{[^}]*z-index: auto;/);
+    expect(css).toMatch(/\.app__flower-text \{[^}]*position: relative;/);
+  });
+
   it("sends the browser only what the card shows, not the whole guide with its sources", () => {
     expect(section).not.toContain("guide={guide}");
     expect(JSON.stringify(mapPlaces(sakura, [], at("2026-12-28"))).length).toBeLessThan(16_000);

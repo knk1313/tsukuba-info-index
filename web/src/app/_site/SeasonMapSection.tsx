@@ -46,7 +46,7 @@ export function SeasonMapSection({ guide, reports, now }: { guide: SeasonGuide; 
           {stages.map(([stage, { mark, label }]) => (
             <li key={stage}>
               <span className={`app__flower app__flower--${guide.slug} is-${stage}`} aria-hidden="true">
-                <span dangerouslySetInnerHTML={{ __html: flowerSvg(guide.slug, true) }} />
+                <span className="app__flower-shape" dangerouslySetInnerHTML={{ __html: flowerSvg(guide.slug, true) }} />
                 <span className="app__flower-text">{mark}</span>
               </span>
               {label}

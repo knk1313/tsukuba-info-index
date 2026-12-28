@@ -87,7 +87,10 @@ function pinElement(group: readonly MapPlace[], named: boolean, flower: string, 
   const pin = document.createElement("span");
   const { className, text } = pinLook(group, flower, someReported);
   pin.className = className;
-  pin.innerHTML = flowerSvg(flower, text !== "");
+  const shape = document.createElement("span");
+  shape.className = "app__flower-shape";
+  shape.innerHTML = flowerSvg(flower, text !== "");
+  pin.append(shape);
   if (text) {
     const written = document.createElement("span");
     written.className = "app__flower-text";
