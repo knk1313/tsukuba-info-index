@@ -165,6 +165,7 @@ def test_the_study_room_of_the_ushiku_clean_center_names_who_may_use_it_in_the_h
     assert room.hours_text == "市内に住むか通勤・通学する人 9:00〜16:30"
     assert (room.is_free, room.closed_days_text) == (True, "月曜日、祝日、年末年始")
     assert "学習室を設置しました" in room.evidence["category_slug"]
+    assert all("在住・在勤・在学" in room.evidence[field] for field in ("hours_text", "conditions_text"))
 
 
 @pytest.mark.parametrize(
