@@ -1912,3 +1912,137 @@ def test_a_link_stays_when_another_place_of_the_same_name_appears_since_nothing_
     r.run(FakeAdapter(spec("t-hall-new", True), [library(external_key="new", name="つちうら駅前会館", latitude=36.09)]))
     link_venues(repo)
     assert venue_of(repo) == {"place": "つちうら駅前会館", "latitude": 36.08, "held_at": ["つちうら駅前会館"]}
+
+
+def parade(**overrides) -> EventRecord:
+    data = dict(
+        external_key="parade",
+        source_url="https://example.com/parade",
+        name="令和9年牛久市新春消防パレード",
+        city_slug="ushiku",
+        occurrences=[Occurrence(starts_on=date(2027, 1, 9), ends_on=date(2027, 1, 9), start_time=time(9, 0))],
+        venue_name="テスト運動公園",
+        fee_text="無料",
+        summary="消防車が行進します。",
+    )
+    return EventRecord(**(data | overrides))
+
+
+PICKS = spec("event-picks", False, fetch_method="manual")
+FROM_A_LIST = spec("t-from-a-list", False, fetch_method="json")
+LISTED = {"external_key": "listed", "name": "新春消防パレード", "summary": None, "fee_text": None, "venue_name": None}
+STATUS = "select event_status::text as s from public.events where entity_id = %s"
+
+
+def day(number: int, start: time | None = time(9, 0)) -> Occurrence:
+    return Occurrence(starts_on=date(2027, 1, number), ends_on=date(2027, 1, number), start_time=start)
+
+
+def facts(repo: Repository, entity_id) -> dict:
+    snap = repo.load_snapshot(str(entity_id), "event")
+    return {name: snap[name] for name in ("name", "summary", "venue_name", "fee_text", "occurrences")}
+
+
+def test_a_picked_event_is_not_added_when_another_source_already_shows_it(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    result = r.run(FakeAdapter(PICKS, [parade()]))
+    assert (result.created, result.updated, result.errors) == (0, 0, 0)
+    assert entity(repo, "event-picks", "parade") is None
+
+
+@pytest.mark.parametrize("status", ["archived", "pending_review"])
+def test_an_event_that_is_not_on_the_site_does_not_keep_a_picked_event_off_it(repo, status):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    repo.conn.execute(
+        "update public.entities set status = %s where id = %s",
+        (status, entity(repo, "t-from-a-list", "listed")["id"]),
+    )
+    assert r.run(FakeAdapter(PICKS, [parade()])).created == 1
+
+
+def test_a_list_that_starts_to_carry_a_picked_event_adds_no_page_and_changes_no_fact(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(PICKS, [parade(occurrences=[day(9), day(16)])]))
+    picked = entity(repo, "event-picks", "parade")
+    before = facts(repo, picked["id"])
+    listed = parade(**LISTED, event_status="unknown", occurrences=[day(9, None)])
+    result = r.run(FakeAdapter(FROM_A_LIST, [listed]))
+    assert (result.created, result.updated, result.unchanged, result.errors) == (0, 0, 1, 0)
+    assert entity(repo, "t-from-a-list", "listed")["id"] == picked["id"]
+    r.run(FakeAdapter(FROM_A_LIST, [listed.model_copy(update={"name": "新春消防パレードのお知らせ"})], body=b"v2"))
+    assert facts(repo, picked["id"]) == before
+
+
+def test_a_list_that_calls_off_a_picked_event_calls_it_off_on_the_site_and_reading_the_picks_again_does_not_undo_it(
+    repo,
+):
+    r = runner(repo)
+    r.run(FakeAdapter(PICKS, [parade(event_status="scheduled")]))
+    picked = entity(repo, "event-picks", "parade")
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED, event_status="cancelled")]))
+    assert row(repo, STATUS, picked["id"])["s"] == "cancelled"
+    assert "important_change" in auto_approved(repo, picked["id"])
+    r.run(FakeAdapter(PICKS, [parade(event_status="scheduled", fee_text="500円")], body=b"v2"))
+    assert row(repo, STATUS, picked["id"])["s"] == "cancelled"
+    assert facts(repo, picked["id"])["fee_text"] == "500円"
+
+
+def test_calling_off_a_picked_event_by_hand_is_not_undone_by_a_list_that_says_nothing(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(PICKS, [parade(event_status="cancelled")]))
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED, event_status="unknown")]))
+    assert row(repo, STATUS, entity(repo, "event-picks", "parade")["id"])["s"] == "cancelled"
+
+
+def test_a_picked_event_does_not_turn_stale_when_only_the_list_drops_it(repo):
+    r = runner(repo)
+    r.now = RealClock()
+    coming = date.today() + timedelta(days=30)
+    dates = {"occurrences": [Occurrence(starts_on=coming, ends_on=coming)]}
+    r.run(FakeAdapter(PICKS, [parade(**dates)]))
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED, **dates)]))
+    for version in (b"v2", b"v3", b"v4"):
+        r.run(FakeAdapter(FROM_A_LIST, [], body=version))
+    assert entity(repo, "event-picks", "parade")["status_text"] == "published"
+    for version in (b"v2", b"v3"):
+        r.run(FakeAdapter(PICKS, [], body=version))
+    r.run(FakeAdapter(FROM_A_LIST, [], body=b"v5"))
+    assert entity(repo, "event-picks", "parade")["status_text"] == "stale"
+
+
+@pytest.mark.parametrize("order", [(PICKS, FROM_A_LIST), (FROM_A_LIST, PICKS)], ids=["picked first", "listed first"])
+def test_no_session_is_lost_when_the_event_shown_first_does_not_have_all_of_them(repo, order):
+    r = runner(repo)
+    first, second = order
+    r.run(FakeAdapter(first, [parade(**LISTED, occurrences=[day(9)])]))
+    assert r.run(FakeAdapter(second, [parade(occurrences=[day(9), day(16)])])).created == 1
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        {"occurrences": [day(10)]},
+        {"city_slug": "moriya"},
+        {"name": "新春書き初め大会"},
+        {"occurrences": [day(9, time(13, 0))]},
+    ],
+    ids=["another day", "another city", "another name", "another time"],
+)
+def test_events_that_may_be_different_are_both_kept(repo, other):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    assert r.run(FakeAdapter(PICKS, [parade(**other)])).created == 1
+
+
+def test_two_lists_with_the_same_event_stay_two_pages(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    assert r.run(FakeAdapter(spec("t-second-list", False, fetch_method="json"), [parade()])).created == 1
+
+
+def test_a_picked_event_shows_the_time_its_page_was_looked_at_as_the_verified_time(repo):
+    looked_at = datetime(2026, 12, 8, 1, 0, tzinfo=UTC)
+    runner(repo).run(FakeAdapter(PICKS, [parade(verified_at=looked_at)]))
+    assert entity(repo, "event-picks", "parade")["last_verified_at"] == looked_at

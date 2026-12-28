@@ -58,6 +58,7 @@ def apply(
         snapshot=snapshot(read(page())) | (published or {}) | corrected,
     )
     repo.city_places.return_value = []
+    repo.is_picked_by_hand.return_value = False
     runner = Runner(repo=repo, fetcher=create_autospec(PoliteFetcher), store=create_autospec(RawStore), now=lambda: NOW)
     runner.apply_record(read(answer, text), "s1", "d1", "j1", False, "ai", RunSummary(source="ushiku-events"))
     return repo

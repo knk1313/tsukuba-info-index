@@ -203,3 +203,54 @@ def test_a_venue_written_without_the_city_the_brackets_or_by_its_nickname_is_fou
 
 def test_a_park_is_not_taken_for_the_hall_whose_nickname_is_part_of_its_name():
     assert match_venue("ログハウス公園", [("1", "国際交流研修センター（ログハウス）")]) is None
+
+
+from tsukuba_pipeline.dedupe import is_same_event  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        ("令和9年牛久市消防出初式", "消防出初式"),
+        ("第39回小田地区どんど焼き", "第39回小田地区どんど焼き【1月16日開催】"),
+        ("第18回 笑いヨガ大会 in 龍ヶ崎", "笑いヨガ大会in龍ケ崎"),
+        ("本の福袋『福BOOK』", "本の福袋 福BOOK"),
+    ],
+)
+def test_the_year_the_edition_the_city_and_signs_do_not_make_another_event(a, b):
+    assert is_same_event(a, b, "駅前広場", "駅前広場")
+    assert is_same_event(b, a, "駅前広場", None) is is_same_event(a, b, None, "駅前広場")
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        ("第49回牛久シティマラソン", "牛久シティマラソンに伴う交通規制のお知らせ"),
+        ("筑波山梅まつり", "筑波山梅まつり ガマの油売り口上"),
+        ("つくば市民大学 第1回", "つくば市民大学 第2回"),
+        ("第3回", "第4回"),
+    ],
+)
+def test_a_name_with_other_words_or_another_edition_is_another_event(a, b):
+    assert not is_same_event(a, b, None, None)
+    assert not is_same_event(a, b, "駅前広場", "駅前広場")
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        ("小田小学校校庭", "吉沼小学校校庭"),
+        ("北部公民館", "南部公民館"),
+        ("もりりん中央", "もりりん郷州"),
+        ("中央生涯学習センター", "エスカード生涯学習センター"),
+        ("ノバホール", "つくばカピオ"),
+    ],
+)
+def test_the_same_name_at_another_venue_is_another_event(a, b):
+    assert not is_same_event("地区のどんど焼き大会", "地区のどんど焼き大会", a, b)
+
+
+def test_a_common_name_is_the_same_event_only_when_both_venues_are_known_and_match():
+    assert is_same_event("おはなし会", "おはなし会", "牛久市立中央図書館", "中央図書館")
+    assert not is_same_event("おはなし会", "おはなし会", "牛久市立中央図書館", None)
+    assert is_same_event("0歳からのコンサート", "0歳からのコンサート", "ノバホール", None)

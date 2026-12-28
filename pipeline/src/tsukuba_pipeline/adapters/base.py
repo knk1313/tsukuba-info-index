@@ -6,6 +6,8 @@ from typing import Literal, Protocol
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import Record
 
+EVENT_PICKS_SLUG = "event-picks"
+
 FetchMethod = Literal["csv", "xlsx", "json", "rss", "html", "pdf", "manual"]
 
 

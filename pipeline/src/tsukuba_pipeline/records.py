@@ -105,6 +105,7 @@ class EventRecord(_Common):
     organizer_name: str | None = None
     application_url: str | None = None
     source_city_slug: str | None = Field(default=None, exclude=True)
+    verified_at: AwareDatetime | None = None
 
     def missing_required(self) -> list[str]:
         missing = [field for field in ("city_slug",) if getattr(self, field) is None]
