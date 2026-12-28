@@ -25,7 +25,7 @@ const CREDIT = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target
 const MIN_ZOOM = 9;
 const MAX_ZOOM = 17;
 const PIN_DISTANCE = 30;
-const NAMED_FROM_ZOOM = 14;
+const NAMED_FROM_ZOOM = 13;
 const FEW_PLACES = 6;
 const CARD_SPACE = 230;
 const STAGE_ORDER = Object.keys(BLOOM_STAGES) as BloomStage[];
