@@ -40,10 +40,36 @@ describe("the venues of a city that have events", () => {
     expect(named(["屋外ステージ1", "屋外ステージ10", "屋外ステージ12"])).toEqual([]);
   });
 
+  it("keep a branch or an annex apart from the building it is named after, also when a space or a room stands around that word", () => {
+    expect(named(["茎崎交流センター", "茎崎交流センター 会議室", "茎崎交流センター別館 多目的室", "茎崎交流センター 別館"], "つくば市")).toEqual([
+      ["茎崎交流センター", 2],
+      ["茎崎交流センター 別館", 2],
+    ]);
+    expect(named(["土浦市立図書館", "土浦市立図書館 都和分館"], "土浦市")).toEqual([]);
+  });
+
+  it("are one venue whether or not 茨城県 or the city stands before the name, and whether ヶ or ケ is written, but the library of the prefecture is not the one of the city", () => {
+    expect(named(["茨城県つくば美術館", "つくば美術館2階 講座室"], "つくば市")).toEqual([["茨城県つくば美術館", 2]]);
+    expect(named(["つくば市 ノバホール", "ノバホール 小ホール"], "つくば市")).toEqual([["ノバホール", 2]]);
+    expect(named(["霞ヶ浦総合公園", "霞ケ浦総合公園 芝生広場"], "土浦市")).toEqual([["霞ヶ浦総合公園", 2]]);
+    expect(named(["龍ヶ崎市文化会館", "文化会館"], "龍ケ崎市")).toEqual([["龍ヶ崎市文化会館", 2]]);
+    expect(named(["茨城県立図書館", "水戸市立図書館"], "水戸市")).toEqual([]);
+  });
+
   it("leave out what is no single building to go to: the city alone, several places at once, all places, or online", () => {
-    for (const name of ["牛久市", "(1)大穂交流センター (2)みどりのプール", "①図書館②公民館", "市民会館（式典）、緑地運動公園（演技）", "博物館 / 図書館", "市内各所", "オンライン", "あみ・バース空間（オンライン）"]) {
+    for (const name of ["牛久市", "(1)大穂交流センター (2)みどりのプール", "①図書館②公民館", "市民会館（式典）、緑地運動公園（演技）", "博物館 / 図書館", "取手図書館／戸頭公民館図書室", "市内各所", "オンライン", "あみ・バース空間（オンライン）"]) {
       expect(named([name, name]), name).toEqual([]);
     }
+  });
+
+  it("leave out a floor or 当館 written without its building, and do not count two places joined by ・ for the first of them", () => {
+    for (const name of ["1F センターコート", "2 階 多目的室", "当館 視聴覚ホール"]) expect(named([name, name]), name).toEqual([]);
+    expect(named(["筑波山ケーブルカー", "筑波山ケーブルカー・筑波山ロープウェイ"])).toEqual([]);
+  });
+
+  it("count an event once when it moved to the next page of the list between two reads", () => {
+    const moved = row("エスカードホール");
+    expect(venues([moved, { ...moved }])).toEqual([]);
   });
 
   it("do not count an event that is cancelled, put off or already over today, since nobody can go", () => {
@@ -57,6 +83,16 @@ describe("the venues of a city that have events", () => {
     const place = { public_id: "cap", kind: "facility", name: "つくばカピオ" };
     const links = [rows[0], rows[2]].map(({ public_id }) => ({ event_id: public_id, place }));
     expect(venuesOf(rows, links, "つくば市", now)).toEqual([{ name: "つくばカピオ", place, events: rows }]);
+  });
+
+  it("put an event without a link into the linked place with the longest matching name, so a gym in a park is not counted for the park", () => {
+    const rows = [row("常総運動公園"), row("常総運動公園 総合体育館"), row("常総運動公園総合体育館アリーナ"), row("常総運動公園総合体育館")];
+    const place = (public_id: string, name: string) => ({ public_id, kind: "facility", name });
+    const links = [
+      { event_id: rows[0].public_id, place: place("park", "常総運動公園") },
+      { event_id: rows[1].public_id, place: place("gym", "常総運動公園総合体育館") },
+    ];
+    expect(venues(rows, "守谷市", links)).toEqual([["常総運動公園総合体育館", 3]]);
   });
 
   it("keep two linked places apart even when one name begins with the other", () => {

@@ -18,17 +18,23 @@ interface Building extends Venue {
 
 const LEAST_EVENTS = 2;
 const PREFIX_LENGTH = 4;
-const NOT_ONE_BUILDING = /\s\/\s|、|\(\d\)|[①-⑳⑴-⒇]|オンライン|各所|各地|市内|町内/;
+const NOT_ONE_BUILDING = /\/|、|\(\d\)|[①-⑳⑴-⒇]|オンライン|各所|各地|市内|町内/;
+const NO_BUILDING_NAMED = /^(?:当館|同館|(?:地下)?\d+\s*(?:階|F))/;
+const APART = /別館|分館|分室/;
 
-function buildingName(venue: string | null): string | null {
+function buildingName(venue: string | null, city: string): string | null {
   const text = venue?.normalize("NFKC").trim();
-  if (!venue || !text || NOT_ONE_BUILDING.test(text) || NOT_ONE_BUILDING.test(venue)) return null;
-  return text.split(/\s/)[0].replace(/(?:\([^()]*\))+$/, "") || null;
+  if (!venue || !text || NOT_ONE_BUILDING.test(text) || NOT_ONE_BUILDING.test(venue) || NO_BUILDING_NAMED.test(text)) return null;
+  const words = text.split(/\s+/);
+  if (words[0] === city) words.shift();
+  const last = words.findIndex((word) => APART.test(word));
+  return words.slice(0, Math.max(last, 0) + 1).join(" ").replace(/(?:\([^()]*\))+$/, "") || null;
 }
 
 function keyOf(building: string, city: string): string {
-  const name = building.normalize("NFKC").replace(/\s/g, "");
-  const rest = name.startsWith(city) ? name.slice(city.length) : name;
+  const oneKe = (text: string) => text.replace(/ヶ/g, "ケ");
+  const name = oneKe(building.normalize("NFKC").replace(/\s/g, "")).replace(/^茨城県(?![立庁民])/, "");
+  const rest = name.startsWith(oneKe(city)) ? name.slice(city.length) : name;
   return /^(?:役所|役場|民)/.test(rest) ? name : rest.replace(/^立/, "");
 }
 
@@ -36,7 +42,7 @@ function collect(rows: readonly EventRow[], links: ReadonlyMap<string, EventPlac
   const buildings = new Map<string, Building>();
   for (const row of rows) {
     const place = links.get(row.public_id) ?? null;
-    const name = place?.name ?? buildingName(row.venue_name);
+    const name = place?.name ?? buildingName(row.venue_name, city);
     const key = name && keyOf(name, city);
     if (!name || !key) continue;
     const id = place ? `place:${place.public_id}` : key;
@@ -51,14 +57,17 @@ function collect(rows: readonly EventRow[], links: ReadonlyMap<string, EventPlac
 }
 
 function isRoomOf(room: string, building: string): boolean {
-  return building.length >= PREFIX_LENGTH && room.startsWith(building) && !/\d\d/.test(room.slice(building.length - 1, building.length + 1));
+  const rest = room.slice(building.length);
+  return building.length >= PREFIX_LENGTH && room.startsWith(building) && !/^\d\d/.test(building.slice(-1) + rest) && !rest.startsWith("・") && !APART.test(rest);
 }
 
 function withRooms(buildings: readonly Building[]): Building[] {
   const hosts = buildings.filter(({ place }) => place);
   const rest = buildings.filter(({ place }) => !place).sort((a, b) => a.key.length - b.key.length);
   for (const building of rest) {
-    const host = hosts.find(({ key }) => building.key === key || isRoomOf(building.key, key));
+    const [host] = hosts
+      .filter(({ key }) => building.key === key || isRoomOf(building.key, key))
+      .sort((a, b) => b.key.length - a.key.length);
     if (host) host.events.push(...building.events);
     else hosts.push(building);
   }
@@ -66,7 +75,8 @@ function withRooms(buildings: readonly Building[]): Building[] {
 }
 
 export function venuesOf(events: readonly EventRow[], places: readonly EventPlace[], city: string, now: Date): Venue[] {
-  const coming = events.filter((row) => ["upcoming", "ongoing"].includes(getEventStatus(toEventSummary(row), now.toISOString())));
+  const once = [...new Map(events.map((row) => [row.public_id, row])).values()];
+  const coming = once.filter((row) => ["upcoming", "ongoing"].includes(getEventStatus(toEventSummary(row), now.toISOString())));
   const order = new Map(coming.map((row, index) => [row, index]));
   const at = (row: EventRow) => order.get(row) ?? 0;
   return withRooms(collect(coming, new Map(places.map(({ event_id, place }) => [event_id, place])), city))
