@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { cx } from "@/components/cx";
-import { BAND_AXIS, chartAxis, isOrdinaryDay, slotWords, weekWords, type HoursBand, type OpenDay, type OpenSlot } from "@/lib/open-hours";
+import { BAND_AXIS, chartAxis, isOrdinaryDay, weekWords, type HoursBand, type OpenDay, type OpenSlot } from "@/lib/open-hours";
 import { addDays, tokyoToday } from "@/lib/search/dates";
 import { OpenWeekDays } from "./OpenWeekDays";
 import "./OpenWeek.css";
@@ -62,29 +62,26 @@ export function OpenWeek({ week, now }: { week: readonly OpenDay[]; now: Date })
 
 export function HoursBands({ bands }: { bands: readonly HoursBand[] }) {
   return (
-    <div className="app__band">
-      <p className="bu-place__sr">{bands.map(({ label, slots }) => `${label ? `${label} ` : ""}${slotWords(slots)}`).join("、")}</p>
-      <div className="app__band-chart" aria-hidden="true">
-        {bands.map(({ label, slots }) => (
-          <div key={label} className="app__band-row">
-            <span className="app__band-label">{label}</span>
-            <span className="app__band-track">
-              {BAND_TICKS.slice(1, -1).map((hour) => (
-                <i key={hour} style={{ left: place(hour, BAND_AXIS) }} />
-              ))}
-              {slots.map((slot) => (
-                <span key={slot.from} className="app__band-slot" style={slotStyle(slot, BAND_AXIS)} />
-              ))}
-            </span>
-          </div>
-        ))}
-        <div className="app__band-axis">
-          {BAND_TICKS.map((hour) => (
-            <span key={hour} style={{ left: place(hour, BAND_AXIS) }}>
-              {hour}時
-            </span>
-          ))}
+    <div className="app__band" aria-hidden="true">
+      {bands.map(({ label, slots }) => (
+        <div key={label} className="app__band-row">
+          <span className="app__band-label">{label}</span>
+          <span className="app__band-track">
+            {BAND_TICKS.slice(1, -1).map((hour) => (
+              <i key={hour} style={{ left: place(hour, BAND_AXIS) }} />
+            ))}
+            {slots.map((slot) => (
+              <span key={slot.from} className="app__band-slot" style={slotStyle(slot, BAND_AXIS)} />
+            ))}
+          </span>
         </div>
+      ))}
+      <div className="app__band-axis">
+        {BAND_TICKS.map((hour) => (
+          <span key={hour} style={{ left: place(hour, BAND_AXIS) }}>
+            {hour}時
+          </span>
+        ))}
       </div>
     </div>
   );

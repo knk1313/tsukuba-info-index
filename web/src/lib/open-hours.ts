@@ -71,11 +71,13 @@ const IRREGULAR = whole(
 
 const IRREGULAR_NOTE = whole(
   `${YEAR_END}〜${YEAR_END}`,
-  `(?:奇数|偶数|毎)月の?第\\d${DAY}曜日`,
   "土・日曜日に当たる場合は開館",
   "月曜日が祝日の場合は?翌日も",
   "祝日が月曜日の場合は翌火曜日も",
 );
+
+const NTH_DAY = new RegExp(`^(?:毎月)?(${NTH})(${DAY})曜日$`);
+const UPKEEP_NOTE = new RegExp(`^(奇数|偶数|毎)月の?(${NTH})(${DAY})曜日$`);
 
 function normalize(text: string): string {
   return text.normalize("NFKC").replace(/[~\-–—]/g, "〜").trim().replace(/。$/, "");
@@ -102,7 +104,7 @@ function listedDays(label: string): number[] | null {
   }
   if (!new RegExp(`^${NAMED_DAY}(?:・?${NAMED_DAY})*$`).test(text)) return null;
   const names = text.replace(/曜日?/g, "").replace(/・/g, "");
-  return [...names].map((name) => WEEKDAY_NAMES.indexOf(name as (typeof WEEKDAY_NAMES)[number]));
+  return [...names].map(weekday);
 }
 
 interface ReadHours {
@@ -129,7 +131,7 @@ function readHours(text: string): ReadHours | null {
   }
   const days = notes.filter((note) => !HOURS_NOTE.test(note));
   if (days.length > 0) {
-    if (days.length > 1 || groups.length !== 1 || groups[0].label) return null;
+    if (days.length > 1 || groups.length !== 1 || groups[0].label || groups[0].slots.length > 1) return null;
     groups[0].label = days[0];
   }
   if (groups.length === 0 || (groups.length > 1 && groups.some((group) => !group.label))) return null;
@@ -163,22 +165,32 @@ function outsideBrackets(text: string, separators: string): string[] {
   return parts.map((part) => part.trim()).filter(Boolean);
 }
 
-const shortNth = (times: string) => times.replace(/・第/g, "・");
+const weekday = (name: string) => WEEKDAY_NAMES.indexOf(name as (typeof WEEKDAY_NAMES)[number]);
+const nthWeeks = (text: string) => (text.match(/\d/g) ?? []).map(Number);
+const nthWords = (weeks: readonly number[]) => `第${[...new Set(weeks)].sort((a, b) => a - b).join("・")}`;
 
 interface Closings {
   weekly: Map<number, string | null>;
-  nth: Map<number, string[]>;
+  nth: Map<number, number[]>;
+  upkeep: { day: number; weeks: number[]; monthly: boolean }[];
+}
+
+function addNth(nth: Closings["nth"], day: number, weeks: readonly number[]) {
+  nth.set(day, [...(nth.get(day) ?? []), ...weeks]);
 }
 
 function readClosing(item: string, closings: Closings): boolean {
   const match = /^([^()]+)(?:\(([^()]*)\))?$/.exec(item);
   if (!match) return false;
   const [, name, note] = match;
-  if (IRREGULAR.test(name)) return note === undefined || IRREGULAR_NOTE.test(note);
-  const nth = new RegExp(`^(?:毎月)?(${NTH})(${DAY})曜日$`).exec(name);
+  if (IRREGULAR.test(name)) {
+    const upkeep = UPKEEP_NOTE.exec(note ?? "");
+    if (upkeep) closings.upkeep.push({ day: weekday(upkeep[3]), weeks: nthWeeks(upkeep[2]), monthly: upkeep[1] === "毎" });
+    return note === undefined || upkeep !== null || IRREGULAR_NOTE.test(note);
+  }
+  const nth = NTH_DAY.exec(name);
   if (nth) {
-    const day = WEEKDAY_NAMES.indexOf(nth[2] as (typeof WEEKDAY_NAMES)[number]);
-    closings.nth.set(day, [...(closings.nth.get(day) ?? []), nth[1]]);
+    addNth(closings.nth, weekday(nth[2]), nthWeeks(nth[1]));
     return note === undefined || ON_HOLIDAYS.test(note);
   }
   const days = listedDays(name.replace(/^毎週/, ""));
@@ -186,21 +198,33 @@ function readClosing(item: string, closings: Closings): boolean {
   const except = note === undefined ? null : new RegExp(`^(${NTH})(${DAY})曜日(?:[・と]祝日)?を除く$`).exec(note);
   if (except && !(days.length === 1 && WEEKDAY_NAMES[days[0]] === except[2])) return false;
   if (note !== undefined && !except && !ON_HOLIDAYS.test(note)) return false;
-  for (const day of days) closings.weekly.set(day, except ? `${shortNth(except[1])}を除く` : null);
+  for (const day of days) closings.weekly.set(day, except ? `${nthWords(nthWeeks(except[1]))}を除く` : null);
   return true;
 }
 
+function sharesNth(parts: readonly string[]): boolean {
+  const names = parts.map((part) => part.replace(/\(.*$/, ""));
+  const first = names.findIndex((name) => NTH_DAY.test(name));
+  return first >= 0 && names.slice(first + 1).some((name) => listedDays(name) !== null);
+}
+
 function readClosings(text: string): Closings | null {
-  const closings: Closings = { weekly: new Map(), nth: new Map() };
+  const closings: Closings = { weekly: new Map(), nth: new Map(), upkeep: [] };
   for (const sentence of outsideBrackets(normalize(text), "。\n")) {
     const items = outsideBrackets(sentence.replace(/(?:等|は?休(?:館|み)?)$/, ""), "、");
     for (const item of items) {
       if (readClosing(item, closings)) continue;
       const parts = outsideBrackets(item, "・");
-      if (parts.length < 2 || !parts.every((part) => readClosing(part, closings))) return null;
+      if (parts.length < 2 || sharesNth(parts) || !parts.every((part) => readClosing(part, closings))) return null;
     }
   }
-  return [...closings.nth.keys()].some((day) => closings.weekly.has(day)) ? null : closings;
+  if ([...closings.nth.keys()].some((day) => closings.weekly.has(day))) return null;
+  for (const { day, weeks, monthly } of closings.upkeep) {
+    if (closings.weekly.get(day) === null) continue;
+    if (closings.weekly.has(day) || !monthly) return null;
+    addNth(closings.nth, day, weeks);
+  }
+  return closings;
 }
 
 export function openWeek(hoursText: string | null, closedText: string | null): OpenDay[] | null {
@@ -208,13 +232,14 @@ export function openWeek(hoursText: string | null, closedText: string | null): O
   const read = hours ? readHours(hours) : null;
   const closings = closed?.trim() ? readClosings(closed) : null;
   if (!read || (closed?.trim() ? !closings : !read.named)) return null;
-  const { weekly, nth } = closings ?? { weekly: new Map<number, string | null>(), nth: new Map<number, string[]>() };
+  const { weekly, nth } = closings ?? { weekly: new Map<number, string | null>(), nth: new Map<number, number[]>() };
   if (read.exact.some((day) => weekly.has(day))) return null;
-  return read.slots.map((slots, day) => {
+  const week = read.slots.map((slots, day) => {
     if (weekly.has(day)) return { slots: [], closed: true, note: weekly.get(day) ?? null };
-    const times = nth.get(day);
-    return { slots, closed: false, note: times ? `${shortNth(times.join("・"))}は休み` : null };
+    const weeks = nth.get(day);
+    return { slots, closed: false, note: weeks ? `${nthWords(weeks)}は休み` : null };
   });
+  return week.some((day) => day.slots.length > 0) ? week : null;
 }
 
 export function chartAxis(week: readonly OpenDay[]): { from: number; to: number; ticks: number[] } {
@@ -255,7 +280,7 @@ export function clock(time: number): string {
   return `${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}`;
 }
 
-export function slotWords(slots: readonly OpenSlot[]): string {
+function slotWords(slots: readonly OpenSlot[]): string {
   return slots.map((slot) => `${clock(slot.from)}〜${clock(slot.to)}`).join("、");
 }
 

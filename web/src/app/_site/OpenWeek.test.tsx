@@ -64,6 +64,16 @@ describe("marking today", () => {
   });
 });
 
+describe("forced colors, where the browser drops the backgrounds the pictures are made of", () => {
+  const forced = css.slice(css.indexOf("@media (forced-colors: active)"));
+
+  it("fills slots, bands and today with system colors, which are kept, and only outlines a slot under words so they stay legible", () => {
+    expect(forced).toMatch(/\.app__open-slot,\s*\.app__band-slot \{\s*background: CanvasText;/);
+    expect(forced).toMatch(/\.app__open-day\.has-note \.app__open-slot \{\s*border: 1px solid CanvasText;\s*background: Canvas;/);
+    expect(forced).toMatch(/\.app__open-names \.is-today \{[^}]*background: Highlight;\s*color: HighlightText;/);
+  });
+});
+
 describe("where the pictures show", () => {
   it("keeps the exact wording in the facts next to the picture, for facilities and workspaces only", () => {
     expect(placePages).toContain('const week = kind === "spot" ? null : openWeek(place.hours_text, place.closed_days_text);');
@@ -86,7 +96,10 @@ describe("the band on a card", () => {
     expect(css).toMatch(/\.app__band-label \{[^}]*width: var\(--label\)/);
   });
 
-  it("says the hours in full for screen readers, since the text above is cut off on a narrow card", () => {
-    expect(bands("平日 10:00〜20:00、土日祝日 10:00〜18:00")).toContain('<p class="bu-place__sr">平日 10:00〜20:00、土日 10:00〜18:00</p>');
+  it("is hidden from screen readers, which read the exact wording in the row above in full even where a narrow card cuts it off, so the hours are heard once", () => {
+    const place = { id: "1", name: "館", href: "/w/1", hoursSummary: "平日 10:00〜20:00" };
+    const card = renderToStaticMarkup(<PlaceCard place={place} hoursChart={<HoursBands bands={hoursBands(place.hoursSummary) ?? []} />} />);
+    expect(card).toContain('<div class="app__band" aria-hidden="true">');
+    expect(card.match(/10:00〜20:00/g)).toHaveLength(1);
   });
 });

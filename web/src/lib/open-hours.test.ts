@@ -64,6 +64,33 @@ describe("closing days that are not every week", () => {
     expect(openWeek("9:00〜17:00", "毎月第2水曜日、年末年始。")?.[3]).toMatchObject({ closed: false, note: "第2は休み" });
   });
 
+  it("reads the weeks of a day in ascending order, each once, however the source lists them", () => {
+    for (const closed of ["第2・第4月曜日、第3月曜日", "第4月曜日、第2・第3月曜日", "第2・第3・第4月曜日、館内整理日（毎月第3月曜日）"]) {
+      expect(openWeek("9:00〜17:00", closed)?.[1], closed).toMatchObject({ closed: false, note: "第2・3・4は休み" });
+    }
+  });
+
+  it("names the weeks of an upkeep day held every month on the same weekday, since that day is not plainly open", () => {
+    expect(openWeek("9:00〜17:00", "月曜日、館内整理日（毎月第4木曜日）、年末年始")?.[4]).toMatchObject({ closed: false, note: "第4は休み" });
+    expect(openWeek("9:00〜17:00", "年末年始、点検清掃日（毎月第3水曜日）")?.[3]).toMatchObject({ closed: false, note: "第3は休み" });
+  });
+
+  it("adds nothing for an upkeep day on a weekday that is closed every week, in whichever order the two are listed", () => {
+    for (const months of ["毎月", "奇数月の", "偶数月の"]) {
+      for (const closed of [`月曜日、定期清掃日（${months}第1月曜日）`, `定期清掃日（${months}第1月曜日）、月曜日`]) {
+        expect(openWeek("9:00〜17:00", closed)?.[1], closed).toEqual({ slots: [], closed: true, note: null });
+      }
+    }
+  });
+
+  it("gives null for an upkeep day in odd or even months only on a day otherwise open, since the picture has no months and 第1は休み would be wrong in half of them", () => {
+    for (const closed of ["月曜日、定期清掃日（奇数月の第1火曜日）", "定期清掃日（偶数月第2水曜日）、年末年始"]) expect(openWeek("9:00〜17:00", closed), closed).toBeNull();
+  });
+
+  it("gives null for an upkeep day on a weekday that is closed but for some weeks, since the two may contradict each other", () => {
+    expect(openWeek("9:00〜17:00", "月曜日（第1月曜日を除く）、館内整理日（毎月第1月曜日）")).toBeNull();
+  });
+
   it("closes the day but names the exception when only the 1st one is open", () => {
     for (const closed of ["月曜日（第1月曜日・祝日を除く）、年末年始、特別整理日", "月曜日（第1月曜日と祝日を除く）、年末年始"]) {
       expect(openWeek("平日 10:00〜20:00、土日祝日 10:00〜18:00（1回3時間、空いていれば延長できる）", closed)?.[1], closed).toEqual({
@@ -123,6 +150,24 @@ describe("texts whose ordinary week is not certain give no picture", () => {
     ]) {
       expect(openWeek("9:00〜17:00", closed), closed).toBeNull();
     }
+  });
+
+  it("gives null when a day in brackets follows several slots, since it may belong to the last one or to all of them", () => {
+    for (const hours of ["9:00〜17:00、18:00〜21:00（金曜日）", "9:00〜17:00、17:00〜21:00（土日祝）", "9:00〜12:00、13:00〜17:00（火水木金土日）", "9:00〜17:00（平日）、18:00〜21:00"]) {
+      expect(parseHours(hours), hours).toBeNull();
+      expect(hoursBands(hours), hours).toBeNull();
+    }
+    expect(parseHours("18:00〜21:00（金曜日）")?.map((slots) => slots.length)).toEqual([0, 0, 0, 0, 0, 1, 0]);
+  });
+
+  it("gives null when ・ joins the nth of one weekday to another weekday, since the nth may count for both", () => {
+    for (const closed of ["毎月第1月曜日・火曜日", "第1月曜日・火曜日（祝日の場合は翌日）、年末年始"]) expect(openWeek("9:00〜17:00", closed), closed).toBeNull();
+    expect(brief("9:00〜17:00", "第1月曜日・第3火曜日・祝日")).toBe("日9-17 月9-17[第1は休み] 火9-17[第3は休み] 水9-17 木9-17 金9-17 土9-17");
+  });
+
+  it("gives null when no day is left open, since a place that never opens is a misreading", () => {
+    expect(openWeek("9:00〜17:00", "月〜日")).toBeNull();
+    expect(openWeek("平日 9:00〜17:00", "月〜金曜日")).toBeNull();
   });
 
   it("gives null when the closing days are missing and the hours name no day, since open every day would be a guess", () => {

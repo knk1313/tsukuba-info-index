@@ -92,9 +92,6 @@
 }
 
 .app__band {
-  position: relative;
-}
-.app__band-chart {
   --label: 3.5em;
   padding-right: 1em;
   font-size: var(--text-xs);
@@ -144,4 +141,20 @@
   bottom: 0;
   transform: translateX(-50%);
   white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .app__open-slot,
+  .app__band-slot {
+    background: CanvasText;
+  }
+  .app__open-day.has-note .app__open-slot {
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+  .app__open-names .is-today {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
