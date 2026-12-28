@@ -21,6 +21,18 @@
 - リポジトリは公開している。pushとPRのたびに、GitHub ActionsのCI（`.github/workflows/ci.yml`）がテスト、lint、型チェックを動かす
 - 環境変数は[architecture.md](architecture.md)の「環境と設定」にある。Vercelでは、本番とプレビューの両方に入れる（Basic認証はプレビューだけ、`GA_MEASUREMENT_ID`は本番だけ）
 
+## 運営者のアクセスを集計から除く
+
+GA4の数字に、運営者と、運営者が指示したClaudeの閲覧を混ぜないための仕組みである。自動操作のブラウザを見分けて一律に除くことはしない。ほかの人のClaudeや自動操作の訪問は、普通の訪問と同じに数える。
+
+- 運営者の端末：ブラウザごとに1回、`https://tsukuba-about.com/count/off`を開く。今の状態は`/count`に出る。戻すときは`/count/on`を開く
+- Claude：本番を開くときは、最初の1ページを`https://tsukuba-about.com/count/off?to=/facilities`のように開く。印を付けてから、`to`のページへ移る。クラウドのブラウザは印がいつまで残るか分からないので、毎回この形で始める
+- 印はCookie（`visit_count=off`）で、400日残る。Safariはスクリプトで保存した値を7日で消すことがあるため、サーバーから付ける
+- 印のあるブラウザでは、Googleが用意した止め方（[`ga-disable-測定ID`](https://developers.google.com/tag-platform/security/guides/privacy)）でGA4への送信を止める。GA4の設定は変えない
+- 除けないもの：Search Consoleのクリックと表示、印を付ける前の閲覧、印のないブラウザ（シークレットウィンドウ、アプリの中のブラウザ）の閲覧
+
+GA4の内部トラフィックのフィルタはIPアドレスで見分けるため、回線の変わるスマホには合わず、採らなかった。
+
 ## マイグレーション
 
 ルートで`supabase db push --remote`を実行する。本番に出す前に、ローカルで`supabase db reset`と`supabase test db`を通しておく。
