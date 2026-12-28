@@ -1,5 +1,5 @@
 import { EVENT_STATUS_BADGES } from "@/components/EventCard";
-import { amenityLabel, type PlaceAmenityKey } from "@/components/PlaceCard";
+import { amenityLabel, type PlaceAmenityKey } from "@/components/amenities";
 import { formatEventSchedule } from "@/components/format";
 import { holidayName } from "../holidays";
 import { eventSchedule, eventStatus, isOver, placeAmenities, shownOccurrences, type OccurrenceTimes } from "../search/mappers";

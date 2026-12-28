@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
-import { PLACE_AMENITIES } from "@/components/PlaceCard";
+import { PLACE_AMENITIES } from "@/components/amenities";
 import {
   FONT_FAMILY,
   OG_COLORS,

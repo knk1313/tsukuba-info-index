@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import {
+  AmenityTiles,
   EntityHeader,
   EventCard,
   FilterPanel,
@@ -12,10 +13,10 @@ import {
   PlaceCard,
   SortSelect,
   SourceAttribution,
-  amenityLabel,
   hiddenFieldsFrom,
 } from "@/components";
 import { MapLink } from "./MapLink";
+import { ParkMapLink } from "./ParkMapLink";
 import { NearbyParks } from "./NearbyParks";
 import { NextStep, placeNextStep } from "./NextStep";
 import { placeFilterGroups, unknownAmenityNote } from "./filters";
@@ -23,7 +24,7 @@ import { LaterCategoryLinks, categoriesWithRecords } from "./CategoryLinks";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { withRecords } from "@/lib/regions";
 import { AreaLinks } from "./AreaLinks";
-import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
+import { orderedAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPlaces, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
@@ -48,15 +49,25 @@ export async function placeListMetadata(config: PlaceKindConfig, searchParams: P
   return listMetadata(config.path, params, config.listHeading, config.listDescription, { landing, count });
 }
 
+function PlaceListTop({ config, heading, cities }: { config: PlaceKindConfig; heading: string; cities: readonly string[] }) {
+  return (
+    <>
+      <h1 className="app__page-title">{heading}</h1>
+      {config.kind === "spot" && <ParkMapLink cities={cities} />}
+    </>
+  );
+}
+
 async function PlaceListHeading({ config, searchParams }: { config: PlaceKindConfig; searchParams: Promise<RawParams> }) {
-  const landing = await placeLanding(config, await searchParams);
-  return <h1 className="app__page-title">{landing?.heading ?? `${config.label}を探す`}</h1>;
+  const params = await searchParams;
+  const landing = await placeLanding(config, params);
+  return <PlaceListTop config={config} heading={landing?.heading ?? `${config.label}を探す`} cities={parsePlaceQuery(params).cities} />;
 }
 
 export function PlaceListPage({ config, searchParams }: { config: PlaceKindConfig; searchParams: Promise<RawParams> }) {
   return (
     <main className="app__main">
-      <Suspense fallback={<h1 className="app__page-title">{config.label}を探す</h1>}>
+      <Suspense fallback={<PlaceListTop config={config} heading={`${config.label}を探す`} cities={[]} />}>
         <PlaceListHeading config={config} searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<p className="app__empty">{config.label}を読み込んでいます</p>}>
@@ -242,7 +253,6 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
     reservation: place.reservation_text,
     conditions: place.conditions_text,
     access: place.access_text,
-    amenities: placeAmenities(place.amenities, place.is_free).map((a) => amenityLabel(a.key, a.value)),
   });
   const week = kind === "spot" ? null : openWeek(place.hours_text, place.closed_days_text);
   const desk = await applicationDeskLink(entity);
@@ -293,6 +303,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
       {entity.status === "stale" && (
         <p className="app__notice">情報が古い可能性があります。公式サイトで確かめてください。</p>
       )}
+      <AmenityTiles amenities={orderedAmenities(config.kind, place.amenities, place.is_free)} />
       {rows.length > 0 && (
         <section className="app__detail">
           <h2>{config.label}の情報</h2>

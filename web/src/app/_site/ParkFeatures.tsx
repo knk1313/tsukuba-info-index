@@ -1,22 +1,8 @@
-import type { ReactNode } from "react";
-import { BucketIcon, ParkingIcon, SwingIcon, YenIcon } from "@/components";
-import { FEATURE_LABELS, type ParkFeature } from "@/lib/parks/parks";
-
-const ICONS: Record<ParkFeature, (props: { size: number }) => ReactNode> = {
-  playground: SwingIcon,
-  sandbox: BucketIcon,
-  parking: ParkingIcon,
-  free: YenIcon,
-};
+import { AmenityName } from "@/components";
+import type { ParkFeature } from "@/lib/parks/parks";
 
 export function FeatureName({ feature, size }: { feature: ParkFeature; size: number }) {
-  const FeatureIcon = ICONS[feature];
-  return (
-    <>
-      <FeatureIcon size={size} />
-      {FEATURE_LABELS[feature]}
-    </>
-  );
+  return <AmenityName amenity={{ key: feature, value: "yes" }} size={size} />;
 }
 
 export function ParkFeatures({ features }: { features: readonly ParkFeature[] }) {
