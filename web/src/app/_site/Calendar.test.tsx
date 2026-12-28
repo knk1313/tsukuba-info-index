@@ -151,13 +151,18 @@ describe("what stands out in the strip and in the tables", () => {
 
   it("draws the frame of a hovered day only where the pointer can hover, because a phone keeps the hover of the last touch and the frame stayed after coming back to the page", () => {
     expect(css).toMatch(/@media \(hover: hover\) \{\s*\.app__cal-count:hover::after \{/);
-    expect(css.match(/:hover/g)).toHaveLength(1);
+    expect(css.slice(0, css.indexOf("@media (hover: hover)"))).not.toContain(":hover");
+    expect(css.slice(css.indexOf(".app__cal-count:focus-visible {"))).not.toContain(":hover");
   });
 
   it("keeps the frame of the keyboard focus on every day, and on today draws it light and inside the filled cell, since a light frame on its edge would vanish into the page", () => {
-    expect(rule(".is-today .app__cal-count::after")).toContain("inset: 3px;");
-    expect(rule(".app__cal-count:focus-visible::after")).toContain("outline: 2px solid var(--frame, var(--color-focus));");
-    expect(css).toMatch(/--frame: var\(--color-on-accent\);/);
+    expect(css).toMatch(/\n\.app__cal-count:focus-visible::after \{\s*outline: 2px solid var\(--color-focus\);/);
+    expect(rule(".is-today .app__cal-count:focus-visible::after")).toContain("outline-color: var(--color-on-accent);\n  outline-offset: -5px;");
+  });
+
+  it("keeps the whole cell of every day as the target of its link, today included", () => {
+    expect(rule(".app__cal-count::after")).toContain("inset: 0;");
+    expect(css.match(/\.is-today [^{]*::after \{[^}]*inset:/)).toBeNull();
   });
 });
 

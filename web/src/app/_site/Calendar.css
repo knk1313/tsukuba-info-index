@@ -76,7 +76,6 @@
 }
 .app__cal .is-today .app__cal-cell,
 .app__cal-strip .is-today {
-  --frame: var(--color-on-accent);
   isolation: isolate;
   color: color-mix(in srgb, var(--tone, var(--color-on-accent)) 40%, var(--color-on-accent));
   font-weight: var(--font-weight-bold);
@@ -118,18 +117,22 @@
 }
 @media (hover: hover) {
   .app__cal-count:hover::after {
-    box-shadow: inset 0 0 0 1px var(--frame, var(--color-text-muted));
+    box-shadow: inset 0 0 0 1px var(--color-text-muted);
   }
-}
-.is-today .app__cal-count::after {
-  inset: 3px;
+  .is-today .app__cal-count:hover::after {
+    box-shadow: inset 0 0 0 3px var(--color-accent), inset 0 0 0 4px var(--color-on-accent);
+  }
 }
 .app__cal-count:focus-visible {
   outline: none;
 }
 .app__cal-count:focus-visible::after {
-  outline: 2px solid var(--frame, var(--color-focus));
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
+}
+.is-today .app__cal-count:focus-visible::after {
+  outline-color: var(--color-on-accent);
+  outline-offset: -5px;
 }
 .app__cal-figure {
   font-size: var(--text-sm);
