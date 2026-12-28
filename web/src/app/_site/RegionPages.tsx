@@ -161,8 +161,7 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
           </div>
           {cards.length === 0 ? (
             <p className="app__empty">
-              {region.name}の{summary.kind.label}は、まだ掲載していません。
-              <Link href={`/${summary.kind.segment}`}>ほかの地域の{summary.kind.label}</Link>から探せます。
+              まだ掲載していません。<Link href={`/${summary.kind.segment}`}>ほかの地域の{summary.kind.label}</Link>
             </p>
           ) : (
             <div className="app__event-grid">{cards}</div>
@@ -291,7 +290,7 @@ async function RegionList({ params, searchParams }: { params: Promise<ListParams
         </div>
         {cards.length === 0 ? (
           <p className="app__empty">
-            {region.name}の{label}は、まだ掲載していません。<Link href={regionPath(slug)}>{region.name}のまとめ</Link>に戻れます。
+            まだ掲載していません。<Link href={regionPath(slug)}>{region.name}のほかの情報</Link>
           </p>
         ) : (
           <div className="app__event-grid">{cards}</div>

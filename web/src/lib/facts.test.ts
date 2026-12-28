@@ -84,9 +84,9 @@ describe("the note under the date of a programme whose held days are not known",
   const OFFICIAL = "https://www.city.moriya.ibaraki.jp/a.html";
 
   it("says it may not be held every day, and sends the reader to the official site only when the page links to one", () => {
-    expect(heldDaysNote({ schedule: year, officialUrl: OFFICIAL, open: true })).toBe("期間中の毎日に開かれるとは限りません。開催日は公式サイトで確かめてください。");
+    expect(heldDaysNote({ schedule: year, officialUrl: OFFICIAL, open: true })).toBe("期間中、毎日開かれるとは限りません。開催日は公式サイトで確かめてください。");
     for (const officialUrl of [null, "", "javascript:alert(1)"]) {
-      expect(heldDaysNote({ schedule: year, officialUrl, open: true })).toBe("期間中の毎日に開かれるとは限りません。");
+      expect(heldDaysNote({ schedule: year, officialUrl, open: true })).toBe("期間中、毎日開かれるとは限りません。");
     }
   });
 
@@ -102,8 +102,8 @@ describe("the note under the date of a programme whose held days are not known",
 
   it("stands below the date in its own line, and without it the date row stays as it was", () => {
     const base = { schedules: ["2026/4/1(水)〜2027/3/31(水)"], extraCount: 0, place: "", fee: null, feeText: null, audiences: [] };
-    expect(eventFacts({ ...base, scheduleNote: "期間中の毎日に開かれるとは限りません。" })).toEqual([
-      { term: "日時", value: "2026/4/1(水)〜2027/3/31(水)", note: null, detail: "期間中の毎日に開かれるとは限りません。" },
+    expect(eventFacts({ ...base, scheduleNote: "期間中、毎日開かれるとは限りません。" })).toEqual([
+      { term: "日時", value: "2026/4/1(水)〜2027/3/31(水)", note: null, detail: "期間中、毎日開かれるとは限りません。" },
     ]);
     expect(eventFacts(base)[0].detail).toBeNull();
   });
