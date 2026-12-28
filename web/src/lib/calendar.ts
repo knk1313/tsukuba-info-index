@@ -84,10 +84,10 @@ export function monthsLabel(now: Date): string {
 
 const lengthInDays = (o: OccurrenceTimes) => (Date.parse(o.ends_on) - Date.parse(o.starts_on)) / DAY_MS;
 const runsLong = (o: OccurrenceTimes) => lengthInDays(o) > LONG_RUN_DAYS;
-const monthDay = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;
+export const monthDay = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;
 const fullDate = (date: string) => `${date.slice(0, 4)}/${monthDay(date)}`;
 
-function timeText(o: OccurrenceTimes): string | null {
+export function timeText(o: OccurrenceTimes): string | null {
   if (o.starts_on !== o.ends_on) return `${monthDay(o.starts_on)}〜${monthDay(o.ends_on)}`;
   if (!o.start_time) return null;
   const nextDay = endDay(o.starts_on, o.ends_on, o.start_time, o.end_time) !== o.ends_on;
@@ -127,7 +127,7 @@ function entriesOn(date: string, events: readonly CalendarEvent[], now: Date): C
     .map(({ event, sessions }) => toEntry(event, [...new Set(sessions.map(timeText).filter((text) => text !== null))]));
 }
 
-function emptyDay(date: string, today: string): CalendarDay {
+export function emptyDay(date: string, today: string): CalendarDay {
   const at = new Date(`${date}T00:00:00Z`);
   return {
     date,

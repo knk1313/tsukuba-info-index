@@ -1,0 +1,116 @@
+.app__date-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 0 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app__date-rows + .app__links {
+  margin-top: 20px;
+}
+.app__date-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+  align-items: center;
+  padding: 8px 0;
+}
+.app__date-leaf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: start;
+  justify-content: center;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: 4px 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.app__date-leaf.is-off {
+  color: var(--color-danger);
+}
+.app__date-leaf.is-saturday {
+  color: var(--color-link);
+}
+.app__date-leaf.is-run {
+  font-size: var(--text-sm);
+}
+.app__date-leaf time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.app__date-small {
+  font-size: var(--text-xs);
+}
+.app__date-body {
+  min-width: 0;
+}
+.app__date-name {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+}
+.app__date-name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.app__date-name a:focus-visible {
+  outline: none;
+}
+.app__date-name a:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+.app__date-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.app__date-time {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.app__date-place {
+  display: flex;
+  flex: 1 1 9em;
+  min-width: 0;
+  max-width: max-content;
+  white-space: nowrap;
+}
+.app__date-venue {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app__date-place > :last-child:not(.app__date-venue) {
+  flex: none;
+}
+.app__date-free {
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-success-soft);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-relaxed);
+}

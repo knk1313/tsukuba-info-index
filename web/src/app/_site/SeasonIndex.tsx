@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
-import { EntityHeader, EventCard, ShortcutLinks } from "@/components";
+import { EntityHeader, ShortcutLinks } from "@/components";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
-import { toEventSummary } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { searchEvents } from "@/lib/search/repository";
 import { SEASONS_PATH, SEASON_GUIDES, festivalSchedule, bloomingGuides, seasonPath, type SeasonFact, type SeasonGuide } from "@/lib/seasons";
 import { loadSeasonThemes, type ShownTheme } from "@/lib/seasons/themes";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
+import { EventDateRow, EventDateRows } from "./EventDateRows";
 import { SeasonFacts } from "./SeasonFacts";
 import { SeasonBand } from "./SeasonLook";
 import { SeasonMark } from "./SeasonMark";
@@ -85,11 +85,11 @@ export function SeasonIndexContent({ themes, now }: { themes: readonly ShownThem
             <SeasonMark slug={theme.slug} />
             <h2>{theme.name}</h2>
           </div>
-          <div className="app__event-grid">
+          <EventDateRows>
             {events.map((row) => (
-              <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} layout="compact" headingLevel={3} />
+              <EventDateRow key={row.public_id} row={row} now={now} />
             ))}
-          </div>
+          </EventDateRows>
         </section>
       ))}
       {!flowersFirst && <FlowerSection now={now} />}
