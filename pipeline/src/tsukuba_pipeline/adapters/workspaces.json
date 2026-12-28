@@ -349,5 +349,62 @@
       "wifi": "Wi-FiはフリーWi-Fiとなります",
       "food_allowed": "飲食は可能ですが、他のお客様にご配慮"
     }
+  },
+  {
+    "key": "shimotsuma-library-reading-room",
+    "checked_at": "2026-12-28T19:50:00+09:00",
+    "name": "下妻市立図書館 読書室",
+    "city_slug": "shimotsuma",
+    "category_slug": "study-room",
+    "address": "茨城県下妻市砂沼新田35-1",
+    "hours_text": "平日 9:00〜21:00、土日祝日 9:00〜17:00",
+    "closed_days_text": "図書館の開館カレンダーで確認",
+    "conditions_text": "だれでも使える。2階の64席で、1人掛けと4人掛けの机がある。飲食は1階のラウンジだけ。館内のWi-Fiは一部で使えない",
+    "access_text": "下妻駅から徒歩約20分",
+    "amenities": {
+      "wifi": "yes",
+      "power": "no",
+      "parking": "yes",
+      "food_allowed": "no"
+    },
+    "official_url": "https://www.city.shimotsuma.lg.jp/",
+    "evidence": {
+      "category_slug": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002080.html 持ち込んだ資料を使用しての自習室としても開放しています",
+      "address": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002071.html 茨城県下妻市砂沼新田35-1",
+      "hours_text": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002098.html 2階（読書室・映像ホール・会議室等） 午前9時～午後9時、土曜・日曜・祝日 図書館施設すべての利用 午前9時～午後5時",
+      "conditions_text": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002080.html 図書館2階の読書室はどなたでも自由にご利用いただけます。座席数64席",
+      "access_text": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002071.html 下妻駅から徒歩約20分",
+      "wifi": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002079.html 館内で公衆無線LANサービス（NTT東日本 ギガ楽Wi-Fi）がご利用いただけます。（一部利用できないエリアがあります）",
+      "power": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002079.html 電源コンセントの提供や資料のプリントサービスは行っておりません",
+      "food_allowed": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002079.html 飲食は1階ラウンジのみ可能",
+      "parking": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002071.html 駐車場（111台）"
+    }
+  },
+  {
+    "key": "ami-library-study-room",
+    "checked_at": "2026-12-28T19:50:00+09:00",
+    "name": "阿見町立図書館 学習室",
+    "city_slug": "ami",
+    "category_slug": "study-room",
+    "address": "茨城県稲敷郡阿見町若栗1838-24",
+    "hours_text": "火〜金曜日 9:00〜19:00、土日祝日 9:00〜17:00",
+    "closed_days_text": "月曜日、館内整理日（指定月の第3木曜日、12月28日）、12月29日〜1月3日、特別整理期間",
+    "reservation_text": "カウンターに申し出る",
+    "conditions_text": "中学生以上（小学生以下は保護者同伴）。2階の視聴覚室を使い、イベントなどがある日は使えない。利用時間は図書館の開館時間を載せている",
+    "amenities": {
+      "wifi": "yes",
+      "food_allowed": "no"
+    },
+    "official_url": "https://www.town.ami.lg.jp/",
+    "evidence": {
+      "category_slug": "https://www.town.ami.lg.jp/0000001017.html 館内2階の視聴覚室を学習室としてご利用になれます",
+      "address": "https://www.town.ami.lg.jp/0000000172.html 茨城県稲敷郡阿見町若栗1838－24",
+      "hours_text": "https://www.town.ami.lg.jp/0000000172.html 火曜日～金曜日　午前9時～午後7時、土曜日・日曜日・祝日　午前9時～午後5時",
+      "closed_days_text": "https://www.town.ami.lg.jp/0000000172.html 毎週月曜日、館内整理日（指定月の第三木曜日・12月28日）",
+      "reservation_text": "https://www.town.ami.lg.jp/0000001017.html ご利用の際は、カウンターにお申し出ください",
+      "conditions_text": "https://www.town.ami.lg.jp/0000001017.html 中学生以上の方（小学生以下の方は保護者同伴）",
+      "wifi": "https://www.town.ami.lg.jp/0000001017.html 公衆無線（Wi-Fiサービス）を無料でご利用できます",
+      "food_allowed": "https://www.town.ami.lg.jp/0000001017.html 飲食は禁止"
+    }
   }
 ]

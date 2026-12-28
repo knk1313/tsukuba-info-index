@@ -7,6 +7,7 @@ import pytest
 
 from tsukuba_pipeline.adapters.base import ExtractContext
 from tsukuba_pipeline.adapters.workspaces import WORKSPACES, parse_workspaces
+from tsukuba_pipeline.dedupe import match_venue
 from tsukuba_pipeline.registry import RULE_ADAPTERS
 
 CONTEXT = ExtractContext(today=date(2026, 12, 23))
@@ -122,6 +123,42 @@ def test_wifi_that_is_out_of_order_counts_as_none_and_the_page_says_why_so_nobod
 
 def test_covers_ushiku_and_ryugasaki_as_well():
     assert {"ushiku", "ryugasaki"} <= {record.city_slug for record in published()}
+
+
+def test_covers_the_libraries_of_shimotsuma_and_ami_whose_own_pages_open_a_room_for_study():
+    by_key = {record.external_key: record for record in published()}
+    shimotsuma, ami = by_key["shimotsuma-library-reading-room"], by_key["ami-library-study-room"]
+    assert (shimotsuma.city_slug, ami.city_slug) == ("shimotsuma", "ami")
+    assert "自習室としても開放" in shimotsuma.evidence["category_slug"]
+    assert "学習室としてご利用になれます" in ami.evidence["category_slug"]
+
+
+@pytest.mark.parametrize(
+    ("key", "top_page"),
+    [
+        ("shimotsuma-library-reading-room", "https://www.city.shimotsuma.lg.jp/"),
+        ("ami-library-study-room", "https://www.town.ami.lg.jp/"),
+    ],
+)
+def test_links_the_top_page_where_the_site_asks_for_it_and_keeps_the_page_that_was_read_in_every_piece_of_evidence(
+    key, top_page
+):
+    [record] = [record for record in published() if record.external_key == key]
+    assert record.source_url == record.official_url == top_page
+    for words in record.evidence.values():
+        page, _, quote = words.partition(" ")
+        assert page.startswith(top_page) and page != top_page and quote
+
+
+@pytest.mark.parametrize("venue", ["阿見町立図書館", "阿見町立図書館 視聴覚室", "下妻市立図書館 映像ホール"])
+def test_an_event_at_a_library_is_not_linked_to_the_room_for_study_inside_it(venue):
+    rooms = [(record.external_key, record.name) for record in published() if record.city_slug in ("ami", "shimotsuma")]
+    assert len(rooms) == 2
+    assert match_venue(venue, rooms) is None
+
+
+def test_leaves_out_a_study_corner_the_city_describes_only_for_the_months_its_library_is_closed():
+    assert "もりりん中央" not in " ".join(record.name for record in published())
 
 
 def test_leaves_out_places_that_are_closing_closed_for_works_or_forbid_reuse_of_their_site():

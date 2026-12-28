@@ -10,6 +10,7 @@
 | [architecture.md](architecture.md) | 全体の構成、技術の選定、環境変数 |
 | [database-schema.md](database-schema.md) | テーブルと権限 |
 | [data-sources.md](data-sources.md) | 使う情報源と使わない情報源 |
+| [workspaces.md](workspaces.md) | 作業場所を手で入れる決まりと、載せていない場所 |
 | [event-picks.md](event-picks.md) | 季節の催しを手で入れる決まり |
 | [data-pipeline.md](data-pipeline.md) | 取得から公開までの処理 |
 | [seo-strategy.md](seo-strategy.md) | 検索エンジンに載せるページとメタデータ |
