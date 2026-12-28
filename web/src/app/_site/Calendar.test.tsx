@@ -129,6 +129,38 @@ describe("two weeks on the top page", () => {
   });
 });
 
+describe("what stands out in the strip and in the tables", () => {
+  const rule = (selector: string) => {
+    const at = css.indexOf(`${selector} {`);
+    return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
+  };
+
+  it("fills the whole cell of today, from its weekday to its count, in the strip and in the tables alike, since those lines are one day", () => {
+    expect(renderToStaticMarkup(<DayStrip days={calendarDays(events, NOW).slice(0, 14)} />)).toMatch(/<li class="app__cal-cell is-today" aria-current="date"/);
+    expect(table(render())).toMatch(/<td class="is-today" aria-current="date"><div class="app__cal-cell">/);
+    expect(rule(".app__cal .is-today .app__cal-cell::before,\n.app__cal-strip .is-today::before")).toContain("background: var(--color-accent);");
+    expect(css).not.toContain(".is-today .app__cal-number {");
+  });
+
+  it("keeps the shade of the count and the colours of Saturdays, Sundays and holidays on the filled cell, the colours lightened so they stay readable", () => {
+    expect(rule(".app__cal .is-today .app__cal-cell,\n.app__cal-strip .is-today")).toContain("color: color-mix(in srgb, var(--tone, var(--color-on-accent)) 40%, var(--color-on-accent));");
+    expect(css).toMatch(/\.is-off \{\s*--tone: var\(--color-danger\);/);
+    expect(css).toMatch(/\.is-saturday \{\s*--tone: var\(--color-link\);/);
+    expect(rule(".is-today .app__cal-count")).not.toContain("background");
+  });
+
+  it("draws the frame of a hovered day only where the pointer can hover, because a phone keeps the hover of the last touch and the frame stayed after coming back to the page", () => {
+    expect(css).toMatch(/@media \(hover: hover\) \{\s*\.app__cal-count:hover::after \{/);
+    expect(css.match(/:hover/g)).toHaveLength(1);
+  });
+
+  it("keeps the frame of the keyboard focus on every day, and on today draws it light and inside the filled cell, since a light frame on its edge would vanish into the page", () => {
+    expect(rule(".is-today .app__cal-count::after")).toContain("inset: 3px;");
+    expect(rule(".app__cal-count:focus-visible::after")).toContain("outline: 2px solid var(--frame, var(--color-focus));");
+    expect(css).toMatch(/--frame: var\(--color-on-accent\);/);
+  });
+});
+
 describe("calendar in search results", () => {
   it("has the months in its title under one address that stays the same, since people search for イベント with a month", async () => {
     const meta = calendarMetadata(NOW);
