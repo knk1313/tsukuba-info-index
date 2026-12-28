@@ -35,6 +35,7 @@ export interface PlaceCardProps {
   place: PlaceSummary;
   layout?: PlaceCardLayout;
   headingLevel?: 2 | 3 | 4;
+  hoursChart?: ReactNode;
   footer?: ReactNode;
   className?: string;
 }
@@ -84,7 +85,7 @@ function PlaceRow({ icon, label, value }: { icon: ReactNode; label: string; valu
   );
 }
 
-export function PlaceCard({ place, layout = "list", headingLevel = 3, footer, className }: PlaceCardProps) {
+export function PlaceCard({ place, layout = "list", headingLevel = 3, hoursChart, footer, className }: PlaceCardProps) {
   const Heading = `h${headingLevel}` as const;
   const compact = layout === "compact";
   const area = [place.municipality, place.area].filter(Boolean).join(" ");
@@ -139,6 +140,7 @@ export function PlaceCard({ place, layout = "list", headingLevel = 3, footer, cl
           )}
         </div>
       )}
+      {hoursChart}
       {footer && <div className="bu-place__footer">{footer}</div>}
     </article>
   );

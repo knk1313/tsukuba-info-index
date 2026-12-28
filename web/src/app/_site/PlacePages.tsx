@@ -29,6 +29,8 @@ import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cach
 import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPlaces, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { applicationDesk, feeValue, placeFacts, splitHours } from "@/lib/place-facts";
+import { hoursBands, openWeek } from "@/lib/open-hours";
+import { HoursBands, OpenWeek } from "./OpenWeek";
 import { sourcesFirst } from "./detail-order";
 import { RELATED_CANDIDATES, relatedRows } from "./related";
 import { detailMetadata, listLanding, listMetadata, placeDescription, placeHeading, title, type ListLanding, type PlaceFacts } from "@/lib/seo/metadata";
@@ -62,6 +64,11 @@ export function PlaceListPage({ config, searchParams }: { config: PlaceKindConfi
       </Suspense>
     </main>
   );
+}
+
+function hoursChart(hours: string | null) {
+  const bands = hoursBands(hours);
+  return bands && <HoursBands bands={bands} />;
 }
 
 async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig; searchParams: Promise<RawParams> }) {
@@ -110,6 +117,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
                 key={row.public_id}
                 place={toPlaceSummary(row, config.kind)}
                 headingLevel={2}
+                hoursChart={config.kind === "workspace" && hoursChart(row.hours_text)}
               />
             ))}
           </div>
@@ -236,6 +244,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
     access: place.access_text,
     amenities: placeAmenities(place.amenities, place.is_free).map((a) => amenityLabel(a.key, a.value)),
   });
+  const week = kind === "spot" ? null : openWeek(place.hours_text, place.closed_days_text);
   const desk = await applicationDeskLink(entity);
   const leadWithSources = sourcesFirst(place.official_url);
   const sources = <SourceAttribution sources={toSources(entity.sources)} checkedAt={entity.last_verified_at} now={now} />;
@@ -301,6 +310,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
                   ) : (
                     row.value
                   )}
+                  {row.term === "利用時間" && week && <OpenWeek week={week} now={new Date(now)} />}
                   {row.term === "住所" && <MapLink name={entity.name} address={place.address} city={entity.city?.name ?? null} />}
                 </dd>
               </div>
