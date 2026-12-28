@@ -124,7 +124,7 @@ discovered → extracted → pending_review → published ⇄ stale
 | `/spots`、`/spots/[id]` | 公園・スポットの一覧と詳細 | Should |
 | `/workspaces`、`/workspaces/[id]` | 作業場所の一覧と詳細 | Should |
 | `/areas/[slug]`、`/areas/[slug]/[kind]`、`/areas/[slug]/[kind]/[category]` | 市町村またはエリアのまとめと、種類別、カテゴリ別の一覧。`[slug]`は市町村とエリアで重ならないように決める | Should |
-| `/seasons/ume`など | 季節のページ。花の名所と祭りの日程（[season-pages.md](season-pages.md)） | Should |
+| `/seasons/ume`、`/seasons/sakura` | 季節のページ。花の名所と祭りの日程（[season-pages.md](season-pages.md)） | Should |
 | `/admin/...` | 管理画面 | Must |
 
 閲覧者の主な流れは次のとおり。トップで検索するかカテゴリを選び、一覧で条件を変えて絞り込み、詳細で出典と確認日時を見て、公式サイトへ移る。

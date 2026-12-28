@@ -11,6 +11,7 @@ import { searchEvents } from "@/lib/search/repository";
 import {
   SEASON_GUIDES,
   festivalSchedule,
+  nightSpots,
   seasonEventRows,
   seasonHeading,
   seasonPath,
@@ -19,6 +20,7 @@ import {
   spotsByCity,
   type BloomTable,
   type Festival,
+  type NightSpot,
   type SeasonFact,
   type SeasonGuide,
   type SeasonLink,
@@ -87,7 +89,7 @@ function FestivalBlock({ festival, checkedAt, now }: { festival: Festival; check
         facts={[{ term: "日程", value: schedule.text }, { term: "場所", value: festival.place }, ...(schedule.announced ? festival.facts : [])]}
       />
       {schedule.announced ? (
-        <NextStep step={{ href: festival.official.url, label: `${festival.name}の公式の案内を見る`, outbound: "official" }} />
+        <NextStep step={{ href: festival.official.url, label: "公式の案内を見る", outbound: "official" }} />
       ) : (
         <p className="app__guide-links">
           <OfficialLink to={festival.official} />
@@ -132,6 +134,27 @@ function BloomSection({ table }: { table: BloomTable }) {
   );
 }
 
+function NightSection({ spots, flower }: { spots: readonly NightSpot[]; flower: string }) {
+  if (spots.length === 0) return null;
+  const heading = `夜に${flower}を見られる場所`;
+  return (
+    <section className="app__detail">
+      <h2>{heading}</h2>
+      <DataTable
+        caption={heading}
+        layout="table"
+        rows={spots}
+        rowKey={(spot) => spot.id}
+        columns={[
+          { key: "name", header: "場所", cell: (spot) => <a className="app__guide-jump" href={`#${spot.id}`}>{spot.name}</a> },
+          { key: "value", header: "これまでの点灯", cell: (spot) => spot.value },
+        ]}
+      />
+      <p className="app__guide-note">どれも前の年までの記録です。今年の点灯は、公式の案内で確かめてください。</p>
+    </section>
+  );
+}
+
 export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; events: readonly EventRow[]; now: Date }) {
   const path = seasonPath(guide);
   const heading = seasonHeading(guide, now);
@@ -147,6 +170,9 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
       <EntityHeader breadcrumbs={breadcrumbs} title={heading} summary={guide.lead} />
       <ShortcutLinks label="市町村から探す" links={cities.map((c) => ({ label: `${c.name} ${c.spots.length}か所`, href: `#${c.slug}` }))} />
+      {guide.tables.filter((table) => table.first).map((table) => (
+        <BloomSection key={table.heading} table={table} />
+      ))}
       {guide.festivals.length > 0 && (
         <section className="app__detail">
           <h2>{guide.flower}の祭りの日程</h2>
@@ -165,6 +191,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
           </div>
         </section>
       )}
+      <NightSection spots={nightSpots(guide)} flower={guide.flower} />
       {cities.map((c) => (
         <section key={c.slug} id={c.slug} className="app__detail">
           <h2>
@@ -175,7 +202,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
           ))}
         </section>
       ))}
-      {guide.tables.map((table) => (
+      {guide.tables.filter((table) => !table.first).map((table) => (
         <BloomSection key={table.heading} table={table} />
       ))}
       <SourceAttribution sources={sources} checkedAt={guide.checkedAt} now={now.toISOString()} />

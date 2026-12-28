@@ -46,6 +46,7 @@ export interface BloomRow {
 }
 
 export interface BloomTable {
+  first?: boolean;
   heading: string;
   note: string;
   columns: { label: string; when: string; where: string };

@@ -53,6 +53,20 @@ describe("season page", () => {
     expect(render("2027-04-10")).toContain("古い可能性あり");
   });
 
+  it("opens the cherry blossom page with the order of blooming, then the festivals, then the night spots, each linked to its place below", () => {
+    const sakura = SEASON_GUIDES.find((g) => g.slug === "sakura") as SeasonGuide;
+    const markup = render("2027-01-05", [], sakura);
+    const order = ["咲く順番と、見られる場所</h2>", "桜の祭りの日程</h2>", "夜に桜を見られる場所</h2>", "つくば市の桜の名所</h2>"].map((text) => markup.indexOf(text));
+    expect(order.every((at) => at > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(markup).toContain('href="#kijo-park"');
+    expect(markup).toContain("次の日程は未発表です（2026/12/28時点）。前回は2026年3月20日(金)〜4月12日(日)でした");
+  });
+
+  it("shows no night section for a flower without any night spot", () => {
+    expect(render("2026-12-28")).not.toContain("夜に梅を見られる場所");
+  });
+
   it("says nothing about Event in its structured data, since the event page of the same festival already does", () => {
     expect(render("2026-12-28")).not.toContain('"@type":"Event"');
   });
