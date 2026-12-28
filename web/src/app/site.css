@@ -247,6 +247,7 @@
 }
 .app__link-groups {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .app__link-heading {

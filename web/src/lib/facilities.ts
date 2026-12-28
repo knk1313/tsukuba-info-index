@@ -27,7 +27,7 @@ export interface FacilityCity {
   kinds: FacilityKind[];
 }
 
-const OTHER: Group = { slug: "other", name: "そのほか", sort_order: Infinity };
+const OTHER: Group = { slug: "_other", name: "そのほか", sort_order: Infinity };
 
 function groupsInOrder(rows: readonly FacilityRow[], groupOf: (row: FacilityRow) => Group | null): { group: Group; rows: FacilityRow[] }[] {
   const groups = new Map<string, { group: Group; rows: FacilityRow[] }>();

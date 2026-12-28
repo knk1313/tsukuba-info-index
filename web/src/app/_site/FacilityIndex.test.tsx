@@ -5,6 +5,7 @@ import repository from "@/lib/search/repository.ts?raw";
 import places from "./PlacePages.tsx?raw";
 import region from "./RegionPages.tsx?raw";
 import css from "./FacilityIndex.css?raw";
+import siteCss from "../site.css?raw";
 import source from "./FacilityIndex.tsx?raw";
 import { FacilityIndexContent, facilityIndexMetadata } from "./FacilityIndex";
 
@@ -50,6 +51,15 @@ describe("the page of every public facility", () => {
     const link = css.match(/\.app__name-list a \{([^}]*)\}/)?.[1];
     for (const line of ["overflow: hidden;", "text-overflow: ellipsis;", "white-space: nowrap;", "min-height: 44px;"]) expect(link).toContain(line);
     expect(css).not.toContain("border-bottom");
+  });
+
+  it("never lets a long name widen the column past the screen, since a grid column without a limit grows with a line that cannot wrap", () => {
+    expect(siteCss).toMatch(/\.app__link-groups \{[^}]*grid-template-columns: minmax\(0, 1fr\);/);
+  });
+
+  it("looks like the other lists of links, blue and underlined, and turns to the visited colour", () => {
+    expect(css).toMatch(/\.app__name-list a \{[^}]*color: var\(--color-link\);[^}]*text-decoration: underline;/);
+    expect(css).toMatch(/\.app__name-list a:visited \{[^}]*color: var\(--color-link-visited\);/);
   });
 
   it("draws the focus ring inside the link, since the link itself cuts off whatever lies outside it", () => {

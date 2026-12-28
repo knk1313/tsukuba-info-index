@@ -32,7 +32,16 @@ describe("facilityCities", () => {
   });
 
   it("gives every city a slug of its own to jump to, also そのほか", () => {
-    expect(facilityCities([row("x", null), row("a"), row("z", moriya)]).map(({ slug }) => slug)).toEqual(["tsukuba", "moriya", "other"]);
+    expect(facilityCities([row("x", null), row("a"), row("z", moriya)]).map(({ slug }) => slug)).toEqual(["tsukuba", "moriya", "_other"]);
+  });
+
+  it("keeps the site's own category その他の公共施設, whose slug is other, apart from the facilities without a category, whichever comes first", () => {
+    const own = { slug: "other", name: "その他の公共施設", sort_order: 90 };
+    const rows = [row("y", tsukuba, null), row("x", tsukuba, own)];
+    for (const order of [rows, rows.toReversed()]) {
+      expect(outline(order)).toEqual([["つくば市", 2, "その他の公共施設：x", "そのほか：y"]]);
+      expect(facilityKindNames(order)).toEqual(["その他の公共施設"]);
+    }
   });
 
   it("leaves out cities and categories without a facility, and is empty when there is none at all", () => {
