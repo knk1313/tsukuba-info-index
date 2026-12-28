@@ -4,14 +4,18 @@ import type { LatLng, LayerGroup } from "leaflet";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CloseIcon, ExternalIcon } from "@/components";
-import { besideEachOther, namesWithRoom } from "@/lib/parks/labels";
+import { besideEachOther, namesWithRoom, stationBox } from "@/lib/parks/labels";
 import type { PlacedPark } from "@/lib/parks/parks";
+import type { Point } from "@/lib/parks/point";
+import type { Station } from "@/lib/parks/stations";
 import { placePath } from "@/lib/search/mappers";
 import { groupPins } from "@/lib/seasons/pins";
 import { mapUrl } from "./MapLink";
 import { ParkFeatures } from "./ParkFeatures";
 import "./ParkMap.css";
 import { FRAME_ZOOM, MAX_ZOOM, TileMap, onPress, useTileMap } from "./TileMap";
+
+type Frame = readonly { point: Point }[];
 
 const NAMED_FROM_ZOOM = 12;
 const PIN_DISTANCE = 30;
@@ -70,22 +74,31 @@ function pinElement(group: readonly PlacedPark[], named: boolean): HTMLElement {
   return pin;
 }
 
+function stationElement({ name }: Station): HTMLElement {
+  const mark = document.createElement("span");
+  mark.className = "app__park-station";
+  const label = document.createElement("span");
+  label.textContent = name;
+  mark.append(label);
+  return mark;
+}
+
 export function pinName(group: readonly PlacedPark[]): string {
   return group.length > 1 ? `公園${group.length}か所、拡大` : group[0].name;
 }
 
-export function ParkMap({ parks, frame, label }: { parks: readonly PlacedPark[]; frame: readonly PlacedPark[]; label: string }) {
+export function ParkMap({ parks, frame, label, station = null }: { parks: readonly PlacedPark[]; frame: Frame; label: string; station?: Station | null }) {
   const pinsById = useRef(new Map<string, HTMLElement>());
-  const latest = useRef({ parks, frame });
+  const latest = useRef({ parks, frame, station });
   const controls = useRef<{ draw: () => void; fit: () => void } | null>(null);
-  const left = useRef<{ frame: readonly PlacedPark[]; center: LatLng; zoom: number } | null>(null);
+  const left = useRef<{ frame: Frame; center: LatLng; zoom: number } | null>(null);
   const [pressed, setPressed] = useState<{ id: string; among: readonly PlacedPark[] } | null>(null);
   const selected = pressed?.among === parks ? parks.find((park) => park.id === pressed.id) : undefined;
 
   useEffect(() => {
-    latest.current.parks = parks;
+    Object.assign(latest.current, { parks, station });
     controls.current?.draw();
-  }, [parks]);
+  }, [parks, station]);
 
   useEffect(() => {
     latest.current.frame = frame;
@@ -93,17 +106,18 @@ export function ParkMap({ parks, frame, label }: { parks: readonly PlacedPark[];
   }, [frame]);
 
   const { box, status, bare } = useTileMap("公園の位置を追記", ({ L, map, target }) => {
-    const area = (group: readonly PlacedPark[]) => L.latLngBounds(group.map(({ point }) => [point.lat, point.lng]));
+    const area = (group: Frame) => L.latLngBounds(group.map(({ point }) => [point.lat, point.lng]));
     const pins: LayerGroup = L.layerGroup().addTo(map);
     const draw = () => {
-      const { parks: shown } = latest.current;
+      const { parks: shown, station: from } = latest.current;
       const zoom = map.getZoom();
       const projected = shown.map((park) => ({ ...park, ...map.project([park.point.lat, park.point.lng], zoom) }));
       const groups = groupPins(projected, zoom >= MAX_ZOOM ? 0 : PIN_DISTANCE);
       const spots = besideEachOther(
         groups.map((group) => ({ id: group[0].id, ...map.project(area(group).getCenter(), zoom), name: group.length > 1 ? null : group[0].name, group })),
       );
-      const named = zoom >= NAMED_FROM_ZOOM ? namesWithRoom(spots) : new Set<string>();
+      const kept = from ? [stationBox({ ...map.project([from.point.lat, from.point.lng], zoom), name: from.name })] : [];
+      const named = zoom >= NAMED_FROM_ZOOM ? namesWithRoom(spots, kept) : new Set<string>();
       pins.clearLayers();
       pinsById.current.clear();
       for (const { group, x, y } of spots) {
@@ -124,6 +138,10 @@ export function ParkMap({ parks, frame, label }: { parks: readonly PlacedPark[];
           if (group.length === 1) pinsById.current.set(group[0].id, pin);
         });
         marker.addTo(pins);
+      }
+      if (from) {
+        const icon = L.divIcon({ html: stationElement(from), className: "app__season-pin", iconSize: [18, 18] });
+        L.marker([from.point.lat, from.point.lng], { icon, interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(pins);
       }
     };
     const fit = () => {
