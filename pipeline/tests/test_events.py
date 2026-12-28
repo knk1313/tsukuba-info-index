@@ -213,7 +213,6 @@ def test_moriya_numbered_times_in_free_text_are_sessions_only_when_there_is_one_
     [
         "（受付時間）10時00分～（開始時間）10時15分～",
         "受付：午前9時から午前9時30分　競技説明：午前9時40分から",
-        "オープニング：午後12時50分から　式典：午後1時から午後2時30分まで　受付：午前11時から12時15分まで",
         "受付開始　午前10時15分から",
         "午前10時受付開始",
         "午後1時30分　開場",
@@ -228,6 +227,46 @@ def test_moriya_numbered_times_in_free_text_are_sessions_only_when_there_is_one_
 )
 def test_moriya_a_free_text_that_gives_a_reception_time_or_has_more_than_one_reading_leaves_the_time_empty(text):
     assert moriya_sessions("2026/12/20", time_texts=text) == [(20, None, None)]
+
+
+RECEPTION = "受付：午前11時から12時15分まで"
+
+
+@pytest.mark.parametrize(
+    ("text", "end"),
+    [
+        (f"オープニング：午後12時50分から\n式典：午後1時から午後2時30分まで\n{RECEPTION}", time(14, 30)),
+        (f"{RECEPTION}　式典：午後1時～午後2時30分", time(14, 30)),
+        (f"{RECEPTION}　開場：午後0時30分　式典：午後1時から", None),
+        (f"式典：午後1時{RECEPTION}（注記）12時15分以降は混み合い、式典開始に遅れることがあります。", None),
+    ],
+)
+def test_moriya_a_ceremony_listed_beside_its_reception_and_opening_starts_at_the_ceremony(text, end):
+    assert moriya_sessions("2027/01/10", time_texts=text) == [(10, time(13, 0), end)]
+
+
+def test_moriya_an_end_of_the_ceremony_that_the_city_calls_provisional_is_left_out_and_the_start_stays():
+    text = f"オープニング：午後12時50分から式典：午後1時から午後2時30分まで（注記）終了時刻は予定{RECEPTION}"
+    assert moriya_sessions("2027/01/10", time_texts=text) == [(10, time(13, 0), None)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"式典：午前10時から　式典：午後1時から　{RECEPTION}",
+        f"午前の部　式典：午前10時から　{RECEPTION}",
+        f"式典：午後1時頃から　{RECEPTION}",
+        f"式典：午後1時から（注記）市外の方は午後3時から　{RECEPTION}",
+        "式典：午後1時から　受付：随時",
+        f"式典：午後1時から　受付：随時　{RECEPTION}",
+        f"式典：午後1時から　交流会：午後3時から　{RECEPTION}",
+        f"オープニング：午後12時50分から　{RECEPTION}",
+        "式典：1時から2時30分まで　受付：午前11時から",
+        "式典：午後1時から　受付：午前11時から（注記）受付：市外の方は随時",
+    ],
+)
+def test_moriya_a_ceremony_time_stays_empty_when_another_part_or_note_leaves_its_start_in_doubt(text):
+    assert moriya_sessions("2027/01/10", time_texts=text) == [(10, None, None)]
 
 
 def test_moriya_notes_beside_the_time_the_city_registered_never_replace_it():
