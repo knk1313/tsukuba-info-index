@@ -2046,3 +2046,77 @@ def test_a_picked_event_shows_the_time_its_page_was_looked_at_as_the_verified_ti
     looked_at = datetime(2026, 12, 8, 1, 0, tzinfo=UTC)
     runner(repo).run(FakeAdapter(PICKS, [parade(verified_at=looked_at)]))
     assert entity(repo, "event-picks", "parade")["last_verified_at"] == looked_at
+
+
+HALLS = spec("tsukuba-cultural-foundation", False, fetch_method="html")
+SHOW = {"venue_name": "つくばカピオ ホール", "city_slug": "tsukuba", "name": "All that Music!（出演：トリオ）"}
+SHOW_IN_THE_LIST = {
+    "external_key": "listed",
+    "venue_name": "つくばカピオホール",
+    "city_slug": "tsukuba",
+    "name": "All that Music!(2)(ゲスト:トリオ)",
+}
+
+
+@pytest.mark.parametrize("order", [(HALLS, FROM_A_LIST), (FROM_A_LIST, HALLS)], ids=["hall first", "list first"])
+def test_an_event_in_one_room_at_one_time_is_one_page_though_the_hall_and_the_list_name_it_differently(repo, order):
+    r = runner(repo)
+    records = {HALLS.slug: parade(**SHOW), FROM_A_LIST.slug: parade(**SHOW_IN_THE_LIST)}
+    assert [r.run(FakeAdapter(source, [records[source.slug]])).created for source in order] == [1, 0]
+
+
+@pytest.mark.parametrize(
+    "other",
+    [{"occurrences": [day(9, time(13, 0))]}, {"occurrences": [day(9, None)]}, {"venue_name": "つくばカピオ アリーナ"}],
+    ids=["another time", "no time written", "another room"],
+)
+def test_two_names_stay_two_pages_unless_room_and_start_are_both_the_same(repo, other):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST)]))
+    assert r.run(FakeAdapter(HALLS, [parade(**(SHOW | other))])).created == 1
+
+
+def test_a_hall_page_keeps_its_own_facts_and_goes_on_following_its_own_changes(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(HALLS, [parade(**SHOW)]))
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST, fee_text="100円")]))
+    shown = entity(repo, HALLS.slug, "parade")
+    assert facts(repo, shown["id"])["fee_text"] == "無料"
+    r.run(FakeAdapter(HALLS, [parade(**SHOW, fee_text="3,500円")], body=b"v2"))
+    assert facts(repo, shown["id"])["fee_text"] == "3,500円"
+
+
+def test_the_hall_adds_no_page_and_no_fact_to_a_hand_checked_event(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(PICKS, [parade()]))
+    picked = entity(repo, "event-picks", "parade")
+    before = facts(repo, picked["id"])
+    assert r.run(FakeAdapter(HALLS, [parade(fee_text="500円", summary=None)])).created == 0
+    r.run(FakeAdapter(HALLS, [parade(fee_text="700円", summary=None)], body=b"v2"))
+    assert facts(repo, picked["id"]) == before
+
+
+def test_two_events_of_the_hall_are_never_put_together(repo):
+    records = [parade(**SHOW), parade(**SHOW | {"external_key": "second"})]
+    assert runner(repo).run(FakeAdapter(HALLS, records)).created == 2
+
+
+def test_an_event_the_hall_calls_off_is_called_off_though_the_list_brought_it_first(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST)]))
+    r.run(FakeAdapter(HALLS, [parade(**SHOW)]))
+    shown = entity(repo, "t-from-a-list", "listed")
+    called_off = parade(**SHOW | {"name": "All that Music!（公演中止）"}, event_status="cancelled")
+    result = r.run(FakeAdapter(HALLS, [called_off], body=b"v2"))
+    assert (result.created, result.errors) == (0, 0)
+    assert row(repo, STATUS, shown["id"])["s"] == "cancelled"
+    assert "important_change" in auto_approved(repo, shown["id"])
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST)], body=b"v2"))
+    assert row(repo, STATUS, shown["id"])["s"] == "cancelled"
+
+
+def test_a_called_off_mark_in_the_name_does_not_make_it_another_event(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    marked = parade(name="【公演中止】新春消防パレード", event_status="cancelled")
+    assert r.run(FakeAdapter(HALLS, [marked])).created == 0

@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta
 
 from pydantic import ValidationError
 
-from tsukuba_pipeline.adapters.base import EVENT_PICKS_SLUG, Adapter, ExtractContext, PermanentExtractError
+from tsukuba_pipeline.adapters.base import Adapter, ExtractContext, PermanentExtractError, standing
 from tsukuba_pipeline.adapters.events import japan_today
 from tsukuba_pipeline.address_points import AddressPoints
 from tsukuba_pipeline.db import ExistingEntity, MissingCategoryError, Repository, utcnow
@@ -12,6 +12,7 @@ from tsukuba_pipeline.dedupe import (
     PLACE_DISTANCE_METERS,
     SIMILARITY_THRESHOLD,
     is_same_event,
+    is_same_room,
     match_venue,
     name_similarity,
     names_several_venues,
@@ -169,7 +170,7 @@ class Runner:
                         summary,
                         model=getattr(adapter, "model_name", None),
                         prompt_version=getattr(adapter, "prompt_version", None),
-                        picked=spec.slug == EVENT_PICKS_SLUG,
+                        rank=standing([spec.slug]),
                     )
             except Exception as error:
                 summary.errors += 1
@@ -187,14 +188,14 @@ class Runner:
         summary: RunSummary,
         model: str | None = None,
         prompt_version: str | None = None,
-        picked: bool = False,
+        rank: int = 0,
     ) -> str:
         now = self.now()
         checked_at = record.verified_at
         existing = self.repo.find_by_source(source_id, record.external_key)
         if existing is None and isinstance(record, EventRecord):
-            same = self._same_event(record, picked)
-            if same and picked:
+            same, their_rank = self._same_event(record, rank)
+            if same and rank > their_rank and record.event_status not in CALLED_OFF:
                 summary.unchanged += 1
                 return same
             if same:
@@ -240,11 +241,11 @@ class Runner:
             summary.created += 1
             return entity_id
         if isinstance(record, EventRecord):
-            if not picked and self.repo.is_picked_by_hand(existing.id):
+            if rank < standing(self.repo.entity_source_slugs(existing.id)):
                 self._follow_status(existing, record, origin, extraction_id, summary)
                 self.repo.mark_seen(source_id, record.external_key, document_id, now)
                 return existing.id
-            if picked and record.event_status == "scheduled" and existing.snapshot["event_status"] in CALLED_OFF:
+            if rank and record.event_status == "scheduled" and existing.snapshot["event_status"] in CALLED_OFF:
                 record = record.model_copy(update={"event_status": existing.snapshot["event_status"]})
         plan = plan_update(existing.snapshot, stated(record), existing.field_origins)
         for change in withdrawn(record, existing.snapshot, existing.field_origins):
@@ -309,16 +310,19 @@ class Runner:
         self.repo.mark_seen(source_id, record.external_key, document_id, now)
         return existing.id
 
-    def _same_event(self, record: EventRecord, picked: bool) -> str | None:
+    def _same_event(self, record: EventRecord, rank: int) -> tuple[str | None, int]:
         for other in self.repo.public_events_on_the_same_day(record):
-            if other["picked"] == picked or not is_same_event(
-                record.name, other["name"], record.venue_name, other["venue_name"]
-            ):
+            their_rank = standing(other["sources"])
+            if their_rank == rank:
+                continue
+            named_alike = is_same_event(record.name, other["name"], record.venue_name, other["venue_name"])
+            if not named_alike and not is_same_room(record.venue_name, other["venue_name"]):
                 continue
             theirs = [Occurrence(**o) for o in self.repo.load_snapshot(str(other["id"]), "event")["occurrences"]]
-            if all(any(_covers(kept, session) for kept in theirs) for session in record.occurrences):
-                return str(other["id"])
-        return None
+            matches = _covers if named_alike else _starts_together
+            if all(any(matches(kept, session) for kept in theirs) for session in record.occurrences):
+                return str(other["id"]), their_rank
+        return None, 0
 
     def _follow_status(
         self, existing: ExistingEntity, record: EventRecord, origin: str, extraction_id: str, summary: RunSummary
@@ -359,6 +363,13 @@ def _covers(shown: Occurrence, session: Occurrence) -> bool:
     if None not in (shown.start_time, session.start_time) and shown.start_time != session.start_time:
         return False
     return shown.starts_on <= session.starts_on and session.ends_on <= shown.ends_on
+
+
+def _starts_together(shown: Occurrence, session: Occurrence) -> bool:
+    return session.start_time is not None and (shown.starts_on, shown.start_time) == (
+        session.starts_on,
+        session.start_time,
+    )
 
 
 def _change(name: str, before: object, after: object) -> Change:

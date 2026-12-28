@@ -59,6 +59,7 @@ def normalize_address(address: str) -> str:
 
 
 BRACKETED_DATE = re.compile(r"【[^】]*\d+月\d+日[^】]*】")
+CALLED_OFF_MARK = re.compile(r"[【(\[][^】)\]]*(?:中止|延期)[^】)\]]*[】)\]]")
 YEAR = re.compile(r"令和\d+年度?|20\d{2}(?:年度?)?")
 EDITION = re.compile(r"第\d+回")
 PUNCTUATION = re.compile(r"[^\w]|[ー―–—]")
@@ -66,7 +67,9 @@ DISTINCT_NAME_LENGTH = 6
 
 
 def _event_key(name: str) -> str:
-    text = EDITION.sub("", YEAR.sub("", BRACKETED_DATE.sub("", normalize_name(name)))).replace("ヶ", "ケ")
+    text = EDITION.sub("", YEAR.sub("", CALLED_OFF_MARK.sub("", BRACKETED_DATE.sub("", normalize_name(name))))).replace(
+        "ヶ", "ケ"
+    )
     for city in CITIES.values():
         text = text.removeprefix(city)
     return PUNCTUATION.sub("", text)
@@ -82,6 +85,20 @@ def is_same_event(name: str, other_name: str, venue: str | None, other_venue: st
     if venue and other_venue:
         return name_similarity(venue, other_venue) >= SIMILARITY_THRESHOLD
     return len(key) >= DISTINCT_NAME_LENGTH
+
+
+HALL_ROOMS = {
+    "ノバホール大ホール",
+    "ノバホール小ホール",
+    "つくばカピオホール",
+    "つくばカピオアリーナ",
+    "市民ホールつくばね",
+}
+
+
+def is_same_room(venue: str | None, other_venue: str | None) -> bool:
+    rooms = {normalize_name(name or "") for name in (venue, other_venue)}
+    return len(rooms) == 1 and rooms <= {normalize_name(room) for room in HALL_ROOMS}
 
 
 PART_SUFFIX = re.compile(

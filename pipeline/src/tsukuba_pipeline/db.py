@@ -8,7 +8,7 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from tsukuba_pipeline.adapters.base import EVENT_PICKS_SLUG, SourceSpec
+from tsukuba_pipeline.adapters.base import KEEPS_ITS_OWN_FACTS, SourceSpec
 from tsukuba_pipeline.reconcile import AUTO_APPROVED_REASONS, Change
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
 
@@ -322,10 +322,10 @@ class Repository:
         return self._all(
             """
             select e.id, e.name, ev.venue_name,
-              exists (
-                select 1 from public.entity_sources s join public.sources src on src.id = s.source_id
-                where s.entity_id = e.id and src.slug = %s
-              ) as picked
+              array(
+                select src.slug from public.entity_sources s join public.sources src on src.id = s.source_id
+                where s.entity_id = e.id
+              ) as sources
             from public.events ev join public.entities e on e.id = ev.entity_id
             where e.status in ('published', 'stale') and e.city_id is not distinct from %s
               and exists (
@@ -333,18 +333,18 @@ class Repository:
               )
             order by e.created_at, e.id
             """,
-            (EVENT_PICKS_SLUG, self.city_id(record.city_slug), [o.starts_on for o in record.occurrences]),
+            (self.city_id(record.city_slug), [o.starts_on for o in record.occurrences]),
         )
 
-    def is_picked_by_hand(self, entity_id: str) -> bool:
-        row = self._one(
+    def entity_source_slugs(self, entity_id: str) -> list[str]:
+        rows = self._all(
             """
-            select 1 from public.entity_sources s join public.sources src on src.id = s.source_id
-            where s.entity_id = %s and src.slug = %s
+            select src.slug from public.entity_sources s join public.sources src on src.id = s.source_id
+            where s.entity_id = %s
             """,
-            (entity_id, EVENT_PICKS_SLUG),
+            (entity_id,),
         )
-        return row is not None
+        return [row["slug"] for row in rows]
 
     def set_event_status(self, entity_id: str, status: str, origin: str, extraction_id: str) -> None:
         self._exec("update public.events set event_status = %s where entity_id = %s", (status, entity_id))
@@ -571,11 +571,11 @@ class Repository:
               )
               and not exists (
                 select 1 from public.entity_sources s join public.sources src on src.id = s.source_id
-                where s.entity_id = e.id and src.slug = %s and s.missed_count = 0
+                where s.entity_id = e.id and src.slug = any(%s) and s.missed_count = 0
               )
             returning id
             """,
-            (entity_id, EVENT_PICKS_SLUG),
+            (entity_id, list(KEEPS_ITS_OWN_FACTS)),
         )
         if row is None:
             return False

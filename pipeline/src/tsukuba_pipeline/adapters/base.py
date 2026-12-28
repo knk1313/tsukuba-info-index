@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Literal, Protocol
@@ -7,6 +7,13 @@ from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import Record
 
 EVENT_PICKS_SLUG = "event-picks"
+HALL_SCHEDULE_SLUG = "tsukuba-cultural-foundation"
+KEEPS_ITS_OWN_FACTS = (HALL_SCHEDULE_SLUG, EVENT_PICKS_SLUG)
+
+
+def standing(slugs: Iterable[str]) -> int:
+    return max((KEEPS_ITS_OWN_FACTS.index(slug) + 1 for slug in slugs if slug in KEEPS_ITS_OWN_FACTS), default=0)
+
 
 FetchMethod = Literal["csv", "xlsx", "json", "rss", "html", "pdf", "manual"]
 
