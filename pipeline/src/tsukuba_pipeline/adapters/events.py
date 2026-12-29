@@ -17,7 +17,7 @@ from tsukuba_pipeline.adapters.event_pages import (
 )
 from tsukuba_pipeline.event_status import status_in_title
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
-from tsukuba_pipeline.municipalities import held_in
+from tsukuba_pipeline.municipalities import NOT_THE_VENUE, held_in
 from tsukuba_pipeline.records import EventRecord, Occurrence, Record
 
 SITE_FACTS_LICENSE = "公式サイト（事実とリンクだけを使う）"
@@ -50,9 +50,10 @@ _VENUE_THEN_ADDRESS = re.compile(
     re.DOTALL,
 )
 _VENUE_THEN_BRACKETED_ADDRESS = re.compile(
-    rf"(?P<venue>(?:(?!または|又は|および|及び|[（(][^（）()]*\d)[^、，,／/：:\n])*{_VENUE_END})"
-    rf"\s*[（(](?P<address>{_ONE_ADDRESS})[）)]"
-    r"\s*(?P<room>\d+階[^、，,／/：:（）()\n]*)?"
+    rf"(?P<venue>.*{_VENUE_END})\s*[（(](?!\w{{1,6}}?市(?:民|在|役所))(?P<address>{_ONE_ADDRESS})[）)]\s*(?P<room>\d+階.*)?"
+)
+_MORE_THAN_ONE_VENUE = re.compile(
+    rf"{NOT_THE_VENUE}|集合|駐車場|または|又は|もしくは|および|及び|ほか|と|[、，,／/：:→①-⑳]|[（(][^（）()]*\d"
 )
 
 Slot = tuple[time | None, time | None]
@@ -173,7 +174,9 @@ def _venue_and_address(text: str) -> tuple[str | None, str | None]:
     if match := _VENUE_THEN_ADDRESS.fullmatch(text):
         return match["venue"], match["address"]
     if match := _VENUE_THEN_BRACKETED_ADDRESS.fullmatch(text):
-        return " ".join(filter(None, (match["venue"], match["room"]))), match["address"]
+        venue = " ".join(filter(None, (match["venue"], match["room"])))
+        if not _MORE_THAN_ONE_VENUE.search(venue):
+            return venue, match["address"]
     return text or None, None
 
 

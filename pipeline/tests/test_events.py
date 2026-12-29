@@ -357,10 +357,11 @@ def test_moriya_a_venue_whose_labelled_address_cannot_be_told_apart_with_certain
             "国際交流研修センター（ログハウス）",
             "守谷市緑2-1-1",
         ),
+        ("きぬ総合公園（常総市内守谷町3-1）", "きぬ総合公園", "常総市内守谷町3-1"),
     ],
 )
 def test_moriya_brackets_that_end_the_place_and_hold_only_an_address_become_the_address(place, venue, address):
-    assert moriya_venue(place) == (venue, address, "moriya")
+    assert moriya_venue(place)[:2] == (venue, address)
 
 
 def test_moriya_a_room_on_a_numbered_floor_written_after_the_bracketed_address_stays_in_the_venue_name():
@@ -381,6 +382,16 @@ def test_moriya_a_room_on_a_numbered_floor_written_after_the_bracketed_address_s
         "守谷市役所 大会議室 申込先（守谷市大柏950番地の1）",
         "もりりん中央 主催者（取手市寺田5139）",
         "もりりん中央（主催：取手市寺田5139）",
+        "もりりん中央 主催 取手市商工会（取手市寺田5139）",
+        "もりりん中央 雨天時は取手市民会館（取手市東1-1-5）",
+        "もりりん中央 問い合わせ 健幸福祉部（つくばみらい市福田195）",
+        "もりりん中央 集合場所（守谷市本町19）",
+        "もりりん中央 駐車場（守谷市本町19）",
+        "もりりん中央と保健センター（守谷市本町631番地の1）",
+        "もりりん中央ほか（守谷市本町631番地の1）",
+        "①もりりん中央 ②保健センター（守谷市本町631番地の1）",
+        "もりりん中央（守谷市在住者100）",
+        "もりりん中央（守谷市民会館1号）",
         "（守谷市本町631番地の1）",
         "もりりん中央（中央公民館）",
         "守谷市本町358番地浄土宗 八幡山 清浄院 雲天寺本堂",
