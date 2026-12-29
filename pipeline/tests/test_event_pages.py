@@ -215,7 +215,26 @@ def test_moriya_an_event_whose_page_names_a_hall_in_the_next_city_belongs_to_tha
     assert (outside.city_slug, outside.flags) == ("moriya", ["outside_covered_cities:水戸市", PAGE_READ])
 
 
-def test_only_moriya_stores_the_venue_of_a_page_because_the_label_was_checked_on_that_site_alone():
+def tsukuba_place(page: str):
+    url = "https://www.city.tsukuba.lg.jp/a/1.html"
+    item = {"page_no": 1, "page_name": "料理講座", "url": url, "date_list": [["2099-01-24", "2099-01-24"]]}
+    site = Site({TSUKUBA_CALENDAR.data_url: json.dumps([item]).encode(), url: page.encode()})
+    [document] = TSUKUBA_CALENDAR.fetch(site)
+    [record] = TSUKUBA_CALENDAR.extract(document, ExtractContext(today=TODAY))
+    return record
+
+
+def test_tsukuba_takes_every_venue_from_the_page_because_its_calendar_has_no_place_for_one():
+    record = tsukuba_place("<h3>開催場所</h3><div>働く婦人の家</div><h3>内容</h3><div>パンを作ります</div>")
+    assert (record.venue_name, record.city_slug) == ("働く婦人の家", "tsukuba")
+
+
+def test_tsukuba_leaves_the_venue_empty_when_one_label_holds_the_days_and_the_places_together():
+    page = "<h3>日時・場所</h3><div>①1月10日・学園の森三丁目<br>②1月11日・学園の森二丁目</div>"
+    assert tsukuba_place(page).venue_name is None
+
+
+def test_the_venue_label_is_only_read_for_the_two_calendars_and_not_wherever_a_page_is_read_for_its_fee():
     assert "venue" not in page_facts(moriya_page(definition("開催場所", "もりりん中央")))
 
 

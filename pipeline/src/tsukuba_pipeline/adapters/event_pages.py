@@ -211,12 +211,12 @@ def page_venue(html: bytes) -> str | None:
     return None if len(venue) > MAX_VENUE_CHARS or VENUE_ELSEWHERE.search(venue) else venue
 
 
-def facts_of(_url: str, html: bytes) -> PageFacts:
+def _facts_of(_url: str, html: bytes) -> PageFacts:
     return page_facts(html)
 
 
 def read_pages[T](
-    fetcher: PoliteFetcher, urls: Sequence[str], site: str, read: Callable[[str, bytes], T] = facts_of
+    fetcher: PoliteFetcher, urls: Sequence[str], site: str, read: Callable[[str, bytes], T] = _facts_of
 ) -> dict[str, T | None]:
     pages: dict[str, T | None] = dict.fromkeys(urls)
     failures = 0

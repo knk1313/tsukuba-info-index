@@ -10,7 +10,6 @@ from urllib.parse import urljoin
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.adapters.event_pages import (
     PageFacts,
-    facts_of,
     page_facts,
     page_venue,
     read_pages,
@@ -224,6 +223,7 @@ def parse_tsukuba_calendar(body: bytes, today: date) -> list[EventRecord]:
                 name=name,
                 event_status=status_in_title(name) or "unknown",
                 city_slug="tsukuba",
+                source_city_slug="tsukuba",
                 occurrences=future,
                 official_url=url,
             )
@@ -235,18 +235,19 @@ def japan_today() -> date:
     return datetime.now(timezone(timedelta(hours=9))).date()
 
 
-class MoriyaPageFacts(PageFacts):
+class CalendarPageFacts(PageFacts):
     venue: str | None
 
 
-def _moriya_page_facts(_url: str, html: bytes) -> MoriyaPageFacts:
-    return MoriyaPageFacts(**page_facts(html), venue=page_venue(html))
+def _calendar_page_facts(_url: str, html: bytes) -> CalendarPageFacts:
+    return CalendarPageFacts(**page_facts(html), venue=page_venue(html))
 
 
 def _with_page_venue(record: EventRecord, venue: str | None) -> EventRecord:
     if record.venue_name or not venue:
         return record
-    city, outside = held_in("moriya", None, venue)
+    assert record.source_city_slug is not None
+    city, outside = held_in(record.source_city_slug, None, venue)
     return record.model_copy(
         update={
             "venue_name": venue,
@@ -258,13 +259,11 @@ def _with_page_venue(record: EventRecord, venue: str | None) -> EventRecord:
 
 
 def _with_pages(
-    fetcher: PoliteFetcher,
-    calendar: FetchResult,
-    parse: Callable[[bytes, date], list[EventRecord]],
-    read: Callable[[str, bytes], PageFacts] = facts_of,
+    fetcher: PoliteFetcher, calendar: FetchResult, parse: Callable[[bytes, date], list[EventRecord]]
 ) -> FetchResult:
     urls = sorted({record.source_url for record in parse(calendar.body, japan_today())})
-    content = {"calendar": calendar.body.decode("utf-8"), "pages": read_pages(fetcher, urls, calendar.url, read)}
+    pages = read_pages(fetcher, urls, calendar.url, _calendar_page_facts)
+    content = {"calendar": calendar.body.decode("utf-8"), "pages": pages}
     body = json.dumps(content, ensure_ascii=False, sort_keys=True).encode()
     return replace(calendar, content_type="application/json", body=body)
 
@@ -273,7 +272,12 @@ def _records_with_pages(
     document: FetchResult, today: date, parse: Callable[[bytes, date], list[EventRecord]]
 ) -> list[EventRecord]:
     content = json.loads(document.body)
-    return [with_page_facts(record, content["pages"]) for record in parse(content["calendar"].encode(), today)]
+    return [
+        _with_page_venue(
+            with_page_facts(record, content["pages"]), (content["pages"].get(record.source_url) or {}).get("venue")
+        )
+        for record in parse(content["calendar"].encode(), today)
+    ]
 
 
 @dataclass(frozen=True)
@@ -286,14 +290,10 @@ class MoriyaEventsAdapter:
         return parse_moriya_events(body, self.base_url, today)
 
     def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
-        return [_with_pages(fetcher, fetcher.get(self.data_url), self._parse, _moriya_page_facts)]
+        return [_with_pages(fetcher, fetcher.get(self.data_url), self._parse)]
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
-        pages = json.loads(document.body)["pages"]
-        return [
-            _with_page_venue(record, (pages.get(record.source_url) or {}).get("venue"))
-            for record in _records_with_pages(document, context.today, self._parse)
-        ]
+        return _records_with_pages(document, context.today, self._parse)
 
 
 @dataclass(frozen=True)
@@ -340,6 +340,6 @@ TSUKUBA_CALENDAR = TsukubaCalendarAdapter(
         "つくば市 イベントカレンダー",
         "https://www.city.tsukuba.lg.jp/calendar.html",
         "つくば市ホームページ「イベントカレンダー」",
-        "calendar.jsonのページ名、期間、URLと、各ページの対象、料金だけを使う。イベントでないお知らせも含むため、全件を確認待ちに入れる",
+        "calendar.jsonのページ名、期間、URLと、各ページの対象、料金、開催場所だけを使う。イベントでないお知らせも含むため、全件を確認待ちに入れる",
     )
 )
