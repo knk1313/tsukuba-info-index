@@ -38,7 +38,7 @@ describe("typography follows the rules of note.com", () => {
     expect(rootValue("--font-sans")).toBe('"Noto Sans JP", sans-serif');
   });
 
-  it("loads Noto Sans JP from the @fontsource package in the two weights the type scale uses, 400 and 700, imported from the root layout just before tokens.css, through the stylesheet generated with the centering overrides", () => {
+  it("loads Noto Sans JP from the @fontsource package in the two weights the type scale uses, 400 and 700, imported from the root layout just before tokens.css, through the stylesheet that points at the font files with rewritten metrics", () => {
     expect(layout).toContain('import "@/styles/noto-sans-jp.css";\nimport "@/styles/tokens.css";\n');
     expect(tokens).not.toContain("@import");
     expect(pkg.dependencies["@fontsource/noto-sans-jp"]).toBeDefined();
