@@ -41,10 +41,18 @@ _NOTE = "(注記)"
 _CLOCK = re.compile(r"\d時|\d:\d|正午")
 _CEREMONY_MOVED = re.compile(rf"{_CEREMONY}[^。]*(?:{_CLOCK.pattern})")
 _PROVISIONAL_END = re.compile("終了[^。]*予定")
+_ONE_ADDRESS = (
+    r"(?:茨城県)?[^\s\d（）()【】：:、，]{1,6}?[市町村][^\s\d（）()【】：:、，]*\d[\d\-‐－–ー番地の号]*"
+)
+_VENUE_END = r"[^\s（(【［\[「、，,／/・：:のがは先者]"
 _VENUE_THEN_ADDRESS = re.compile(
-    r"(?P<venue>(?:(?!住所[：:]).)*[^\s（(【［\[「、，,／/・：:のがは先者])\s*住所[：:]\s*"
-    r"(?P<address>(?:茨城県)?[^\s\d（）()【】：:、，]{1,6}?[市町村][^\s\d（）()【】：:、，]*\d[\d\-‐－–ー番地の号]*)",
+    rf"(?P<venue>(?:(?!住所[：:]).)*{_VENUE_END})\s*住所[：:]\s*(?P<address>{_ONE_ADDRESS})",
     re.DOTALL,
+)
+_VENUE_THEN_BRACKETED_ADDRESS = re.compile(
+    rf"(?P<venue>(?:(?!または|又は|および|及び|[（(][^（）()]*\d)[^、，,／/：:\n])*{_VENUE_END})"
+    rf"\s*[（(](?P<address>{_ONE_ADDRESS})[）)]"
+    r"\s*(?P<room>\d+階[^、，,／/：:（）()\n]*)?"
 )
 
 Slot = tuple[time | None, time | None]
@@ -164,6 +172,8 @@ def _days_in(spans: list[tuple[date, date]]) -> set[date]:
 def _venue_and_address(text: str) -> tuple[str | None, str | None]:
     if match := _VENUE_THEN_ADDRESS.fullmatch(text):
         return match["venue"], match["address"]
+    if match := _VENUE_THEN_BRACKETED_ADDRESS.fullmatch(text):
+        return " ".join(filter(None, (match["venue"], match["room"]))), match["address"]
     return text or None, None
 
 
