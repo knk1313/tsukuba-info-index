@@ -15,7 +15,7 @@ const DATES = `${DATE}(?:(?:〜|から)(?:翌年の?)?(?:(\\d{1,2})(?:月|/))?(\
 const NOTE = "\\((?:[月火水木金土日](?:曜日?)?|ほかの休みは[^()]*)\\)";
 const DATED = new RegExp(`^(?:${DATES}(?:${NOTE})?|年末・?年始\\(${DATES}\\))$`);
 const WHOLE_MONTH = /^\d{1,2}月(?:の定期点検の期間)?(?:\([^()]*\))?$/;
-const MAY_CHANGE_DATES = /\d(?:日|\/\d)|元日|ただし|但し|開[館園場]|営業/;
+const MAY_CHANGE_DATES = /\d(?:日|\/\d)|元日|ただし|但し|開[館園場]|営業|無休|休まず/;
 const CLOSED_WORDS = /は?(?:休(?:館|園|場|業|み)?)?$/;
 const LEAP_YEAR = 2028;
 const DAYS_IN_YEAR = 366;
@@ -48,7 +48,8 @@ function closedPart(note: string): { part: string; state: string } | null {
 function longClosure(text: string): LongClosure | null {
   const match = LONG_CLOSURE.exec(text);
   const closed = match && closedPart(match[7]);
-  return closed ? { from: isoDay(match[1], match[2], match[3]), to: isoDay(match[4], match[5], match[6]), ...closed } : null;
+  if (!closed || !monthDay(match[2], match[3]) || !monthDay(match[5], match[6])) return null;
+  return { from: isoDay(match[1], match[2], match[3]), to: isoDay(match[4], match[5], match[6]), ...closed };
 }
 
 function monthDay(month: string, day: string): string | null {
@@ -123,11 +124,15 @@ export function closureNow(closedDays: string | null, hours: string | null, toda
   let start = today;
   while (!named(start) && isUsual(usual, start)) start = addDays(start, -1);
   if (named(start)) {
+    const next = (day: string) => (works && wholeWorks(addDays(day, 1)) ? works.to : addDays(day, 1));
     let last = start;
-    for (let step = 0; step < DAYS_IN_YEAR && named(addDays(last, 1)); step += 1) last = works && wholeWorks(addDays(last, 1)) ? works.to : addDays(last, 1);
-    if (works && wholeWorks(last)) return last < today ? null : `${until(last, today)}${works.state}`;
-    if (named(addDays(last, 1))) return null;
-    while (isUsual(usual, addDays(last, 1))) last = addDays(last, 1);
+    let lastNamed = start;
+    for (let step = 0; step < DAYS_IN_YEAR && (named(next(last)) || (!wholeWorks(last) && isUsual(usual, next(last)))); step += 1) {
+      last = next(last);
+      if (named(last)) lastNamed = last;
+    }
+    if (works && wholeWorks(lastNamed)) return lastNamed < today ? null : `${until(lastNamed, today)}${works.state}`;
+    if (named(next(last))) return null;
     return `${until(last, today)}休み`;
   }
 

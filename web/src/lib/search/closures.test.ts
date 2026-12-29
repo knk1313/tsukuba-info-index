@@ -155,6 +155,7 @@ describe("the hours on a card of a place on its dated closing days, such as thos
       "12月29日〜1月3日。1月2日、3日のみ開館",
       "年末年始（12月29日〜1月3日）。ただし元日は開館",
       "臨時開館、12月31日",
+      "年末年始（12月29日〜1月3日）。トレーニング室は年中無休",
       "12月29日〜3日",
     ]) {
       for (const day of ["2026-12-31", "2027-01-01", "2027-06-01"]) expect(closureNow(text, "9:00〜17:00", day), `${text} on ${day}`).toBeNull();
@@ -237,6 +238,16 @@ describe("the hours on a card of a place on its dated closing days, such as thos
     const works = (from: string, to: string) => `${from}〜${to}は工事のため休館。年末年始（12月29日〜1月3日）`;
     expect(closureNow(works("2026年10月1日", "2026年12月31日"), null, "2026-12-30")).toBe("1月3日まで休み");
     expect(closureNow(works("2027年1月4日", "2027年1月31日"), null, "2026-12-30")).toBe("1月31日まで休館");
+  });
+
+  it("join closures that have only a weekly closing day between them", () => {
+    expect(closureNow("2027年1月5日〜2027年1月31日は工事のため休館。月曜日、12月29日〜1月3日", null, "2026-12-29")).toBe("1月31日まで休館");
+    expect(closureNow("月曜日、12月29日〜1月3日、1月5日", null, "2026-12-29")).toBe("1月5日まで休み");
+  });
+
+  it("ignore works with a date that does not exist instead of failing, since one typing error would take the notices off every card in the list", () => {
+    expect(closureNow("2026年12月1日〜2027年2月32日は工事のため休館", "9:00〜17:00", "2026-12-28")).toBeNull();
+    expect(closureNow("2026年12月1日〜2027年13月1日は工事のため休館。12月29日〜1月3日", "9:00〜17:00", "2026-12-29")).toBe("1月3日まで休み");
   });
 });
 
