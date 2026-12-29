@@ -1,4 +1,5 @@
 import { heldDaysUnknown, isHttpUrl, type EventSchedule } from "@/components";
+import { feeDetail } from "./fee";
 
 export function presentFacts<T extends { value: string | null | undefined }>(rows: readonly T[]): T[] {
   return rows.filter((row) => typeof row.value === "string" && row.value.trim() !== "");
@@ -20,17 +21,6 @@ export interface EventFact {
   value: string | null;
   note: string | null;
   detail: string | null;
-}
-
-function feeDetail(label: string | null, text: string | null): string | null {
-  const trimmed = text?.trim();
-  if (!trimmed || trimmed === label) return null;
-  if (label && trimmed.startsWith(label)) {
-    const rest = trimmed.slice(label.length).trim();
-    const unwrapped = /^（([\s\S]*)）$/.exec(rest)?.[1] ?? rest;
-    return unwrapped.trim() || null;
-  }
-  return trimmed;
 }
 
 export function heldDaysNote({ schedule, officialUrl, open }: { schedule: EventSchedule | null; officialUrl: string | null; open: boolean }): string | null {
