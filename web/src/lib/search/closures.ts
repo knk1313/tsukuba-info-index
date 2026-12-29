@@ -29,7 +29,8 @@ const TIDYING_IN_SOME_MONTHS = new RegExp(`^指定月の${NTH_IN_BRACKETS}$`);
 const NTH_MOVED_IN_A_MONTH = /^第(\d)([日月火水木金土])曜日\((\d{1,2})月は第(\d)([日月火水木金土])曜日\)$/;
 const OPEN_IN_SUMMER = /。夏休みの期間は[^()。冬年正春秋\d]*(?=\)$)/;
 const SUMMER_MONTHS = ["07", "08"];
-const WHOLLY_CLOSED = new RegExp(`^・?年末・?年始(?:期間)?\\((${DATES})\\)は完全休館日$`, "gm");
+const DAYS_AHEAD = /(?<![月\d])\d+日前/g;
+const WHOLLY_CLOSED = new RegExp(`(?<!\\S)・?年末・?年始(?:期間)?\\((${DATES})\\)は完全休館日(?!\\S)`, "g");
 const NEXT_WEEKDAY_AFTER_HOLIDAY = "祝日の次の平日";
 const WEEKDAYS = "日月火水木金土";
 const LEAP_YEAR = 2028;
@@ -206,7 +207,7 @@ function isUsual({ weekly, nth }: Closings, day: string): boolean {
 
 function whollyClosedDays(hours: string, today: string): YearlyDates[] {
   const text = normalize(hours);
-  const others = text.replace(WHOLLY_CLOSED, "");
+  const others = text.replace(WHOLLY_CLOSED, "").replace(DAYS_AHEAD, "");
   if (MAY_CHANGE_DATES.test(others) || LISTED_WEEKDAYS.test(others)) return [];
   const dates = [...text.matchAll(WHOLLY_CLOSED)].flatMap(([, span]) => yearlyDates(span) ?? []);
   const mayCloseNext = ({ to }: YearlyDates) => {

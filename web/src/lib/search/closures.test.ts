@@ -252,8 +252,10 @@ describe("the hours on a card of a place on its dated closing days, such as thos
 
   it("say of the hall of 守谷市 only that it is closed on the days it calls 完全休館日, since its counter and rooms close on different days otherwise", () => {
     const hall =
-      "・窓口業務時間（使用許可申請・諸証明発行等）\n平日の午前8時30分から午後5時15分\n土曜日、日曜日、祝日及び年末年始はお休みです。\n・貸館時間\n午前9時から午後9時（午後5時以降は予約が無いときは閉館）\n第3月曜日、年末年始はお休みです\n休館日\n・毎月第3月曜日は貸館休館日（窓口業務は実施）\n・祝日の第3月曜日は完全休館日\n・年末年始期間（12月29日から1月3日）は完全休館日";
+      "・窓口業務時間（使用許可申請・諸証明発行等）\n平日の午前8時30分から午後5時15分\n土曜日、日曜日、祝日及び年末年始はお休みです。\n・貸館時間\n午前9時から午後9時（午後5時以降は予約が無いときは閉館）\n第3月曜日、年末年始はお休みです\n午後5時以降の利用は、2日前（土曜日、日曜日、祝日や休館日にあたる場合は直前の平日）までに申請し許可を受けてください。\n休館日\n・毎月第3月曜日は貸館休館日（窓口業務は実施）\n・祝日の第3月曜日は完全休館日\n・年末年始期間（12月29日から1月3日）は完全休館日";
     for (const day of ["2026-12-29", "2027-01-03"]) expect(closureNow(null, hall, day), day).toBe("1月3日まで休み");
+    expect(closureNow(null, hall.replaceAll("\n", " "), "2026-12-29")).toBe("1月3日まで休み");
+    expect(closureNow(null, hall.replaceAll("\n", "\r\n"), "2026-12-29")).toBe("1月3日まで休み");
     for (const day of ["2026-12-28", "2027-01-04", "2027-01-18"]) expect(closureNow(null, hall, day), day).toBeNull();
     const usual = "9:00〜21:00\n年末年始（12月29日から1月3日）は完全休館日";
     expect(closureNow(null, usual, "2027-01-02")).toBe("1月3日まで休み");
