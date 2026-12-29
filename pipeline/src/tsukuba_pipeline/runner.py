@@ -364,7 +364,7 @@ class Runner:
     def _mark_missing(self, source_id: str, started_at: datetime) -> None:
         for row in self.repo.mark_missing(source_id, started_at, self.now()):
             if row["missed_count"] >= STALE_AFTER_MISSES:
-                self.repo.mark_stale(str(row["entity_id"]))
+                self.repo.mark_stale(str(row["entity_id"]), STALE_AFTER_MISSES)
         self.repo.commit()
 
 

@@ -802,6 +802,60 @@ def test_a_record_an_admin_archived_stays_archived_though_its_source_still_lists
     assert entity(repo, "t-archived-back", "lib-1")["status_text"] == "archived"
 
 
+def test_a_stale_record_a_human_checked_and_published_stays_published_while_its_source_still_lacks_it(repo):
+    r = runner(repo)
+    source = spec("t-checked", True)
+    go_stale(r, source)
+    e = entity(repo, "t-checked", "lib-1")
+    human_sets_status(repo, e["id"], "published", r.now())
+    r.run(FakeAdapter(source, [], body=b"v4"))
+    r.run(FakeAdapter(source, [], body=b"v5"))
+    assert entity(repo, "t-checked", "lib-1")["status_text"] == "published"
+    assert auto_approved(repo, e["id"]) == ["stale"]
+
+
+def test_a_record_a_human_published_turns_stale_again_when_it_comes_back_and_then_goes_missing_twice(repo):
+    r = runner(repo)
+    source = spec("t-checked-again", True)
+    go_stale(r, source)
+    human_sets_status(repo, entity(repo, "t-checked-again", "lib-1")["id"], "published", r.now())
+    r.run(FakeAdapter(source, [library()], body=b"v4"))
+    r.run(FakeAdapter(source, [], body=b"v5"))
+    assert entity(repo, "t-checked-again", "lib-1")["status_text"] == "published"
+    r.run(FakeAdapter(source, [], body=b"v6"))
+    assert entity(repo, "t-checked-again", "lib-1")["status_text"] == "stale"
+
+
+def test_a_record_a_human_published_before_it_went_missing_still_turns_stale(repo):
+    r = runner(repo)
+    source = spec("t-checked-before", True)
+    r.run(FakeAdapter(source, [library()]))
+    human_sets_status(repo, entity(repo, "t-checked-before", "lib-1")["id"], "published", r.now())
+    r.run(FakeAdapter(source, [], body=b"v2"))
+    r.run(FakeAdapter(source, [], body=b"v3"))
+    assert entity(repo, "t-checked-before", "lib-1")["status_text"] == "stale"
+
+
+def test_a_record_a_human_published_turns_stale_only_once_another_of_its_sources_has_lacked_it_twice(repo):
+    r = runner(repo)
+    first, second = spec("t-checked-first", True), spec("t-checked-second", True)
+    go_stale(r, first)
+    e = entity(repo, "t-checked-first", "lib-1")
+    second_id = repo.upsert_source(second)
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "insert into public.entity_sources (entity_id, source_id, external_key, source_url, last_seen_at)"
+            " values (%s, %s, 'lib-1', 'https://example.com/second', %s)",
+            (e["id"], second_id, r.now()),
+        )
+    human_sets_status(repo, e["id"], "published", r.now())
+    r.run(FakeAdapter(second, [], body=b"w1"))
+    r.run(FakeAdapter(first, [], body=b"v4"))
+    assert entity(repo, "t-checked-first", "lib-1")["status_text"] == "published"
+    r.run(FakeAdapter(second, [], body=b"w2"))
+    assert entity(repo, "t-checked-first", "lib-1")["status_text"] == "stale"
+
+
 def test_sources_that_need_permission_are_registered_but_never_fetched(repo):
     adapter = FakeAdapter(spec("t-perm", False, permission_required=True, commercial_use="unknown"), [library()])
     summary = runner(repo).run(adapter)
