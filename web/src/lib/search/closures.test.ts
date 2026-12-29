@@ -339,7 +339,7 @@ describe("the hours on a card of a place on its dated closing days, such as thos
     expect(closureNow("1月1日〜12月31日", "9:00〜17:00", "2027-01-02")).toBeNull();
   });
 
-  it("understand the closing days of the study spaces and the sports places as the import writes them, but for one that needs the parts named in the hours", () => {
+  it("understand the closing days of the study spaces, the central library of つくば市 and the sports places as the import writes them, but for one that needs the parts named in the hours", () => {
     const texts = (value: unknown): string[] => {
       if (typeof value !== "object" || value === null) return [];
       const { closed_days_text: text, ...rest } = value as Record<string, unknown>;
@@ -350,8 +350,12 @@ describe("the hours on a card of a place on its dated closing days, such as thos
         text,
         words: closureNow(text, null, "2027-01-01"),
       }));
+    expect(notices("venues").filter(({ text }) => text.endsWith("特別整理期間"))).toEqual([
+      { text: "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）、館内整理日、特別整理期間", words: "1月4日まで休み" },
+    ]);
     const spaces = notices("workspaces");
     expect(spaces.filter(({ words }) => words).map(({ text, words }) => `${text} → ${words}`)).toEqual([
+      "年末年始（12月28日〜1月4日）。ほかに、学校休業期間を除く平日、図書館の休館日、図書館の事業で使う日 → 1月4日まで休み",
       "12月29日〜1月3日、臨時休館日 → 1月3日まで休み",
       "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、12月29日〜1月4日、特別整理期間 → 1月4日まで休み",
       "第2月曜日（祝日のときは翌日）、1月1日〜3日、特別館内整理期間 → 1月3日まで休み",
