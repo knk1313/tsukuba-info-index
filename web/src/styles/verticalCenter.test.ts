@@ -5,7 +5,7 @@ import event from "../components/EventCard.css?raw";
 import place from "../components/PlaceCard.css?raw";
 import review from "../components/ReviewComparison.css?raw";
 import source from "../components/SourceAttribution.css?raw";
-import { NOTO_SANS_JP_METRICS, overrideMetrics } from "./fontMetrics";
+import { GLYPH_MIDDLE } from "./fontMetrics";
 import tokens from "./tokens.css?raw";
 
 function rule(css: string, selector: string): string {
@@ -16,11 +16,9 @@ function rule(css: string, selector: string): string {
 const ONE_LINE = "height: calc(1em * var(--leading-normal));";
 
 describe("icons, badges and labels sit on the vertical middle of the text beside them", () => {
-  it("names the middle of a line as --glyph-middle, 0.38 of the font size above the baseline, the point the font overrides make both the ideographic em box and the line box center on", () => {
-    const { ascent, descent } = overrideMetrics(NOTO_SANS_JP_METRICS);
-    const middle = (parseFloat(ascent) - parseFloat(descent)) / 2 / 100;
-    expect(tokens).toContain(`--glyph-middle: ${middle};`);
-    expect(middle).toBeCloseTo(0.38, 6);
+  it("names the middle of the glyphs as --glyph-middle, 0.38 of the font size above the baseline: the middle of the ideographic em box, which spans 0.88 over and 0.12 under the baseline", () => {
+    expect(GLYPH_MIDDLE).toBeCloseTo((0.88 - 0.12) / 2, 6);
+    expect(tokens).toContain(`--glyph-middle: ${GLYPH_MIDDLE};`);
   });
 
   it("centers a block icon on the first line of the text beside it by giving the icon box the height of one line, so a two-line message keeps the icon on its first line, with no pixel nudge tuned by eye", () => {
