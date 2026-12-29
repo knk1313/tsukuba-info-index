@@ -351,6 +351,29 @@
     }
   },
   {
+    "key": "ushiku-clean-center-study-room",
+    "checked_at": "2026-12-28T21:52:00+09:00",
+    "name": "牛久クリーンセンター リサイクルプラザ 学習室",
+    "city_slug": "ushiku",
+    "category_slug": "study-room",
+    "address": "茨城県牛久市奥原町3550-2",
+    "hours_text": "市内に住むか通勤・通学する人 9:00〜16:30",
+    "closed_days_text": "月曜日、祝日、年末年始",
+    "is_free": true,
+    "reservation_text": "予約はできない。当日、学習室使用申請書を書く",
+    "conditions_text": "牛久市に住むか通勤・通学する人だけ。牛久クリーンセンター利用カードか、本人を確認できるものが要る。12名と24名の2部屋で、催しや貸し出しで使えない日がある。近くに食堂やコンビニはない",
+    "official_url": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/gomi-recycle/crean-center/page001073.html",
+    "evidence": {
+      "category_slug": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/gomi-recycle/crean-center/page001073.html 自然に囲まれた静かな学習環境を提供するため、学習室を設置しました。",
+      "address": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/gomi-recycle/crean-center/page001054.html 〒300-1283 茨城県牛久市奥原町3550-2",
+      "hours_text": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/gomi-recycle/crean-center/page001073.html 牛久市内に在住・在勤・在学の方、9:00～16:30",
+      "closed_days_text": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/gomi-recycle/crean-center/page001054.html 月曜・祝日・年末年始休館",
+      "is_free": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/gomi-recycle/crean-center/page001073.html ご利用は無料です。",
+      "reservation_text": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/gomi-recycle/crean-center/page001073.html 電話等での予約はできませんのでご了承ください。",
+      "conditions_text": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/gomi-recycle/crean-center/page001073.html 牛久市内に在住・在勤・在学の方。牛久クリーンセンター利用カード（エコカード）が必要。定員は学習室1：12名、学習室2：24名。イベントや施設貸出の際には利用をお断りすることがあります。付近には食堂やコンビニエンスストアーがありません"
+    }
+  },
+  {
     "key": "shimotsuma-library-reading-room",
     "checked_at": "2026-12-28T19:50:00+09:00",
     "name": "下妻市立図書館 読書室",
