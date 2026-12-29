@@ -1,4 +1,3 @@
-import os
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, time, timedelta
@@ -9,8 +8,9 @@ import pytest
 from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
+from tests.local_db import connect_or_skip
 from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError, SourceSpec
-from tsukuba_pipeline.db import JST, Repository, connect
+from tsukuba_pipeline.db import JST, Repository
 from tsukuba_pipeline.extract_ai import BudgetExceeded
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
@@ -18,8 +18,6 @@ from tsukuba_pipeline.runner import Runner, classify_events, expire_events, link
 from tsukuba_pipeline.storage import MemoryStore
 
 pytestmark = pytest.mark.db
-
-LOCAL_DB = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
 
 
 class RolledBackRepository(Repository):
@@ -35,10 +33,7 @@ def set_aside_events_already_in_the_database(conn) -> None:
 
 @pytest.fixture
 def repo():
-    try:
-        conn = connect(os.environ.get("TEST_DATABASE_URL", LOCAL_DB))
-    except psycopg.OperationalError:
-        pytest.skip("local Supabase database is not running (supabase start)")
+    conn = connect_or_skip()
     try:
         set_aside_events_already_in_the_database(conn)
         yield RolledBackRepository(conn)
