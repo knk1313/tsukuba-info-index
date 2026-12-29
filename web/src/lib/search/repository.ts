@@ -2,6 +2,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { calendarRange, type CalendarEvent } from "../calendar";
+import type { FacilityRow } from "../facilities";
+import { FEATURED_PLACES, toFeaturedPlaces, type FeaturedPlaces, type FeaturedRow } from "../featured";
 import { placePositionFrom, type PlacePosition, type PlacePositionRow } from "../parks/nearby";
 import { toParks, type Park, type ParkRow } from "../parks/parks";
 import { publicClient } from "../supabase";
@@ -84,6 +86,31 @@ async function loadPlaces(kind: string, query: PlaceQuery, limit: number): Promi
   });
 }
 
+export async function featuredPlaces(): Promise<FeaturedPlaces> {
+  try {
+    const { facility, spot } = await loadFeaturedPlaces();
+    return { facility: await withTodaysClosures(facility), spot: await withTodaysClosures(spot) };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    return { facility: [], spot: [] };
+  }
+}
+
+async function loadFeaturedPlaces(): Promise<FeaturedPlaces> {
+  "use cache: remote";
+  publicCache();
+  const { data, error } = await publicClient()
+    .from("places")
+    .select(
+      "address, hours_text, fee_text, is_free, place_amenities(amenity, value), entities!inner(public_id, name, kind, cities(slug, name), categories(name), entity_areas(areas(slug, name)))",
+    )
+    .in("entities.status", ["published", "stale"])
+    .in("entities.public_id", Object.values(FEATURED_PLACES).flat().map(({ id }) => id));
+  if (error) fail("places", error);
+  return toFeaturedPlaces((data ?? []) as unknown as FeaturedRow[]);
+}
+
 export async function nearbyPlaces(publicId: string, category: string, limit = 6): Promise<NearbyPlaceRow[]> {
   return withTodaysClosures(await loadNearbyPlaces(publicId, category, limit));
 }
@@ -109,6 +136,25 @@ async function loadListParks(): Promise<Park[]> {
     .eq("entities.categories.slug", "park");
   if (error) fail("places", error);
   return toParks((data ?? []) as unknown as ParkRow[]);
+}
+
+async function loadListFacilities(pageSize = 1000): Promise<FacilityRow[]> {
+  "use cache: remote";
+  publicCache();
+  const all: FacilityRow[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await publicClient()
+      .from("entities")
+      .select("public_id, name, cities(slug, name, sort_order), categories(slug, name, sort_order)")
+      .in("status", ["published", "stale"])
+      .eq("kind", "facility")
+      .order("public_id")
+      .range(from, from + pageSize - 1);
+    if (error) fail("entities", error);
+    const rows = (data ?? []) as unknown as FacilityRow[];
+    all.push(...rows);
+    if (rows.length < pageSize) return all;
+  }
 }
 
 export async function placePosition(publicId: string): Promise<PlacePosition | null> {
@@ -202,7 +248,6 @@ async function loadListCategories(kind: string): Promise<Option[]> {
 export interface IndexableEntity {
   public_id: string;
   kind: "event" | "facility" | "spot" | "workspace";
-  last_verified_at: string | null;
 }
 
 const SITEMAP_KINDS = ["event", "facility", "spot", "workspace"];
@@ -215,7 +260,7 @@ export async function listIndexableEntities(pageSize = 1000): Promise<IndexableE
   for (let from = 0; ; from += pageSize) {
     const { data, error } = await publicClient()
       .from("entities")
-      .select("public_id, kind, last_verified_at, events(event_occurrences(ends_on))")
+      .select("public_id, kind, events(event_occurrences(ends_on))")
       .in("status", ["published", "stale"])
       .in("kind", SITEMAP_KINDS)
       .order("public_id")
@@ -225,9 +270,41 @@ export async function listIndexableEntities(pageSize = 1000): Promise<IndexableE
     all.push(
       ...rows
         .filter((row) => isListed(row, now))
-        .map(({ public_id, kind, last_verified_at }) => ({ public_id, kind, last_verified_at })),
+        .map(({ public_id, kind }) => ({ public_id, kind })),
     );
     if (rows.length < pageSize) return all;
+  }
+}
+
+interface ContentChange {
+  public_id: string;
+  changed_at: string;
+}
+
+async function loadContentChanges(pageSize = 1000): Promise<ContentChange[]> {
+  "use cache: remote";
+  publicCache();
+  const all: ContentChange[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await publicClient()
+      .rpc("entity_content_changes")
+      .select("public_id, changed_at")
+      .order("public_id")
+      .range(from, from + pageSize - 1);
+    if (error) fail("entity_content_changes", error);
+    const rows = (data ?? []) as ContentChange[];
+    all.push(...rows);
+    if (rows.length < pageSize) return all;
+  }
+}
+
+export async function contentChangedAt(): Promise<Map<string, string>> {
+  try {
+    return new Map((await loadContentChanges()).map((row) => [row.public_id, row.changed_at]));
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    return new Map();
   }
 }
 
@@ -307,6 +384,8 @@ async function loadRegionCounts(slug: string): Promise<RegionCount[]> {
 export const getEntity = cache(loadGetEntity);
 
 export const listParks = cache(loadListParks);
+
+export const listFacilities = cache(loadListFacilities);
 
 export const listRegions = cache(loadListRegions);
 

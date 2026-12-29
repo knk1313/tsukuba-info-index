@@ -6,9 +6,14 @@ describe("paths that can never exist are answered with a real 404", () => {
     const routes = Object.keys(import.meta.glob("../../app/**/{events,facilities,spots,workspaces}/*/page.tsx"));
     const fixed = routes.map((file) => file.replace(/^.*\(site\)|\/page\.tsx$/g, "")).filter((path) => !path.includes("["));
     expect(fixed).toContain("/spots/map");
+    expect(fixed).toContain("/facilities/all");
     for (const path of fixed) expect(isImpossiblePath(path), path).toBe(false);
     expect(isImpossiblePath("/spots/map/x")).toBe(true);
     expect(isImpossiblePath("/events/map")).toBe(true);
+    expect(isImpossiblePath("/facilities/all/x")).toBe(true);
+    expect(isImpossiblePath("/facilities/all/opengraph-image")).toBe(true);
+    expect(isImpossiblePath("/spots/all")).toBe(true);
+    expect(isImpossiblePath("/facilities/map")).toBe(true);
   });
 
   it("rejects detail ids that are not ten lowercase hex characters", () => {

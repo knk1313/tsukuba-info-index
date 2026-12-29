@@ -304,8 +304,9 @@ describe("a list of places", () => {
     expect(functionBody("closuresToday")).toContain("today: tokyoToday(new Date())");
   });
 
-  it("shows closures in every read that ends in cards of places, the parks near a place included", () => {
+  it("shows closures in every read that ends in cards of places, the parks near a place and the featured places included", () => {
     expect(functionBody("searchPlaces")).toContain("withTodaysClosures(");
     expect(functionBody("nearbyPlaces")).toContain("withTodaysClosures(");
+    expect(functionBody("featuredPlaces")).toContain("withTodaysClosures(");
   });
 });

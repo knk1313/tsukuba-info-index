@@ -30,6 +30,10 @@ describe("sitemap", () => {
     expect(source).toContain('if ((await searchPlaces("spot", parsePlaceQuery({ category: "park" }), 1)).total > 0) urls.push(PARK_MAP_PATH);');
   });
 
+  it("lists the page of every public facility only while there is one, with no lastmod", () => {
+    expect(source).toContain('if ((await searchPlaces("facility", parsePlaceQuery({}), 1)).total > 0) urls.push(FACILITY_INDEX_PATH);');
+  });
+
   it("lists the page of all season things, which always has at least the flowers", () => {
     expect(source).toContain('"/areas", "/seasons"]');
   });

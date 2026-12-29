@@ -35,7 +35,7 @@ import { cardBands, openWeek } from "@/lib/open-hours";
 import { HoursBands, OpenWeek } from "./OpenWeek";
 import { sourcesFirst } from "./detail-order";
 import { RELATED_CANDIDATES, relatedRows } from "./related";
-import { detailMetadata, listLanding, listMetadata, placeDescription, placeHeading, title, type ListLanding, type PlaceFacts } from "@/lib/seo/metadata";
+import { detailMetadata, listLanding, listMetadata, namesPageNumber, placeDescription, placeHeading, title, type ListLanding, type PlaceFacts } from "@/lib/seo/metadata";
 
 const FILTER_NAMES = ["city", "category", "amenity", "fee"];
 
@@ -46,8 +46,8 @@ async function placeLanding(config: PlaceKindConfig, params: RawParams): Promise
 export async function placeListMetadata(config: PlaceKindConfig, searchParams: Promise<RawParams>): Promise<Metadata> {
   const params = await searchParams;
   const landing = await placeLanding(config, params);
-  const count = landing ? (await searchPlaces(config.kind, parsePlaceQuery(params))).total : 0;
-  return listMetadata(config.path, params, config.listHeading, config.listDescription, { landing, count });
+  const shown = landing || namesPageNumber(params, landing) ? await searchPlaces(config.kind, parsePlaceQuery(params)) : null;
+  return listMetadata(config.path, params, config.listHeading, config.listDescription, { landing, count: shown?.total ?? 0, shownPage: shown?.page });
 }
 
 function PlaceListTop({ config, heading, cities }: { config: PlaceKindConfig; heading: string; cities: readonly string[] }) {

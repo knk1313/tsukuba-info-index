@@ -26,6 +26,7 @@ vi.mock("@/lib/search/repository", () => {
     regionCounts: async (slug: string) => counts[slug] ?? [],
     listCategories: async () => [],
     listIndexableEntities: async () => [],
+    contentChangedAt: async () => new Map(),
     searchEvents: none,
     searchPlaces: none,
   };
