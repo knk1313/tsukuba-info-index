@@ -387,3 +387,20 @@ def test_every_entry_points_to_its_city_or_its_known_operator_and_names_a_place_
             if facts.official_url is None:
                 continue
             assert urlsplit(facts.official_url).hostname == operators.get(key, hosts[city])
+
+
+@pytest.mark.parametrize(
+    ("park", "hours"),
+    [
+        ("大崎公園", "8:30〜17:00"),
+        ("小貝川スポーツ公園", "8:30〜17:00"),
+        ("手代木公園", "8:30〜17:00"),
+        ("桜南スポーツ公園", "8:30〜17:00"),
+        ("羽成公園", "8:30〜17:00"),
+        ("さくら運動公園", "8:30〜21:00"),
+    ],
+)
+def test_a_ball_field_opens_at_half_past_eight_since_its_page_dropped_sunrise_on_2026_12_28(park, hours):
+    facts = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"][f"ground:{park}"]
+    assert facts.hours_text == hours
+    assert "午前8時30分" in facts.evidence["hours_text"]
