@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chartAxis, hoursBands, isOrdinaryDay, openWeek, parseHours, weekWords } from "./open-hours";
+import { cardBands, chartAxis, hoursBands, isOrdinaryDay, openWeek, parseHours, weekWords } from "./open-hours";
 
 const h = (hour: number, minute = 0) => hour * 60 + minute;
 const NEW_YEAR = "年末年始（12月29日〜1月3日）";
@@ -197,6 +197,19 @@ describe("the axis", () => {
 describe("bands for comparing places in a list", () => {
   it("gives one unnamed band when every day has the same hours, without claiming which days are open", () => {
     expect(hoursBands("9:00〜22:00")).toEqual([{ label: null, slots: [{ from: h(9), to: h(22) }] }]);
+  });
+
+  it("gives one empty band to a place that is closed today, so its card keeps the shape of the others and shows no open hours", () => {
+    expect(cardBands("1月3日まで休み", "8:30〜21:00")).toEqual([{ label: null, slots: [] }]);
+    expect(cardBands("1月3日まで休み", "平日 10:00〜20:00、土日祝日 10:00〜18:00")).toEqual([{ label: null, slots: [] }]);
+  });
+
+  it("gives a closed place no band when its usual hours have none either, so its card is the same height closed and open", () => {
+    expect(cardBands("1月3日まで休み", "一時利用 7:00〜24:00、会員 24時間")).toBeNull();
+  });
+
+  it("gives the bands of the hours themselves when the place is not closed", () => {
+    expect(cardBands("8:30〜21:00", undefined)).toEqual(hoursBands("8:30〜21:00"));
   });
 
   it("gives a named band for each set of days when the hours differ", () => {
