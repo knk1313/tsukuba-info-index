@@ -296,6 +296,51 @@ def test_moriya_a_period_of_several_days_carries_no_time_because_its_first_and_l
     assert moriya_sessions(**days) == [(20, None, None)]
 
 
+def moriya_venue(place: str) -> tuple[str | None, str | None, str | None]:
+    event = {"eventtitle": "式典", "url": "/a.html", "opendays": ["2026/12/20"], "place2": place}
+    [record] = parse_moriya_events(moriya_js([event]), "https://www.city.moriya.ibaraki.jp/", TODAY)
+    return record.venue_name, record.address, record.city_slug
+
+
+@pytest.mark.parametrize(
+    ("place", "venue", "address", "city"),
+    [
+        (
+            "常総運動公園総合体育館住所：守谷市野木崎4700番地",
+            "常総運動公園総合体育館",
+            "守谷市野木崎4700番地",
+            "moriya",
+        ),
+        (
+            "守谷市文化会館 保健室\n住所: 守谷市久保ケ丘一丁目19番地2",
+            "守谷市文化会館 保健室",
+            "守谷市久保ケ丘一丁目19番地2",
+            "moriya",
+        ),
+        ("取手市民会館 大ホール住所：茨城県取手市東1-1-5", "取手市民会館 大ホール", "茨城県取手市東1-1-5", "toride"),
+    ],
+)
+def test_moriya_an_address_the_city_labels_after_the_venue_becomes_the_address_and_leaves_the_name_alone(
+    place, venue, address, city
+):
+    assert moriya_venue(place) == (venue, address, city)
+
+
+@pytest.mark.parametrize(
+    "place",
+    [
+        "保健センター（守谷市本町631番地の1）",
+        "住所：守谷市野木崎4700番地",
+        "大会議室 申込先住所：守谷市大柏950番地の1",
+        "市民ギャラリー住所：未定",
+        "もりりん中央ホール住所：守谷市百合ケ丘二丁目2540番地の1（注記）駐車場に限りがあります",
+        "第1会場住所：守谷市本町1番地 第2会場住所：守谷市本町2番地",
+    ],
+)
+def test_moriya_a_venue_whose_labelled_address_cannot_be_told_apart_with_certainty_stays_word_for_word(place):
+    assert moriya_venue(place)[:2] == (place, None)
+
+
 def test_tsukuba_calendar_maps_date_ranges_and_page_numbers():
     body = json.dumps(
         [
