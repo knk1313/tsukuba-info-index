@@ -5,7 +5,7 @@ import { calendarRange, type CalendarEvent } from "../calendar";
 import { placePositionFrom, type PlacePosition, type PlacePositionRow } from "../parks/nearby";
 import { toParks, type Park, type ParkRow } from "../parks/parks";
 import { publicClient } from "../supabase";
-import { LONG_CLOSURE_LIKE, withClosures, type ClosedDaysRow } from "./closures";
+import { withClosures, type ClosedDaysRow } from "./closures";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, eventSearchArgs, type EventSearchArgs } from "./cache";
 import { tokyoToday, type DateRange } from "./dates";
 import { loadPage, type Page } from "./paging";
@@ -41,7 +41,7 @@ async function closuresToday(): Promise<{ closed: ClosedDaysRow[]; today: string
   const { data, error } = await publicClient()
     .from("places")
     .select("closed_days_text, entities!inner(public_id)")
-    .like("closed_days_text", LONG_CLOSURE_LIKE);
+    .not("closed_days_text", "is", null);
   if (error) fail("places", error);
   return { closed: (data ?? []) as unknown as ClosedDaysRow[], today: tokyoToday(new Date()) };
 }

@@ -37,6 +37,7 @@ export interface PlaceRow {
   area_names: string[] | null;
   address: string | null;
   hours_text: string | null;
+  usual_hours_text?: string;
   fee_text: string | null;
   is_free: boolean | null;
   amenities: Record<string, string> | null;
