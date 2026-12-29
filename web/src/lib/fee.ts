@@ -8,7 +8,7 @@ function withoutPriceBrackets(text: string): string {
     const inner = text.slice(1, at);
     const after = text.slice(at + 1);
     if (!after.trim()) return inner;
-    if (!inner.includes("円")) return text;
+    if (!inner.includes("円") || /[増引含込別]/.test(inner) || /^\s*[、。，．,.・／/]/.test(after)) return text;
     return /^\s/.test(after) ? `${inner}${after}` : `${inner} ${after}`;
   }
   return text;
@@ -19,6 +19,6 @@ export function feeDetail(label: string | null, text: string | null): string | n
   if (!trimmed) return null;
   if (!label || !trimmed.startsWith(label)) return trimmed;
   const rest = trimmed.slice(label.length);
-  if (rest && !/^[\s\d（(：:、。]/.test(rest)) return trimmed;
-  return withoutPriceBrackets(rest.replace(/^[\s：:、。]+/, "")).trim() || null;
+  if (rest && !/^[\s\d０-９¥￥（(［[【：:、。，・／/]/.test(rest)) return trimmed;
+  return withoutPriceBrackets(rest.replace(/^[\s：:、。，・／/]+/, "")).trim() || null;
 }

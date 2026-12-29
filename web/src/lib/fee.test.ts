@@ -8,6 +8,10 @@ describe("the fee text beside its short label", () => {
     ["有料 1部 5,000円 2部 5,000円", "1部 5,000円 2部 5,000円"],
     ["有料：500円", "500円"],
     ["有料500円", "500円"],
+    ["有料５００円", "５００円"],
+    ["有料￥500", "￥500"],
+    ["有料・500円", "500円"],
+    ["有料【前売】500円", "【前売】500円"],
     ["有料（一般200円、高校生以下無料（要証明））", "一般200円、高校生以下無料（要証明）"],
     ["有料 (一般 3,000円 小学生 500円) ただし、優待招待あり (一般 2,800円)", "一般 3,000円 小学生 500円 ただし、優待招待あり (一般 2,800円)"],
     ["有料\n（一般 3,000円）\n当日 3,500円", "一般 3,000円\n当日 3,500円"],
@@ -17,7 +21,13 @@ describe("the fee text beside its short label", () => {
 
   it("keeps brackets that hold a condition and not the price, because the text after them needs them", () => {
     expect(feeDetail("有料", "有料（全席自由）2,000円（当日500円増）")).toBe("（全席自由）2,000円（当日500円増）");
+    expect(feeDetail("有料", "有料（当日500円増）2,000円")).toBe("（当日500円増）2,000円");
     expect(feeDetail("有料", "有料（1部のみ")).toBe("（1部のみ");
+  });
+
+  it("keeps the brackets when a comma or a slash follows them, so no price runs into the next words", () => {
+    expect(feeDetail("有料", "有料（一般500円）、中学生以下無料")).toBe("（一般500円）、中学生以下無料");
+    expect(feeDetail("有料", "有料（500円/人）/要予約")).toBe("（500円/人）/要予約");
   });
 
   it("keeps a word that only begins with the label, because 有料観覧席 without 有料 would read as every seat", () => {
