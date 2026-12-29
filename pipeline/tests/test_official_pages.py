@@ -79,16 +79,19 @@ def test_a_park_of_moriya_links_to_its_page_and_never_to_the_page_of_a_park_of_t
     assert sakura.official_url is None
 
 
+def moriya_names_with_checked_hours(kind: str) -> list[str]:
+    hours = parse_sports_hours(HOURS_FILE.read_bytes())["moriya"]
+    return [key.removeprefix(kind) for key in hours if key.startswith(kind)]
+
+
 def test_a_community_center_of_moriya_links_to_its_page_though_the_page_uses_its_nickname():
-    facilities = moriya(FACILITIES_URL, FACILITY_HEADER, "中央公民館", "守谷中央図書館")
+    facilities = moriya(FACILITIES_URL, FACILITY_HEADER, *moriya_names_with_checked_hours("facility:"))
     assert facilities["facility:中央公民館"].official_url.endswith("/1004236/1004237.html")
-    assert facilities["facility:中央公民館"].evidence == {"official_url": "もりりん中央（中央公民館）"}
+    assert facilities["facility:中央公民館"].evidence["official_url"] == "もりりん中央（中央公民館）"
 
 
 def test_a_sports_park_whose_only_page_is_about_its_lawn_gets_no_link_because_the_page_covers_a_part_of_the_place():
-    hours = parse_sports_hours(HOURS_FILE.read_bytes())["moriya"]
-    names = [key.removeprefix("sports:") for key in hours if key.startswith("sports:")]
-    sports = moriya(SPORTS_URL, SPORTS_HEADER, "大利根運動公園", *names)
+    sports = moriya(SPORTS_URL, SPORTS_HEADER, "大利根運動公園", *moriya_names_with_checked_hours("sports:"))
     assert sports["sports:大利根運動公園"].official_url is None
 
 
