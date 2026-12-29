@@ -601,7 +601,7 @@ class Repository:
             (now, source_id, job_started_at),
         )
 
-    def mark_stale(self, entity_id: str) -> bool:
+    def mark_stale(self, entity_id: str, stale_after: int) -> bool:
         row = self._one(
             """
             update public.entities e set status = 'stale'
@@ -614,9 +614,17 @@ class Repository:
                 select 1 from public.entity_sources s join public.sources src on src.id = s.source_id
                 where s.entity_id = e.id and src.slug = any(%s) and s.missed_count = 0
               )
+              and not exists (
+                select 1 from public.entity_revisions r
+                where r.entity_id = e.id and r.actor = 'human' and r.changes #>> '{status,after}' = 'published'
+                  and r.created_at > (
+                    select max(s.missing_since) from public.entity_sources s
+                    where s.entity_id = e.id and s.missed_count >= %s
+                  )
+              )
             returning id
             """,
-            (entity_id, list(KEEPS_ITS_OWN_FACTS)),
+            (entity_id, list(KEEPS_ITS_OWN_FACTS), stale_after),
         )
         if row is None:
             return False
