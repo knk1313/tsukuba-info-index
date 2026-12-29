@@ -35,6 +35,11 @@ _NOTE = "(注記)"
 _CLOCK = re.compile(r"\d時|\d:\d|正午")
 _CEREMONY_MOVED = re.compile(rf"{_CEREMONY}[^。]*(?:{_CLOCK.pattern})")
 _PROVISIONAL_END = re.compile("終了[^。]*予定")
+_VENUE_THEN_ADDRESS = re.compile(
+    r"(?P<venue>(?:(?!住所[：:]).)*[^\s（(【［\[「、，,／/・：:のがは先者])\s*住所[：:]\s*"
+    r"(?P<address>(?:茨城県)?[^\s\d（）()【】：:、，]{1,6}?[市町村][^\s\d（）()【】：:、，]*\d[\d\-‐－–ー番地の号]*)",
+    re.DOTALL,
+)
 
 Slot = tuple[time | None, time | None]
 
@@ -150,6 +155,12 @@ def _days_in(spans: list[tuple[date, date]]) -> set[date]:
     return {begin + timedelta(days=i) for begin, end in spans for i in range((end - begin).days + 1)}
 
 
+def _venue_and_address(text: str) -> tuple[str | None, str | None]:
+    if match := _VENUE_THEN_ADDRESS.fullmatch(text):
+        return match["venue"], match["address"]
+    return text or None, None
+
+
 def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRecord]:
     text = body.decode("utf-8")
     start = text.index("events:") + len("events:")
@@ -170,8 +181,8 @@ def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRe
         if not future:
             continue
         url = urljoin(base_url, path)
-        venue = (item.get("place2") or "").strip() or None
-        city, outside = held_in("moriya", None, venue)
+        venue, address = _venue_and_address((item.get("place2") or "").strip())
+        city, outside = held_in("moriya", address, venue)
         records.append(
             EventRecord(
                 external_key=path,
@@ -182,6 +193,7 @@ def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRe
                 occurrences=future,
                 event_status=status_in_title(title) or "unknown",
                 venue_name=venue,
+                address=address,
                 official_url=url,
                 flags=outside,
             )
