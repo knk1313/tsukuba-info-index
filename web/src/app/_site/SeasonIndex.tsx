@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
-import { EntityHeader, EventCard, ShortcutLinks } from "@/components";
+import { EntityHeader, ShortcutLinks } from "@/components";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
-import { toEventSummary } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { searchEvents } from "@/lib/search/repository";
 import { SEASONS_PATH, SEASON_GUIDES, festivalSchedule, bloomingGuides, seasonPath, type SeasonFact, type SeasonGuide } from "@/lib/seasons";
 import { loadSeasonThemes, type ShownTheme } from "@/lib/seasons/themes";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
+import { EventDateRow, EventDateRows } from "./EventDateRows";
 import { SeasonFacts } from "./SeasonFacts";
+import { SeasonBand } from "./SeasonLook";
+import { SeasonMark } from "./SeasonMark";
+import { SeasonYear } from "./SeasonYear";
 
 const HEADING = "つくば周辺の季節の催しと花の名所";
 const DESCRIPTION =
@@ -45,7 +48,10 @@ function flowerFacts(guide: SeasonGuide, now: Date): SeasonFact[] {
 function FlowerSection({ now }: { now: Date }) {
   return (
     <section id="flowers" className="app__detail">
-      <h2>花の名所</h2>
+      <div className="app__season-head">
+        <SeasonMark slug="flowers" />
+        <h2>花の名所</h2>
+      </div>
       {SEASON_GUIDES.map((guide) => (
         <article key={guide.slug} className="app__guide-item">
           <h3>
@@ -68,17 +74,22 @@ export function SeasonIndexContent({ themes, now }: { themes: readonly ShownThem
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(breadcrumbs, SEASONS_PATH)) }} />
+      <SeasonBand now={now} />
       <EntityHeader breadcrumbs={breadcrumbs} title={HEADING} />
       <ShortcutLinks label="季節のものから探す" links={flowersFirst ? [...flowerLinks, ...eventLinks] : [...eventLinks, ...flowerLinks]} />
+      <SeasonYear now={now} shown={themes.map(({ theme }) => theme.slug)} />
       {flowersFirst && <FlowerSection now={now} />}
       {themes.map(({ theme, events }) => (
         <section key={theme.slug} id={theme.slug} className="app__detail">
-          <h2>{theme.name}</h2>
-          <div className="app__event-grid">
-            {events.map((row) => (
-              <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} layout="compact" headingLevel={3} />
-            ))}
+          <div className="app__season-head">
+            <SeasonMark slug={theme.slug} />
+            <h2>{theme.name}</h2>
           </div>
+          <EventDateRows>
+            {events.map((row) => (
+              <EventDateRow key={row.public_id} row={row} now={now} />
+            ))}
+          </EventDateRows>
         </section>
       ))}
       {!flowersFirst && <FlowerSection now={now} />}

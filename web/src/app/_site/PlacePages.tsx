@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import {
+  AmenityTiles,
   EntityHeader,
   EventCard,
   FilterPanel,
@@ -12,26 +13,29 @@ import {
   PlaceCard,
   SortSelect,
   SourceAttribution,
-  amenityLabel,
   hiddenFieldsFrom,
 } from "@/components";
 import { MapLink } from "./MapLink";
-import { NearbyParks } from "./NearbyParks";
+import { Around } from "./NearbyParks";
+import { ParkMapLink } from "./ParkMapLink";
 import { NextStep, placeNextStep } from "./NextStep";
 import { placeFilterGroups, unknownAmenityNote } from "./filters";
 import { LaterCategoryLinks, categoriesWithRecords } from "./CategoryLinks";
+import { nearbyPins, type PlacePosition } from "@/lib/parks/nearby";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { withRecords } from "@/lib/regions";
 import { AreaLinks } from "./AreaLinks";
-import { placeAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
+import { orderedAmenities, placePath, toEventSummary, toPlaceSummary, toSources, type PlaceRow } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
-import { getEntity, listCategories, listCities, listIndexableEntities, nearbyPlaces, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
+import { getEntity, listCategories, listCities, listIndexableEntities, listParks, nearbyPlaces, placePosition, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { applicationDesk, feeValue, placeFacts, splitHours } from "@/lib/place-facts";
+import { cardBands, openWeek } from "@/lib/open-hours";
+import { HoursBands, OpenWeek } from "./OpenWeek";
 import { sourcesFirst } from "./detail-order";
 import { RELATED_CANDIDATES, relatedRows } from "./related";
-import { detailMetadata, listLanding, listMetadata, placeDescription, placeHeading, title, type ListLanding, type PlaceFacts } from "@/lib/seo/metadata";
+import { detailMetadata, listLanding, listMetadata, namesPageNumber, placeDescription, placeHeading, title, type ListLanding, type PlaceFacts } from "@/lib/seo/metadata";
 
 const FILTER_NAMES = ["city", "category", "amenity", "fee"];
 
@@ -42,19 +46,29 @@ async function placeLanding(config: PlaceKindConfig, params: RawParams): Promise
 export async function placeListMetadata(config: PlaceKindConfig, searchParams: Promise<RawParams>): Promise<Metadata> {
   const params = await searchParams;
   const landing = await placeLanding(config, params);
-  const count = landing ? (await searchPlaces(config.kind, parsePlaceQuery(params))).total : 0;
-  return listMetadata(config.path, params, config.listHeading, config.listDescription, { landing, count });
+  const shown = landing || namesPageNumber(params, landing) ? await searchPlaces(config.kind, parsePlaceQuery(params)) : null;
+  return listMetadata(config.path, params, config.listHeading, config.listDescription, { landing, count: shown?.total ?? 0, shownPage: shown?.page });
+}
+
+function PlaceListTop({ config, heading, cities }: { config: PlaceKindConfig; heading: string; cities: readonly string[] }) {
+  return (
+    <>
+      <h1 className="app__page-title">{heading}</h1>
+      {config.kind === "spot" && <ParkMapLink cities={cities} />}
+    </>
+  );
 }
 
 async function PlaceListHeading({ config, searchParams }: { config: PlaceKindConfig; searchParams: Promise<RawParams> }) {
-  const landing = await placeLanding(config, await searchParams);
-  return <h1 className="app__page-title">{landing?.heading ?? `${config.label}を探す`}</h1>;
+  const params = await searchParams;
+  const landing = await placeLanding(config, params);
+  return <PlaceListTop config={config} heading={landing?.heading ?? `${config.label}を探す`} cities={parsePlaceQuery(params).cities} />;
 }
 
 export function PlaceListPage({ config, searchParams }: { config: PlaceKindConfig; searchParams: Promise<RawParams> }) {
   return (
     <main className="app__main">
-      <Suspense fallback={<h1 className="app__page-title">{config.label}を探す</h1>}>
+      <Suspense fallback={<PlaceListTop config={config} heading={`${config.label}を探す`} cities={[]} />}>
         <PlaceListHeading config={config} searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<p className="app__empty">{config.label}を読み込んでいます</p>}>
@@ -62,6 +76,11 @@ export function PlaceListPage({ config, searchParams }: { config: PlaceKindConfi
       </Suspense>
     </main>
   );
+}
+
+function hoursChart(row: PlaceRow) {
+  const bands = cardBands(row.hours_text, row.usual_hours_text);
+  return bands && <HoursBands bands={bands} />;
 }
 
 async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig; searchParams: Promise<RawParams> }) {
@@ -110,6 +129,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
                 key={row.public_id}
                 place={toPlaceSummary(row, config.kind)}
                 headingLevel={2}
+                hoursChart={config.kind === "workspace" && hoursChart(row)}
               />
             ))}
           </div>
@@ -199,6 +219,11 @@ async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params
   return <CachedPlaceDetail kind={config.kind} id={id} />;
 }
 
+async function knownPosition(id: string, { latitude, longitude }: NonNullable<EntityDetail["place"]>): Promise<PlacePosition | null> {
+  if (latitude === null || longitude === null) return placePosition(id);
+  return { point: { lat: latitude, lng: longitude }, approximate: false };
+}
+
 async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; id: string }) {
   "use cache";
   cacheLife(PUBLIC_CACHE_LIFE);
@@ -208,9 +233,10 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
   if (!entity || entity.kind !== config.kind || !entity.place) notFound();
   const now = new Date().toISOString();
   const place = entity.place;
-  const [events, parks, nearby] = await Promise.all([
+  const [events, parks, position, nearby] = await Promise.all([
     searchEvents({ ...parseEventQuery({}), place: entity.public_id }, new Date(now), 6),
     nearbyPlaces(entity.public_id, "park"),
+    knownPosition(entity.public_id, place),
     entity.city
       ? searchPlaces(
           config.kind,
@@ -219,6 +245,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
         )
       : Promise.resolve(null),
   ]);
+  const pins = position && parks.length > 0 ? nearbyPins(parks, await listParks()) : [];
   const related = relatedRows(nearby?.items ?? [], entity.public_id);
   const regionList = entity.city
     ? `/areas/${entity.city.slug}${config.path}${entity.category ? `/${entity.category.slug}` : ""}`
@@ -234,8 +261,8 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
     reservation: place.reservation_text,
     conditions: place.conditions_text,
     access: place.access_text,
-    amenities: placeAmenities(place.amenities, place.is_free).map((a) => amenityLabel(a.key, a.value)),
   });
+  const week = kind === "spot" ? null : openWeek(place.hours_text, place.closed_days_text);
   const desk = await applicationDeskLink(entity);
   const leadWithSources = sourcesFirst(place.official_url);
   const sources = <SourceAttribution sources={toSources(entity.sources)} checkedAt={entity.last_verified_at} now={now} />;
@@ -284,6 +311,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
       {entity.status === "stale" && (
         <p className="app__notice">情報が古い可能性があります。公式サイトで確かめてください。</p>
       )}
+      <AmenityTiles amenities={orderedAmenities(config.kind, place.amenities, place.is_free)} />
       {rows.length > 0 && (
         <section className="app__detail">
           <h2>{config.label}の情報</h2>
@@ -301,6 +329,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
                   ) : (
                     row.value
                   )}
+                  {row.term === "利用時間" && week && <OpenWeek week={week} now={new Date(now)} />}
                   {row.term === "住所" && <MapLink name={entity.name} address={place.address} city={entity.city?.name ?? null} />}
                 </dd>
               </div>
@@ -320,7 +349,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
           </div>
         </section>
       )}
-      <NearbyParks parks={parks} heading="近くの公園" />
+      <Around id={entity.public_id} name={entity.name} position={position} parks={parks} pins={pins} />
       {related.length > 0 && entity.city && (
         <section className="app__detail">
           <div className="app__section-head">

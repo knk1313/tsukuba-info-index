@@ -1,4 +1,5 @@
 import json
+import re
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from urllib.parse import urlsplit
@@ -7,6 +8,7 @@ import pytest
 
 from tsukuba_pipeline.adapters.base import ExtractContext
 from tsukuba_pipeline.adapters.workspaces import WORKSPACES, parse_workspaces
+from tsukuba_pipeline.dedupe import match_venue
 from tsukuba_pipeline.registry import RULE_ADAPTERS
 
 CONTEXT = ExtractContext(today=date(2026, 12, 23))
@@ -122,6 +124,114 @@ def test_wifi_that_is_out_of_order_counts_as_none_and_the_page_says_why_so_nobod
 
 def test_covers_ushiku_and_ryugasaki_as_well():
     assert {"ushiku", "ryugasaki"} <= {record.city_slug for record in published()}
+
+
+def test_covers_the_libraries_of_shimotsuma_and_ami_whose_own_pages_open_a_room_for_study():
+    by_key = {record.external_key: record for record in published()}
+    shimotsuma, ami = by_key["shimotsuma-library-reading-room"], by_key["ami-library-study-room"]
+    assert (shimotsuma.city_slug, ami.city_slug) == ("shimotsuma", "ami")
+    assert "自習室としても開放" in shimotsuma.evidence["category_slug"]
+    assert "学習室としてご利用になれます" in ami.evidence["category_slug"]
+
+
+def test_covers_the_places_of_joso_tsukubamirai_and_toride_whose_own_pages_say_people_can_study_there():
+    by_key = {record.external_key: record for record in published()}
+    for key, city, words in (
+        ("joso-lifelong-learning-center-study-room", "joso", "自習や学習の場として"),
+        ("tsukubamirai-library-study-room", "tsukubamirai", "学習室として開放"),
+        ("fujishiro-library-study-seats", "toride", "勉強できる席があります"),
+        ("togashira-community-center-library-study-seats", "toride", "勉強できる席があります"),
+    ):
+        assert by_key[key].city_slug == city
+        assert words in by_key[key].evidence["category_slug"]
+
+
+def test_does_not_call_seats_a_study_room_where_the_library_says_it_has_none():
+    by_key = {record.external_key: record for record in published()}
+    for key in ("fujishiro-library-study-seats", "togashira-community-center-library-study-seats"):
+        assert by_key[key].name.endswith("勉強できる席")
+        assert by_key[key].conditions_text.startswith("学習室はなく")
+
+
+def test_a_room_only_for_students_of_the_city_says_so_in_the_hours_too_because_the_list_does_not_show_the_conditions():
+    by_key = {record.external_key: record for record in published()}
+    joso = by_key["joso-lifelong-learning-center-study-room"]
+    assert joso.hours_text.startswith("市内に住むか通学する中学生")
+    assert "中学生と高校生だけ" in joso.conditions_text
+
+
+def test_every_new_year_closing_has_its_dates_because_the_list_cannot_say_a_place_is_closed_without_them():
+    for record in published():
+        assert not re.search("年末年始(?!（12月)", record.closed_days_text or ""), record.name
+
+
+def test_a_day_only_members_may_come_counts_as_closed_because_the_hours_of_the_list_are_for_everyone():
+    space = {record.external_key: record for record in published()}["via-at-tsukuba"]
+    assert space.closed_days_text == "祝日、夏季、年末年始（12月29日〜1月3日）"
+    assert "29日は9:30-18:00コワーキング会員限定" in space.evidence["closed_days_text"]
+
+
+def test_the_study_room_of_the_ushiku_clean_center_names_who_may_use_it_in_the_hours_since_the_list_hides_conditions():
+    by_key = {record.external_key: record for record in published()}
+    room = by_key["ushiku-clean-center-study-room"]
+    assert room.hours_text == "市内に住むか通勤・通学する人 9:00〜16:30"
+    assert (room.is_free, room.closed_days_text) == (True, "月曜日、祝日、年末年始（12月29日〜1月3日）")
+    assert "学習室を設置しました" in room.evidence["category_slug"]
+    assert all("在住・在勤・在学" in room.evidence[field] for field in ("hours_text", "conditions_text"))
+
+
+@pytest.mark.parametrize(
+    ("key", "top_page"),
+    [
+        ("shimotsuma-library-reading-room", "https://www.city.shimotsuma.lg.jp/"),
+        ("ami-library-study-room", "https://www.town.ami.lg.jp/"),
+        ("joso-lifelong-learning-center-study-room", "https://www.city.joso.lg.jp/"),
+        ("tsukubamirai-library-study-room", "https://lib.city.tsukubamirai.lg.jp/"),
+    ],
+)
+def test_links_the_top_page_where_the_site_asks_for_it_and_keeps_the_page_that_was_read_in_every_piece_of_evidence(
+    key, top_page
+):
+    [record] = [record for record in published() if record.external_key == key]
+    assert record.source_url == record.official_url == top_page
+    for words in record.evidence.values():
+        page, _, quote = words.partition(" ")
+        assert page.startswith(top_page) and page != top_page and quote
+
+
+@pytest.mark.parametrize("key", ["fujishiro-library-study-seats", "togashira-community-center-library-study-seats"])
+def test_links_the_top_page_of_the_toride_library_whose_address_is_not_the_root_of_the_site(key):
+    [record] = [record for record in published() if record.external_key == key]
+    assert record.source_url == record.official_url == "https://www.toride-toshokan.jp/toshow/asp/index.aspx"
+    for words in record.evidence.values():
+        page, _, quote = words.partition(" ")
+        assert page.startswith("https://www.toride-toshokan.jp/toshow/html/") and quote
+
+
+@pytest.mark.parametrize(
+    "venue",
+    [
+        "阿見町立図書館",
+        "阿見町立図書館 視聴覚室",
+        "下妻市立図書館 映像ホール",
+        "常総市生涯学習センター",
+        "常総市生涯学習センター 多目的ホール",
+        "つくばみらい市立図書館",
+        "つくばみらい市立図書館 本館",
+        "常陽建設ふじしろ図書館",
+        "戸頭公民館",
+        "牛久クリーンセンター",
+        "牛久クリーンセンター リサイクルプラザ",
+    ],
+)
+def test_an_event_at_a_building_is_not_linked_to_the_place_for_study_inside_it(venue):
+    cities = ("ami", "shimotsuma", "joso", "tsukubamirai", "toride", "ushiku")
+    rooms = [(record.external_key, record.name) for record in published() if record.city_slug in cities]
+    assert match_venue(venue, rooms) is None
+
+
+def test_leaves_out_a_study_corner_the_city_describes_only_for_the_months_its_library_is_closed():
+    assert "もりりん中央" not in " ".join(record.name for record in published())
 
 
 def test_leaves_out_places_that_are_closing_closed_for_works_or_forbid_reuse_of_their_site():

@@ -157,6 +157,10 @@ CLOSED_HEADING = "休館日"
 OTHER_CENTERS = "上記以外の児童館"
 WEEKDAYS = "月曜日から金曜日"
 EARLY_OPENING = "学校休業日(臨時休業日を除く。)は、"
+NEW_YEAR_DAYS = "年末年始（12月29日〜1月3日）。ほかの休みは各館に確認"
+NEW_YEAR_NOTICE = (
+    "児童館 12月29日（火曜日）から1月3日（日曜日）まで休み（https://www.city.tsukuba.lg.jp/information/26979.html）"
+)
 CLOSED_DAY = r"(?:第\d)?[月火水木金土日]曜日(?:\(第\d[月火水木金土日]曜日を除く\))?|祝日|年末年始等?"
 CLOCK = r"(?:正午|午[前後]\d{1,2}時(?:\d{1,2}分)?)"
 
@@ -231,7 +235,11 @@ def _center_closed_days(lines: list[str]) -> str:
     for line in lines:
         if not all(re.fullmatch(CLOSED_DAY, day) for day in line.split("・")):
             raise ValueError(f"児童館の休館日を読み取れない: {line}")
-    return "、".join(lines).replace("(", "（").replace(")", "）")
+    text = "、".join(lines).replace("(", "（").replace(")", "）")
+    dated, replaced = re.subn("年末年始等?$", NEW_YEAR_DAYS, text)
+    if not replaced:
+        raise ValueError(f"児童館の休館日の終わりに、年末年始がない: {text}")
+    return dated
 
 
 def parse_jidokan(body: bytes) -> list[PlaceRecord]:
@@ -247,6 +255,7 @@ def parse_jidokan(body: bytes) -> list[PlaceRecord]:
             update={
                 "hours_text": _center_hours(hours.get(names[record.name], hours[OTHER_CENTERS])),
                 "closed_days_text": _center_closed_days(closed.get(names[record.name], closed[OTHER_CENTERS])),
+                "evidence": {**record.evidence, "closed_days_text": NEW_YEAR_NOTICE},
             }
         )
         for record in records
@@ -356,8 +365,6 @@ class TsukubaFacilitiesAdapter:
         if dataset.key == "jidokan":
             return parse_jidokan(document.body)
         records = parse_tsukuba_facilities(document.body, dataset.key)
-        if dataset.page != PAGES[0]:
-            return records
         return with_checked_hours(records, sports_hours("tsukuba", f"{dataset.key}:"))
 
 
@@ -373,6 +380,6 @@ TSUKUBA_FACILITIES = TsukubaFacilitiesAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=7),
         open_data=True,
-        notes="体育館、テニスコート、グラウンド、プール、児童館、地域子育て支援拠点のExcelを使う。児童館の利用時間と休館日は、児童館のページの文章から読む。スポーツ施設の利用時間と休みは、市の各施設のページで確かめてsports_hours.jsonに手で入れる。電話番号と出張子育て広場は使わない",
+        notes="体育館、テニスコート、グラウンド、プール、児童館、地域子育て支援拠点のExcelを使う。児童館の利用時間と休館日は、児童館のページの文章から読む。年末年始の日付は、市のお知らせで確かめて書く。スポーツ施設の利用時間と休み、地域子育て支援拠点の休みは、市と各施設のページで確かめてsports_hours.jsonに手で入れる。電話番号と出張子育て広場は使わない",
     )
 )

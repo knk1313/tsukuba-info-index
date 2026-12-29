@@ -7,12 +7,16 @@ import { parseEventQuery } from "./params";
 const PUBLIC_READS = [
   "loadEvents",
   "loadPlaces",
+  "loadFeaturedPlaces",
   "loadNearbyPlaces",
   "closuresToday",
   "loadGetEntity",
   "loadListCities",
   "loadListCategories",
   "listIndexableEntities",
+  "loadContentChanges",
+  "loadCalendarEvents",
+  "loadListFacilities",
   "loadListRegions",
   "loadRegionCounts",
 ];
@@ -51,6 +55,16 @@ describe("public data cache", () => {
     const today = eventSearchArgs(query, new Date("2026-12-10T23:50:00+09:00"), 20);
     const tomorrow = eventSearchArgs(query, new Date("2026-12-11T00:10:00+09:00"), 20);
     expect(today.day).not.toBe(tomorrow.day);
+  });
+
+  it("reads the calendar for the same days on the top page and on /calendar, so both share one cached read of all days of every coming event, in pages under the limit of 1000 rows", () => {
+    expect(repository).toContain("return loadCalendarEvents(calendarRange(now));");
+    const code = body("loadCalendarEvents");
+    expect(repository).toContain("async function loadCalendarEvents({ from: firstDay, to: lastDay }: DateRange, pageSize = 1000)");
+    expect(code).toContain('.lte("events.event_occurrences.starts_on", lastDay)');
+    expect(code).toContain('.gte("events.event_occurrences.ends_on", firstDay)');
+    expect(code).toContain('.order("public_id")');
+    expect(code).toContain("if (rows.length < pageSize) return all;");
   });
 
   it("drops the cached public data whenever the admin changes data, so approvals show up at once", () => {

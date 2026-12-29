@@ -95,4 +95,12 @@ describe("season page", () => {
   it("says nothing about Event in its structured data, since the event page of the same festival already does", () => {
     expect(render("2026-12-28")).not.toContain('"@type":"Event"');
   });
+
+  it("passes the reports read every day to the map, which then calls itself a bloom map", () => {
+    const sakura = SEASON_GUIDES.find((g) => g.slug === "sakura") as SeasonGuide;
+    const report = { spot: "hannyain", date: "2027-03-26", stage: "peak", words: "満開", source: { name: "市", url: "https://example.com/" } } as const;
+    const markup = renderToStaticMarkup(<SeasonContent guide={sakura} events={[]} reports={[report]} now={new Date("2027-03-27T12:00:00+09:00")} />);
+    expect(markup).toContain("桜開花マップ");
+    expect(markup).toContain("いまの咲き具合");
+  });
 });

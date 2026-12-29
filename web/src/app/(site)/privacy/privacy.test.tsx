@@ -23,10 +23,11 @@ describe("external transmission notice", () => {
     expect(html).toContain("地理院タイル");
   });
 
-  it("says that the season pages load map images from the Geospatial Information Authority, with or without analytics, and that other pages do not", () => {
+  it("says that the season pages, the park map and the pages of places load map images from the Geospatial Information Authority, with or without analytics, and that other pages do not", () => {
     for (const analytics of [true, false]) {
       const html = renderToStaticMarkup(<ExternalTransmission analytics={analytics} />);
       expect(html).toContain("国土地理院");
+      expect(html).toContain("梅と桜の名所、公園マップ、公共施設、公園・スポット、作業場所のページで");
       expect(html).toContain("IPアドレス");
       expect(html).toContain("ほかのページでは送りません");
     }

@@ -247,6 +247,7 @@
 }
 .app__link-groups {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .app__link-heading {
@@ -400,6 +401,13 @@
   outline-offset: 2px;
   border-radius: 50%;
 }
+.app__season-map .app__season-pin:has(.is-named):focus-visible {
+  outline: none;
+}
+.app__season-pin:focus-visible .is-named {
+  outline: 2px solid var(--color-focus);
+  border-radius: 50%;
+}
 .app__season-dot {
   position: relative;
   display: grid;
@@ -416,29 +424,90 @@
   font-weight: var(--font-weight-bold);
   line-height: var(--leading-none);
 }
-.is-plain .app__season-dot {
-  background: #c2255c;
-}
-.app__season-dot.is-group,
-.app__season-dot[class*=" is-"] {
+.app__season-dot.is-group {
   width: 28px;
   height: 28px;
 }
-.app__season-dot.is-peak {
-  background: #c2255c;
+.app__flower {
+  --petal: #ffffff;
+  --edge: #5a656b;
+  --heart: #5a656b;
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(36px, calc(var(--text-xs) * 2), 48px);
+  height: clamp(36px, calc(var(--text-xs) * 2), 48px);
+  color: #08131a;
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--leading-none);
 }
-.app__season-dot.is-opening {
-  background: #ffc9de;
+.app__flower.is-named {
+  width: 22px;
+  height: 22px;
+}
+.app__flower .app__flower-shape {
+  display: contents;
+}
+.app__flower .app__flower-shape svg {
+  position: absolute;
+  z-index: auto;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.4));
+}
+.app__flower-text {
+  position: relative;
+}
+.app__flower--sakura {
+  --petal: #f9b4cb;
+  --edge: #b3205a;
+  --heart: #c2255c;
+}
+.app__flower--ume {
+  --petal: #d6336c;
+  --edge: #8f1546;
+  --heart: #ffe08a;
+  color: #ffffff;
+}
+.app__flower.is-unreported {
+  --petal: #ffffff;
+  --edge: #5a656b;
+  --heart: #7d888e;
   color: #08131a;
 }
-.app__season-dot.is-falling {
-  background: #7a4a9e;
+.app__flower.is-peak {
+  --petal: #c2255c;
+  --edge: #7d1039;
+  --heart: #ffe08a;
+  color: #ffffff;
 }
-.app__season-dot.is-bud {
-  background: #2f7d5b;
+.app__flower.is-opening {
+  --petal: #ffc9de;
+  --edge: #b3205a;
+  --heart: #b3205a;
+  color: #08131a;
 }
-.app__season-dot.is-over {
-  background: #8a5a2b;
+.app__flower.is-falling {
+  --petal: #6b7479;
+  --edge: #3a4246;
+  --heart: #ffe08a;
+  color: #ffffff;
+}
+.app__flower.is-bud {
+  --petal: #2f7d5b;
+  --edge: #174a34;
+  --heart: #ffe08a;
+  color: #ffffff;
+}
+.app__flower.is-over {
+  --petal: #b4bcc0;
+  --edge: #737e84;
+  --heart: #4a5459;
+  color: #08131a;
 }
 .app__season-label {
   position: absolute;

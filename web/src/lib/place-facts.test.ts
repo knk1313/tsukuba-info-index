@@ -3,7 +3,7 @@ import placePages from "../app/_site/PlacePages.tsx?raw";
 import { applicationDesk, parkingSpaces, placeFacts, splitHours, type PlaceFactsInput } from "./place-facts";
 
 const input: PlaceFactsInput = {
-  summary: null, address: null, areas: [], hours: null, closedDays: null, fee: null, isFree: null, reservation: null, conditions: null, access: null, amenities: [],
+  summary: null, address: null, areas: [], hours: null, closedDays: null, fee: null, isFree: null, reservation: null, conditions: null, access: null,
 };
 const row = (over: Partial<PlaceFactsInput>, term: string) => placeFacts({ ...input, ...over }).rows.find((r) => r.term === term)?.value;
 
@@ -62,17 +62,13 @@ describe("closing days written inside the opening hours", () => {
 });
 
 describe("place fact rows", () => {
-  it("names the row 駐車場 when the access text is only a number of parking spaces, and does not list parking again under 設備", () => {
-    const facts = placeFacts({ ...input, access: "駐車場76台（有料）", amenities: ["駐車場", "遊具"] });
-    expect(facts.rows).toEqual([
-      { term: "駐車場", value: "76台（有料）" },
-      { term: "設備", value: "遊具" },
-    ]);
+  it("names the row 駐車場 when the access text is only a number of parking spaces", () => {
+    expect(placeFacts({ ...input, access: "駐車場76台（有料）" }).rows).toEqual([{ term: "駐車場", value: "76台（有料）" }]);
   });
 
   it("keeps any other access text as アクセス, since it may describe only one of several lots", () => {
-    const facts = placeFacts({ ...input, access: "駅から徒歩3分。駐車場20台", amenities: ["駐車場"] });
-    expect(facts.rows.map((r) => r.term)).toEqual(["アクセス", "設備"]);
+    const facts = placeFacts({ ...input, access: "駅から徒歩3分。駐車場20台" });
+    expect(facts.rows.map((r) => r.term)).toEqual(["アクセス"]);
     expect(parkingSpaces("臨時駐車場20台（イベント時のみ）")).toBeNull();
   });
 
@@ -108,9 +104,10 @@ describe("place fact rows", () => {
     expect(placePages).toContain("fee: place.fee_text || place.is_free ? feeValue(place.fee_text, place.is_free) : null,");
   });
 
-  it("does not list 無料 or 有料 under 設備, since a fee is not equipment and has its own row", () => {
-    expect(row({ isFree: false, fee: "大人210円", amenities: ["Wi-Fi", "駐車場なし", "有料"] }, "設備")).toBe("Wi-Fi、駐車場なし");
-    expect(row({ isFree: true, amenities: ["無料"] }, "設備")).toBeUndefined();
+  it("has no 設備 row, since the detail page shows the amenities as tiles above the table and the same words twice would only push the hours down", () => {
+    expect(placePages).toContain("<AmenityTiles amenities={orderedAmenities(config.kind, place.amenities, place.is_free)} />");
+    expect(placePages.indexOf("<AmenityTiles")).toBeGreaterThan(placePages.indexOf("<EntityHeader"));
+    expect(placePages.indexOf("<AmenityTiles")).toBeLessThan(placePages.indexOf('<dl className="app__facts">'));
   });
 });
 

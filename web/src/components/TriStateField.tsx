@@ -1,6 +1,6 @@
 import { cx } from "./cx";
 import { CheckIcon, CloseIcon } from "./icons";
-import { AMENITY_AVAILABILITIES, type AmenityAvailability } from "./PlaceCard";
+import { AMENITY_AVAILABILITIES, type AmenityAvailability } from "./amenities";
 import { ProvenanceBadge, type Provenance } from "./ProvenanceBadge";
 import "./TriStateField.css";
 

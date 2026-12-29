@@ -20,6 +20,9 @@
 # production
 /build
 
+# npm run fonts
+/src/styles/noto-sans-jp/
+
 # misc
 .DS_Store
 *.pem

@@ -101,6 +101,11 @@ export function listLanding(params: RawParams, { subject, categories, weekend }:
 export interface ListLandingState {
   landing: ListLanding | null;
   count: number;
+  shownPage?: number;
+}
+
+export function namesPageNumber(params: RawParams, landing: ListLanding | null): boolean {
+  return pageNumber(params) > 1 && (landing !== null || conditions(params).length === 0);
 }
 
 export function listMetadata(
@@ -108,17 +113,16 @@ export function listMetadata(
   params: RawParams,
   heading: string,
   description: string,
-  { landing, count }: ListLandingState = { landing: null, count: 0 },
+  { landing, count, shownPage }: ListLandingState = { landing: null, count: 0 },
 ): Metadata {
-  const page = pageNumber(params);
+  const page = namesPageNumber(params, landing) ? (shownPage ?? pageNumber(params)) : 1;
   const given = conditions(params);
   const sortOnly = given.length > 0 && given.every(([name]) => name === "sort");
   const filtered = given.length > 0 && !sortOnly && !landing;
   const base = landing ? `${path}?${landing.query}` : path;
-  const paged = page > 1 && !filtered && !sortOnly;
-  const canonical = paged ? `${base}${landing ? "&" : "?"}page=${page}` : base;
+  const canonical = page > 1 ? `${base}${landing ? "&" : "?"}page=${page}` : base;
   const shown = landing ? landing.title : heading;
-  const fullTitle = title(paged ? `${shown}（${page}ページ目）` : shown);
+  const fullTitle = title(page > 1 ? `${shown}（${page}ページ目）` : shown);
   const text = landing ? `${landing.lead}${count > 0 ? `${count}件` : ""}${landing.tail}` : description;
   return {
     title: fullTitle,
@@ -262,9 +266,8 @@ export function regionMetadata(
   heading: string,
   description: string,
   indexable: boolean,
-  params: RawParams = {},
+  page = 1,
 ): Metadata {
-  const page = pageNumber(params);
   const canonical = page > 1 ? `${path}?page=${page}` : path;
   const fullTitle = title(page > 1 ? `${heading}（${page}ページ目）` : heading);
   return {

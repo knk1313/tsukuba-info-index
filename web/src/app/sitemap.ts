@@ -1,12 +1,15 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
 import { regionPath, regionTotal, summarize } from "@/lib/regions";
+import { FACILITY_INDEX_PATH } from "@/lib/facilities";
+import { PARK_MAP_PATH } from "@/lib/parks/parks";
 import { eventPath, placePath } from "@/lib/search/mappers";
 import { parseEventQuery, parsePlaceQuery } from "@/lib/search/params";
 import { PLACE_KINDS } from "@/lib/places";
-import { listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
+import { contentChangedAt, listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { SEASON_GUIDES, seasonPath } from "@/lib/seasons";
 import { INDEX_THRESHOLDS, absoluteUrl, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
+import { detailLastmod } from "@/lib/seo/lastmod";
 
 async function regionUrls(): Promise<string[]> {
   const urls: string[] = [];
@@ -39,6 +42,8 @@ async function landingUrls(now: Date): Promise<string[]> {
   const urls: string[] = [];
   if ((await searchEvents(parseEventQuery({ date: "weekend" }), now, 1)).total > 0) urls.push("/events?date=weekend");
   if ((await searchEvents(parseEventQuery({ date: "weekend", category: "kids" }), now, 1)).total > 0) urls.push("/events?date=weekend&category=kids");
+  if ((await searchPlaces("spot", parsePlaceQuery({ category: "park" }), 1)).total > 0) urls.push(PARK_MAP_PATH);
+  if ((await searchPlaces("facility", parsePlaceQuery({}), 1)).total > 0) urls.push(FACILITY_INDEX_PATH);
   for (const list of lists) {
     for (const category of await listCategories(list.kind)) {
       if ((await list.total(category.slug)).total > 0) urls.push(`${list.path}?category=${category.slug}`);
@@ -50,15 +55,16 @@ async function landingUrls(now: Date): Promise<string[]> {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheLife("hours");
-  const [entities, regions, landings] = await Promise.all([listIndexableEntities(), regionUrls(), landingUrls(new Date())]);
+  const now = new Date();
+  const [entities, changedAt, regions, landings] = await Promise.all([listIndexableEntities(), contentChangedAt(), regionUrls(), landingUrls(now)]);
   return [
-    ...["/", "/events", "/facilities", "/spots", "/workspaces", "/areas", "/seasons"].map((path) => ({ url: absoluteUrl(path) })),
+    ...["/", "/events", "/calendar", "/facilities", "/spots", "/workspaces", "/areas", "/seasons"].map((path) => ({ url: absoluteUrl(path) })),
     ...SEASON_GUIDES.map((guide) => ({ url: absoluteUrl(seasonPath(guide)), lastModified: guide.checkedAt })),
     ...landings.map((path) => ({ url: absoluteUrl(path).replaceAll("&", "&amp;") })),
     ...regions.map((path) => ({ url: absoluteUrl(path) })),
     ...entities.map((entity) => ({
       url: absoluteUrl(entity.kind === "event" ? eventPath(entity.public_id) : placePath(entity.kind, entity.public_id)),
-      lastModified: entity.last_verified_at ?? undefined,
+      lastModified: detailLastmod(entity.kind, changedAt.get(entity.public_id), now),
     })),
   ];
 }

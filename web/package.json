@@ -3,13 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run fonts",
     "dev": "next dev",
+    "prebuild": "npm run fonts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
-    "fonts": "node scripts/build-font-css.mts"
+    "fonts": "node scripts/build-fonts.mts"
   },
   "dependencies": {
     "@fontsource/noto-sans-jp": "^5.3.2",

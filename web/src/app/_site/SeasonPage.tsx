@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
 import { DataTable, EntityHeader, EventCard, ExternalIcon, ShortcutLinks, SourceAttribution } from "@/components";
+import { BloomBand } from "./BloomBand";
 import { MapLink } from "./MapLink";
 import { NextStep } from "./NextStep";
 import { SeasonMapSection } from "./SeasonMapSection";
@@ -20,6 +21,7 @@ import {
   seasonSources,
   seasonTitle,
   spotsByCity,
+  type BloomReport,
   type BloomTable,
   type Festival,
   type NightSpot,
@@ -27,7 +29,8 @@ import {
   type SeasonLink,
   type SeasonSpot,
 } from "@/lib/seasons";
-import { BLOOM_REPORTS } from "@/lib/seasons/bloom-reports";
+import { loadBloomReports } from "@/lib/seasons/bloom-store";
+import { bloomBand } from "@/lib/seasons/thirds";
 import { breadcrumbJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
 import { SeasonFacts } from "./SeasonFacts";
@@ -51,10 +54,13 @@ export async function SeasonPage({ slug }: { slug: string }) {
   cacheTag(PUBLIC_DATA_TAG);
   const guide = guideFor(slug);
   const now = new Date();
-  const events = await loadSeasonEvents(guide, (q) => searchEvents(parseEventQuery({ q }), now));
+  const [events, reports] = await Promise.all([
+    loadSeasonEvents(guide, (q) => searchEvents(parseEventQuery({ q }), now)),
+    loadBloomReports(guide, now),
+  ]);
   return (
     <main className="app__main app__article">
-      <SeasonContent guide={guide} events={events} now={now} />
+      <SeasonContent guide={guide} events={events} reports={reports} now={now} />
     </main>
   );
 }
@@ -103,21 +109,26 @@ function SpotBlock({ spot, city }: { spot: SeasonSpot; city: string }) {
   );
 }
 
-function BloomSection({ table }: { table: BloomTable }) {
+function BloomSection({ table, now }: { table: BloomTable; now: Date }) {
+  const band = bloomBand(table.rows, now);
   return (
     <section className="app__detail">
       <h2>{table.heading}</h2>
-      <DataTable
-        caption={table.heading}
-        layout="table"
-        rows={table.rows}
-        rowKey={(row) => `${row.label}-${row.when}`}
-        columns={[
-          { key: "label", header: table.columns.label, cell: (row) => row.label },
-          { key: "when", header: table.columns.when, cell: (row) => row.when },
-          { key: "where", header: table.columns.where, cell: (row) => row.where },
-        ]}
-      />
+      {band ? (
+        <BloomBand band={band} />
+      ) : (
+        <DataTable
+          caption={table.heading}
+          layout="table"
+          rows={table.rows}
+          rowKey={(row) => `${row.label}-${row.when}`}
+          columns={[
+            { key: "label", header: table.columns.label, cell: (row) => row.label },
+            { key: "when", header: table.columns.when, cell: (row) => row.when },
+            { key: "where", header: table.columns.where, cell: (row) => row.where },
+          ]}
+        />
+      )}
       <p className="app__guide-note">{table.note}</p>
     </section>
   );
@@ -144,7 +155,17 @@ function NightSection({ spots, flower }: { spots: readonly NightSpot[]; flower: 
   );
 }
 
-export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; events: readonly EventRow[]; now: Date }) {
+export function SeasonContent({
+  guide,
+  events,
+  reports = [],
+  now,
+}: {
+  guide: SeasonGuide;
+  events: readonly EventRow[];
+  reports?: readonly BloomReport[];
+  now: Date;
+}) {
   const path = seasonPath(guide);
   const heading = seasonHeading(guide, now);
   const cities = spotsByCity(guide);
@@ -155,7 +176,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
     webPageJsonLd({ path, name: heading, description: guide.description, lastVerifiedAt: guide.checkedAt, sources }),
   ];
   const festivalLeads = heading === guide.heading.withFestival;
-  const map = <SeasonMapSection guide={guide} reports={BLOOM_REPORTS[guide.slug] ?? []} now={now} />;
+  const map = <SeasonMapSection guide={guide} reports={reports} now={now} />;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }} />
@@ -163,7 +184,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
       <ShortcutLinks label="市町村から探す" links={cities.map((c) => ({ label: `${c.name} ${c.spots.length}か所`, href: `#${c.slug}` }))} />
       {!festivalLeads && map}
       {guide.tables.filter((table) => table.first).map((table) => (
-        <BloomSection key={table.heading} table={table} />
+        <BloomSection key={table.heading} table={table} now={now} />
       ))}
       {guide.festivals.length > 0 && (
         <section className="app__detail">
@@ -196,7 +217,7 @@ export function SeasonContent({ guide, events, now }: { guide: SeasonGuide; even
         </section>
       ))}
       {guide.tables.filter((table) => !table.first).map((table) => (
-        <BloomSection key={table.heading} table={table} />
+        <BloomSection key={table.heading} table={table} now={now} />
       ))}
       <SourceAttribution sources={sources} checkedAt={guide.checkedAt} now={now.toISOString()} />
     </>

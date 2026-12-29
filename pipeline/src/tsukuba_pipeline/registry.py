@@ -1,5 +1,6 @@
 from tsukuba_pipeline.adapters.ai_events import AI_EVENT_ADAPTERS
 from tsukuba_pipeline.adapters.base import Adapter
+from tsukuba_pipeline.adapters.bloom import BLOOM_ADAPTERS
 from tsukuba_pipeline.adapters.event_picks import EVENT_PICKS
 from tsukuba_pipeline.adapters.events import MORIYA_EVENTS, TSUKUBA_CALENDAR
 from tsukuba_pipeline.adapters.facilities import AMI_FACILITIES, JOSO_FACILITIES, TSUCHIURA_FACILITIES
@@ -29,6 +30,7 @@ RULE_ADAPTERS: dict[str, Adapter] = {
         TSUKUBA_MONTHLY,
         VENUES,
         WORKSPACES,
+        *BLOOM_ADAPTERS,
         TSUKUBA_HALLS,
         EVENT_PICKS,
     )

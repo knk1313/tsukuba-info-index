@@ -67,7 +67,7 @@ GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、�
 座標のない場所には、国土交通省の街区レベル位置参照情報から、おおよその位置を付ける。利用約款を読んでから、茨城県のCSV（約110MB。リポジトリには入れない）を手元に置き、`pipeline/`で`uv run --env-file .env.production.local pipeline locate-places --points <CSV>`を実行する。
 
 - 番地まで当たり、代表点が細かい場所だけに付ける（基準と理由は`tests/test_address_points.py`）。取り込みで住所が変わると、その場所の位置は外れる。場所が増えたときと、年に1回の更新のときに動かす
-- 新しい年度のデータを使ったら、`web/src/app/_site/NearbyParks.tsx`の出典の年も直す
+- 新しい年度のデータを使ったら、`web/src/app/_site/NearbyParks.tsx`と`ParkFinder.tsx`の出典の年も直す
 
 ## テンプレートの取り込み
 
