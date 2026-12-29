@@ -9,6 +9,7 @@ import openpyxl
 
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.adapters.facilities import PORTAL, StandardFacilityAdapter
+from tsukuba_pipeline.adapters.official_pages import official_pages, with_official_pages
 from tsukuba_pipeline.adapters.standard_facilities import StandardFacilityOptions, classify_spot
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import AmenityValue, PlaceRecord, Record
@@ -138,7 +139,8 @@ class WorkbookParkAdapter:
         return [fetcher.get(self.url)]
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
-        return parse_tsukuba_parks(document.body) if self.city == "tsukuba" else parse_moriya_parks(document.body)
+        parse = parse_tsukuba_parks if self.city == "tsukuba" else parse_moriya_parks
+        return with_official_pages(parse(document.body), official_pages(self.spec.slug))
 
 
 def _spec(slug: str, name: str, url: str, attribution: str, fetch_method: str, notes: str) -> SourceSpec:

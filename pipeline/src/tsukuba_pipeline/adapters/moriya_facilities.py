@@ -6,6 +6,7 @@ from datetime import timedelta
 import openpyxl
 
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.official_pages import official_pages, with_official_pages
 from tsukuba_pipeline.adapters.sports_hours import sports_hours, with_checked_hours
 from tsukuba_pipeline.adapters.standard_facilities import classify_facility
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
@@ -77,7 +78,9 @@ class MoriyaFacilitiesAdapter:
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
         sports = document.url == SPORTS_URL
         records = parse_moriya_workbook(document.body, sports=sports)
-        return with_checked_hours(records, sports_hours("moriya", "sports:" if sports else "facility:"))
+        kind = "sports:" if sports else "facility:"
+        records = with_checked_hours(records, sports_hours("moriya", kind))
+        return with_official_pages(records, official_pages(self.spec.slug, kind))
 
 
 MORIYA_FACILITIES = MoriyaFacilitiesAdapter(
