@@ -19,12 +19,17 @@ const MAY_CHANGE_DATES = /\d(?:日|\/\d)|元日|ただし|但し|開[館園場]|
 const CLOSED_WORDS = /(?:は館内整理日のため休館|は?(?:休(?:館|園|場|業|み)?)?)$/;
 const CLOSED_AT_TIMES = /^その他、?臨時に休[館園]することがあります$/;
 const EXCEPTION_BY_TIME = /(?:ただし|但し)、?[^。;\n/日月年祝休開営無曜]*\d(?:時|:\d{2})[^。;\n/日月年祝休開営無曜]*(?=$|[。;\n])/g;
-const ENTRY_AFTER_CLOSING = /(休[館園])、(?=(?:入[館園場]|電話)[^、。;；\n]*\d[:：時])/g;
+const ENTRY = "(?:入[館園場]|電話)[^、。;；\\n]*\\d[:：時][^、。;；\\n]*";
+const ENTRY_AFTER_CLOSING = new RegExp(`(休[館園])、(?=${ENTRY}(?:、${ENTRY})*(?:$|[。;；\\n]))`, "g");
+const LISTED_WEEKDAYS = /[月火水木金土日]{4,}/;
 const LISTED_DAYS = /^(\d{1,2}:\d{2}〜[^(。]*)\(([月火水木金土日]{4,})\)(?=$|。)/;
 const NTH_IN_BRACKETS = "第\\d[日月火水木金土]曜日";
 const TIDYING = /^館内整理日\(([^()]+)\)$/;
 const TIDYING_IN_SOME_MONTHS = new RegExp(`^指定月の${NTH_IN_BRACKETS}$`);
 const NTH_MOVED_IN_A_MONTH = /^第(\d)([日月火水木金土])曜日\((\d{1,2})月は第(\d)([日月火水木金土])曜日\)$/;
+const OPEN_IN_SUMMER = /。夏休みの期間は[^()。冬年正春秋\d]*(?=\)$)/;
+const SUMMER_MONTHS = ["07", "08"];
+const WHOLLY_CLOSED = new RegExp(`^・?年末・?年始(?:期間)?\\((${DATES})\\)は完全休館日$`, "gm");
 const NEXT_WEEKDAY_AFTER_HOLIDAY = "祝日の次の平日";
 const WEEKDAYS = "日月火水木金土";
 const LEAP_YEAR = 2028;
@@ -132,6 +137,12 @@ function usualWords(item: string): string {
   return `${every}${name}曜日${words === undefined ? "" : `(${words})`}`;
 }
 
+function closedButInSummer(item: string): ((day: string) => boolean) | null {
+  const usual = noClosings();
+  if (!OPEN_IN_SUMMER.test(item) || !readClosing(usualWords(item.replace(OPEN_IN_SUMMER, "")), usual)) return null;
+  return (day) => !SUMMER_MONTHS.includes(day.slice(5, 7)) && isUsual(usual, day);
+}
+
 function noDays(): ReadDays {
   return { dated: [], usual: noClosings(), rules: [] };
 }
@@ -140,7 +151,7 @@ function readItem(item: string, days: ReadDays): boolean {
   const date = yearlyDates(item);
   const dates = date ? [date] : tidyingDates(item);
   if (dates) days.dated.push(...dates);
-  const rule = closingRule(item);
+  const rule = closingRule(item) ?? closedButInSummer(item);
   if (rule) days.rules.push(rule);
   if (dates || rule || WHOLE_MONTH.test(item) || CLOSED_AT_TIMES.test(item)) return true;
   if (!MAY_CHANGE_DATES.test(item.replace(/\([^()]*\)/g, "")) && readClosing(usualWords(item), days.usual)) return true;
@@ -193,6 +204,35 @@ function isUsual({ weekly, nth }: Closings, day: string): boolean {
   return nth.get(weekday)?.includes(week) ?? false;
 }
 
+function whollyClosedDays(hours: string, today: string): YearlyDates[] {
+  const text = normalize(hours);
+  const others = text.replace(WHOLLY_CLOSED, "");
+  if (MAY_CHANGE_DATES.test(others) || LISTED_WEEKDAYS.test(others)) return [];
+  const dates = [...text.matchAll(WHOLLY_CLOSED)].flatMap(([, span]) => yearlyDates(span) ?? []);
+  const mayCloseNext = ({ to }: YearlyDates) => {
+    const next = addDays(`${Number(today.slice(0, 4)) + (to < today.slice(5) ? 1 : 0)}-${to}`, 1);
+    return new RegExp(`(?<!第(?!${weekOf(next)})\\d)${WEEKDAYS[weekdayOf(next)]}曜`).test(others);
+  };
+  return dates.some(mayCloseNext) ? [] : dates;
+}
+
+function namedParts(text: string | null): Map<string, string> | null {
+  const words = normalize(text ?? "");
+  if (outsideBrackets(words, "。;\n").length !== 1) return null;
+  const parts = outsideBrackets(words, "、,").map((item) => /^([^\s\d()〜:]+) (.+)$/.exec(item));
+  if (parts.length < 2 || parts.some((part) => !part)) return null;
+  return new Map(parts.map((part) => [part?.[1] ?? "", part?.[2] ?? ""]));
+}
+
+function closedInEveryPart(closedDays: string | null, hours: string | null): ((day: string) => boolean) | null {
+  if (MAY_CHANGE_DATES.test(normalize(hours ?? ""))) return null;
+  const closed = namedParts(closedDays);
+  const open = namedParts(hours);
+  if (!closed || !open || closed.size !== open.size || [...open.keys()].some((name) => !closed.has(name))) return null;
+  const dated = [...closed.values()].map(yearlyDates);
+  return (day) => dated.every((dates) => dates !== null && isDated([dates], day));
+}
+
 function until(day: string, today: string): string {
   const sameDayNextYear = `${Number(today.slice(0, 4)) + 1}${today.slice(4)}`;
   const [year, month, date] = day.split("-").map(Number);
@@ -214,11 +254,13 @@ export function closureNow(closedDays: string | null, hours: string | null, toda
   const text = closedDaysOf(closedDays, hours) ?? "";
   const works = longClosure(text);
   const { dated, usual, rules } = readDays(text.replace(LONG_CLOSURE, "")) ?? noDays();
+  if (!closedDays && !dated.length) dated.push(...whollyClosedDays(hours ?? "", today));
+  const everyPart = closedInEveryPart(closedDays, hours);
   closeUnlistedDays(usual, hours);
   const isClosed = (day: string) => isUsual(usual, day) || rules.some((rule) => rule(day));
   const inWorks = (day: string) => works !== null && works.from <= day && day <= works.to;
   const wholeWorks = (day: string) => works?.part === "" && inWorks(day);
-  const named = (day: string) => isDated(dated, day) || wholeWorks(day);
+  const named = (day: string) => isDated(dated, day) || wholeWorks(day) || everyPart?.(day) === true;
 
   let start = today;
   while (!named(start) && isClosed(start)) start = addDays(start, -1);
