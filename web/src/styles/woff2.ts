@@ -67,6 +67,10 @@ function readWoff2(file: Buffer): Woff2 {
   return { tables, dataStart: position, data };
 }
 
+export function woff2Data(file: Buffer): Buffer {
+  return readWoff2(file).data;
+}
+
 function tableOffset({ tables }: Woff2, tag: string): number {
   const table = tables.get(tag);
   if (!table) throw new Error(`WOFF2に${tag}の表がありません`);

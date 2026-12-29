@@ -16,6 +16,8 @@ const USED = [
   { size: 18, line: 27 },
 ];
 
+const HEADINGS = [20, 22, 24, 28, 32].map((size) => ({ size, line: size * 1.5 }));
+
 function glyphsBelowLineMiddle({ ascent, descent }: typeof SHIPPED_METRICS, { size, line }: (typeof USED)[number], round: Rounding, pixelRatio = 1) {
   const [em, height] = [size * pixelRatio, line * pixelRatio];
   const over = round((ascent / UNITS_PER_EM) * em);
@@ -41,9 +43,19 @@ describe("Noto Sans JP sits in the vertical center of its line in every browser"
     expect(worst(CENTERED_METRICS, mac)).toBeLessThan(0.5);
   });
 
-  it("keeps them within half a pixel in Safari on an iPhone, which rounds both up, except at 18px, where whole pixels allow no better than 0.66px with the same numbers", () => {
+  it("keeps the text sizes used beside icons within half a pixel in Safari on an iPhone, which rounds both up, except at 18px, where whole pixels allow no better than 0.66px with the same numbers", () => {
     for (const text of USED) {
       expect(Math.abs(glyphsBelowLineMiddle(CENTERED_METRICS, text, iPhone)), `${text.size}/${text.line}`).toBeLessThan(text.size === 18 ? 0.67 : 0.5);
+    }
+  });
+
+  it("moves no heading of 20px or more farther from the middle than the shipped metrics did, accepting up to 0.9px on an iPhone or iPad, since no icon sits beside a heading", () => {
+    for (const round of [mac, iPhone]) {
+      for (const text of HEADINGS) {
+        const now = Math.abs(glyphsBelowLineMiddle(CENTERED_METRICS, text, round));
+        expect(now, `${text.size}`).toBeLessThanOrEqual(Math.abs(glyphsBelowLineMiddle(SHIPPED_METRICS, text, round)));
+        expect(now, `${text.size}`).toBeLessThan(0.9);
+      }
     }
   });
 

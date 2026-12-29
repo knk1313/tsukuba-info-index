@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CENTERED_METRICS, SHIPPED_METRICS } from "./fontMetrics";
-import { withWoff2Metrics, woff2Metrics } from "./woff2";
+import { withWoff2Metrics, woff2Data, woff2Metrics } from "./woff2";
 
 const shipped = (name: string) => readFileSync(join(__dirname, "../../node_modules/@fontsource/noto-sans-jp/files", name));
 
@@ -23,13 +23,19 @@ describe("vertical metrics inside a WOFF2 file", () => {
     }
   });
 
-  it("changes nothing else: writing the shipped metrics back gives the shipped file's size to within 1%, and the original buffer is not touched", async () => {
-    const original = shipped(KANJI);
-    const copy = Buffer.from(original);
-    const back = await withWoff2Metrics(await withWoff2Metrics(original, CENTERED_METRICS), SHIPPED_METRICS);
-    expect(original.equals(copy)).toBe(true);
-    expect(woff2Metrics(back)).toEqual(woff2Metrics(original));
-    expect(Math.abs(back.length - original.length)).toBeLessThan(original.length / 100);
+  it("changes nothing else: at most the 8 bytes of the four fields differ, glyphs included, writing the shipped metrics back restores every byte, and the original buffer is not touched", async () => {
+    for (const name of [KANJI, LATIN_BOLD]) {
+      const original = shipped(name);
+      const copy = Buffer.from(original);
+      const centered = await withWoff2Metrics(original, CENTERED_METRICS);
+      const [before, after] = [woff2Data(original), woff2Data(centered)];
+      expect(after.length, name).toBe(before.length);
+      const changed = before.reduce((count, byte, index) => count + (byte === after[index] ? 0 : 1), 0);
+      expect(changed, name).toBeGreaterThan(0);
+      expect(changed, name).toBeLessThanOrEqual(8);
+      expect(woff2Data(await withWoff2Metrics(centered, SHIPPED_METRICS)).equals(before), name).toBe(true);
+      expect(original.equals(copy), name).toBe(true);
+    }
   });
 
   it("stops the build on a file that is not WOFF2, or that carries metadata or private data the rewrite would misplace, instead of shipping a broken font", async () => {
