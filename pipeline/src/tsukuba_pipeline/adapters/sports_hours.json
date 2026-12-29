@@ -628,67 +628,67 @@
     },
     {
       "key": "ground:さくら運動公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
-      "hours_text": "日の出〜21:00",
+      "checked_at": "2026-12-28T21:44:00+09:00",
+      "hours_text": "8:30〜21:00",
       "closed_days_text": "12月1日〜2月末日",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002815.html",
       "evidence": {
-        "hours_text": "日の出から午後9時まで",
+        "hours_text": "午前8時30分から午後9時まで",
         "closed_days_text": "野球場、野球場設備：12月1日から2月末日まで"
       }
     },
     {
       "key": "ground:大崎公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
-      "hours_text": "日の出〜17:00",
+      "checked_at": "2026-12-28T21:44:00+09:00",
+      "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002807.html",
       "evidence": {
-        "hours_text": "日の出から午後5時まで",
+        "hours_text": "午前8時30分から午後5時まで",
         "closed_days_text": "12月28日から1月4日まで"
       }
     },
     {
       "key": "ground:小貝川スポーツ公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
-      "hours_text": "日の出〜17:00",
+      "checked_at": "2026-12-28T21:44:00+09:00",
+      "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002814.html",
       "evidence": {
-        "hours_text": "日の出から午後5時まで",
+        "hours_text": "午前8時30分から午後5時まで",
         "closed_days_text": "12月28日から1月4日まで"
       }
     },
     {
       "key": "ground:手代木公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
-      "hours_text": "日の出〜17:00",
+      "checked_at": "2026-12-28T21:44:00+09:00",
+      "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002825.html",
       "evidence": {
-        "hours_text": "日の出から午後5時まで",
+        "hours_text": "午前8時30分から午後5時まで",
         "closed_days_text": "12月28日から1月4日まで"
       }
     },
     {
       "key": "ground:桜南スポーツ公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
-      "hours_text": "日の出〜17:00",
+      "checked_at": "2026-12-28T21:44:00+09:00",
+      "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002805.html",
       "evidence": {
-        "hours_text": "日の出から午後5時まで",
+        "hours_text": "午前8時30分から午後5時まで",
         "closed_days_text": "12月28日から1月4日まで"
       }
     },
     {
       "key": "ground:羽成公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
-      "hours_text": "日の出〜17:00",
+      "checked_at": "2026-12-28T21:44:00+09:00",
+      "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002831.html",
       "evidence": {
-        "hours_text": "日の出から午後5時まで",
+        "hours_text": "午前8時30分から午後5時まで",
         "closed_days_text": "12月28日から1月4日まで"
       }
     },
