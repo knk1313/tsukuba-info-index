@@ -1,4 +1,5 @@
 import json
+import re
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from urllib.parse import urlsplit
@@ -159,11 +160,22 @@ def test_a_room_only_for_students_of_the_city_says_so_in_the_hours_too_because_t
     assert "中学生と高校生だけ" in joso.conditions_text
 
 
+def test_every_new_year_closing_has_its_dates_because_the_list_cannot_say_a_place_is_closed_without_them():
+    for record in published():
+        assert not re.search("年末年始(?!（12月)", record.closed_days_text or ""), record.name
+
+
+def test_a_day_only_members_may_come_counts_as_closed_because_the_hours_of_the_list_are_for_everyone():
+    space = {record.external_key: record for record in published()}["via-at-tsukuba"]
+    assert space.closed_days_text == "祝日、夏季、年末年始（12月29日〜1月3日）"
+    assert "29日は9:30-18:00コワーキング会員限定" in space.evidence["closed_days_text"]
+
+
 def test_the_study_room_of_the_ushiku_clean_center_names_who_may_use_it_in_the_hours_since_the_list_hides_conditions():
     by_key = {record.external_key: record for record in published()}
     room = by_key["ushiku-clean-center-study-room"]
     assert room.hours_text == "市内に住むか通勤・通学する人 9:00〜16:30"
-    assert (room.is_free, room.closed_days_text) == (True, "月曜日、祝日、年末年始")
+    assert (room.is_free, room.closed_days_text) == (True, "月曜日、祝日、年末年始（12月29日〜1月3日）")
     assert "学習室を設置しました" in room.evidence["category_slug"]
     assert all("在住・在勤・在学" in room.evidence[field] for field in ("hours_text", "conditions_text"))
 
@@ -187,9 +199,7 @@ def test_links_the_top_page_where_the_site_asks_for_it_and_keeps_the_page_that_w
         assert page.startswith(top_page) and page != top_page and quote
 
 
-@pytest.mark.parametrize(
-    "key", ["fujishiro-library-study-seats", "togashira-community-center-library-study-seats"]
-)
+@pytest.mark.parametrize("key", ["fujishiro-library-study-seats", "togashira-community-center-library-study-seats"])
 def test_links_the_top_page_of_the_toride_library_whose_address_is_not_the_root_of_the_site(key):
     [record] = [record for record in published() if record.external_key == key]
     assert record.source_url == record.official_url == "https://www.toride-toshokan.jp/toshow/asp/index.aspx"

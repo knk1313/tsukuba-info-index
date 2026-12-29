@@ -74,6 +74,13 @@ def test_hours_written_with_an_obvious_slip_on_the_official_page_say_what_was_re
     assert "午前9時分から午後4時" in by_key["moriya-health-center"].evidence["hours_text"]
 
 
-def test_leaves_out_closed_days_that_the_official_page_leaves_blank():
-    by_key = {record.external_key: record for record in published()}
-    assert by_key["tsukuba-capio"].closed_days_text is None
+def test_takes_the_closed_days_the_page_of_the_city_leaves_blank_from_the_site_of_the_foundation_that_runs_the_hall():
+    capio = {record.external_key: record for record in published()}["tsukuba-capio"]
+    assert capio.closed_days_text == "年末年始（12月29日〜1月3日）、臨時休館日"
+    assert "https://www.tcf.or.jp/" in capio.evidence["closed_days_text"]
+
+
+def test_dates_the_new_year_closing_of_the_health_center_and_says_in_the_hours_that_its_rooms_are_let_on_weekends():
+    center = {record.external_key: record for record in published()}["moriya-health-center"]
+    assert center.closed_days_text == "土曜日、日曜日、祝日、年末年始（12月29日〜1月3日）"
+    assert center.hours_text == "9:00〜16:00（貸館は土・日曜日も含めて9:00〜21:00）"

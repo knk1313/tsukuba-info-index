@@ -68,7 +68,7 @@ AMI_FACILITIES = StandardFacilityAdapter(
         "阿見町 公共施設一覧（茨城オープンデータポータル）",
         f"{PORTAL}/",
         "阿見町「公共施設一覧」（茨城オープンデータポータル、CC BY 4.0）を加工して作成",
-        "2025年1月公開。IDの一部と番地が表計算ソフトで崩れているため、住所は連結表記を使う",
+        "2025年1月公開。IDの一部と番地が表計算ソフトで崩れているため、住所は連結表記を使う。年末年始の日付がない施設の時間と休みは、町のページで確かめてsports_hours.jsonに手で入れたものを優先する",
     ),
     download_url=f"{PORTAL}/opendata_download.php?code=14489",
     options=StandardFacilityOptions(
@@ -85,7 +85,7 @@ JOSO_FACILITIES = StandardFacilityAdapter(
         "常総市 公共施設一覧（茨城オープンデータポータル）",
         f"{PORTAL}/",
         "常総市「公共施設一覧」（茨城オープンデータポータル、CC BY 4.0）を加工して作成",
-        "2019年公開。一部の行は緯度経度の列に別の座標系の値が入っており、対象地域の範囲外の位置は使わない",
+        "2019年公開。一部の行は緯度経度の列に別の座標系の値が入っており、対象地域の範囲外の位置は使わない。時間と休みは、市のページで確かめてsports_hours.jsonに手で入れたものを優先する",
     ),
     download_url=f"{PORTAL}/opendata_download.php?code=1113",
     options=StandardFacilityOptions(

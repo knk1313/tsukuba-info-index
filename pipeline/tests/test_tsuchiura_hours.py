@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime
 import pytest
 
 from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError
-from tsukuba_pipeline.adapters.facilities import AMI_FACILITIES, TSUCHIURA_FACILITIES
+from tsukuba_pipeline.adapters.facilities import AMI_FACILITIES, JOSO_FACILITIES, TSUCHIURA_FACILITIES
 from tsukuba_pipeline.adapters.sports_hours import parse_sports_hours, sports_hours, with_hours_checked_by_name
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import PlaceRecord
@@ -68,26 +68,56 @@ def test_a_community_center_is_closed_on_mondays_and_open_in_the_evening_only_wh
 def test_the_city_library_closes_two_hours_earlier_on_weekends_and_holidays():
     record = tsuchiura(listed("土浦市立図書館", "10:00", "20:00", "特別整理日、年末・年始休"))
     assert record.hours_text == "平日 10:00〜20:00、土・日曜日と祝日 10:00〜18:00"
-    assert record.closed_days_text == "月曜日（第1月曜日と祝日を除く）、年末年始、特別整理日"
+    assert record.closed_days_text == "月曜日（第1月曜日と祝日を除く）、年末年始（12月28日〜1月4日）、特別整理日"
 
 
 def test_every_checked_place_says_whether_it_is_open_on_mondays_because_that_is_what_the_list_leaves_out():
+    open_on_mondays = {
+        "新治運動公園（テニスコート）",
+        "新治運動公園（多目的グラウンド）",
+        "新治運動公園（野球場）",
+        "武道館",
+        "神立地区コミュニティセンター",
+    }
     for name, facts in sports_hours("tsuchiura").items():
-        assert "月曜日" in facts.closed_days_text, name
+        assert ("月曜日" in facts.closed_days_text) != (name in open_on_mondays), name
+        if name in open_on_mondays:
+            assert re.search("12/28.*開.*1/4.*開|12月28日と1月4日が開館", facts.evidence["closed_days_text"]), name
+
+
+@pytest.mark.parametrize("branch", ["三中地区", "都和", "神立地区", "新治地区"])
+def test_a_branch_library_is_closed_as_long_as_the_main_one_over_the_new_year(branch):
+    text = sports_hours("tsuchiura")[f"土浦市立図書館 {branch}分館"].closed_days_text
+    assert text == "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月28日〜1月4日）、特別整理日"
+
+
+def test_the_ancient_site_museum_says_first_that_works_close_it_until_the_spring_of_2028():
+    record = tsuchiura(listed("上高津貝塚ふるさと歴史の広場（考古資料館）"))
+    assert record.closed_days_text.startswith("2026年9月1日〜2028年4月30日は長寿命化改良工事のため休館。月曜日")
+    assert "広場についても全面閉鎖" in record.evidence["closure"]
+
+
+@pytest.mark.parametrize(("name", "opens"), [("武道館", "8:30"), ("神立地区コミュニティセンター", "8:00")])
+def test_a_place_open_on_mondays_gets_the_dates_of_its_new_year_closing_and_keeps_the_hours_of_the_list(name, opens):
+    record = tsuchiura(listed(name, opens, "21:00"))
+    assert (record.hours_text, record.closed_days_text) == (f"{opens}〜21:00", "年末年始（12月29日〜1月3日）")
+    assert record.official_url == "https://www.city.tsuchiura.lg.jp/old.html"
 
 
 def test_every_entry_points_to_the_city_or_to_the_two_sites_the_city_leaves_a_facility_to():
     for name, facts in sports_hours("tsuchiura").items():
         assert re.match(
-            r"https://www\.(?:city\.tsuchiura\.lg|t-lib|nagamine-tsuchiura)\.(?:jp|com)/", facts.official_url
+            r"https://www\.(?:city\.tsuchiura\.lg|t-lib|nagamine-tsuchiura)\.(?:jp|com)/",
+            facts.official_url
+            or facts.evidence["closed_days_text"][facts.evidence["closed_days_text"].index("https") :],
         ), name
 
 
-def test_a_place_whose_page_agrees_with_the_list_or_could_not_be_read_is_not_in_the_file_and_stays_as_listed():
-    left_alone = ["武道館", "新治運動公園（野球場）", "神立公園野球場", "生涯学習館", "市民会館"]
+def test_a_place_with_no_official_dates_for_the_new_year_is_not_in_the_file_and_stays_as_listed():
+    left_alone = ["神立公園野球場", "生涯学習館"]
     assert not set(left_alone) & set(sports_hours("tsuchiura"))
-    record = tsuchiura(listed("武道館", "8:30", "21:00"))
-    assert (record.hours_text, record.closed_days_text) == ("8:30〜21:00。年末・年始休", None)
+    record = tsuchiura(listed("神立公園野球場", "6:00", "21:00"))
+    assert (record.hours_text, record.closed_days_text) == ("6:00〜21:00。年末・年始休", None)
     assert record.verified_at is None
 
 
@@ -143,6 +173,59 @@ def test_a_checked_name_that_the_list_lacks_or_has_twice_is_an_error_tried_again
     assert not isinstance(raised.value, PermanentExtractError)
 
 
-def test_the_other_cities_that_use_the_same_kind_of_list_have_no_checked_hours_and_stay_as_listed():
-    [record] = extract([listed("中央公民館")], AMI_FACILITIES)
+def of_city(adapter, name: str, note: str = NEW_YEAR) -> PlaceRecord:
+    names = [name, *(checked for checked in sports_hours(adapter.options.city_slug) if checked != name)]
+    records = extract([listed(each, note=note, number=i + 1) for i, each in enumerate(names)], adapter)
+    [record] = [record for record in records if record.name == name]
+    return record
+
+
+@pytest.mark.parametrize(("adapter", "name"), [(AMI_FACILITIES, "阿見町立中央公民館"), (JOSO_FACILITIES, "武道館")])
+def test_a_place_of_the_other_cities_that_was_not_checked_stays_as_listed(adapter, name):
+    record = of_city(adapter, name)
     assert (record.hours_text, record.closed_days_text) == ("9:00〜17:00。年末・年始休", None)
+
+
+@pytest.mark.parametrize(
+    ("adapter", "name", "closed"),
+    [
+        (JOSO_FACILITIES, "三妻公民館", "第1・第3月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）"),
+        (JOSO_FACILITIES, "水海道児童センター", "第1・第3月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）"),
+        (JOSO_FACILITIES, "生涯学習センター", "月曜日（祝日の場合は次の平日）、年末年始（12月27日〜1月4日）"),
+        (JOSO_FACILITIES, "豊田文化センター", "年末年始（12月28日〜1月4日）"),
+        (AMI_FACILITIES, "総合運動公園管理棟", "第1月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月4日）"),
+        (AMI_FACILITIES, "阿見町町民体育館", "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月28日〜1月4日）"),
+    ],
+)
+def test_a_place_of_joso_or_ami_gets_hours_without_the_note_of_the_list_and_the_closing_days_of_its_official_page(
+    adapter, name, closed
+):
+    record = of_city(adapter, name, note="月曜日が休日のときはその翌日が休館日")
+    assert record.closed_days_text == closed
+    assert record.hours_text.startswith("9:00〜")
+
+
+@pytest.mark.parametrize(
+    ("name", "hours"),
+    [
+        ("総合運動公園町民球場", "9:00〜17:00（5〜10月の土・日曜日は7:00から）"),
+        ("総合運動公園陸上競技場", "9:00〜17:00（5〜10月の土・日曜日は7:00〜19:00）"),
+        ("総合運動公園管理棟", "9:00〜17:00。季節による変更あり"),
+    ],
+)
+def test_the_sports_park_of_ami_shows_the_hours_of_its_page_except_the_office_whose_hours_the_page_leaves_out(
+    name, hours
+):
+    assert of_city(AMI_FACILITIES, name, note="季節による変更あり").hours_text == hours
+
+
+def test_every_entry_of_joso_and_ami_links_the_top_page_as_the_two_sites_ask_and_keeps_the_page_read_as_evidence():
+    for city, host in (("joso", "https://www.city.joso.lg.jp/"), ("ami", "https://www.town.ami.lg.jp/")):
+        for name, facts in sports_hours(city).items():
+            assert facts.official_url == host, name
+            assert re.search(rf"（{re.escape(host)}.+）$", facts.evidence["closed_days_text"]), name
+            assert "年末年始（12月" in facts.closed_days_text, name
+
+
+def test_the_community_center_of_mitsukaido_that_closed_for_good_is_given_no_new_hours():
+    assert "水海道公民館" not in sports_hours("joso")
