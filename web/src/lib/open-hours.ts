@@ -202,7 +202,7 @@ export function readClosing(item: string, closings: Closings): boolean {
   return true;
 }
 
-function sharesNth(parts: readonly string[]): boolean {
+export function sharesNth(parts: readonly string[]): boolean {
   const names = parts.map((part) => part.replace(/\(.*$/, ""));
   const first = names.findIndex((name) => NTH_DAY.test(name));
   return first >= 0 && names.slice(first + 1).some((name) => listedDays(name) !== null);
