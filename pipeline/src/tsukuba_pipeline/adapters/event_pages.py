@@ -19,6 +19,8 @@ log = logging.getLogger(__name__)
 AUDIENCE_LABEL = re.compile("(主な)?対象者?|参加資格|.*参加対象者")
 FEE_LABEL = re.compile("参加費|参加料|費用|料金|受講料|入場料|観覧料|鑑賞料")
 EXTRA_CHARGE_LABEL = re.compile("(材料|教材|テキスト|資料|保険|入館|入園|食事|昼食|体験)(費|料|代)")
+VENUE_LABEL = re.compile("開催場所")
+VENUE_ELSEWHERE = re.compile("[上下]記|以下|次の|別紙|参照|こちら|ご覧|外部サイト|未定|調整中")
 HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6", "dt")
 BLOCKS = ("p", "li", "div", "dd", "tr")
 AMOUNT = re.compile(r"[1-9]\d*[百千万]*円|[¥\\][1-9]")
@@ -29,6 +31,7 @@ FREE = re.compile(
 MAX_AUDIENCE_CHARS = 80
 MAX_FIRST_LINE_CHARS = 60
 MAX_FEE_CHARS = 120
+MAX_VENUE_CHARS = 60
 MIN_SESSION_NAME_CHARS = 8
 SESSION_HEADINGS = ("h2", "h3", "h4", "h5")
 PLAIN_AUDIENCE_LABELS = ("対象", "対象者", "参加資格")
@@ -198,6 +201,14 @@ def page_facts(html: bytes, name: str = "") -> PageFacts:
         fee=_one_fee(*charges),
         categories=[span.get_text(strip=True) for span in soup.select("p.ecategory span")],
     )
+
+
+def page_venue(html: bytes) -> str | None:
+    found = [section for same in _sections(readable(html).find_all(HEADINGS), VENUE_LABEL).values() for section in same]
+    if len(found) != 1 or found[0].split or len(found[0].lines) != 1:
+        return None
+    [venue] = found[0].lines
+    return None if len(venue) > MAX_VENUE_CHARS or VENUE_ELSEWHERE.search(venue) else venue
 
 
 def _facts_of(_url: str, html: bytes) -> PageFacts:

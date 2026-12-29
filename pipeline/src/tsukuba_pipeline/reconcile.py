@@ -49,13 +49,17 @@ PAGE_UNREAD = "page_unread"
 PAGE_FIELDS = frozenset({"fee_text", "is_free", "audiences", "category_slug"})
 
 
+def venue_unread(record: Record) -> bool:
+    return PAGE_UNREAD in record.flags and isinstance(record, EventRecord) and record.venue_name is None
+
+
 def stated(record: Record) -> dict[str, Any]:
     incoming = snapshot(record)
     if PAGE_UNREAD in record.flags:
         return {
             name: value
             for name, value in incoming.items()
-            if name not in PAGE_FIELDS and not (name == "official_url" and value is None)
+            if name not in PAGE_FIELDS and not (name in ("official_url", "venue_name") and value is None)
         }
     return incoming
 

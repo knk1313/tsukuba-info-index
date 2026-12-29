@@ -169,6 +169,75 @@ def test_the_page_adds_the_audience_and_the_citys_own_childrens_category_to_the_
     assert record.flags == [PAGE_READ]
 
 
+def moriya_place(details: str, place: str = ""):
+    event = moriya_event(1) | {"place2": place}
+    site = Site({SITE + "event.js": moriya_js(event), SITE + "kosodate/1.html": moriya_page(details)})
+    [record] = moriya_records(site)
+    return record
+
+
+def test_moriya_takes_the_venue_from_its_own_label_on_the_page_when_the_calendar_leaves_it_empty():
+    record = moriya_place(definition("開催場所", '<a href="/a.html">もりりん高野（高野公民館）</a>'))
+    assert (record.venue_name, record.city_slug) == ("もりりん高野（高野公民館）", "moriya")
+    assert record.evidence["venue_name"] == "もりりん高野（高野公民館）"
+
+
+def test_moriya_keeps_the_venue_of_the_calendar_even_when_the_page_words_it_another_way():
+    record = moriya_place(definition("開催場所", "もりりん中央（中央公民館）"), place="もりりん中央 2階 集会室")
+    assert record.venue_name == "もりりん中央 2階 集会室"
+    assert "venue_name" not in record.evidence
+
+
+@pytest.mark.parametrize(
+    "details",
+    [
+        "",
+        definition("問い合わせ", "もりりん中央"),
+        definition("受取場所", "中央図書館 2階 サービスカウンター"),
+        definition("開催場所", "もりりん中央") + definition("開催場所", "もりりん高野"),
+        definition("開催場所", "もりりん中央<br>もりりん高野"),
+        definition("開催場所", "下記のとおり"),
+        definition("開催場所", "チラシをご覧ください"),
+        definition("開催場所", "未定"),
+        definition("開催場所", "あ" * 61),
+        "<dt>開催場所</dt><dd><p>もりりん中央</p><h4>2日目</h4><p>もりりん高野</p></dd>",
+    ],
+)
+def test_moriya_leaves_the_venue_empty_when_the_page_names_none_or_does_not_name_exactly_one(details):
+    record = moriya_place(details)
+    assert (record.venue_name, record.city_slug) == (None, "moriya")
+    assert "venue_name" not in record.evidence
+
+
+def test_moriya_an_event_whose_page_names_a_hall_in_the_next_city_belongs_to_that_city():
+    assert moriya_place(definition("開催場所", "取手市民会館 大ホール")).city_slug == "toride"
+    outside = moriya_place(definition("開催場所", "水戸市民会館"))
+    assert (outside.city_slug, outside.flags) == ("moriya", ["outside_covered_cities:水戸市", PAGE_READ])
+
+
+def tsukuba_place(page: str):
+    url = "https://www.city.tsukuba.lg.jp/a/1.html"
+    item = {"page_no": 1, "page_name": "料理講座", "url": url, "date_list": [["2099-01-24", "2099-01-24"]]}
+    site = Site({TSUKUBA_CALENDAR.data_url: json.dumps([item]).encode(), url: page.encode()})
+    [document] = TSUKUBA_CALENDAR.fetch(site)
+    [record] = TSUKUBA_CALENDAR.extract(document, ExtractContext(today=TODAY))
+    return record
+
+
+def test_tsukuba_takes_every_venue_from_the_page_because_its_calendar_has_no_place_for_one():
+    record = tsukuba_place("<h3>開催場所</h3><div>働く婦人の家</div><h3>内容</h3><div>パンを作ります</div>")
+    assert (record.venue_name, record.city_slug) == ("働く婦人の家", "tsukuba")
+
+
+def test_tsukuba_leaves_the_venue_empty_when_one_label_holds_the_days_and_the_places_together():
+    page = "<h3>日時・場所</h3><div>①1月10日・学園の森三丁目<br>②1月11日・学園の森二丁目</div>"
+    assert tsukuba_place(page).venue_name is None
+
+
+def test_the_venue_label_is_only_read_for_the_two_calendars_and_not_wherever_a_page_is_read_for_its_fee():
+    assert "venue" not in page_facts(moriya_page(definition("開催場所", "もりりん中央")))
+
+
 def test_other_city_categories_are_left_to_the_name_and_checkups_stay_out_of_the_childrens_list():
     culture = moriya_page("", "<span>文化・芸術</span>")
     assert moriya_records(moriya_site(culture))[0].category_slug is None

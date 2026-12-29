@@ -30,6 +30,7 @@ from tsukuba_pipeline.reconcile import (
     review_reasons_for_new,
     snapshot,
     stated,
+    venue_unread,
     withdrawn,
     withhold,
     withhold_rejected_summary,
@@ -261,7 +262,8 @@ class Runner:
         rejected = withhold_rejected_summary(plan, record.flags)
         unverified = withhold_unverified_facts(plan, record.flags)
         corrected = [change.field for change in plan.human_conflicts if change.field in ("venue_name", "address")]
-        kept = {name: existing.snapshot[name] for name in [*unverified, *corrected] if name != "occurrences"}
+        unread = ["venue_name"] if venue_unread(record) else []
+        kept = {name: existing.snapshot[name] for name in [*unverified, *unread, *corrected] if name != "occurrences"}
         record = record.model_copy(update=kept)
         if isinstance(record, EventRecord) and record.source_city_slug and kept:
             city, _ = held_in(record.source_city_slug, record.address, record.venue_name)
