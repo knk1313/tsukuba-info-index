@@ -17,6 +17,12 @@ const DATED = new RegExp(`^(?:${DATES}(?:${NOTE})?|年末・?年始\\(${DATES}\\
 const WHOLE_MONTH = /^\d{1,2}月(?:の定期点検の期間)?(?:\([^()]*\))?$/;
 const MAY_CHANGE_DATES = /\d(?:日|\/\d)|元日|ただし|但し|開[館園場]|営業|無休|休まず/;
 const CLOSED_WORDS = /は?(?:休(?:館|園|場|業|み)?)?$/;
+const NTH_IN_BRACKETS = "第\\d[日月火水木金土]曜日";
+const TIDYING = /^館内整理日\(([^()]+)\)$/;
+const TIDYING_IN_SOME_MONTHS = new RegExp(`^指定月の${NTH_IN_BRACKETS}$`);
+const NTH_MOVED_IN_A_MONTH = /^第(\d)([日月火水木金土])曜日\((\d{1,2})月は第(\d)([日月火水木金土])曜日\)$/;
+const NEXT_WEEKDAY_AFTER_HOLIDAY = "祝日の次の平日";
+const WEEKDAYS = "日月火水木金土";
 const LEAP_YEAR = 2028;
 const DAYS_IN_YEAR = 366;
 
@@ -68,24 +74,63 @@ function yearlyDates(item: string): YearlyDates | null {
   return { from, to };
 }
 
+function tidyingDates(item: string): YearlyDates[] | null {
+  const note = TIDYING.exec(item)?.[1];
+  if (!note) return null;
+  const days = outsideBrackets(note, "、,").filter((part) => !TIDYING_IN_SOME_MONTHS.test(part)).map(yearlyDates);
+  return days.every((day) => day !== null) ? days : null;
+}
+
 interface ReadDays {
   dated: YearlyDates[];
   usual: Closings;
+  rules: ((day: string) => boolean)[];
+}
+
+function weekdayOf(day: string): number {
+  return new Date(`${day}T00:00:00Z`).getUTCDay();
+}
+
+function weekOf(day: string): number {
+  return Math.ceil(Number(day.slice(8)) / 7);
+}
+
+function followsHoliday(day: string): boolean {
+  const weekend = (date: string) => [0, 6].includes(weekdayOf(date)) && !holidayName(date);
+  if (weekend(day) || holidayName(day)) return false;
+  let before = addDays(day, -1);
+  while (weekend(before)) before = addDays(before, -1);
+  return holidayName(before) !== null;
+}
+
+function closingRule(item: string): ((day: string) => boolean) | null {
+  if (item === NEXT_WEEKDAY_AFTER_HOLIDAY) return followsHoliday;
+  const moved = NTH_MOVED_IN_A_MONTH.exec(item);
+  if (!moved) return null;
+  const [, week, name, month, movedWeek, movedName] = moved;
+  return (day) => {
+    const inMonth = Number(day.slice(5, 7)) === Number(month);
+    return weekOf(day) === Number(inMonth ? movedWeek : week) && weekdayOf(day) === WEEKDAYS.indexOf(inMonth ? movedName : name) && !holidayName(day);
+  };
 }
 
 function readDays(text: string): ReadDays | null {
   const dated: YearlyDates[] = [];
   const usual = noClosings();
+  const rules: ReadDays["rules"] = [];
   for (const sentence of outsideBrackets(normalize(text), "。;\n")) {
     const items = outsideBrackets(sentence.replace(CLOSED_WORDS, ""), "、,");
     const known = items.every((item) => {
-      const dates = yearlyDates(item);
-      if (dates) dated.push(dates);
-      return dates !== null || WHOLE_MONTH.test(item) || (!MAY_CHANGE_DATES.test(item.replace(/\([^()]*\)/g, "")) && readClosing(item, usual));
+      const date = yearlyDates(item);
+      const dates = date ? [date] : tidyingDates(item);
+      if (dates) dated.push(...dates);
+      const rule = closingRule(item);
+      if (rule) rules.push(rule);
+      return dates !== null || rule !== null || WHOLE_MONTH.test(item) || (!MAY_CHANGE_DATES.test(item.replace(/\([^()]*\)/g, "")) && readClosing(item, usual));
     });
     if (!known && (items.some((item) => yearlyDates(item)) || MAY_CHANGE_DATES.test(sentence))) return null;
   }
-  return { dated, usual };
+  return { dated, usual, rules };
 }
 
 function isDated(dated: readonly YearlyDates[], day: string): boolean {
@@ -95,8 +140,8 @@ function isDated(dated: readonly YearlyDates[], day: string): boolean {
 
 function isUsual({ weekly, nth }: Closings, day: string): boolean {
   if (holidayName(day)) return false;
-  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
-  const week = Math.ceil(Number(day.slice(8)) / 7);
+  const weekday = weekdayOf(day);
+  const week = weekOf(day);
   if (weekly.has(weekday)) return !weekly.get(weekday)?.includes(String(week));
   return nth.get(weekday)?.includes(week) ?? false;
 }
@@ -116,18 +161,19 @@ function closedDaysOf(closedDays: string | null, hours: string | null): string |
 export function closureNow(closedDays: string | null, hours: string | null, today: string): string | null {
   const text = closedDaysOf(closedDays, hours) ?? "";
   const works = longClosure(text);
-  const { dated, usual } = readDays(text.replace(LONG_CLOSURE, "")) ?? { dated: [], usual: noClosings() };
+  const { dated, usual, rules } = readDays(text.replace(LONG_CLOSURE, "")) ?? { dated: [], usual: noClosings(), rules: [] };
+  const isClosed = (day: string) => isUsual(usual, day) || rules.some((rule) => rule(day));
   const inWorks = (day: string) => works !== null && works.from <= day && day <= works.to;
   const wholeWorks = (day: string) => works?.part === "" && inWorks(day);
   const named = (day: string) => isDated(dated, day) || wholeWorks(day);
 
   let start = today;
-  while (!named(start) && isUsual(usual, start)) start = addDays(start, -1);
+  while (!named(start) && isClosed(start)) start = addDays(start, -1);
   if (named(start)) {
     const next = (day: string) => (works && wholeWorks(addDays(day, 1)) ? works.to : addDays(day, 1));
     let last = start;
     let lastNamed = start;
-    for (let step = 0; step < DAYS_IN_YEAR && (named(next(last)) || (!wholeWorks(last) && isUsual(usual, next(last)))); step += 1) {
+    for (let step = 0; step < DAYS_IN_YEAR && (named(next(last)) || (!wholeWorks(last) && isClosed(next(last)))); step += 1) {
       last = next(last);
       if (named(last)) lastNamed = last;
     }
