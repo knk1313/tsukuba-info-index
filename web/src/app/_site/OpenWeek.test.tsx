@@ -82,7 +82,7 @@ describe("where the pictures show", () => {
 
   it("gives the band to the workspace list alone; a card without one stays exactly as it was", () => {
     expect(placePages.match(/hoursChart=/g)).toHaveLength(1);
-    expect(placePages).toContain('hoursChart={config.kind === "workspace" && hoursChart(row.hours_text)}');
+    expect(placePages).toContain('hoursChart={config.kind === "workspace" && hoursChart(row)}');
     const place = { id: "1", name: "館", href: "/w/1", hoursSummary: "9:00〜22:00" };
     expect(renderToStaticMarkup(<PlaceCard place={place} hoursChart={null} />)).toBe(renderToStaticMarkup(<PlaceCard place={place} />));
     expect(renderToStaticMarkup(<PlaceCard place={place} hoursChart={<i />} />)).toContain("9:00〜22:00");
