@@ -107,13 +107,13 @@
   },
   {
     "key": "tsukuba-library-study-room",
-    "checked_at": "2026-12-23T09:47:00+09:00",
+    "checked_at": "2026-12-29T15:50:00+09:00",
     "name": "つくば市立中央図書館 学習室",
     "city_slug": "tsukuba",
     "category_slug": "study-room",
     "address": "茨城県つくば市吾妻二丁目8番地",
     "hours_text": "9:00〜17:00（開館日の土日祝日と、学校休業期間の平日）",
-    "closed_days_text": "学校休業期間を除く平日、図書館の休館日、図書館の事業で使う日",
+    "closed_days_text": "年末年始（12月28日〜1月4日）。ほかに、学校休業期間を除く平日、図書館の休館日、図書館の事業で使う日",
     "is_free": true,
     "conditions_text": "24席。1階の閲覧席にも学習に使える席があり、視聴覚コーナー側の16席にはコンセントがある（受付制、1回2時間まで）",
     "amenities": {
@@ -122,6 +122,7 @@
     "official_url": "https://www.city.tsukuba.lg.jp/library/facility/reading/index.html",
     "evidence": {
       "hours_text": "9時00分から17時00分まで",
+      "closed_days_text": "https://www.city.tsukuba.lg.jp/library/information/notification/index.html 令和8年(2026年)12月28日（月曜日）から令和9年(2027年)1月4日（月曜日）まで",
       "power": "学習室 コンセントの有無 無",
       "is_free": "https://www.tcf.or.jp/news/026234/ 学習スペース・フリースペースを無料で開放"
     }

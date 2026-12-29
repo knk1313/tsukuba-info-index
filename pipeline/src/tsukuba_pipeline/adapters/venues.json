@@ -1,14 +1,14 @@
 [
   {
     "key": "tsukuba-central-library",
-    "checked_at": "2026-12-27T15:59:00+09:00",
+    "checked_at": "2026-12-29T15:50:00+09:00",
     "name": "つくば市立中央図書館",
     "city_slug": "tsukuba",
     "category_slug": "library",
     "address": "茨城県つくば市吾妻2-8",
     "summary": "つくば文化会館アルスの中にある市の図書館。約29万冊の図書がある。",
     "hours_text": "9:30〜19:00（特別開館日は9:30〜17:00）",
-    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始、館内整理日、特別整理期間",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）、館内整理日、特別整理期間",
     "access_text": "つくばセンター・TXつくば駅から徒歩3分。駐車場は南2・北2駐車場（2時間分無料、駐車券を持参）",
     "amenities": {
       "parking": "yes"
@@ -17,6 +17,7 @@
     "evidence": {
       "address": "茨城県つくば市吾妻2-8",
       "hours_text": "【通常】9：30～19：00",
+      "closed_days_text": "https://www.city.tsukuba.lg.jp/library/information/notification/index.html 令和8年(2026年)12月28日（月曜日）から令和9年(2027年)1月4日（月曜日）まで",
       "parking": "2時間分駐車無料の機械処理をいたします"
     }
   },
