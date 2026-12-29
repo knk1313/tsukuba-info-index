@@ -46,7 +46,7 @@ def read(answer: AIEventPage, text: str = TEXT):
 
 
 def apply(
-    answer: AIEventPage, text: str = TEXT, corrected: dict | None = None, published: dict | None = None
+    answer: AIEventPage, text: str = TEXT, corrected: dict | None = None, published: dict | None = None, **given
 ) -> Repository:
     repo = create_autospec(Repository, instance=True)
     corrected = corrected or {}
@@ -58,8 +58,10 @@ def apply(
         snapshot=snapshot(read(page())) | (published or {}) | corrected,
     )
     repo.city_places.return_value = []
+    repo.entity_source_slugs.return_value = []
     runner = Runner(repo=repo, fetcher=create_autospec(PoliteFetcher), store=create_autospec(RawStore), now=lambda: NOW)
-    runner.apply_record(read(answer, text), "s1", "d1", "j1", False, "ai", RunSummary(source="ushiku-events"))
+    record = read(answer, text).model_copy(update=given)
+    runner.apply_record(record, "s1", "d1", "j1", False, "ai", RunSummary(source="ushiku-events"))
     return repo
 
 
@@ -156,3 +158,19 @@ def test_the_city_of_the_source_is_only_used_to_decide_and_is_never_written_down
 def test_a_city_an_admin_chose_is_not_changed_by_the_address():
     repo = apply(page(address=fact("土浦市大和町1-1")), f"{TEXT} 住所 土浦市大和町1-1", corrected={"city_slug": "ami"})
     assert updated(repo) == {"address": "土浦市大和町1-1"}
+
+
+def test_a_venue_only_the_page_gives_stays_searched_linked_and_in_its_city_on_a_day_the_page_was_not_read():
+    published = {"venue_name": "取手市民会館", "city_slug": "toride"}
+    repo = apply(page(occurrences=[]), published=published, venue_name=None, flags=["page_unread"])
+    assert updated(repo) == {"occurrences": []}
+    kept = repo.update_entity.call_args.args[1]
+    assert (kept.venue_name, kept.city_slug) == ("取手市民会館", "toride")
+    repo.unlink_event_place.assert_not_called()
+
+
+def test_a_venue_a_read_page_no_longer_names_is_removed_and_the_event_returns_to_the_city_of_the_source():
+    published = {"venue_name": "取手市民会館", "city_slug": "toride"}
+    repo = apply(page(), published=published, venue_name=None, flags=["page_read"])
+    assert updated(repo) == {"venue_name": None, "city_slug": "ushiku"}
+    repo.unlink_event_place.assert_called_once_with("e1")

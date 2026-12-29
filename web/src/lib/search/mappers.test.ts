@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
-import { currentOccurrences, distanceLabel, eventFee, eventSchedule, eventStatus, placeAmenities, toPlaceSummary, toSources, type PlaceRow } from "./mappers";
+import { currentOccurrences, distanceLabel, eventFee, eventSchedule, eventStatus, orderedAmenities, placeAmenities, toPlaceSummary, toSources, type PlaceRow } from "./mappers";
 
 describe("event schedule", () => {
   it("uses a timed schedule in Japan time when a one-day event has a start time", () => {
@@ -85,12 +85,25 @@ describe("place amenities", () => {
     expect(placeAmenities({ parking: "unknown", wifi: "unknown", food_allowed: "yes" }, null)).toEqual([{ key: "food", value: "yes" }]);
   });
 
-  it("puts play equipment and the sandbox first, whatever order the database returns, since the card cuts off what does not fit", () => {
+  it("puts play equipment and the sandbox first, whatever order the database returns, since families choose a park by them", () => {
     expect(placeAmenities({ parking: "yes", sandbox: "yes", playground: "yes" }, null).map((a) => a.key)).toEqual(["playground", "sandbox", "parking"]);
   });
 
   it("leaves out free entry when the fee is unknown", () => {
     expect(placeAmenities({}, null)).toEqual([]);
+  });
+
+  it("starts the detail page of a park or a facility with what children play on, then the fee and the parking, and that of a work space with Wi-Fi and power", () => {
+    const all = { wifi: "yes", power: "no", parking: "yes", food_allowed: "yes", private_room: "no", playground: "yes", sandbox: "yes" };
+    const keys = (kind: "facility" | "spot" | "workspace") => orderedAmenities(kind, all, true).map((a) => a.key);
+    expect(keys("spot")).toEqual(["playground", "sandbox", "free", "parking", "wifi", "power", "food", "privateRoom"]);
+    expect(keys("facility")).toEqual(keys("spot"));
+    expect(keys("workspace")).toEqual(["wifi", "power", "food", "privateRoom", "parking", "free", "playground", "sandbox"]);
+  });
+
+  it("orders the same amenities the card lists, so meeting rooms and values that are not known stay out of the detail page too", () => {
+    expect(orderedAmenities("workspace", { meeting_room: "yes", free_entry: "yes", parking: "unknown", wifi: "yes" }, null)).toEqual([{ key: "wifi", value: "yes" }]);
+    expect(orderedAmenities("spot", null, null)).toEqual([]);
   });
 });
 

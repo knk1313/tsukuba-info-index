@@ -1,16 +1,16 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
-from typing import Any
+from typing import Any, Literal
 from zoneinfo import ZoneInfo
 
 import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from tsukuba_pipeline.adapters.base import SourceSpec
+from tsukuba_pipeline.adapters.base import KEEPS_ITS_OWN_FACTS, SourceSpec
 from tsukuba_pipeline.reconcile import AUTO_APPROVED_REASONS, Change
-from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
+from tsukuba_pipeline.records import BloomRecord, EventRecord, Occurrence, PlaceRecord, Record
 
 JST = ZoneInfo("Asia/Tokyo")
 
@@ -236,6 +236,47 @@ class Repository:
         assert row is not None
         return str(row["id"])
 
+    def save_bloom_report(
+        self, report: BloomRecord, source_id: str, document_id: str
+    ) -> Literal["created", "updated", "unchanged"]:
+        row = self._one(
+            """
+            insert into public.bloom_reports as known
+              (guide, spot, variety, observed_on, stage, words, source_id, source_url, document_id)
+            values (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            on conflict (guide, spot, variety, observed_on, source_id) do update set
+              stage = excluded.stage, words = excluded.words, source_url = excluded.source_url,
+              document_id = excluded.document_id, withdrawn_at = null
+            where (known.stage, known.words, known.source_url, known.withdrawn_at)
+              is distinct from (excluded.stage, excluded.words, excluded.source_url, null)
+            returning (xmax = 0) as created
+            """,
+            (
+                report.guide,
+                report.spot,
+                report.variety,
+                report.observed_on,
+                report.stage,
+                report.words,
+                source_id,
+                report.source_url,
+                document_id,
+            ),
+        )
+        if row is None:
+            return "unchanged"
+        return "created" if row["created"] else "updated"
+
+    def withdraw_bloom_reports(self, source_id: str, reports: Iterable[BloomRecord], since: date) -> None:
+        self._exec(
+            """
+            update public.bloom_reports set withdrawn_at = now()
+            where source_id = %s and observed_on >= %s and withdrawn_at is null
+              and concat_ws('/', guide, spot, coalesce(variety, ''), observed_on::text) <> all(%s)
+            """,
+            (source_id, since, [report.external_key for report in reports]),
+        )
+
     def open_event_pages(self, source_id: str, now: datetime) -> list[str]:
         rows = self._all(
             """
@@ -316,6 +357,53 @@ class Repository:
             snapshot |= {"latitude": None, "longitude": None}
         return ExistingEntity(
             id=entity_id, kind=row["kind"], status=row["status"], field_origins=origins, snapshot=snapshot
+        )
+
+    def public_events_on_the_same_day(self, record: EventRecord) -> list[dict[str, Any]]:
+        return self._all(
+            """
+            select e.id, e.name, ev.venue_name,
+              array(
+                select src.slug from public.entity_sources s join public.sources src on src.id = s.source_id
+                where s.entity_id = e.id
+              ) as sources
+            from public.events ev join public.entities e on e.id = ev.entity_id
+            where e.status in ('published', 'stale') and e.city_id is not distinct from %s
+              and exists (
+                select 1 from public.event_occurrences o where o.event_id = e.id and o.starts_on = any(%s)
+              )
+            order by e.created_at, e.id
+            """,
+            (self.city_id(record.city_slug), [o.starts_on for o in record.occurrences]),
+        )
+
+    def entity_source_slugs(self, entity_id: str) -> list[str]:
+        rows = self._all(
+            """
+            select src.slug from public.entity_sources s join public.sources src on src.id = s.source_id
+            where s.entity_id = %s
+            """,
+            (entity_id,),
+        )
+        return [row["slug"] for row in rows]
+
+    def set_event_status(self, entity_id: str, status: str, origin: str, extraction_id: str) -> None:
+        self._exec("update public.events set event_status = %s where entity_id = %s", (status, entity_id))
+        self._exec(
+            "update public.entities set field_origins = field_origins || %s where id = %s",
+            (Jsonb({"event_status": {"by": origin, "extraction_id": extraction_id}}), entity_id),
+        )
+
+    def add_entity_source(
+        self, entity_id: str, source_id: str, external_key: str, source_url: str, document_id: str, now: datetime
+    ) -> None:
+        self._exec(
+            """
+            insert into public.entity_sources
+              (entity_id, source_id, external_key, source_url, last_document_id, first_seen_at, last_seen_at)
+            values (%s, %s, %s, %s, %s, %s, %s)
+            """,
+            (entity_id, source_id, external_key, source_url, document_id, now, now),
         )
 
     def load_snapshot(self, entity_id: str, kind: str) -> dict[str, Any]:
@@ -427,14 +515,7 @@ class Repository:
         assert row is not None
         entity_id = str(row["id"])
         self._write_detail(entity_id, record, insert=True)
-        self._exec(
-            """
-            insert into public.entity_sources
-              (entity_id, source_id, external_key, source_url, last_document_id, first_seen_at, last_seen_at)
-            values (%s, %s, %s, %s, %s, %s, %s)
-            """,
-            (entity_id, source_id, record.external_key, record.source_url, document_id, now, now),
-        )
+        self.add_entity_source(entity_id, source_id, record.external_key, record.source_url, document_id, now)
         return entity_id
 
     def update_entity(
@@ -520,7 +601,7 @@ class Repository:
             (now, source_id, job_started_at),
         )
 
-    def mark_stale(self, entity_id: str) -> bool:
+    def mark_stale(self, entity_id: str, stale_after: int) -> bool:
         row = self._one(
             """
             update public.entities e set status = 'stale'
@@ -529,9 +610,21 @@ class Repository:
                 select 1 from public.events ev
                 where ev.entity_id = e.id and ev.ends_at is not null and ev.ends_at < now()
               )
+              and not exists (
+                select 1 from public.entity_sources s join public.sources src on src.id = s.source_id
+                where s.entity_id = e.id and src.slug = any(%s) and s.missed_count = 0
+              )
+              and not exists (
+                select 1 from public.entity_revisions r
+                where r.entity_id = e.id and r.actor = 'human' and r.changes #>> '{status,after}' = 'published'
+                  and r.created_at > (
+                    select max(s.missing_since) from public.entity_sources s
+                    where s.entity_id = e.id and s.missed_count >= %s
+                  )
+              )
             returning id
             """,
-            (entity_id,),
+            (entity_id, list(KEEPS_ITS_OWN_FACTS), stale_after),
         )
         if row is None:
             return False

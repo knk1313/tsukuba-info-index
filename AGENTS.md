@@ -34,6 +34,8 @@ See `README.md` (tech stack, directory layout).
 
 Before replying "done", run the tests, lint, and build from the table above, and write the results in the reply. After changing a screen, open it and check. If a check could not be run, say so.
 
+When you open the production site in a browser, start at `https://tsukuba-about.com/count/off?to=<path>` (for example `?to=/facilities`), so that your visit stays out of the visit count. See [docs/operations.md](docs/operations.md#運営者のアクセスを集計から除く).
+
 Before opening a PR, review the diff in a fresh context (in Claude Code, `/code-review`; for changes that touch auth or input handling, also `/security-review`). If the same finding keeps recurring, add it here as a rule.
 
 ## Specs live in tests
@@ -100,4 +102,5 @@ Neither stops the following.
 - **Commit messages**: write them in Japanese. Start the first line with a type prefix such as `feat:` (`feat`, `fix`, `refactor`, `perf`, `chore`, `docs`, `test`, `ci`)
 - **Issues**: give the title a type prefix. Pick a template from `.github/ISSUE_TEMPLATE/` (`機能追加.md` or `バグ修正.md`) and fill in every item under its heading structure. Use `機能追加.md` for research tasks
 - **PRs**: fill in every item under the heading structure of `.github/pull_request_template.md`
+- **Words on the public pages**: before adding or changing any, read [docs/site-copy.md](docs/site-copy.md). Do not explain what the screen already shows
 - **Code comments**: do not write them (see "Specs live in tests"). Write test names in English. Write the comments and docstrings that are allowed as exceptions in Japanese

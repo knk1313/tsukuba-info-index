@@ -131,6 +131,15 @@ function sameValue(a: unknown, b: unknown): boolean {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
 
+function withLineFeeds(value: string): string {
+  return value.replace(/\r\n?/g, "\n");
+}
+
+function asSentBy(type: FieldSpec["type"], value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  return (type === "textarea" ? withLineFeeds(value) : value.replace(/[\r\n]/g, "")).trim() || null;
+}
+
 function occurrenceLines(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return formatOccurrences(value as Occurrence[])
@@ -153,8 +162,7 @@ type FormValues = { get(name: string): FormDataEntryValue | null };
 function text(form: FormValues, name: string): string | null {
   const value = form.get(name);
   if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  return trimmed === "" ? null : trimmed;
+  return withLineFeeds(value).trim() || null;
 }
 
 export function changesFromForm(kind: EntityKind, form: FormValues, before: Snapshot): ParsedChanges {
@@ -210,7 +218,9 @@ export function changesFromForm(kind: EntityKind, form: FormValues, before: Snap
       continue;
     }
     const same =
-      field.type === "occurrences" ? sameOccurrences(before[field.name], value) : sameValue(before[field.name], value);
+      field.type === "occurrences"
+        ? sameOccurrences(before[field.name], value)
+        : sameValue(asSentBy(field.type, before[field.name]), value);
     if (!same) changes[field.name] = value;
   }
   if (("latitude" in changes) !== ("longitude" in changes)) {

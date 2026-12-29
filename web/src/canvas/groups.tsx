@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  AmenityTiles,
   ADMIN_NAV_LAYOUTS,
   ALERT_TONES,
   AdminNav,
@@ -35,6 +36,8 @@ import {
   BUTTON_SIZES,
   BUTTON_VARIANTS,
   BYLINE_SIZES,
+  BalloonIcon,
+  BookIcon,
   BookmarkIcon,
   Button,
   DIALOG_PLACEMENTS,
@@ -78,6 +81,7 @@ import {
   ShortcutLinks,
   Tag,
   TrashIcon,
+  TreeIcon,
 } from "../components";
 import { ADMIN_AUTHORS, ARTICLE_SETTING_FIELDS } from "./samples/sampleAdmin";
 import { adminPath } from "../routes";
@@ -262,6 +266,19 @@ export const GROUPS: readonly CanvasGroup[] = [
                 { label: "今週末の子供向けイベント", href: "#group-event-card" },
                 { label: "公園", href: "#group-place-card" },
                 { label: "図書館", href: "#group-entity-header" },
+              ]}
+            />
+          ),
+        },
+        {
+          label: "アイコンつき",
+          render: () => (
+            <ShortcutLinks
+              label="近道"
+              links={[
+                { label: "今週末の子供向けイベント", href: "#group-event-card", icon: <BalloonIcon size={24} /> },
+                { label: "公園", href: "#group-place-card", icon: <TreeIcon size={24} /> },
+                { label: "図書館", href: "#group-entity-header", icon: <BookIcon size={24} /> },
               ]}
             />
           ),
@@ -884,6 +901,15 @@ export const GROUPS: readonly CanvasGroup[] = [
           render: () => <PlaceCard layout="compact" place={{ ...places.workspace, amenities: allAmenities(value) }} />,
         })),
       },
+      examples(
+        "amenity-tiles",
+        "詳細ページの設備（AmenityTiles）",
+        [
+          { label: "公共施設", render: () => <AmenityTiles amenities={places.facility.amenities} /> },
+          { label: "作業場所", render: () => <AmenityTiles amenities={places.workspace.amenities ?? []} /> },
+        ],
+        360,
+      ),
       examples(
         "category",
         "場所の種類（layout=list）",

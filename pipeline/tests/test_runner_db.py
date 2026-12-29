@@ -1,4 +1,3 @@
-import os
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, time, timedelta
@@ -9,8 +8,9 @@ import pytest
 from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
+from tests.local_db import connect_or_skip
 from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError, SourceSpec
-from tsukuba_pipeline.db import JST, Repository, connect
+from tsukuba_pipeline.db import JST, Repository
 from tsukuba_pipeline.extract_ai import BudgetExceeded
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import EventRecord, Occurrence, PlaceRecord, Record
@@ -18,8 +18,6 @@ from tsukuba_pipeline.runner import Runner, classify_events, expire_events, link
 from tsukuba_pipeline.storage import MemoryStore
 
 pytestmark = pytest.mark.db
-
-LOCAL_DB = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
 
 
 class RolledBackRepository(Repository):
@@ -35,10 +33,7 @@ def set_aside_events_already_in_the_database(conn) -> None:
 
 @pytest.fixture
 def repo():
-    try:
-        conn = connect(os.environ.get("TEST_DATABASE_URL", LOCAL_DB))
-    except psycopg.OperationalError:
-        pytest.skip("local Supabase database is not running (supabase start)")
+    conn = connect_or_skip()
     try:
         set_aside_events_already_in_the_database(conn)
         yield RolledBackRepository(conn)
@@ -800,6 +795,60 @@ def test_a_record_an_admin_archived_stays_archived_though_its_source_still_lists
         cur.execute("update public.entities set status = 'archived' where id = %s", (e["id"],))
     r.run(FakeAdapter(source, [library()], body=b"v4"))
     assert entity(repo, "t-archived-back", "lib-1")["status_text"] == "archived"
+
+
+def test_a_stale_record_a_human_checked_and_published_stays_published_while_its_source_still_lacks_it(repo):
+    r = runner(repo)
+    source = spec("t-checked", True)
+    go_stale(r, source)
+    e = entity(repo, "t-checked", "lib-1")
+    human_sets_status(repo, e["id"], "published", r.now())
+    r.run(FakeAdapter(source, [], body=b"v4"))
+    r.run(FakeAdapter(source, [], body=b"v5"))
+    assert entity(repo, "t-checked", "lib-1")["status_text"] == "published"
+    assert auto_approved(repo, e["id"]) == ["stale"]
+
+
+def test_a_record_a_human_published_turns_stale_again_when_it_comes_back_and_then_goes_missing_twice(repo):
+    r = runner(repo)
+    source = spec("t-checked-again", True)
+    go_stale(r, source)
+    human_sets_status(repo, entity(repo, "t-checked-again", "lib-1")["id"], "published", r.now())
+    r.run(FakeAdapter(source, [library()], body=b"v4"))
+    r.run(FakeAdapter(source, [], body=b"v5"))
+    assert entity(repo, "t-checked-again", "lib-1")["status_text"] == "published"
+    r.run(FakeAdapter(source, [], body=b"v6"))
+    assert entity(repo, "t-checked-again", "lib-1")["status_text"] == "stale"
+
+
+def test_a_record_a_human_published_before_it_went_missing_still_turns_stale(repo):
+    r = runner(repo)
+    source = spec("t-checked-before", True)
+    r.run(FakeAdapter(source, [library()]))
+    human_sets_status(repo, entity(repo, "t-checked-before", "lib-1")["id"], "published", r.now())
+    r.run(FakeAdapter(source, [], body=b"v2"))
+    r.run(FakeAdapter(source, [], body=b"v3"))
+    assert entity(repo, "t-checked-before", "lib-1")["status_text"] == "stale"
+
+
+def test_a_record_a_human_published_turns_stale_only_once_another_of_its_sources_has_lacked_it_twice(repo):
+    r = runner(repo)
+    first, second = spec("t-checked-first", True), spec("t-checked-second", True)
+    go_stale(r, first)
+    e = entity(repo, "t-checked-first", "lib-1")
+    second_id = repo.upsert_source(second)
+    with repo.conn.cursor() as cur:
+        cur.execute(
+            "insert into public.entity_sources (entity_id, source_id, external_key, source_url, last_seen_at)"
+            " values (%s, %s, 'lib-1', 'https://example.com/second', %s)",
+            (e["id"], second_id, r.now()),
+        )
+    human_sets_status(repo, e["id"], "published", r.now())
+    r.run(FakeAdapter(second, [], body=b"w1"))
+    r.run(FakeAdapter(first, [], body=b"v4"))
+    assert entity(repo, "t-checked-first", "lib-1")["status_text"] == "published"
+    r.run(FakeAdapter(second, [], body=b"w2"))
+    assert entity(repo, "t-checked-first", "lib-1")["status_text"] == "stale"
 
 
 def test_sources_that_need_permission_are_registered_but_never_fetched(repo):
@@ -1912,3 +1961,211 @@ def test_a_link_stays_when_another_place_of_the_same_name_appears_since_nothing_
     r.run(FakeAdapter(spec("t-hall-new", True), [library(external_key="new", name="つちうら駅前会館", latitude=36.09)]))
     link_venues(repo)
     assert venue_of(repo) == {"place": "つちうら駅前会館", "latitude": 36.08, "held_at": ["つちうら駅前会館"]}
+
+
+def parade(**overrides) -> EventRecord:
+    data = dict(
+        external_key="parade",
+        source_url="https://example.com/parade",
+        name="令和9年牛久市新春消防パレード",
+        city_slug="ushiku",
+        occurrences=[Occurrence(starts_on=date(2027, 1, 9), ends_on=date(2027, 1, 9), start_time=time(9, 0))],
+        venue_name="テスト運動公園",
+        fee_text="無料",
+        summary="消防車が行進します。",
+    )
+    return EventRecord(**(data | overrides))
+
+
+PICKS = spec("event-picks", False, fetch_method="manual")
+FROM_A_LIST = spec("t-from-a-list", False, fetch_method="json")
+LISTED = {"external_key": "listed", "name": "新春消防パレード", "summary": None, "fee_text": None, "venue_name": None}
+STATUS = "select event_status::text as s from public.events where entity_id = %s"
+
+
+def day(number: int, start: time | None = time(9, 0)) -> Occurrence:
+    return Occurrence(starts_on=date(2027, 1, number), ends_on=date(2027, 1, number), start_time=start)
+
+
+def facts(repo: Repository, entity_id) -> dict:
+    snap = repo.load_snapshot(str(entity_id), "event")
+    return {name: snap[name] for name in ("name", "summary", "venue_name", "fee_text", "occurrences")}
+
+
+def test_a_picked_event_is_not_added_when_another_source_already_shows_it(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    result = r.run(FakeAdapter(PICKS, [parade()]))
+    assert (result.created, result.updated, result.errors) == (0, 0, 0)
+    assert entity(repo, "event-picks", "parade") is None
+
+
+@pytest.mark.parametrize("status", ["archived", "pending_review"])
+def test_an_event_that_is_not_on_the_site_does_not_keep_a_picked_event_off_it(repo, status):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    repo.conn.execute(
+        "update public.entities set status = %s where id = %s",
+        (status, entity(repo, "t-from-a-list", "listed")["id"]),
+    )
+    assert r.run(FakeAdapter(PICKS, [parade()])).created == 1
+
+
+def test_a_list_that_starts_to_carry_a_picked_event_adds_no_page_and_changes_no_fact(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(PICKS, [parade(occurrences=[day(9), day(16)])]))
+    picked = entity(repo, "event-picks", "parade")
+    before = facts(repo, picked["id"])
+    listed = parade(**LISTED, event_status="unknown", occurrences=[day(9, None)])
+    result = r.run(FakeAdapter(FROM_A_LIST, [listed]))
+    assert (result.created, result.updated, result.unchanged, result.errors) == (0, 0, 1, 0)
+    assert entity(repo, "t-from-a-list", "listed")["id"] == picked["id"]
+    r.run(FakeAdapter(FROM_A_LIST, [listed.model_copy(update={"name": "新春消防パレードのお知らせ"})], body=b"v2"))
+    assert facts(repo, picked["id"]) == before
+
+
+def test_a_list_that_calls_off_a_picked_event_calls_it_off_on_the_site_and_reading_the_picks_again_does_not_undo_it(
+    repo,
+):
+    r = runner(repo)
+    r.run(FakeAdapter(PICKS, [parade(event_status="scheduled")]))
+    picked = entity(repo, "event-picks", "parade")
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED, event_status="cancelled")]))
+    assert row(repo, STATUS, picked["id"])["s"] == "cancelled"
+    assert "important_change" in auto_approved(repo, picked["id"])
+    r.run(FakeAdapter(PICKS, [parade(event_status="scheduled", fee_text="500円")], body=b"v2"))
+    assert row(repo, STATUS, picked["id"])["s"] == "cancelled"
+    assert facts(repo, picked["id"])["fee_text"] == "500円"
+
+
+def test_calling_off_a_picked_event_by_hand_is_not_undone_by_a_list_that_says_nothing(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(PICKS, [parade(event_status="cancelled")]))
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED, event_status="unknown")]))
+    assert row(repo, STATUS, entity(repo, "event-picks", "parade")["id"])["s"] == "cancelled"
+
+
+def test_a_picked_event_does_not_turn_stale_when_only_the_list_drops_it(repo):
+    r = runner(repo)
+    r.now = RealClock()
+    coming = date.today() + timedelta(days=30)
+    dates = {"occurrences": [Occurrence(starts_on=coming, ends_on=coming)]}
+    r.run(FakeAdapter(PICKS, [parade(**dates)]))
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED, **dates)]))
+    for version in (b"v2", b"v3", b"v4"):
+        r.run(FakeAdapter(FROM_A_LIST, [], body=version))
+    assert entity(repo, "event-picks", "parade")["status_text"] == "published"
+    for version in (b"v2", b"v3"):
+        r.run(FakeAdapter(PICKS, [], body=version))
+    r.run(FakeAdapter(FROM_A_LIST, [], body=b"v5"))
+    assert entity(repo, "event-picks", "parade")["status_text"] == "stale"
+
+
+@pytest.mark.parametrize("order", [(PICKS, FROM_A_LIST), (FROM_A_LIST, PICKS)], ids=["picked first", "listed first"])
+def test_no_session_is_lost_when_the_event_shown_first_does_not_have_all_of_them(repo, order):
+    r = runner(repo)
+    first, second = order
+    r.run(FakeAdapter(first, [parade(**LISTED, occurrences=[day(9)])]))
+    assert r.run(FakeAdapter(second, [parade(occurrences=[day(9), day(16)])])).created == 1
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        {"occurrences": [day(10)]},
+        {"city_slug": "moriya"},
+        {"name": "新春書き初め大会"},
+        {"occurrences": [day(9, time(13, 0))]},
+    ],
+    ids=["another day", "another city", "another name", "another time"],
+)
+def test_events_that_may_be_different_are_both_kept(repo, other):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    assert r.run(FakeAdapter(PICKS, [parade(**other)])).created == 1
+
+
+def test_two_lists_with_the_same_event_stay_two_pages(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    assert r.run(FakeAdapter(spec("t-second-list", False, fetch_method="json"), [parade()])).created == 1
+
+
+def test_a_picked_event_shows_the_time_its_page_was_looked_at_as_the_verified_time(repo):
+    looked_at = datetime(2026, 12, 8, 1, 0, tzinfo=UTC)
+    runner(repo).run(FakeAdapter(PICKS, [parade(verified_at=looked_at)]))
+    assert entity(repo, "event-picks", "parade")["last_verified_at"] == looked_at
+
+
+HALLS = spec("tsukuba-cultural-foundation", False, fetch_method="html")
+SHOW = {"venue_name": "つくばカピオ ホール", "city_slug": "tsukuba", "name": "All that Music!（出演：トリオ）"}
+SHOW_IN_THE_LIST = {
+    "external_key": "listed",
+    "venue_name": "つくばカピオホール",
+    "city_slug": "tsukuba",
+    "name": "All that Music!(2)(ゲスト:トリオ)",
+}
+
+
+@pytest.mark.parametrize("order", [(HALLS, FROM_A_LIST), (FROM_A_LIST, HALLS)], ids=["hall first", "list first"])
+def test_an_event_in_one_room_at_one_time_is_one_page_though_the_hall_and_the_list_name_it_differently(repo, order):
+    r = runner(repo)
+    records = {HALLS.slug: parade(**SHOW), FROM_A_LIST.slug: parade(**SHOW_IN_THE_LIST)}
+    assert [r.run(FakeAdapter(source, [records[source.slug]])).created for source in order] == [1, 0]
+
+
+@pytest.mark.parametrize(
+    "other",
+    [{"occurrences": [day(9, time(13, 0))]}, {"occurrences": [day(9, None)]}, {"venue_name": "つくばカピオ アリーナ"}],
+    ids=["another time", "no time written", "another room"],
+)
+def test_two_names_stay_two_pages_unless_room_and_start_are_both_the_same(repo, other):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST)]))
+    assert r.run(FakeAdapter(HALLS, [parade(**(SHOW | other))])).created == 1
+
+
+def test_a_hall_page_keeps_its_own_facts_and_goes_on_following_its_own_changes(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(HALLS, [parade(**SHOW)]))
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST, fee_text="100円")]))
+    shown = entity(repo, HALLS.slug, "parade")
+    assert facts(repo, shown["id"])["fee_text"] == "無料"
+    r.run(FakeAdapter(HALLS, [parade(**SHOW, fee_text="3,500円")], body=b"v2"))
+    assert facts(repo, shown["id"])["fee_text"] == "3,500円"
+
+
+def test_the_hall_adds_no_page_and_no_fact_to_a_hand_checked_event(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(PICKS, [parade()]))
+    picked = entity(repo, "event-picks", "parade")
+    before = facts(repo, picked["id"])
+    assert r.run(FakeAdapter(HALLS, [parade(fee_text="500円", summary=None)])).created == 0
+    r.run(FakeAdapter(HALLS, [parade(fee_text="700円", summary=None)], body=b"v2"))
+    assert facts(repo, picked["id"]) == before
+
+
+def test_two_events_of_the_hall_are_never_put_together(repo):
+    records = [parade(**SHOW), parade(**SHOW | {"external_key": "second"})]
+    assert runner(repo).run(FakeAdapter(HALLS, records)).created == 2
+
+
+def test_an_event_the_hall_calls_off_is_called_off_though_the_list_brought_it_first(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST)]))
+    r.run(FakeAdapter(HALLS, [parade(**SHOW)]))
+    shown = entity(repo, "t-from-a-list", "listed")
+    called_off = parade(**SHOW | {"name": "All that Music!（公演中止）"}, event_status="cancelled")
+    result = r.run(FakeAdapter(HALLS, [called_off], body=b"v2"))
+    assert (result.created, result.errors) == (0, 0)
+    assert row(repo, STATUS, shown["id"])["s"] == "cancelled"
+    assert "important_change" in auto_approved(repo, shown["id"])
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST)], body=b"v2"))
+    assert row(repo, STATUS, shown["id"])["s"] == "cancelled"
+
+
+def test_a_called_off_mark_in_the_name_does_not_make_it_another_event(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    marked = parade(name="【公演中止】新春消防パレード", event_status="cancelled")
+    assert r.run(FakeAdapter(HALLS, [marked])).created == 0

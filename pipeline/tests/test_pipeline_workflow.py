@@ -53,3 +53,11 @@ def test_hands_the_checkbox_to_the_step_through_the_environment_and_leaves_it_of
 
 def test_never_reads_every_source_again_at_once_so_the_checkbox_cannot_use_up_the_daily_ai_limit():
     assert "force" not in step("Run all sources").lower()
+
+
+def test_is_asked_for_right_after_midnight_in_japan_since_github_starts_it_three_to_seven_hours_late():
+    crons = re.findall(r'^ +- cron: "(\d+) (\d+) \* \* \*"$', WORKFLOW, re.MULTILINE)
+    assert len(crons) == 1
+    minute, hour = (int(part) for part in crons[0])
+    after_midnight = (hour * 60 + minute + 9 * 60) % (24 * 60)
+    assert 60 <= after_midnight < 120

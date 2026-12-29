@@ -18,8 +18,20 @@
 
 - VercelのプロジェクトをGitHubのリポジトリにつないである（2026-12-10）。`main`にpushすると本番に、ほかのブランチにpushするとプレビューにデプロイされる
 - 手で出すときは、ルートで`vercel deploy --prod`を実行する。Vercelのプロジェクトのルートは`web`にしてある
-- リポジトリは公開している。pushとPRのたびに、GitHub ActionsのCI（`.github/workflows/ci.yml`）がテスト、lint、型チェックを動かす
+- リポジトリは公開している。pushとPRのたびに、GitHub ActionsのCI（`.github/workflows/ci.yml`）がテスト、lint、型チェックを動かす。DBを使うテストは、`database`のジョブが空のSupabaseのDBを起動して動かす
 - 環境変数は[architecture.md](architecture.md)の「環境と設定」にある。Vercelでは、本番とプレビューの両方に入れる（Basic認証はプレビューだけ、`GA_MEASUREMENT_ID`は本番だけ）
+
+## 運営者のアクセスを集計から除く
+
+GA4の数字に、運営者と、運営者が指示したClaudeの閲覧を混ぜないための仕組みである。自動操作のブラウザを見分けて一律に除くことはしない。ほかの人のClaudeや自動操作の訪問は、普通の訪問と同じに数える。
+
+- 運営者の端末：ブラウザごとに1回、`https://tsukuba-about.com/count/off`を開く。ほかのサイトのリンクから来たときは印を付けずに`/count`を出すので、そこの「このブラウザを集計から除く」を押す。今の状態は`/count`に出る。戻すときは`/count/on`を開く
+- Claude：本番を開くときは、最初の1ページを`https://tsukuba-about.com/count/off?to=/facilities`のように開く。印を付けてから、`to`のページへ移る。クラウドのブラウザは印がいつまで残るか分からないので、毎回この形で始める
+- 印はCookie（`visit_count=off`）で、400日残る。Safariはスクリプトで保存した値を7日で消すことがあるため、サーバーから付ける
+- 印のあるブラウザでは、Googleが用意した止め方（[`ga-disable-測定ID`](https://developers.google.com/tag-platform/security/guides/privacy)）でGA4への送信を止める。GA4の設定は変えない
+- 除けないもの：Search Consoleのクリックと表示、印を付ける前の閲覧、印のないブラウザ（シークレットウィンドウ、アプリの中のブラウザ）の閲覧、先に開いてあり読み込み直していないタブの閲覧
+
+GA4の内部トラフィックのフィルタはIPアドレスで見分けるため、回線の変わるスマホには合わず、採らなかった。
 
 ## マイグレーション
 
@@ -39,7 +51,7 @@ where email = '<管理者のメールアドレス>';
 
 ## 情報源の定期実行
 
-GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、毎日20:00（UTC、日本時間の5時）に全ての情報源を取り込み、AIでの抽出も動かす。動かすのに使う設定は次のとおり。
+GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、毎日、全ての情報源を取り込み、AIでの抽出も動かす。予定は16:17（UTC、日本時間の1時17分）で、実際の開始はGitHubの都合で数時間遅れる。朝のうちに終わるよう、早めにしてある（2026-12-18〜29は、5時の予定に対して3〜7時間遅れた）。動かすのに使う設定は次のとおり。
 
 - シークレット：`DATABASE_URL`、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`ANTHROPIC_API_KEY`
 - 変数：`PIPELINE_ENABLED`（`true`）、`AI_MODEL`、`AI_MAX_DOCUMENTS`、`AI_MAX_COST_USD`、`AI_MAX_DAILY_COST_USD`、`SITE_URL`
@@ -55,7 +67,7 @@ GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、�
 座標のない場所には、国土交通省の街区レベル位置参照情報から、おおよその位置を付ける。利用約款を読んでから、茨城県のCSV（約110MB。リポジトリには入れない）を手元に置き、`pipeline/`で`uv run --env-file .env.production.local pipeline locate-places --points <CSV>`を実行する。
 
 - 番地まで当たり、代表点が細かい場所だけに付ける（基準と理由は`tests/test_address_points.py`）。取り込みで住所が変わると、その場所の位置は外れる。場所が増えたときと、年に1回の更新のときに動かす
-- 新しい年度のデータを使ったら、`web/src/app/_site/NearbyParks.tsx`の出典の年も直す
+- 新しい年度のデータを使ったら、`web/src/app/_site/NearbyParks.tsx`と`ParkFinder.tsx`の出典の年も直す
 
 ## テンプレートの取り込み
 

@@ -11,7 +11,7 @@ describe("home page top", () => {
 
   it("shows one visible h1 above the sections, styled like other page titles and naming the same three things as the page title in search results", () => {
     expect(source.match(/<h1\b/g)).toHaveLength(1);
-    expect(source).toContain('<h1 className="app__page-title app__home-title">\n        つくば周辺の<wbr />\n        イベント・<wbr />\n        公共施設・<wbr />\n        公園を探す\n      </h1>');
+    expect(source).toContain('<h1 className="app__page-title app__home-title">\n          つくば周辺の<wbr />\n          イベント・<wbr />\n          公共施設・<wbr />\n          公園を探す\n        </h1>');
     expect(source).not.toContain("app__sr-only");
   });
 
@@ -40,11 +40,16 @@ describe("home page top", () => {
     expect(css).not.toContain(".app__hero");
   });
 
-  it("fetches this weekend's events a hundred at a time for both sections, since ended and month-long ones are moved back and year-long programmes left out only after fetching", () => {
-    expect(source).toContain("const WEEKEND_CANDIDATES = 100;");
-    expect(source).toContain("weekendRows((page) => searchEvents({ ...parseEventQuery({ date: \"weekend\", ...filter }), page }, now, WEEKEND_CANDIDATES))");
-    expect(source).toContain("loadWeekend(),");
-    expect(source).toContain('loadWeekend({ category: "kids" }),');
+  it("makes the two weeks and this weekend from one read of the calendar, without a query of their own", () => {
+    expect(source.match(/calendarEvents\(/g)).toHaveLength(1);
+    expect(source).toContain("weekendTimetable(days, events, now)");
+    expect(source).not.toContain('date: "weekend"');
+  });
+
+  it("keeps the rest of the page when the calendar cannot be read, since the two weeks and the weekend are extra ways in", () => {
+    const code = source.slice(source.indexOf("async function daysAhead"), source.indexOf("\n}\n", source.indexOf("async function daysAhead")));
+    expect(code).toContain("unstable_rethrow(error);");
+    expect(code).toContain("return { days: [], weekend: null };");
   });
 
   it("links only the categories that have something to show, for events, facilities, spots and workspaces, since a list with nothing in it is kept out of search results", () => {

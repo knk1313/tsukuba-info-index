@@ -7,6 +7,8 @@ import type {
   PlaceSummary,
   Source,
 } from "@/components";
+import { feeDetail } from "@/lib/fee";
+import type { PlaceKind } from "@/lib/places";
 import { endDay, tokyoToday } from "./dates";
 
 export interface EventRow {
@@ -36,6 +38,7 @@ export interface PlaceRow {
   area_names: string[] | null;
   address: string | null;
   hours_text: string | null;
+  usual_hours_text?: string;
   fee_text: string | null;
   is_free: boolean | null;
   amenities: Record<string, string> | null;
@@ -43,6 +46,8 @@ export interface PlaceRow {
   source_names: string[] | null;
   total_count: number;
 }
+
+export type PlaceCardRow = Omit<PlaceRow, "last_verified_at" | "source_names" | "total_count">;
 
 const AMENITY_KEYS: Record<string, PlaceAmenityKey> = {
   playground: "playground",
@@ -94,7 +99,7 @@ export function currentOccurrences<T extends OccurrenceTimes>(occurrences: reado
 
 export function eventFee(isFree: boolean | null, feeText: string | null): EventFee | null {
   if (isFree === true) return { kind: "free" };
-  if (isFree === false) return { kind: "paid", amount: null, note: feeText };
+  if (isFree === false) return { kind: "paid", amount: null, note: feeDetail("有料", feeText) };
   return null;
 }
 
@@ -182,7 +187,20 @@ export function placeAmenities(amenities: Record<string, string> | null, isFree:
   return list;
 }
 
-export interface NearbyPlaceRow extends Omit<PlaceRow, "last_verified_at" | "source_names" | "total_count"> {
+const PLAY_FIRST: readonly PlaceAmenityKey[] = ["playground", "sandbox", "free", "parking", "wifi", "power", "food", "privateRoom"];
+
+const DETAIL_ORDER: Record<PlaceKind, readonly PlaceAmenityKey[]> = {
+  facility: PLAY_FIRST,
+  spot: PLAY_FIRST,
+  workspace: ["wifi", "power", "food", "privateRoom", "parking", "free", "playground", "sandbox"],
+};
+
+export function orderedAmenities(kind: PlaceKind, amenities: Record<string, string> | null, isFree: boolean | null): PlaceAmenity[] {
+  const order = DETAIL_ORDER[kind];
+  return placeAmenities(amenities, isFree).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+}
+
+export interface NearbyPlaceRow extends PlaceCardRow {
   kind: string;
   distance_m: number;
 }
@@ -193,7 +211,7 @@ export function distanceLabel(meters: number): string {
   return hundreds === 1 ? "約100m以内" : `約${hundreds * 100}m`;
 }
 
-export function toPlaceSummary(row: Omit<PlaceRow, "last_verified_at" | "source_names" | "total_count">, kind: string): PlaceSummary {
+export function toPlaceSummary(row: PlaceCardRow, kind: string): PlaceSummary {
   return {
     id: row.public_id,
     name: row.name,

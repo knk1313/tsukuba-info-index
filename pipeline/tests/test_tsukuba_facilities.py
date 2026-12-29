@@ -242,12 +242,24 @@ def test_the_three_childrens_centers_open_on_weekends_are_told_apart_from_the_ot
     centers = jidokan()
     weekend = "月曜日〜金曜日 8:30〜18:00（学校休業日は8:00から。臨時休業日を除く）、土曜日・日曜日 9:00〜17:00"
     for name in ("東児童館", "大曽根児童館(なかよし館)", "茎崎児童センター"):
-        assert (centers[name].hours_text, centers[name].closed_days_text) == (weekend, "祝日・年末年始等")
+        assert (centers[name].hours_text, centers[name].closed_days_text) == (
+            weekend,
+            "祝日・年末年始（12月29日〜1月3日）。ほかの休みは各館に確認",
+        )
     assert (
         centers["栄児童館"].hours_text
         == "月曜日〜金曜日 8:30〜18:00（学校休業日は8:00から。臨時休業日を除く）、第2土曜日 8:30〜12:00"
     )
-    assert centers["栄児童館"].closed_days_text == "土曜日（第2土曜日を除く）、日曜日・祝日・年末年始等"
+    assert (
+        centers["栄児童館"].closed_days_text
+        == "土曜日（第2土曜日を除く）、日曜日・祝日・年末年始（12月29日〜1月3日）。ほかの休みは各館に確認"
+    )
+
+
+def test_the_dates_of_the_new_year_come_from_a_notice_of_the_city_since_the_page_of_the_centers_has_none():
+    for center in jidokan().values():
+        assert "12月29日（火曜日）から1月3日（日曜日）まで休み" in center.evidence["closed_days_text"]
+        assert "https://www.city.tsukuba.lg.jp/" in center.evidence["closed_days_text"]
 
 
 def test_a_childrens_center_keeps_its_key_and_position_when_its_hours_are_added():
@@ -269,6 +281,8 @@ def test_a_childrens_center_keeps_its_key_and_position_when_its_hours_are_added(
         ("午前9時から午後5時", "午前9時から午後13時"),
         ("<li>祝日・年末年始等</li>", "<li>祝日・年末年始等</li><li>【注意】12月28日は臨時開館します</li>"),
         ("<li>祝日・年末年始等</li>", "<li>祝日・年末年始等</li><li>お問い合わせは各児童館へ</li>"),
+        ("<li>祝日・年末年始等</li>", "<li>年末年始等・祝日</li>"),
+        ("<li>祝日・年末年始等</li>", "<li>祝日</li>"),
         (
             "<li>月曜日から金曜日：午前8時30分から午後6時</li>",
             "<li>土曜日・日曜日：午前9時から午後5時</li><li>月曜日から金曜日：午前8時30分から午後6時</li>"

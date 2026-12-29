@@ -213,7 +213,6 @@ def test_moriya_numbered_times_in_free_text_are_sessions_only_when_there_is_one_
     [
         "（受付時間）10時00分～（開始時間）10時15分～",
         "受付：午前9時から午前9時30分　競技説明：午前9時40分から",
-        "オープニング：午後12時50分から　式典：午後1時から午後2時30分まで　受付：午前11時から12時15分まで",
         "受付開始　午前10時15分から",
         "午前10時受付開始",
         "午後1時30分　開場",
@@ -230,6 +229,60 @@ def test_moriya_a_free_text_that_gives_a_reception_time_or_has_more_than_one_rea
     assert moriya_sessions("2026/12/20", time_texts=text) == [(20, None, None)]
 
 
+RECEPTION = "受付：午前11時から12時15分まで"
+
+
+@pytest.mark.parametrize(
+    ("text", "end"),
+    [
+        (f"オープニング：午後12時50分から\n式典：午後1時から午後2時30分まで\n{RECEPTION}", time(14, 30)),
+        (f"{RECEPTION}　式典：午後1時～午後2時30分", time(14, 30)),
+        (f"{RECEPTION}　開場：午後0時30分　式典：午後1時から", None),
+        (f"式典：午後1時{RECEPTION}（注記）12時15分以降は混み合い、式典開始に遅れることがあります。", None),
+        ("式典：午後1時から午後2時30分まで（注記）予定の人数を超えたら締め切ります。", time(14, 30)),
+    ],
+)
+def test_moriya_a_ceremony_listed_beside_its_reception_and_opening_starts_at_the_ceremony(text, end):
+    assert moriya_sessions("2027/01/10", time_texts=text) == [(10, time(13, 0), end)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"オープニング：午後12時50分から式典：午後1時から午後2時30分まで（注記）終了時刻は予定{RECEPTION}",
+        f"式典：午後1時から午後2時30分まで　{RECEPTION}（注記）終了時刻は予定",
+    ],
+)
+def test_moriya_an_end_of_the_ceremony_that_the_city_calls_provisional_is_left_out_and_the_start_stays(text):
+    assert moriya_sessions("2027/01/10", time_texts=text) == [(10, time(13, 0), None)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"式典：午前10時から　式典：午後1時から　{RECEPTION}",
+        f"午前の部　式典：午前10時から　{RECEPTION}",
+        f"式典：午後1時頃から　{RECEPTION}",
+        f"式典：午後1時から（注記）市外の方は午後3時から　{RECEPTION}",
+        f"式典：午後1時から（注記）市外の方は15:00から　{RECEPTION}",
+        f"式典：午後1時から　{RECEPTION}（注記）式典は午後2時に変更しました。",
+        "式典：午後1時から　受付：随時",
+        f"式典：午後1時から　受付：随時　{RECEPTION}",
+        f"式典：午後1時から　交流会：午後3時から　{RECEPTION}",
+        f"オープニング：午後12時50分から　{RECEPTION}",
+        "式典：1時から2時30分まで　受付：午前11時から",
+        "式典：午後1時から　受付：午前11時から（注記）受付：市外の方は随時",
+    ],
+)
+def test_moriya_a_ceremony_time_stays_empty_when_another_part_or_note_leaves_its_start_in_doubt(text):
+    assert moriya_sessions("2027/01/10", time_texts=text) == [(10, None, None)]
+
+
+def test_moriya_a_ceremony_time_on_an_event_of_several_days_stays_empty_because_the_day_of_the_ceremony_is_not_known():
+    text = f"式典：午後1時から　{RECEPTION}"
+    assert moriya_sessions("2027/01/10", "2027/01/11", time_texts=text) == [(10, None, None), (11, None, None)]
+
+
 def test_moriya_notes_beside_the_time_the_city_registered_never_replace_it():
     for note in ("受付：午前9時30分から", "午後1時30分　開場", "（注記）正午から午後1時を除く", None):
         times = ["午前10時00分から午後3時00分まで"]
@@ -241,6 +294,111 @@ def test_moriya_a_period_of_several_days_carries_no_time_because_its_first_and_l
     note = "（注記）初日は午前11時から、最終日は午後3時まで"
     days = {"opendays": [], "kikandays": period, "times": ["午前9時00分から午後5時00分まで"], "time_texts": note}
     assert moriya_sessions(**days) == [(20, None, None)]
+
+
+def moriya_venue(place: str) -> tuple[str | None, str | None, str | None]:
+    event = {"eventtitle": "式典", "url": "/a.html", "opendays": ["2026/12/20"], "place2": place}
+    [record] = parse_moriya_events(moriya_js([event]), "https://www.city.moriya.ibaraki.jp/", TODAY)
+    return record.venue_name, record.address, record.city_slug
+
+
+@pytest.mark.parametrize(
+    ("place", "venue", "address", "city"),
+    [
+        (
+            "常総運動公園総合体育館住所：守谷市野木崎4700番地",
+            "常総運動公園総合体育館",
+            "守谷市野木崎4700番地",
+            "moriya",
+        ),
+        (
+            "守谷市文化会館 保健室\n住所: 守谷市久保ケ丘一丁目19番地2",
+            "守谷市文化会館 保健室",
+            "守谷市久保ケ丘一丁目19番地2",
+            "moriya",
+        ),
+        ("取手市民会館 大ホール住所：茨城県取手市東1-1-5", "取手市民会館 大ホール", "茨城県取手市東1-1-5", "toride"),
+    ],
+)
+def test_moriya_an_address_the_city_labels_after_the_venue_becomes_the_address_and_leaves_the_name_alone(
+    place, venue, address, city
+):
+    assert moriya_venue(place) == (venue, address, city)
+
+
+@pytest.mark.parametrize(
+    "place",
+    [
+        "住所：守谷市野木崎4700番地",
+        "大会議室 申込先住所：守谷市大柏950番地の1",
+        "大会議室 申込先 住所：守谷市大柏950番地の1",
+        "もりりん中央 主催者住所：取手市寺田5139",
+        "市民ギャラリー住所：未定",
+        "体育館（住所：守谷市野木崎4700番地）",
+        "体育館、住所：守谷市野木崎4700番地",
+        "体育館住所：守谷市野木崎4700番地電話：0297-00-0000",
+        "体育館住所：守谷市野木崎4700番地駐車場あり",
+        "第1会場住所：守谷市本町1番地第2会場住所：守谷市本町2番地",
+        "もりりん中央ホール住所：守谷市百合ケ丘二丁目2540番地の1（注記）駐車場に限りがあります",
+        "第1会場住所：守谷市本町1番地 第2会場住所：守谷市本町2番地",
+    ],
+)
+def test_moriya_a_venue_whose_labelled_address_cannot_be_told_apart_with_certainty_stays_word_for_word(place):
+    assert moriya_venue(place)[:2] == (place, None)
+
+
+@pytest.mark.parametrize(
+    ("place", "venue", "address"),
+    [
+        ("保健センター（守谷市本町631番地の1）", "保健センター", "守谷市本町631番地の1"),
+        ("守谷市商工会(守谷市本町19)", "守谷市商工会", "守谷市本町19"),
+        (
+            "国際交流研修センター（ログハウス） （守谷市緑2-1-1）",
+            "国際交流研修センター（ログハウス）",
+            "守谷市緑2-1-1",
+        ),
+        ("きぬ総合公園（常総市内守谷町3-1）", "きぬ総合公園", "常総市内守谷町3-1"),
+    ],
+)
+def test_moriya_brackets_that_end_the_place_and_hold_only_an_address_become_the_address(place, venue, address):
+    assert moriya_venue(place)[:2] == (venue, address)
+
+
+def test_moriya_a_room_on_a_numbered_floor_written_after_the_bracketed_address_stays_in_the_venue_name():
+    place = "もりりん中央（守谷市百合ケ丘二丁目2540番地の1）2階 集会室"
+    assert moriya_venue(place) == ("もりりん中央 2階 集会室", "守谷市百合ケ丘二丁目2540番地の1", "moriya")
+
+
+@pytest.mark.parametrize(
+    "place",
+    [
+        "いきいきプラザ・げんき館 2階（守谷市大柏954番地3 守谷市役所敷地内）",
+        "愛宕公民館（愛宕神社：守谷市本町4329内）",
+        "保健センター（守谷市本町631番地の1）駐車場あり",
+        "保健センター（守谷市本町631番地の1）2階 申込先：健幸福祉部",
+        "第1会場（守谷市本町1番地）第2会場（守谷市本町2番地）",
+        "守谷市役所、保健センター（守谷市本町631番地の1）",
+        "守谷市役所または保健センター（守谷市本町631番地の1）",
+        "守谷市役所 大会議室 申込先（守谷市大柏950番地の1）",
+        "もりりん中央 主催者（取手市寺田5139）",
+        "もりりん中央（主催：取手市寺田5139）",
+        "もりりん中央 主催 取手市商工会（取手市寺田5139）",
+        "もりりん中央 雨天時は取手市民会館（取手市東1-1-5）",
+        "もりりん中央 問い合わせ 健幸福祉部（つくばみらい市福田195）",
+        "もりりん中央 集合場所（守谷市本町19）",
+        "もりりん中央 駐車場（守谷市本町19）",
+        "もりりん中央と保健センター（守谷市本町631番地の1）",
+        "もりりん中央ほか（守谷市本町631番地の1）",
+        "①もりりん中央 ②保健センター（守谷市本町631番地の1）",
+        "もりりん中央（守谷市在住者100）",
+        "もりりん中央（守谷市民会館1号）",
+        "（守谷市本町631番地の1）",
+        "もりりん中央（中央公民館）",
+        "守谷市本町358番地浄土宗 八幡山 清浄院 雲天寺本堂",
+    ],
+)
+def test_moriya_brackets_that_may_hold_more_than_the_address_of_the_one_venue_stay_word_for_word(place):
+    assert moriya_venue(place)[:2] == (place, None)
 
 
 def test_tsukuba_calendar_maps_date_ranges_and_page_numbers():

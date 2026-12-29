@@ -8,10 +8,16 @@ from itertools import pairwise
 from urllib.parse import urljoin
 
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
-from tsukuba_pipeline.adapters.event_pages import read_pages, with_page_facts
+from tsukuba_pipeline.adapters.event_pages import (
+    PageFacts,
+    page_facts,
+    page_venue,
+    read_pages,
+    with_page_facts,
+)
 from tsukuba_pipeline.event_status import status_in_title
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
-from tsukuba_pipeline.municipalities import held_in
+from tsukuba_pipeline.municipalities import NOT_THE_VENUE, held_in
 from tsukuba_pipeline.records import EventRecord, Occurrence, Record
 
 SITE_FACTS_LICENSE = "公式サイト（事実とリンクだけを使う）"
@@ -28,6 +34,27 @@ _ONE_START = re.compile(
     r"(?:(?:\(注記\))?開場は\d+分前)?"
 )
 _NUMBERED_RANGE = re.compile(rf"第\d+回:?{_STATED_RANGE}")
+_CEREMONY = "式典"
+_PROGRAM_LABEL = re.compile(rf"({_CEREMONY}|オープニング|受付|開場):")
+_PROGRAM_TIME = re.compile(rf"{_STATED_RANGE}|(?P<only>{_STATED})(?:から)?")
+_NOTE = "(注記)"
+_CLOCK = re.compile(r"\d時|\d:\d|正午")
+_CEREMONY_MOVED = re.compile(rf"{_CEREMONY}[^。]*(?:{_CLOCK.pattern})")
+_PROVISIONAL_END = re.compile("終了[^。]*予定")
+_ONE_ADDRESS = (
+    r"(?:茨城県)?[^\s\d（）()【】：:、，]{1,6}?[市町村][^\s\d（）()【】：:、，]*\d[\d\-‐－–ー番地の号]*"
+)
+_VENUE_END = r"[^\s（(【［\[「、，,／/・：:のがは先者]"
+_VENUE_THEN_ADDRESS = re.compile(
+    rf"(?P<venue>(?:(?!住所[：:]).)*{_VENUE_END})\s*住所[：:]\s*(?P<address>{_ONE_ADDRESS})",
+    re.DOTALL,
+)
+_VENUE_THEN_BRACKETED_ADDRESS = re.compile(
+    rf"(?P<venue>.*{_VENUE_END})\s*[（(](?!\w{{1,6}}?市(?:民|在|役所))(?P<address>{_ONE_ADDRESS})[）)]\s*(?P<room>\d+階.*)?"
+)
+_MORE_THAN_ONE_VENUE = re.compile(
+    rf"{NOT_THE_VENUE}|集合|駐車場|または|又は|もしくは|および|及び|ほか|と|[、，,／/：:→①-⑳]|[（(][^（）()]*\d"
+)
 
 Slot = tuple[time | None, time | None]
 
@@ -70,12 +97,31 @@ def _stated_range(match: re.Match[str]) -> Slot:
     return parse_japanese_time(start), parse_japanese_time(end)
 
 
+def _ceremony_slot(plain: str) -> Slot | None:
+    before, *parts = _PROGRAM_LABEL.split(plain)
+    labels, values = parts[::2], [value.partition(_NOTE) for value in parts[1::2]]
+    times = [_PROGRAM_TIME.fullmatch(value) for value, _, _ in values]
+    if before or labels.count(_CEREMONY) != 1 or not all(times):
+        return None
+    index = labels.index(_CEREMONY)
+    ceremony, own_note = times[index], values[index][2]
+    notes = [note for _, _, note in values]
+    if _CLOCK.search(own_note) or any(_CEREMONY_MOVED.search(note) for note in notes):
+        return None
+    if ceremony["only"]:
+        return parse_japanese_time(ceremony["only"]), None
+    start, end = _stated_range(ceremony)
+    return start, None if any(_PROVISIONAL_END.search(note) for note in notes) else end
+
+
 def stated_slots(text: str, one_day: bool) -> list[Slot]:
     plain = re.sub(r"\s", "", unicodedata.normalize("NFKC", text))
     if match := _ONE_RANGE.fullmatch(plain):
         return separate_slots([_stated_range(match)])
     if match := _ONE_START.fullmatch(plain):
         return separate_slots([(parse_japanese_time(match["after"] or match["before"]), None)])
+    if one_day and (slot := _ceremony_slot(plain)):
+        return separate_slots([slot])
     if one_day and not _NUMBERED_RANGE.sub("", plain):
         return separate_slots([_stated_range(match) for match in _NUMBERED_RANGE.finditer(plain)])
     return []
@@ -124,6 +170,16 @@ def _days_in(spans: list[tuple[date, date]]) -> set[date]:
     return {begin + timedelta(days=i) for begin, end in spans for i in range((end - begin).days + 1)}
 
 
+def _venue_and_address(text: str) -> tuple[str | None, str | None]:
+    if match := _VENUE_THEN_ADDRESS.fullmatch(text):
+        return match["venue"], match["address"]
+    if match := _VENUE_THEN_BRACKETED_ADDRESS.fullmatch(text):
+        venue = " ".join(filter(None, (match["venue"], match["room"])))
+        if not _MORE_THAN_ONE_VENUE.search(venue):
+            return venue, match["address"]
+    return text or None, None
+
+
 def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRecord]:
     text = body.decode("utf-8")
     start = text.index("events:") + len("events:")
@@ -144,8 +200,8 @@ def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRe
         if not future:
             continue
         url = urljoin(base_url, path)
-        venue = (item.get("place2") or "").strip() or None
-        city, outside = held_in("moriya", None, venue)
+        venue, address = _venue_and_address((item.get("place2") or "").strip())
+        city, outside = held_in("moriya", address, venue)
         records.append(
             EventRecord(
                 external_key=path,
@@ -156,6 +212,7 @@ def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRe
                 occurrences=future,
                 event_status=status_in_title(title) or "unknown",
                 venue_name=venue,
+                address=address,
                 official_url=url,
                 flags=outside,
             )
@@ -191,6 +248,7 @@ def parse_tsukuba_calendar(body: bytes, today: date) -> list[EventRecord]:
                 name=name,
                 event_status=status_in_title(name) or "unknown",
                 city_slug="tsukuba",
+                source_city_slug="tsukuba",
                 occurrences=future,
                 official_url=url,
             )
@@ -202,11 +260,35 @@ def japan_today() -> date:
     return datetime.now(timezone(timedelta(hours=9))).date()
 
 
+class CalendarPageFacts(PageFacts):
+    venue: str | None
+
+
+def _calendar_page_facts(_url: str, html: bytes) -> CalendarPageFacts:
+    return CalendarPageFacts(**page_facts(html), venue=page_venue(html))
+
+
+def _with_page_venue(record: EventRecord, venue: str | None) -> EventRecord:
+    if record.venue_name or not venue:
+        return record
+    assert record.source_city_slug is not None
+    city, outside = held_in(record.source_city_slug, None, venue)
+    return record.model_copy(
+        update={
+            "venue_name": venue,
+            "city_slug": city,
+            "flags": [*outside, *record.flags],
+            "evidence": {**record.evidence, "venue_name": venue},
+        }
+    )
+
+
 def _with_pages(
     fetcher: PoliteFetcher, calendar: FetchResult, parse: Callable[[bytes, date], list[EventRecord]]
 ) -> FetchResult:
     urls = sorted({record.source_url for record in parse(calendar.body, japan_today())})
-    content = {"calendar": calendar.body.decode("utf-8"), "pages": read_pages(fetcher, urls, calendar.url)}
+    pages = read_pages(fetcher, urls, calendar.url, _calendar_page_facts)
+    content = {"calendar": calendar.body.decode("utf-8"), "pages": pages}
     body = json.dumps(content, ensure_ascii=False, sort_keys=True).encode()
     return replace(calendar, content_type="application/json", body=body)
 
@@ -215,7 +297,12 @@ def _records_with_pages(
     document: FetchResult, today: date, parse: Callable[[bytes, date], list[EventRecord]]
 ) -> list[EventRecord]:
     content = json.loads(document.body)
-    return [with_page_facts(record, content["pages"]) for record in parse(content["calendar"].encode(), today)]
+    return [
+        _with_page_venue(
+            with_page_facts(record, content["pages"]), (content["pages"].get(record.source_url) or {}).get("venue")
+        )
+        for record in parse(content["calendar"].encode(), today)
+    ]
 
 
 @dataclass(frozen=True)
@@ -268,7 +355,7 @@ MORIYA_EVENTS = MoriyaEventsAdapter(
         "守谷市 イベントカレンダー",
         "https://www.city.moriya.ibaraki.jp/event_calendar.html",
         "守谷市ホームページ「イベントカレンダー」",
-        "event.jsの名称、開催日、時刻、会場、URLと、各ページの対象、料金、イベントカテゴリだけを使う。説明文は使わない",
+        "event.jsの名称、開催日、時刻、会場、URLと、各ページの対象、料金、開催場所、イベントカテゴリだけを使う。説明文は使わない",
     )
 )
 
@@ -278,6 +365,6 @@ TSUKUBA_CALENDAR = TsukubaCalendarAdapter(
         "つくば市 イベントカレンダー",
         "https://www.city.tsukuba.lg.jp/calendar.html",
         "つくば市ホームページ「イベントカレンダー」",
-        "calendar.jsonのページ名、期間、URLと、各ページの対象、料金だけを使う。イベントでないお知らせも含むため、全件を確認待ちに入れる",
+        "calendar.jsonのページ名、期間、URLと、各ページの対象、料金、開催場所だけを使う。イベントでないお知らせも含むため、全件を確認待ちに入れる",
     )
 )

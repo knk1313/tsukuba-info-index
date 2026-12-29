@@ -26,6 +26,26 @@ describe("sitemap", () => {
     expect(repository).toContain('const SITEMAP_KINDS = ["event", "facility", "spot", "workspace"];');
   });
 
+  it("lists the park map only while there is a park to put on it", () => {
+    expect(source).toContain('if ((await searchPlaces("spot", parsePlaceQuery({ category: "park" }), 1)).total > 0) urls.push(PARK_MAP_PATH);');
+  });
+
+  it("lists the page of every public facility only while there is one, with no lastmod", () => {
+    expect(source).toContain('if ((await searchPlaces("facility", parsePlaceQuery({}), 1)).total > 0) urls.push(FACILITY_INDEX_PATH);');
+  });
+
+  it("lists the page of all season things, which always has at least the flowers", () => {
+    expect(source).toContain('"/areas", "/seasons"]');
+  });
+
+  it("lists the calendar, whose address stays the same while its months move on", () => {
+    expect(source).toContain('["/", "/events", "/calendar", "/facilities"');
+  });
+
+  it("lists every season page all year with the day its facts were checked, since the pages exist before the season so that search engines know them in time", () => {
+    expect(source).toContain("...SEASON_GUIDES.map((guide) => ({ url: absoluteUrl(seasonPath(guide)), lastModified: guide.checkedAt })),");
+  });
+
   it("is rebuilt at most once an hour, so the checks above do not run on every request", () => {
     expect(source).toContain('cacheLife("hours");');
   });

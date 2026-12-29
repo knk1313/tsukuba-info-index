@@ -13,8 +13,8 @@ describe("which requests are checked against the public records", () => {
     expect(detailTarget("/events/0123456789/")).toEqual({ kind: "event", id: "0123456789" });
   });
 
-  it("does not check list pages, region pages, the admin pages or the top page, which need no record of their own", () => {
-    for (const path of ["/", "/events", "/facilities", "/spots", "/workspaces", "/areas/tsukuba", "/admin/entities/a272fb76a7", "/search"]) {
+  it("does not check list pages, pages with a fixed name beside the details, region pages, the admin pages or the top page, which need no record of their own", () => {
+    for (const path of ["/", "/events", "/facilities", "/spots", "/workspaces", "/areas/tsukuba", "/facilities/all", "/spots/map", "/admin/entities/a272fb76a7", "/search"]) {
       expect(detailTarget(path), path).toBeNull();
     }
   });

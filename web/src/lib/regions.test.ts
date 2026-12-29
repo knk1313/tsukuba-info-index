@@ -36,19 +36,25 @@ describe("regions", () => {
     expect(regionTotal(summaries)).toBe(12);
   });
 
-  it("keeps only the regions that have a published record, with their totals and in the same order, so a city we do not cover such as つくばみらい市 is never offered", async () => {
+  it("keeps only the regions that have a published record, with their totals, how many of those are events, and in the same order, so a city we do not cover such as つくばみらい市 is never offered", async () => {
     const counts: Record<string, number> = { tsukuba: 3, tsukubamirai: 0, moriya: 1 };
     const regions = Object.keys(counts).map((slug) => ({ slug, name: slug }));
-    const load = async (slug: string) => (counts[slug] ? [{ kind: "event", category_slug: null, category_name: null, count: counts[slug] }] : []);
+    const load = async (slug: string) =>
+      counts[slug]
+        ? [
+            { kind: "event", category_slug: null, category_name: null, count: counts[slug] - 1 },
+            { kind: "facility", category_slug: null, category_name: null, count: 1 },
+          ]
+        : [];
     expect(await withRecords(regions, load)).toEqual([
-      { slug: "tsukuba", name: "tsukuba", total: 3 },
-      { slug: "moriya", name: "moriya", total: 1 },
+      { slug: "tsukuba", name: "tsukuba", total: 3, events: 2 },
+      { slug: "moriya", name: "moriya", total: 1, events: 0 },
     ]);
   });
 
   it("keeps a region already chosen in the URL even without a record, so the filter panel still shows why the list is empty and does not drop the condition on the next submit", async () => {
     const regions = [{ slug: "tsukuba" }, { slug: "tsukubamirai" }, { slug: "joso" }];
-    expect(await withRecords(regions, async () => [], ["tsukubamirai"])).toEqual([{ slug: "tsukubamirai", total: 0 }]);
+    expect(await withRecords(regions, async () => [], ["tsukubamirai"])).toEqual([{ slug: "tsukubamirai", total: 0, events: 0 }]);
   });
 
   it("passes the chosen cities to the filter panels of the event and place lists", () => {

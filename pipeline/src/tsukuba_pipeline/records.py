@@ -5,6 +5,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 
 AmenityValue = Literal["yes", "no", "unknown"]
 PlaceKind = Literal["facility", "spot", "workspace"]
+BloomStage = Literal["bud", "opening", "peak", "falling", "over"]
 AMENITIES = (
     "wifi",
     "power",
@@ -105,6 +106,7 @@ class EventRecord(_Common):
     organizer_name: str | None = None
     application_url: str | None = None
     source_city_slug: str | None = Field(default=None, exclude=True)
+    verified_at: AwareDatetime | None = None
 
     def missing_required(self) -> list[str]:
         missing = [field for field in ("city_slug",) if getattr(self, field) is None]
@@ -114,3 +116,19 @@ class EventRecord(_Common):
 
 
 Record = PlaceRecord | EventRecord
+
+
+class BloomRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    guide: str = Field(min_length=1)
+    spot: str = Field(min_length=1)
+    variety: str | None = Field(default=None, min_length=1)
+    observed_on: date
+    stage: BloomStage
+    words: str = Field(min_length=1)
+    source_url: str = Field(min_length=1)
+
+    @property
+    def external_key(self) -> str:
+        return "/".join((self.guide, self.spot, self.variety or "", self.observed_on.isoformat()))

@@ -1,22 +1,19 @@
-import os
 from datetime import datetime, timedelta, timezone
 
 import psycopg
 import pytest
 
+from tests.local_db import connect_or_skip
 from tsukuba_pipeline.ai_usage import AIUsageLedger
-from tsukuba_pipeline.db import connect
 
-LOCAL_DB = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+pytestmark = pytest.mark.db
+
 JST = timezone(timedelta(hours=9))
 
 
 @pytest.fixture
 def conn():
-    try:
-        connection = connect(os.environ.get("TEST_DATABASE_URL", LOCAL_DB))
-    except psycopg.OperationalError:
-        pytest.skip("local Supabase database is not running (supabase start)")
+    connection = connect_or_skip()
     try:
         yield connection
     finally:

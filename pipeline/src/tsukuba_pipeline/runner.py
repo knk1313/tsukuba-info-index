@@ -4,13 +4,15 @@ from datetime import date, datetime, timedelta
 
 from pydantic import ValidationError
 
-from tsukuba_pipeline.adapters.base import Adapter, ExtractContext, PermanentExtractError
+from tsukuba_pipeline.adapters.base import Adapter, BloomReports, ExtractContext, PermanentExtractError, standing
 from tsukuba_pipeline.adapters.events import japan_today
 from tsukuba_pipeline.address_points import AddressPoints
-from tsukuba_pipeline.db import MissingCategoryError, Repository, utcnow
+from tsukuba_pipeline.db import ExistingEntity, MissingCategoryError, Repository, utcnow
 from tsukuba_pipeline.dedupe import (
     PLACE_DISTANCE_METERS,
     SIMILARITY_THRESHOLD,
+    is_same_event,
+    is_same_room,
     match_venue,
     name_similarity,
     names_several_venues,
@@ -28,15 +30,17 @@ from tsukuba_pipeline.reconcile import (
     review_reasons_for_new,
     snapshot,
     stated,
+    venue_unread,
     withdrawn,
     withhold,
     withhold_rejected_summary,
     withhold_unverified_facts,
 )
-from tsukuba_pipeline.records import EventRecord, PlaceRecord, Record
+from tsukuba_pipeline.records import BloomRecord, EventRecord, Occurrence, PlaceRecord, Record
 from tsukuba_pipeline.storage import RawStore, content_hash, storage_path
 
 STALE_AFTER_MISSES = 2
+CALLED_OFF = ("cancelled", "postponed")
 
 
 @dataclass
@@ -157,6 +161,10 @@ class Runner:
             summary.records += 1
             try:
                 with self.repo.conn.transaction():
+                    if isinstance(record, BloomRecord):
+                        outcome = self.repo.save_bloom_report(record, source_id, document_id)
+                        setattr(summary, outcome, getattr(summary, outcome) + 1)
+                        continue
                     self.apply_record(
                         record,
                         source_id,
@@ -167,11 +175,15 @@ class Runner:
                         summary,
                         model=getattr(adapter, "model_name", None),
                         prompt_version=getattr(adapter, "prompt_version", None),
+                        rank=standing([spec.slug]),
                     )
             except Exception as error:
                 summary.errors += 1
-                detail = {"external_key": record.external_key, "retry": isinstance(error, MissingCategoryError)}
+                retry = isinstance(record, BloomRecord) or isinstance(error, MissingCategoryError)
+                detail = {"external_key": record.external_key, "retry": retry}
                 self.repo.record_error(job_id, source_id, "reconcile", repr(error), document_id, detail)
+        if isinstance(records, BloomReports):
+            self.repo.withdraw_bloom_reports(source_id, records, records.since)
 
     def apply_record(
         self,
@@ -184,9 +196,19 @@ class Runner:
         summary: RunSummary,
         model: str | None = None,
         prompt_version: str | None = None,
+        rank: int = 0,
     ) -> str:
         now = self.now()
-        checked_at = record.verified_at if isinstance(record, PlaceRecord) else None
+        checked_at = record.verified_at
+        existing = self.repo.find_by_source(source_id, record.external_key)
+        if existing is None and isinstance(record, EventRecord):
+            same, their_rank = self._same_event(record, rank)
+            if same and rank > their_rank and record.event_status not in CALLED_OFF:
+                summary.unchanged += 1
+                return same
+            if same:
+                self.repo.add_entity_source(same, source_id, record.external_key, record.source_url, document_id, now)
+                existing = self.repo.find_by_source(source_id, record.external_key)
         extraction_id = self.repo.insert_extraction(
             document_id,
             job_id,
@@ -200,7 +222,6 @@ class Runner:
             prompt_version=prompt_version,
         )
         origin = origin_label(method, open_data)
-        existing = self.repo.find_by_source(source_id, record.external_key)
         if existing is None:
             reasons = review_reasons_for_new(record, open_data or False)
             if method == "ai" and "new" not in reasons:
@@ -227,6 +248,13 @@ class Runner:
             self._link_venue(entity_id, record)
             summary.created += 1
             return entity_id
+        if isinstance(record, EventRecord):
+            if rank < standing(self.repo.entity_source_slugs(existing.id)):
+                self._follow_status(existing, record, origin, extraction_id, summary)
+                self.repo.mark_seen(source_id, record.external_key, document_id, now)
+                return existing.id
+            if rank and record.event_status == "scheduled" and existing.snapshot["event_status"] in CALLED_OFF:
+                record = record.model_copy(update={"event_status": existing.snapshot["event_status"]})
         plan = plan_update(existing.snapshot, stated(record), existing.field_origins)
         for change in withdrawn(record, existing.snapshot, existing.field_origins):
             plan.updates[change.field] = change.after
@@ -234,7 +262,8 @@ class Runner:
         rejected = withhold_rejected_summary(plan, record.flags)
         unverified = withhold_unverified_facts(plan, record.flags)
         corrected = [change.field for change in plan.human_conflicts if change.field in ("venue_name", "address")]
-        kept = {name: existing.snapshot[name] for name in [*unverified, *corrected] if name != "occurrences"}
+        unread = ["venue_name"] if venue_unread(record) else []
+        kept = {name: existing.snapshot[name] for name in [*unverified, *unread, *corrected] if name != "occurrences"}
         record = record.model_copy(update=kept)
         if isinstance(record, EventRecord) and record.source_city_slug and kept:
             city, _ = held_in(record.source_city_slug, record.address, record.venue_name)
@@ -290,6 +319,35 @@ class Runner:
         self.repo.mark_seen(source_id, record.external_key, document_id, now)
         return existing.id
 
+    def _same_event(self, record: EventRecord, rank: int) -> tuple[str | None, int]:
+        for other in self.repo.public_events_on_the_same_day(record):
+            their_rank = standing(other["sources"])
+            if their_rank == rank:
+                continue
+            named_alike = is_same_event(record.name, other["name"], record.venue_name, other["venue_name"])
+            if not named_alike and not is_same_room(record.venue_name, other["venue_name"]):
+                continue
+            theirs = [Occurrence(**o) for o in self.repo.load_snapshot(str(other["id"]), "event")["occurrences"]]
+            matches = _covers if named_alike else _starts_together
+            if all(any(matches(kept, session) for kept in theirs) for session in record.occurrences):
+                return str(other["id"]), their_rank
+        return None, 0
+
+    def _follow_status(
+        self, existing: ExistingEntity, record: EventRecord, origin: str, extraction_id: str, summary: RunSummary
+    ) -> None:
+        before = existing.snapshot["event_status"]
+        by_human = (existing.field_origins.get("event_status") or {}).get("by") == "human"
+        if record.event_status not in CALLED_OFF or record.event_status == before or by_human:
+            self.repo.touch_fetched(existing.id, verified=False, now=self.now())
+            summary.unchanged += 1
+            return
+        self.repo.set_event_status(existing.id, record.event_status, origin, extraction_id)
+        change = Change("event_status", before, record.event_status)
+        self.repo.add_revision(existing.id, origin, "source changed", [change], extraction_id)
+        self.repo.open_review(existing.id, "important_change", extraction_id, {"fields": ["event_status"]})
+        summary.updated += 1
+
     def _find_duplicates(self, entity_id: str, record: Record) -> None:
         address = record.address if isinstance(record, PlaceRecord) else None
         check_duplicates(self.repo, entity_id, record.kind, record.name, address)
@@ -306,8 +364,21 @@ class Runner:
     def _mark_missing(self, source_id: str, started_at: datetime) -> None:
         for row in self.repo.mark_missing(source_id, started_at, self.now()):
             if row["missed_count"] >= STALE_AFTER_MISSES:
-                self.repo.mark_stale(str(row["entity_id"]))
+                self.repo.mark_stale(str(row["entity_id"]), STALE_AFTER_MISSES)
         self.repo.commit()
+
+
+def _covers(shown: Occurrence, session: Occurrence) -> bool:
+    if None not in (shown.start_time, session.start_time) and shown.start_time != session.start_time:
+        return False
+    return shown.starts_on <= session.starts_on and session.ends_on <= shown.ends_on
+
+
+def _starts_together(shown: Occurrence, session: Occurrence) -> bool:
+    return session.start_time is not None and (shown.starts_on, shown.start_time) == (
+        session.starts_on,
+        session.start_time,
+    )
 
 
 def _change(name: str, before: object, after: object) -> Change:

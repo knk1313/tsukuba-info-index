@@ -58,6 +58,49 @@ def normalize_address(address: str) -> str:
     return re.sub(r"-+", "-", text).strip("-")
 
 
+BRACKETED_DATE = re.compile(r"【[^】]*\d+月\d+日[^】]*】")
+CALLED_OFF_MARK = re.compile(r"[【(\[][^】)\]]*(?:中止|延期)[^】)\]]*[】)\]]")
+YEAR = re.compile(r"令和\d+年度?|20\d{2}(?:年度?)?")
+EDITION = re.compile(r"第\d+回")
+PUNCTUATION = re.compile(r"[^\w]|[ー―–—]")
+DISTINCT_NAME_LENGTH = 6
+
+
+def _event_key(name: str) -> str:
+    text = EDITION.sub("", YEAR.sub("", CALLED_OFF_MARK.sub("", BRACKETED_DATE.sub("", normalize_name(name))))).replace(
+        "ヶ", "ケ"
+    )
+    for city in CITIES.values():
+        text = text.removeprefix(city)
+    return PUNCTUATION.sub("", text)
+
+
+def is_same_event(name: str, other_name: str, venue: str | None, other_venue: str | None) -> bool:
+    key = _event_key(name)
+    if not key or key != _event_key(other_name):
+        return False
+    editions = [set(EDITION.findall(normalize_name(text))) for text in (name, other_name)]
+    if all(editions) and editions[0] != editions[1]:
+        return False
+    if venue and other_venue:
+        return name_similarity(venue, other_venue) >= SIMILARITY_THRESHOLD
+    return len(key) >= DISTINCT_NAME_LENGTH
+
+
+HALL_ROOMS = {
+    "ノバホール大ホール",
+    "ノバホール小ホール",
+    "つくばカピオホール",
+    "つくばカピオアリーナ",
+    "市民ホールつくばね",
+}
+
+
+def is_same_room(venue: str | None, other_venue: str | None) -> bool:
+    rooms = {normalize_name(name or "") for name in (venue, other_venue)}
+    return len(rooms) == 1 and rooms <= {normalize_name(room) for room in HALL_ROOMS}
+
+
 PART_SUFFIX = re.compile(
     r"^(?:(?:野球場|球場|町民球場|テニスコート|テニス練習場|陸上競技場|競技場|プール|体育館|武道館|弓道場|管理棟|"
     r"グラウンド|グランド|運動場|多目的広場|広場|駐車場|相撲場|ゲートボール場|ソフトボール場|サッカー場)・?)+$"

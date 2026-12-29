@@ -17,10 +17,20 @@ describe("external transmission notice", () => {
     expect(html).toContain("https://tools.google.com/dlpage/gaoptout");
   });
 
-  it("says nothing is sent to third parties while analytics is off, so the notice never claims what the site does not do", () => {
+  it("names only the map while analytics is off, so the notice never claims what the site does not do", () => {
     const html = renderToStaticMarkup(<ExternalTransmission analytics={false} />);
     expect(html).not.toContain("Google アナリティクス");
-    expect(html).toContain("外部に送る情報はありません");
+    expect(html).toContain("地理院タイル");
+  });
+
+  it("says that the season pages, the park map and the pages of places load map images from the Geospatial Information Authority, with or without analytics, and that other pages do not", () => {
+    for (const analytics of [true, false]) {
+      const html = renderToStaticMarkup(<ExternalTransmission analytics={analytics} />);
+      expect(html).toContain("国土地理院");
+      expect(html).toContain("梅と桜の名所、公園マップ、公共施設、公園・スポット、作業場所のページで");
+      expect(html).toContain("IPアドレス");
+      expect(html).toContain("ほかのページでは送りません");
+    }
   });
 
   it("draws the notice with the prose component, as a table whose row headings name each item, so the page needs no component of its own", () => {
@@ -34,10 +44,10 @@ describe("external transmission notice", () => {
     expect(renderToStaticMarkup(<ExternalTransmission analytics={false} />)).toContain('class="bu-prose bu-prose--md"');
   });
 
-  it("says what the page is for before the details, whether or not anything is sent", () => {
+  it("says that information leaves this site before naming where it goes, with or without analytics, since the map sends it either way", () => {
     for (const analytics of [true, false]) {
       expect(renderToStaticMarkup(<ExternalTransmission analytics={analytics} />)).toContain(
-        "このサイトを見たときに、利用者の情報を外部の事業者に送るかどうかと、その内容をお知らせします。",
+        "このサイトでは、利用者の情報を次の外部サービスに送っています。",
       );
     }
   });

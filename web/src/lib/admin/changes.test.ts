@@ -122,6 +122,39 @@ describe("changes from the edit form", () => {
     });
   });
 
+  describe("values of several lines, which a browser always sends with CRLF", () => {
+    const sent = (value: string) => value.replaceAll("\n", "\r\n");
+    const fee = "【前売券】大人 2,000円\n【当日券】大人 2,500円";
+    const stored = { name: "冬の演奏会", venue_name: "ノバホール", fee_text: fee };
+
+    it("does not report a value that was not edited, since a reported one is marked as confirmed by a human and no longer follows its source", () => {
+      const values = { name: "冬の演奏会", venue_name: "つくばカピオホール", fee_text: sent(fee) };
+      expect(changesFromForm("event", form(values), stored).changes).toEqual({ venue_name: "つくばカピオホール" });
+    });
+
+    it("does not report a value that came from its source with CRLF or with blanks at its ends", () => {
+      for (const source of [sent(fee), `${fee}\n`, ` ${fee}`]) {
+        expect(changesFromForm("event", form({ fee_text: sent(fee) }), { ...stored, fee_text: source }).changes).toEqual({});
+      }
+    });
+
+    it("saves an edited value with LF, the way the sources write it", () => {
+      const edited = `${fee}\n【高校生以下】無料`;
+      expect(changesFromForm("event", form({ fee_text: sent(edited) }), stored).changes).toEqual({ fee_text: edited });
+    });
+
+    it("does not report a one-line field whose stored line breaks the browser leaves out", () => {
+      const before = { ...stored, venue_name: "つくばカピオ\nホール" };
+      expect(changesFromForm("event", form({ venue_name: "つくばカピオホール" }), before).changes).toEqual({});
+    });
+
+    it("reports a line break that was added or removed", () => {
+      expect(changesFromForm("event", form({ fee_text: fee.replace("\n", " ") }), stored).changes).toEqual({
+        fee_text: "【前売券】大人 2,000円 【当日券】大人 2,500円",
+      });
+    });
+  });
+
   it("reads audiences one per line", () => {
     expect(changesFromForm("event", form({ audiences: "小学生\n\n保護者 " }), before).changes).toEqual({
       audiences: ["小学生", "保護者"],

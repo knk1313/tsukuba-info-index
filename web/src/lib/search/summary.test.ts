@@ -57,7 +57,7 @@ describe("whether an event is over", () => {
 });
 
 describe("the events listed in the sitemap and built ahead of time", () => {
-  const row = (kind: string, ...ends: string[]) => ({ public_id: "a", kind, last_verified_at: null, events: kind === "event" ? [{ event_occurrences: ends.map((ends_on) => ({ ends_on })) }] : [] });
+  const row = (kind: string, ...ends: string[]) => ({ public_id: "a", kind, events: kind === "event" ? [{ event_occurrences: ends.map((ends_on) => ({ ends_on })) }] : [] });
 
   it("leave out events that are over, whose pages stay only for people who already look for them", () => {
     expect(isListed(row("event", "2026-12-20"), NOW)).toBe(false);
