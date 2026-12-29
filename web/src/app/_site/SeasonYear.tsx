@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { cx } from "@/components/cx";
 import { sakuraKinds, seasonDateYears, seasonYear, type YearRow } from "@/lib/seasons/year";
 import "./SeasonYear.css";
@@ -14,7 +15,7 @@ function Row({ row }: { row: YearRow }) {
       </span>
       <span className="app__year-track" aria-hidden="true">
         {row.marks.map(({ left, width, state }) => (
-          <span key={left} className={`app__year-mark is-${state}`} style={{ left: `${left.toFixed(2)}%`, width: `${width.toFixed(2)}%` }} />
+          <span key={left} className={`app__year-mark is-${state}`} style={{ "--left": `${left.toFixed(2)}%`, width: `${width.toFixed(2)}%` } as CSSProperties} />
         ))}
       </span>
     </>

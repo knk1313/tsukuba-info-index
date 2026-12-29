@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { EntityHeader } from "@/components";
+import { EntityHeader, shadeClass } from "@/components";
 import { cx } from "@/components/cx";
 import {
   CALENDAR_PATH,
   CALENDAR_VIEWS,
+  DAY_STEPS,
   calendarDays,
   calendarMonths,
-  countLevel,
   dayHref,
   dayId,
   longRuns,
@@ -23,7 +23,7 @@ import { regionMetadata } from "@/lib/seo/metadata";
 import "./Calendar.css";
 
 const HEADING = "つくば周辺のイベントカレンダー";
-const LONG_HEADING = "長期の展示など";
+export const LONG_HEADING = "長期の展示など";
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 const BREADCRUMBS = [{ label: "ホーム", href: "/" }, { label: "イベント", href: "/events" }, { label: "カレンダー" }];
 
@@ -46,7 +46,7 @@ function Count({ day, view = "all", switched = false }: { day: CalendarDay; view
   const count = viewCount(day.entries, view);
   if (count === 0) return null;
   return (
-    <a className={cx("app__cal-count", `is-level${countLevel(count)}`)} data-view={switched ? view : undefined} href={switched ? `#${dayId(day.date)}` : dayHref(day.date)} aria-label={`${dayName(day)} ${count}件`}>
+    <a className={cx("app__cal-count", shadeClass(count, DAY_STEPS))} data-view={switched ? view : undefined} href={switched ? `#${dayId(day.date)}` : dayHref(day.date)} aria-label={`${dayName(day)} ${count}件`}>
       <span className="app__cal-figure">{count}</span>件
     </a>
   );

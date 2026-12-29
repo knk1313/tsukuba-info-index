@@ -61,6 +61,7 @@ const controls: [string, string][] = [
   ["../components/LinkCard.css", ".bu-linkcard"],
   ["../components/DataTable.css", ".bu-table__sort"],
   ["../app/_site/CityTiles.css", ".app__city-link"],
+  ["../app/_site/ParkMapLink.css", ".app__park-entry"],
   ["../app/site.css", ".app__logo"],
   ["../app/admin/admin.css", ".admin__brand"],
 ];

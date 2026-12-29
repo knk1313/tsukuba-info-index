@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import seed from "../../../supabase/seed.sql?raw";
-import { CITY_TILES, EVENT_LEVELS, eventLevel, type CityTile } from "./city-tiles";
+import { CITY_STEPS, CITY_TILES, type CityTile } from "./city-tiles";
 
 const CITY_HALLS: Record<string, [lat: number, lng: number]> = {
   shimotsuma: [36.18, 139.97],
@@ -71,12 +71,8 @@ describe("the tile map of the ten cities", () => {
   });
 });
 
-describe("eventLevel", () => {
-  it("shades by fixed steps of 10 and 30 events, not by the busiest city, so the same shade means the same number from one week to the next", () => {
-    expect([0, 1, 9, 10, 29, 30, 400].map(eventLevel)).toEqual([0, 1, 1, 2, 2, 3, 3]);
-  });
-
-  it("words each step for the legend, starting from none", () => {
-    expect(EVENT_LEVELS.map((l) => l.label)).toEqual(["0件", "1〜9件", "10〜29件", "30件以上"]);
+describe("the steps of the shades", () => {
+  it("are fixed numbers of events, not shares of the busiest city, so the same shade means the same number from one week to the next", () => {
+    expect(CITY_STEPS).toEqual([1, 10, 20, 50]);
   });
 });

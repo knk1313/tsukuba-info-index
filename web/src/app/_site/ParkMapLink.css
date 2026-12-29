@@ -1,0 +1,58 @@
+.app__park-entry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 420px;
+  min-height: 60px;
+  margin: -4px 0 24px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+  overflow: hidden;
+  text-decoration: none;
+}
+.app__park-entry:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.app__park-entry-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app__park-entry-art .is-park {
+  fill: var(--color-success);
+  opacity: 0.2;
+}
+.app__park-entry-art .is-water {
+  fill: var(--color-info);
+  opacity: 0.25;
+}
+.app__park-entry-art .is-road {
+  fill: none;
+  stroke: var(--color-surface);
+  stroke-width: 5;
+}
+.app__park-entry-art .is-pin {
+  fill: var(--color-success);
+  fill-rule: evenodd;
+}
+.app__park-entry-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px 0 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+}
+@media (hover: hover) {
+  .app__park-entry:hover .app__park-entry-label {
+    background: var(--color-surface-muted);
+  }
+}

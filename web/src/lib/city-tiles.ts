@@ -19,13 +19,4 @@ export const CITY_TILES: readonly CityTile[] = [
   { slug: "ryugasaki", row: 4, col: 3, rows: 1, cols: 1 },
 ];
 
-export const EVENT_LEVELS = [
-  { from: 0, label: "0件" },
-  { from: 1, label: "1〜9件" },
-  { from: 10, label: "10〜29件" },
-  { from: 30, label: "30件以上" },
-] as const;
-
-export function eventLevel(events: number): number {
-  return EVENT_LEVELS.findLastIndex((level) => events >= level.from);
-}
+export const CITY_STEPS = [1, 10, 20, 50] as const;

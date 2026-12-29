@@ -48,7 +48,17 @@ describe("the year of seasons", () => {
   });
 
   it("keeps a one-day festival wide enough to see and inside the chart", () => {
-    expect(css).toMatch(/\.app__year-mark \{[^}]*min-width: 10px;/);
+    expect(css).toMatch(/\.app__year-mark \{[^}]*--size: 10px;[^}]*min-width: var\(--size\);/);
     expect(css).toMatch(/\.app__year-track \{[^}]*overflow: hidden;/);
+  });
+
+  it("moves a mark that begins in the last days of the twelfth month back inside the edge, so its round end is never cut off", () => {
+    expect(css).toMatch(/\.app__year-mark \{[^}]*left: min\(var\(--left\), calc\(100% - var\(--size\)\)\);/);
+    expect(css).toMatch(/\.app__year-mark\.is-on \{\s*--size: 14px;/);
+    expect(render("2026-12-28")).toMatch(/style="--left:9\d\.\d+%;width:/);
+  });
+
+  it("writes 月 beside the numbers only where each month is at least 32px wide, since 10月 broke into two lines on a phone held sideways", () => {
+    expect(css).toMatch(/@media \(min-width: 760px\) \{\s*\.app__year-axis \.app__year-unit \{\s*display: inline;/);
   });
 });

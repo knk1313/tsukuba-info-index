@@ -11,7 +11,6 @@ export interface PlaceFactsInput {
   reservation: string | null;
   conditions: string | null;
   access: string | null;
-  amenities: readonly string[];
 }
 
 export interface PlaceFact {
@@ -21,7 +20,6 @@ export interface PlaceFact {
 
 const COURT_TERMS = ["コート", "面数", "照明"];
 const PARKING_LABEL = "駐車場";
-const FEE_LABELS = ["無料", "有料"];
 
 function sentences(text: string): string[] {
   const parts: string[] = [];
@@ -95,8 +93,6 @@ export function placeFacts(input: PlaceFactsInput): { summary: string | null; ro
   const { hours, closed } = splitHours(input.hours, input.closedDays);
   const court = courtFacts(input.summary);
   const spaces = parkingSpaces(input.access);
-  const shownElsewhere = spaces ? [PARKING_LABEL, ...FEE_LABELS] : FEE_LABELS;
-  const amenities = input.amenities.filter((label) => !shownElsewhere.includes(label));
   return {
     summary: court.summary,
     rows: presentFacts([
@@ -110,7 +106,6 @@ export function placeFacts(input: PlaceFactsInput): { summary: string | null; ro
       ...court.rows,
       { term: PARKING_LABEL, value: spaces },
       { term: "アクセス", value: spaces ? null : input.access },
-      { term: "設備", value: amenities.join("、") },
     ]),
   };
 }

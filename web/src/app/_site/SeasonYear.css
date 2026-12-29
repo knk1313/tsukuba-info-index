@@ -68,17 +68,18 @@
   background: repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px calc(100% / 12));
 }
 .app__year-mark {
+  --size: 10px;
   position: absolute;
   top: 50%;
-  min-width: 10px;
-  height: 10px;
+  left: min(var(--left), calc(100% - var(--size)));
+  min-width: var(--size);
+  height: var(--size);
   border-radius: var(--radius-full);
   background: var(--color-info);
   transform: translateY(-50%);
 }
 .app__year-mark.is-on {
-  min-width: 14px;
-  height: 14px;
+  --size: 14px;
   background: var(--color-accent);
 }
 .is-plain .app__year-mark:not(.is-on) {
@@ -120,9 +121,6 @@
   .app__year-axis {
     font-size: var(--text-xs);
   }
-  .app__year-axis .app__year-unit {
-    display: inline;
-  }
   .app__year-row {
     grid-template-columns: 124px calc(var(--lead) - 124px) minmax(0, 1fr);
     min-height: 36px;
@@ -137,6 +135,11 @@
     padding-inline-end: 8px;
     color: var(--color-text-muted);
     font-size: var(--text-xs);
+  }
+}
+@media (min-width: 760px) {
+  .app__year-axis .app__year-unit {
+    display: inline;
   }
 }
 @media (max-width: 359px) {

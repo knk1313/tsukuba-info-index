@@ -1,17 +1,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PLACE_AMENITIES } from "@/components/amenities";
 import {
   FONT_FAMILY,
-  NAME_MAX_LENGTH,
+  OG_COLORS,
+  detailOgElement,
   extractFontUrl,
   fontCssUrl,
   loadFont,
-  ogCaption,
   ogDrawnText,
   renderDetailOg,
-  truncateName,
 } from "./og";
+import type { ShareCard } from "./og-cards";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -22,50 +24,98 @@ const CSS = `@font-face {
   src: url(https://fonts.gstatic.com/l/font?kit=abc&skey=1) format('truetype');
 }`;
 
-describe("truncateName", () => {
-  it("keeps a name at the limit unchanged", () => {
-    const name = "あ".repeat(NAME_MAX_LENGTH);
-    expect(truncateName(name)).toBe(name);
-  });
+const EVENT: ShareCard = {
+  kind: "event",
+  name: "冬の星空観察会",
+  leaf: { kind: "dates", years: "2027年", from: { date: "1/9", weekday: "土", tone: "saturday" }, to: null, more: true, ended: false },
+  time: "10:00〜",
+  venue: "つくばカピオ",
+  city: "つくば市",
+  free: true,
+  alt: "",
+};
 
-  it("cuts a name over the limit to the limit including a trailing ellipsis", () => {
-    const out = truncateName("あ".repeat(NAME_MAX_LENGTH + 10));
-    expect([...out]).toHaveLength(NAME_MAX_LENGTH);
-    expect(out.endsWith("…")).toBe(true);
-  });
+const PLACE: ShareCard = { kind: "place", name: "洞峰公園", caption: "つくば市・公園", amenities: [...PLACE_AMENITIES], alt: "" };
 
-  it("counts a surrogate pair as one character", () => {
-    const out = truncateName("𠮷".repeat(NAME_MAX_LENGTH + 1));
-    expect([...out]).toHaveLength(NAME_MAX_LENGTH);
-    expect(out).not.toMatch(/�/);
-  });
-
-  it("collapses whitespace and trims the name", () => {
-    expect(truncateName("  つくば \n  祭り  ")).toBe("つくば 祭り");
-  });
-});
-
-describe("ogCaption", () => {
-  it("joins city and kind label with a middle dot", () => {
-    expect(ogCaption("つくば市", "公共施設")).toBe("つくば市・公共施設");
-  });
-
-  it("omits the city when it is unknown", () => {
-    expect(ogCaption(null, "イベント")).toBe("イベント");
-  });
-});
+const drawn = (card: ShareCard) => ogDrawnText(detailOgElement(card));
+const markup = (card: ShareCard) => renderToStaticMarkup(detailOgElement(card));
 
 describe("ogDrawnText", () => {
-  it("lists each drawn character once, including the site name and caption", () => {
-    const text = ogDrawnText("ああい", "つくば市・イベント");
-    expect(text).toContain("あ");
-    for (const c of "つくばについて") expect(text).toContain(c);
-    expect(text.split("").filter((c) => c === "あ")).toHaveLength(1);
+  it("lists every character of the event image once, so no letter is missing from the font and drawn as a box", () => {
+    const text = drawn(EVENT);
+    for (const c of "冬の星空観察会2027年1/9土ほかの日もあり10:00〜つくばカピオ・つくば市無料つくばについて") expect(text, c).toContain(c);
+    expect(new Set(text).size).toBe([...text].length);
   });
 
-  it("contains no characters beyond those drawn", () => {
-    const text = ogDrawnText("A", "B");
-    for (const c of text) expect("AB・つくばについて").toContain(c);
+  it("covers the words of the ended, cancelled and postponed images", () => {
+    if (EVENT.kind !== "event" || EVENT.leaf?.kind !== "dates") throw new Error("not dated");
+    for (const c of "終了") expect(drawn({ ...EVENT, leaf: { ...EVENT.leaf, ended: true } }), c).toContain(c);
+    for (const c of "日程変更") expect(drawn({ ...EVENT, leaf: { kind: "status", lines: ["日程", "変更"], tone: "warning" } }), c).toContain(c);
+  });
+
+  it("covers the label of every amenity, reading through the icon components", () => {
+    const text = drawn(PLACE);
+    for (const c of "Wi-Fi電源駐車場飲食可個室遊具砂場無料") expect(text, c).toContain(c);
+  });
+
+  it("covers the ellipsis of a cut name and asks for nothing that is not drawn", () => {
+    const text = drawn({ kind: "place", name: "あ".repeat(200), caption: "A", amenities: [], alt: "説明" });
+    for (const c of text) expect("あ…Aつくばについて").toContain(c);
+    expect(text).toContain("…");
+  });
+
+  it("gives the same text for the same characters in another order, so the font is shared in the cache", () => {
+    const place = (name: string) => drawn({ kind: "place", name, caption: "A", amenities: [], alt: "" });
+    expect(place("東西")).toBe(place("西東"));
+  });
+});
+
+describe("detailOgElement", () => {
+  it("uses only the colors of the site", async () => {
+    const css = await readFile(join(process.cwd(), "src/styles/tokens.css"), "utf8");
+    const light = css.slice(0, css.indexOf("}"));
+    for (const [token, color] of Object.entries(OG_COLORS)) expect(light).toContain(`--color-${token}: ${color};`);
+  });
+
+  it("keeps both days of a range inside the leaf with room at the sides, even two five-character holidays, at one size for both days", () => {
+    const REAL = { digit: 0.59, slash: 0.4, kana: 1 };
+    const width = (text: string) => [...text].reduce((sum, c) => sum + (/\d/.test(c) ? REAL.digit : c === "/" ? REAL.slash : REAL.kana), 0);
+    const day = (date: string, weekday: string) => ({ date, weekday, tone: "off" as const });
+    const days = [day("1/9", "土"), day("1/11", "月・祝"), day("10/9", "土"), day("10/10", "日"), day("10/11", "月・祝"), day("11/23", "火・祝")];
+    for (const from of days) {
+      for (const to of days) {
+        const html = markup({ ...EVENT, leaf: { kind: "dates", years: "2027年", from, to, more: true, ended: false } } as ShareCard);
+        const parts = (text: string) => [...html.matchAll(new RegExp(`font-size:(\\d+)px;[^"]*">${text}<`, "g"))].map((m) => Number(m[1]));
+        const sizes = [...parts(from.date), ...parts(to.date)];
+        expect(new Set(sizes).size, `${from.date}〜${to.date}`).toBe(1);
+        expect(sizes[0]).toBeGreaterThanOrEqual(80);
+        for (const { date, weekday } of [from, to]) {
+          expect(width(date) * sizes[0] + 12 + width(weekday) * parts(weekday)[0], `${date} ${weekday}`).toBeLessThanOrEqual(392 - 16 * 2);
+        }
+      }
+    }
+  });
+
+  it("keeps the city whole when the venue name is too long, and cuts the venue", () => {
+    const html = markup({ ...EVENT, venue: "長い名前の会場".repeat(12), city: "かすみがうら市" } as ShareCard);
+    expect(html).toContain("…");
+    expect(html.replace(/<[^>]+>/g, "")).toContain("・かすみがうら市");
+  });
+
+  it("puts the city on its own line, without a dangling middle dot, when it does not fit beside the venue", () => {
+    const html = markup({ ...EVENT, venue: "つくばエキスポセンター", city: "かすみがうら市" } as ShareCard);
+    expect(html).toContain(">つくばエキスポセンター<");
+    expect(html).toContain(">かすみがうら市<");
+  });
+
+  it("draws an event without a date, venue or city as its name alone, with no empty leaf", () => {
+    const html = markup({ kind: "event", name: "冬の星空観察会", leaf: null, time: null, venue: null, city: null, free: false, alt: "" });
+    expect(html.replace(/<[^>]+>/g, "")).toBe("冬の星空観察会つくばについて");
+  });
+
+  it("writes the state in words, not by color alone", () => {
+    if (EVENT.kind !== "event" || EVENT.leaf?.kind !== "dates") throw new Error("not dated");
+    expect(markup({ ...EVENT, leaf: { ...EVENT.leaf, ended: true } })).toContain("2027年 終了");
   });
 });
 
@@ -158,32 +208,53 @@ describe("renderDetailOg", () => {
     vi.stubGlobal("fetch", async () => {
       throw new Error("offline");
     });
-    const res = await renderDetailOg({ name: "つくば祭り", city: "つくば市", label: "イベント" });
-    expect(res.status).toBe(200);
-    expect(res.headers.get("content-type")).toBe("image/png");
-    expect(new Uint8Array(await res.arrayBuffer())).toEqual(await staticPng());
+    const { png, drawn: isDrawn } = await renderDetailOg(EVENT);
+    expect(new Uint8Array(png)).toEqual(await staticPng());
+    expect(isDrawn).toBe(false);
+  });
+
+  it("serves the static image instead of an error when the drawing itself fails", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const realFetch = fetch;
+    vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
+      if (String(input).includes("googleapis")) return new Response(CSS);
+      return String(input).includes("gstatic") ? new Response(new Uint8Array([1, 2, 3])) : realFetch(input, init);
+    });
+    const { png, drawn: isDrawn } = await renderDetailOg(EVENT);
+    expect(new Uint8Array(png)).toEqual(await staticPng());
+    expect(isDrawn).toBe(false);
+    log.mockRestore();
   });
 
   it("serves the static image without fetching anything when the entity is missing", async () => {
     const fetchStub = vi.fn();
     vi.stubGlobal("fetch", fetchStub);
-    const res = await renderDetailOg(null);
-    expect(res.headers.get("content-type")).toBe("image/png");
-    expect(new Uint8Array(await res.arrayBuffer())).toEqual(await staticPng());
+    const { png } = await renderDetailOg(null);
+    expect(new Uint8Array(png)).toEqual(await staticPng());
     expect(fetchStub).not.toHaveBeenCalled();
   });
 
   it("asks for a font containing only the characters drawn", async () => {
     const fetchStub = vi.fn(async () => new Response("", { status: 500 }));
     vi.stubGlobal("fetch", fetchStub);
-    await renderDetailOg({ name: "つくば祭り", city: "つくば市", label: "イベント" });
+    await renderDetailOg(EVENT);
     const url = new URL(String((fetchStub.mock.calls[0] as unknown[])[0]));
-    expect(url.searchParams.get("text")).toBe(ogDrawnText("つくば祭り", "つくば市・イベント"));
+    expect(url.searchParams.get("text")).toBe(drawn(EVENT));
     expect(FONT_FAMILY).toBe("Noto Sans JP");
   });
 });
 
 describe("deployment", () => {
+  it("sends every image address, without an id or with an earlier one, to the one route that draws the picture as it is now, since LINE and X keep the address of the day a page was shared", async () => {
+    const { default: config } = await import("../../../next.config");
+    expect(await config.rewrites?.()).toEqual([
+      {
+        source: "/:section(events|facilities|spots|workspaces)/:id([0-9a-f]{10})/:image((?:opengraph|twitter)-image[^/]*)/:version?",
+        destination: "/:section/:id~any/:image/card",
+      },
+    ]);
+  });
+
   it("ships public/og.png with the generated image routes, because Vercel serves public files from its CDN and leaves them out of server functions", async () => {
     const { default: config } = await import("../../../next.config");
     expect(config.outputFileTracingIncludes).toEqual({ "/**/{opengraph,twitter}-image{,/**}": ["./public/og.png"] });

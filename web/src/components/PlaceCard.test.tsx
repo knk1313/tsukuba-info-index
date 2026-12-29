@@ -62,11 +62,11 @@ describe("PlaceCard", () => {
     const items = amenityItems(html(<PlaceCard place={place} />));
     expect(items[1]).toContain("is-no");
     expect(items[1]).toContain(">電源なし<");
-    expect(items[1]).toContain("bu-place__slash");
+    expect(items[1]).toContain("bu-amenity__slash");
     expect(items[2]).toContain("is-unknown");
     expect(items[2]).toContain(">駐車場不明<");
-    expect(items[2]).toContain('<span class="bu-place__unknown" aria-hidden="true">?</span>');
-    expect(items[2]).not.toContain("bu-place__slash");
+    expect(items[2]).toContain('<span class="bu-amenity__unknown" aria-hidden="true">?</span>');
+    expect(items[2]).not.toContain("bu-amenity__slash");
   });
 
   it("treats a null amenity value as unknown instead of guessing yes or no", () => {
@@ -120,7 +120,7 @@ describe("PlaceCard", () => {
   it("keeps each amenity's wording for screen readers and as a tooltip when only icons show", () => {
     const items = amenityItems(html(<PlaceCard place={place} layout="compact" />));
     expect(items[1]).toContain('title="電源なし"');
-    expect(items[1]).toContain('<span class="bu-place__sr">電源なし</span>');
+    expect(items[1]).toContain('<span class="bu-amenity__sr">電源なし</span>');
   });
 
   it("labels the amenity list for screen readers", () => {
@@ -166,8 +166,19 @@ describe("PlaceCard in the list layout keeps the same size whatever the content"
     expect(markup).toContain('<div class="bu-place__top"></div>');
     expect(markup).toContain('<div class="bu-place__amenity-slot"></div>');
     expect(rule(".bu-place__top")).toContain("min-height: 18px");
-    expect(rule(".bu-place__amenity-slot")).toContain("height: 26px");
-    expect(rule(".bu-place__amenities")).toContain("flex-wrap: nowrap");
+    expect(rule(".bu-place__amenity-slot")).toContain("min-height: 26px");
+  });
+
+  it("wraps the amenities onto another line instead of cutting the last one in half; the card grows by that line, the grid row stretches its neighbours to match, and the amenities come last, so the rows above still line up", () => {
+    expect(rule(".bu-place__amenities")).toContain("flex-wrap: wrap");
+    expect(rule(".bu-place__amenity-slot")).not.toMatch(/overflow|[^-]height:/);
+  });
+
+  it("shows 有料 on a filled chip like the other facts, without a line through it", () => {
+    const [item] = amenityItems(html(<PlaceCard place={{ ...place, amenities: [{ key: "free", value: "no" }] }} />));
+    expect(item).toContain("is-yes");
+    expect(item).toContain("<span>有料</span>");
+    expect(item).not.toContain("slash");
   });
 
   it("reserves two lines for the name, plus the 8px of padding that keeps its focus ring whole, and clamps longer names to two", () => {
