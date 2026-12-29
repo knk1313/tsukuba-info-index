@@ -18,7 +18,9 @@ from tsukuba_pipeline.reconcile import plan_update
         ("みんなのほっと！ 駅前イルミネーション2026", "festival"),
         ("第43回 守谷ハーフマラソン", "sports"),
         ("コミュニティスポーツ体験講座～モルック＆カーレット～", "sports"),
+        ("令和9年春巡業「大相撲阿見・土浦場所」", "sports"),
         ("本郷JAZZコンサート2027", "music-culture"),
+        ("新春お好み演芸会～ものまねショー～", "music-culture"),
         ("第19回つくばで第九", "music-culture"),
         ("新春DVD鑑賞会", "music-culture"),
         ("第42回守谷市美術作家展", "exhibition-workshop"),
@@ -41,6 +43,11 @@ def test_a_name_for_children_wins_over_what_the_event_does_so_family_events_are_
 def test_a_name_that_points_nowhere_gets_no_category_rather_than_a_guess():
     assert classify_event("季節を味わう紅茶時間～美味しい淹れ方と楽しみ方～冬の紅茶") is None
     assert classify_event("") is None
+
+
+def test_a_wrestling_song_is_music_and_not_a_match():
+    assert classify_event("相撲甚句を聴く会") is None
+    assert classify_event("相撲甚句コンサート") == "music-culture"
 
 
 def test_a_library_is_not_taken_for_a_live_show():

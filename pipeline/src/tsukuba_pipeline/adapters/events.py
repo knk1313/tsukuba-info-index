@@ -8,7 +8,13 @@ from itertools import pairwise
 from urllib.parse import urljoin
 
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
-from tsukuba_pipeline.adapters.event_pages import read_pages, with_page_facts
+from tsukuba_pipeline.adapters.event_pages import (
+    PageFacts,
+    page_facts,
+    page_venue,
+    read_pages,
+    with_page_facts,
+)
 from tsukuba_pipeline.event_status import status_in_title
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.municipalities import held_in
@@ -35,6 +41,11 @@ _NOTE = "(注記)"
 _CLOCK = re.compile(r"\d時|\d:\d|正午")
 _CEREMONY_MOVED = re.compile(rf"{_CEREMONY}[^。]*(?:{_CLOCK.pattern})")
 _PROVISIONAL_END = re.compile("終了[^。]*予定")
+_VENUE_THEN_ADDRESS = re.compile(
+    r"(?P<venue>(?:(?!住所[：:]).)*[^\s（(【［\[「、，,／/・：:のがは先者])\s*住所[：:]\s*"
+    r"(?P<address>(?:茨城県)?[^\s\d（）()【】：:、，]{1,6}?[市町村][^\s\d（）()【】：:、，]*\d[\d\-‐－–ー番地の号]*)",
+    re.DOTALL,
+)
 
 Slot = tuple[time | None, time | None]
 
@@ -150,6 +161,12 @@ def _days_in(spans: list[tuple[date, date]]) -> set[date]:
     return {begin + timedelta(days=i) for begin, end in spans for i in range((end - begin).days + 1)}
 
 
+def _venue_and_address(text: str) -> tuple[str | None, str | None]:
+    if match := _VENUE_THEN_ADDRESS.fullmatch(text):
+        return match["venue"], match["address"]
+    return text or None, None
+
+
 def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRecord]:
     text = body.decode("utf-8")
     start = text.index("events:") + len("events:")
@@ -170,8 +187,8 @@ def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRe
         if not future:
             continue
         url = urljoin(base_url, path)
-        venue = (item.get("place2") or "").strip() or None
-        city, outside = held_in("moriya", None, venue)
+        venue, address = _venue_and_address((item.get("place2") or "").strip())
+        city, outside = held_in("moriya", address, venue)
         records.append(
             EventRecord(
                 external_key=path,
@@ -182,6 +199,7 @@ def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRe
                 occurrences=future,
                 event_status=status_in_title(title) or "unknown",
                 venue_name=venue,
+                address=address,
                 official_url=url,
                 flags=outside,
             )
@@ -217,6 +235,7 @@ def parse_tsukuba_calendar(body: bytes, today: date) -> list[EventRecord]:
                 name=name,
                 event_status=status_in_title(name) or "unknown",
                 city_slug="tsukuba",
+                source_city_slug="tsukuba",
                 occurrences=future,
                 official_url=url,
             )
@@ -228,11 +247,35 @@ def japan_today() -> date:
     return datetime.now(timezone(timedelta(hours=9))).date()
 
 
+class CalendarPageFacts(PageFacts):
+    venue: str | None
+
+
+def _calendar_page_facts(_url: str, html: bytes) -> CalendarPageFacts:
+    return CalendarPageFacts(**page_facts(html), venue=page_venue(html))
+
+
+def _with_page_venue(record: EventRecord, venue: str | None) -> EventRecord:
+    if record.venue_name or not venue:
+        return record
+    assert record.source_city_slug is not None
+    city, outside = held_in(record.source_city_slug, None, venue)
+    return record.model_copy(
+        update={
+            "venue_name": venue,
+            "city_slug": city,
+            "flags": [*outside, *record.flags],
+            "evidence": {**record.evidence, "venue_name": venue},
+        }
+    )
+
+
 def _with_pages(
     fetcher: PoliteFetcher, calendar: FetchResult, parse: Callable[[bytes, date], list[EventRecord]]
 ) -> FetchResult:
     urls = sorted({record.source_url for record in parse(calendar.body, japan_today())})
-    content = {"calendar": calendar.body.decode("utf-8"), "pages": read_pages(fetcher, urls, calendar.url)}
+    pages = read_pages(fetcher, urls, calendar.url, _calendar_page_facts)
+    content = {"calendar": calendar.body.decode("utf-8"), "pages": pages}
     body = json.dumps(content, ensure_ascii=False, sort_keys=True).encode()
     return replace(calendar, content_type="application/json", body=body)
 
@@ -241,7 +284,12 @@ def _records_with_pages(
     document: FetchResult, today: date, parse: Callable[[bytes, date], list[EventRecord]]
 ) -> list[EventRecord]:
     content = json.loads(document.body)
-    return [with_page_facts(record, content["pages"]) for record in parse(content["calendar"].encode(), today)]
+    return [
+        _with_page_venue(
+            with_page_facts(record, content["pages"]), (content["pages"].get(record.source_url) or {}).get("venue")
+        )
+        for record in parse(content["calendar"].encode(), today)
+    ]
 
 
 @dataclass(frozen=True)
@@ -294,7 +342,7 @@ MORIYA_EVENTS = MoriyaEventsAdapter(
         "守谷市 イベントカレンダー",
         "https://www.city.moriya.ibaraki.jp/event_calendar.html",
         "守谷市ホームページ「イベントカレンダー」",
-        "event.jsの名称、開催日、時刻、会場、URLと、各ページの対象、料金、イベントカテゴリだけを使う。説明文は使わない",
+        "event.jsの名称、開催日、時刻、会場、URLと、各ページの対象、料金、開催場所、イベントカテゴリだけを使う。説明文は使わない",
     )
 )
 
@@ -304,6 +352,6 @@ TSUKUBA_CALENDAR = TsukubaCalendarAdapter(
         "つくば市 イベントカレンダー",
         "https://www.city.tsukuba.lg.jp/calendar.html",
         "つくば市ホームページ「イベントカレンダー」",
-        "calendar.jsonのページ名、期間、URLと、各ページの対象、料金だけを使う。イベントでないお知らせも含むため、全件を確認待ちに入れる",
+        "calendar.jsonのページ名、期間、URLと、各ページの対象、料金、開催場所だけを使う。イベントでないお知らせも含むため、全件を確認待ちに入れる",
     )
 )

@@ -7,6 +7,7 @@ import type {
   PlaceSummary,
   Source,
 } from "@/components";
+import { feeDetail } from "@/lib/fee";
 import type { PlaceKind } from "@/lib/places";
 import { endDay, tokyoToday } from "./dates";
 
@@ -98,7 +99,7 @@ export function currentOccurrences<T extends OccurrenceTimes>(occurrences: reado
 
 export function eventFee(isFree: boolean | null, feeText: string | null): EventFee | null {
   if (isFree === true) return { kind: "free" };
-  if (isFree === false) return { kind: "paid", amount: null, note: feeText };
+  if (isFree === false) return { kind: "paid", amount: null, note: feeDetail("有料", feeText) };
   return null;
 }
 
