@@ -19,6 +19,7 @@ const MAY_CHANGE_DATES = /\d(?:日|\/\d)|元日|ただし|但し|開[館園場]|
 const CLOSED_WORDS = /(?:は館内整理日のため休館|は?(?:休(?:館|園|場|業|み)?)?)$/;
 const CLOSED_AT_TIMES = /^その他、?臨時に休[館園]することがあります$/;
 const EXCEPTION_BY_TIME = /(?:ただし|但し)、?[^。;\n/日月年祝休開営無曜]*\d(?:時|:\d{2})[^。;\n/日月年祝休開営無曜]*(?=$|[。;\n])/g;
+const ENTRY_AFTER_CLOSING = /(休[館園])、(?=(?:入[館園場]|電話)[^、。;；\n]*\d[:：時])/g;
 const LISTED_DAYS = /^(\d{1,2}:\d{2}〜[^(。]*)\(([月火水木金土日]{4,})\)(?=$|。)/;
 const NTH_IN_BRACKETS = "第\\d[日月火水木金土]曜日";
 const TIDYING = /^館内整理日\(([^()]+)\)$/;
@@ -199,11 +200,12 @@ function until(day: string, today: string): string {
 }
 
 function closedDaysOf(closedDays: string | null, hours: string | null): string | null {
-  const { hours: open, closed } = splitHours(hours, closedDays);
+  const text = hours?.replace(ENTRY_AFTER_CLOSING, "$1。") ?? null;
+  const { hours: open, closed } = splitHours(text, closedDays);
   const fromHours = closed !== null && closed !== closedDays;
   if (!fromHours) return closed;
-  const text = hours ?? "";
-  const isLater = Math.max(text.lastIndexOf("ただし"), text.lastIndexOf("但し")) > text.indexOf(closed.split("\n")[0]);
+  const words = text ?? "";
+  const isLater = Math.max(words.lastIndexOf("ただし"), words.lastIndexOf("但し")) > words.indexOf(closed.split("\n")[0]);
   const openWords = normalize(open ?? "");
   return MAY_CHANGE_DATES.test(isLater ? openWords : openWords.replace(EXCEPTION_BY_TIME, "")) ? null : closed;
 }

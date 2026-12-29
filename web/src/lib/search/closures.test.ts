@@ -182,6 +182,19 @@ describe("the hours on a card of a place on its dated closing days, such as thos
     closedUntil(children, "2026-12-28", "2026-12-29", "2027-01-03", "2027-01-04", "1月3日まで休み");
   });
 
+  it("read the closing days that a comma joins to the hours of entry or of the telephone, as the open data of 茨城県 does for 予科練平和記念館", () => {
+    const museum = "09:00〜17:00（火水木金土日）。月曜日（月曜日が祝日の場合は翌火曜日）、年末年始（12月29日～1月3日）は休館、入館は16:30まで、電話受付は8:30～17:15";
+    for (const day of ["2026-12-29", "2027-01-04"]) expect(closureNow(null, museum, day), day).toBe("1月4日まで休み");
+    for (const day of ["2026-12-28", "2027-01-05"]) expect(closureNow(null, museum, day), day).toBeNull();
+  });
+
+  it("stay as they are when what a comma joins to the closing days may be about another day or another part", () => {
+    for (const rest of ["入館は1月2日のみ15:00まで", "1月2日は10:00〜15:00", "屋外広場は9:00から", "入館は予約した人だけ"]) {
+      expect(closureNow(null, `9:00〜17:00。年末年始（12月29日〜1月3日）は休館、${rest}`, "2027-01-02"), rest).toBeNull();
+    }
+    expect(closureNow(null, "9:00〜17:00。体育館は月曜休館、12月29日〜1月3日は休館、入館は16:30まで", "2027-01-02")).toBeNull();
+  });
+
   it("leave out an exception in the hours only when it gives a time of day and comes before the closing days, since one about a day may open the place", () => {
     const hours = (exception: string) => `10:00〜18:00。${exception}。12月29日〜1月3日は休館`;
     expect(closureNow(null, hours("ただし、中高生以上は午後8時まで利用できます"), "2027-01-02")).toBe("1月3日まで休み");
