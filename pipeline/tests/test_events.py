@@ -329,7 +329,6 @@ def test_moriya_an_address_the_city_labels_after_the_venue_becomes_the_address_a
 @pytest.mark.parametrize(
     "place",
     [
-        "保健センター（守谷市本町631番地の1）",
         "住所：守谷市野木崎4700番地",
         "大会議室 申込先住所：守谷市大柏950番地の1",
         "大会議室 申込先 住所：守谷市大柏950番地の1",
@@ -345,6 +344,60 @@ def test_moriya_an_address_the_city_labels_after_the_venue_becomes_the_address_a
     ],
 )
 def test_moriya_a_venue_whose_labelled_address_cannot_be_told_apart_with_certainty_stays_word_for_word(place):
+    assert moriya_venue(place)[:2] == (place, None)
+
+
+@pytest.mark.parametrize(
+    ("place", "venue", "address"),
+    [
+        ("保健センター（守谷市本町631番地の1）", "保健センター", "守谷市本町631番地の1"),
+        ("守谷市商工会(守谷市本町19)", "守谷市商工会", "守谷市本町19"),
+        (
+            "国際交流研修センター（ログハウス） （守谷市緑2-1-1）",
+            "国際交流研修センター（ログハウス）",
+            "守谷市緑2-1-1",
+        ),
+        ("きぬ総合公園（常総市内守谷町3-1）", "きぬ総合公園", "常総市内守谷町3-1"),
+    ],
+)
+def test_moriya_brackets_that_end_the_place_and_hold_only_an_address_become_the_address(place, venue, address):
+    assert moriya_venue(place)[:2] == (venue, address)
+
+
+def test_moriya_a_room_on_a_numbered_floor_written_after_the_bracketed_address_stays_in_the_venue_name():
+    place = "もりりん中央（守谷市百合ケ丘二丁目2540番地の1）2階 集会室"
+    assert moriya_venue(place) == ("もりりん中央 2階 集会室", "守谷市百合ケ丘二丁目2540番地の1", "moriya")
+
+
+@pytest.mark.parametrize(
+    "place",
+    [
+        "いきいきプラザ・げんき館 2階（守谷市大柏954番地3 守谷市役所敷地内）",
+        "愛宕公民館（愛宕神社：守谷市本町4329内）",
+        "保健センター（守谷市本町631番地の1）駐車場あり",
+        "保健センター（守谷市本町631番地の1）2階 申込先：健幸福祉部",
+        "第1会場（守谷市本町1番地）第2会場（守谷市本町2番地）",
+        "守谷市役所、保健センター（守谷市本町631番地の1）",
+        "守谷市役所または保健センター（守谷市本町631番地の1）",
+        "守谷市役所 大会議室 申込先（守谷市大柏950番地の1）",
+        "もりりん中央 主催者（取手市寺田5139）",
+        "もりりん中央（主催：取手市寺田5139）",
+        "もりりん中央 主催 取手市商工会（取手市寺田5139）",
+        "もりりん中央 雨天時は取手市民会館（取手市東1-1-5）",
+        "もりりん中央 問い合わせ 健幸福祉部（つくばみらい市福田195）",
+        "もりりん中央 集合場所（守谷市本町19）",
+        "もりりん中央 駐車場（守谷市本町19）",
+        "もりりん中央と保健センター（守谷市本町631番地の1）",
+        "もりりん中央ほか（守谷市本町631番地の1）",
+        "①もりりん中央 ②保健センター（守谷市本町631番地の1）",
+        "もりりん中央（守谷市在住者100）",
+        "もりりん中央（守谷市民会館1号）",
+        "（守谷市本町631番地の1）",
+        "もりりん中央（中央公民館）",
+        "守谷市本町358番地浄土宗 八幡山 清浄院 雲天寺本堂",
+    ],
+)
+def test_moriya_brackets_that_may_hold_more_than_the_address_of_the_one_venue_stay_word_for_word(place):
     assert moriya_venue(place)[:2] == (place, None)
 
 

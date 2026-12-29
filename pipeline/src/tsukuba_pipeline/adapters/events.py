@@ -17,7 +17,7 @@ from tsukuba_pipeline.adapters.event_pages import (
 )
 from tsukuba_pipeline.event_status import status_in_title
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
-from tsukuba_pipeline.municipalities import held_in
+from tsukuba_pipeline.municipalities import NOT_THE_VENUE, held_in
 from tsukuba_pipeline.records import EventRecord, Occurrence, Record
 
 SITE_FACTS_LICENSE = "公式サイト（事実とリンクだけを使う）"
@@ -41,10 +41,19 @@ _NOTE = "(注記)"
 _CLOCK = re.compile(r"\d時|\d:\d|正午")
 _CEREMONY_MOVED = re.compile(rf"{_CEREMONY}[^。]*(?:{_CLOCK.pattern})")
 _PROVISIONAL_END = re.compile("終了[^。]*予定")
+_ONE_ADDRESS = (
+    r"(?:茨城県)?[^\s\d（）()【】：:、，]{1,6}?[市町村][^\s\d（）()【】：:、，]*\d[\d\-‐－–ー番地の号]*"
+)
+_VENUE_END = r"[^\s（(【［\[「、，,／/・：:のがは先者]"
 _VENUE_THEN_ADDRESS = re.compile(
-    r"(?P<venue>(?:(?!住所[：:]).)*[^\s（(【［\[「、，,／/・：:のがは先者])\s*住所[：:]\s*"
-    r"(?P<address>(?:茨城県)?[^\s\d（）()【】：:、，]{1,6}?[市町村][^\s\d（）()【】：:、，]*\d[\d\-‐－–ー番地の号]*)",
+    rf"(?P<venue>(?:(?!住所[：:]).)*{_VENUE_END})\s*住所[：:]\s*(?P<address>{_ONE_ADDRESS})",
     re.DOTALL,
+)
+_VENUE_THEN_BRACKETED_ADDRESS = re.compile(
+    rf"(?P<venue>.*{_VENUE_END})\s*[（(](?!\w{{1,6}}?市(?:民|在|役所))(?P<address>{_ONE_ADDRESS})[）)]\s*(?P<room>\d+階.*)?"
+)
+_MORE_THAN_ONE_VENUE = re.compile(
+    rf"{NOT_THE_VENUE}|集合|駐車場|または|又は|もしくは|および|及び|ほか|と|[、，,／/：:→①-⑳]|[（(][^（）()]*\d"
 )
 
 Slot = tuple[time | None, time | None]
@@ -164,6 +173,10 @@ def _days_in(spans: list[tuple[date, date]]) -> set[date]:
 def _venue_and_address(text: str) -> tuple[str | None, str | None]:
     if match := _VENUE_THEN_ADDRESS.fullmatch(text):
         return match["venue"], match["address"]
+    if match := _VENUE_THEN_BRACKETED_ADDRESS.fullmatch(text):
+        venue = " ".join(filter(None, (match["venue"], match["room"])))
+        if not _MORE_THAN_ONE_VENUE.search(venue):
+            return venue, match["address"]
     return text or None, None
 
 
