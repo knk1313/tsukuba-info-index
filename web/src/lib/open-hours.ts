@@ -79,7 +79,7 @@ const IRREGULAR_NOTE = whole(
 const NTH_DAY = new RegExp(`^(?:毎月)?(${NTH})(${DAY})曜日$`);
 const UPKEEP_NOTE = new RegExp(`^(奇数|偶数|毎)月の?(${NTH})(${DAY})曜日$`);
 
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text.normalize("NFKC").replace(/[~\-–—]/g, "〜").trim().replace(/。$/, "");
 }
 
@@ -153,7 +153,7 @@ export function parseHours(hours: string): OpenSlot[][] | null {
   return readHours(hours)?.slots ?? null;
 }
 
-function outsideBrackets(text: string, separators: string): string[] {
+export function outsideBrackets(text: string, separators: string): string[] {
   const parts = [""];
   let depth = 0;
   for (const char of text) {
@@ -169,7 +169,7 @@ const weekday = (name: string) => WEEKDAY_NAMES.indexOf(name as (typeof WEEKDAY_
 const nthWeeks = (text: string) => (text.match(/\d/g) ?? []).map(Number);
 const nthWords = (weeks: readonly number[]) => `第${[...new Set(weeks)].sort((a, b) => a - b).join("・")}`;
 
-interface Closings {
+export interface Closings {
   weekly: Map<number, string | null>;
   nth: Map<number, number[]>;
   upkeep: { day: number; weeks: number[]; monthly: boolean }[];
@@ -179,7 +179,7 @@ function addNth(nth: Closings["nth"], day: number, weeks: readonly number[]) {
   nth.set(day, [...(nth.get(day) ?? []), ...weeks]);
 }
 
-function readClosing(item: string, closings: Closings): boolean {
+export function readClosing(item: string, closings: Closings): boolean {
   const match = /^([^()]+)(?:\(([^()]*)\))?$/.exec(item);
   if (!match) return false;
   const [, name, note] = match;
@@ -208,8 +208,12 @@ function sharesNth(parts: readonly string[]): boolean {
   return first >= 0 && names.slice(first + 1).some((name) => listedDays(name) !== null);
 }
 
+export function noClosings(): Closings {
+  return { weekly: new Map(), nth: new Map(), upkeep: [] };
+}
+
 function readClosings(text: string): Closings | null {
-  const closings: Closings = { weekly: new Map(), nth: new Map(), upkeep: [] };
+  const closings = noClosings();
   for (const sentence of outsideBrackets(normalize(text), "。\n")) {
     const items = outsideBrackets(sentence.replace(/(?:等|は?休(?:館|み)?)$/, ""), "、");
     for (const item of items) {
@@ -274,6 +278,11 @@ export function hoursBands(hours: string | null | undefined): HoursBand[] | null
       return { label, slots: slots[days[0]] };
     });
   return bands.some((band) => (band.label?.length ?? 0) > LABEL_LENGTH) ? null : bands;
+}
+
+export function cardBands(hours: string | null, usualHours: string | undefined): HoursBand[] | null {
+  if (usualHours === undefined) return hoursBands(hours);
+  return hoursBands(usualHours) && [{ label: null, slots: [] }];
 }
 
 export function clock(time: number): string {
