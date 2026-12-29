@@ -51,7 +51,7 @@ where email = '<管理者のメールアドレス>';
 
 ## 情報源の定期実行
 
-GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、毎日20:00（UTC、日本時間の5時）に全ての情報源を取り込み、AIでの抽出も動かす。動かすのに使う設定は次のとおり。
+GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、毎日、全ての情報源を取り込み、AIでの抽出も動かす。予定は16:17（UTC、日本時間の1時17分）で、実際の開始はGitHubの都合で数時間遅れる。朝のうちに終わるよう、早めにしてある（2026-12-18〜29は、5時の予定に対して3〜7時間遅れた）。動かすのに使う設定は次のとおり。
 
 - シークレット：`DATABASE_URL`、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`ANTHROPIC_API_KEY`
 - 変数：`PIPELINE_ENABLED`（`true`）、`AI_MODEL`、`AI_MAX_DOCUMENTS`、`AI_MAX_COST_USD`、`AI_MAX_DAILY_COST_USD`、`SITE_URL`
