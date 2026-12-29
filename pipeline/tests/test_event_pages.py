@@ -197,6 +197,8 @@ def test_moriya_keeps_the_venue_of_the_calendar_even_when_the_page_words_it_anot
         definition("開催場所", "もりりん中央") + definition("開催場所", "もりりん高野"),
         definition("開催場所", "もりりん中央<br>もりりん高野"),
         definition("開催場所", "下記のとおり"),
+        definition("開催場所", "チラシをご覧ください"),
+        definition("開催場所", "未定"),
         definition("開催場所", "あ" * 61),
         "<dt>開催場所</dt><dd><p>もりりん中央</p><h4>2日目</h4><p>もりりん高野</p></dd>",
     ],

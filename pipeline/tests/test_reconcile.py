@@ -142,15 +142,13 @@ def test_only_missing_required_values_need_a_human_while_other_reasons_are_appro
     assert not needs_human([])
 
 
-def test_a_day_when_the_page_could_not_be_read_says_nothing_about_a_venue_or_city_the_page_may_have_given():
+def test_a_day_when_the_page_could_not_be_read_says_nothing_about_a_venue_the_page_may_have_given():
     event = dict(external_key="e", source_url="u", name="祭り", city_slug="moriya", official_url="u")
-    unread = stated(EventRecord(**event, flags=["page_unread"]))
-    assert not {"venue_name", "city_slug"} & set(unread)
+    assert "venue_name" not in stated(EventRecord(**event, flags=["page_unread"]))
     from_the_calendar = stated(EventRecord(**event, venue_name="公民館", flags=["page_unread"]))
-    assert (from_the_calendar["venue_name"], from_the_calendar["city_slug"]) == ("公民館", "moriya")
+    assert from_the_calendar["venue_name"] == "公民館"
 
 
 def test_a_page_that_was_read_and_names_no_venue_any_more_takes_the_venue_away():
     read = stated(EventRecord(external_key="e", source_url="u", name="祭り", city_slug="moriya", flags=["page_read"]))
     assert read["venue_name"] is None
-    assert read["city_slug"] == "moriya"
