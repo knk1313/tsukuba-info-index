@@ -36,7 +36,8 @@ _CLOCK = re.compile(r"\d時|\d:\d|正午")
 _CEREMONY_MOVED = re.compile(rf"{_CEREMONY}[^。]*(?:{_CLOCK.pattern})")
 _PROVISIONAL_END = re.compile("終了[^。]*予定")
 _VENUE_THEN_ADDRESS = re.compile(
-    r"(?P<venue>(?:(?!住所[：:]).)+?)(?<!先)\s*住所[：:]\s*(?P<address>(?:茨城県)?[^\s\d（(]{1,6}?[市町村][^\s（(]*\d[^\s（(]*)",
+    r"(?P<venue>(?:(?!住所[：:]).)*[^\s（(【［\[「、，,／/・：:のがは先者])\s*住所[：:]\s*"
+    r"(?P<address>(?:茨城県)?[^\s\d（）()【】：:、，]{1,6}?[市町村][^\s\d（）()【】：:、，]*\d[\d\-‐－–ー番地の号]*)",
     re.DOTALL,
 )
 
