@@ -251,6 +251,23 @@ describe("a list of places", () => {
     expect(withClosures(rows, closed, "2027-02-01")).toEqual(rows);
   });
 
+  it("keeps the usual hours of a wholly closed place beside the notice, so a card can hold its shape, but not of one that is open in part", () => {
+    const rows = [
+      { public_id: "plaza", hours_text: "8:30〜21:00" },
+      { public_id: "gym", hours_text: "9:00〜22:00" },
+      { public_id: "other", hours_text: "10:00〜17:00" },
+    ];
+    const closed = [
+      { closed_days_text: "12月29日〜1月3日", entities: { public_id: "plaza" } },
+      { closed_days_text: "2026年10月1日〜2027年1月4日はアリーナを使用停止", entities: { public_id: "gym" } },
+    ];
+    expect(withClosures(rows, closed, "2026-12-29")).toEqual([
+      { public_id: "plaza", hours_text: "1月3日まで休み", usual_hours_text: "8:30〜21:00" },
+      { public_id: "gym", hours_text: "9:00〜22:00（1月4日までアリーナを使用停止）" },
+      { public_id: "other", hours_text: "10:00〜17:00" },
+    ]);
+  });
+
   it("reads the closing days in the hours of a row that has none of its own", () => {
     const rows = [{ public_id: "library", hours_text: "9:00〜19:00。年末年始（12/29～1/3）は休館" }];
     expect(withClosures(rows, [], "2026-12-29").map((row) => row.hours_text)).toEqual(["1月3日まで休み"]);

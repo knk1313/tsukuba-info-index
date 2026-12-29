@@ -280,6 +280,11 @@ export function hoursBands(hours: string | null | undefined): HoursBand[] | null
   return bands.some((band) => (band.label?.length ?? 0) > LABEL_LENGTH) ? null : bands;
 }
 
+export function cardBands(hours: string | null, usualHours: string | undefined): HoursBand[] | null {
+  if (usualHours === undefined) return hoursBands(hours);
+  return hoursBands(usualHours) && [{ label: null, slots: [] }];
+}
+
 export function clock(time: number): string {
   return `${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}`;
 }

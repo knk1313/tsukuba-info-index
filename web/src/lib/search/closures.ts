@@ -140,10 +140,12 @@ export function withClosures<Row extends { public_id: string; hours_text: string
   rows: readonly Row[],
   closed: readonly ClosedDaysRow[],
   today: string,
-): Row[] {
+): (Row & { usual_hours_text?: string })[] {
   const closedDays = new Map(closed.map((row) => [row.entities.public_id, row.closed_days_text]));
   return rows.map((row) => {
     const notice = closureNow(closedDays.get(row.public_id) ?? null, row.hours_text, today);
-    return notice ? { ...row, hours_text: notice } : row;
+    if (!notice) return row;
+    const usual = row.hours_text && !notice.startsWith(row.hours_text) ? { usual_hours_text: row.hours_text } : {};
+    return { ...row, hours_text: notice, ...usual };
   });
 }

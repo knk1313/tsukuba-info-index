@@ -25,13 +25,13 @@ import { nearbyPins, type PlacePosition } from "@/lib/parks/nearby";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { withRecords } from "@/lib/regions";
 import { AreaLinks } from "./AreaLinks";
-import { orderedAmenities, placePath, toEventSummary, toPlaceSummary, toSources } from "@/lib/search/mappers";
+import { orderedAmenities, placePath, toEventSummary, toPlaceSummary, toSources, type PlaceRow } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listCategories, listCities, listIndexableEntities, listParks, nearbyPlaces, placePosition, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { applicationDesk, feeValue, placeFacts, splitHours } from "@/lib/place-facts";
-import { hoursBands, openWeek } from "@/lib/open-hours";
+import { cardBands, openWeek } from "@/lib/open-hours";
 import { HoursBands, OpenWeek } from "./OpenWeek";
 import { sourcesFirst } from "./detail-order";
 import { RELATED_CANDIDATES, relatedRows } from "./related";
@@ -78,8 +78,8 @@ export function PlaceListPage({ config, searchParams }: { config: PlaceKindConfi
   );
 }
 
-function hoursChart(hours: string | null) {
-  const bands = hoursBands(hours);
+function hoursChart(row: PlaceRow) {
+  const bands = cardBands(row.hours_text, row.usual_hours_text);
   return bands && <HoursBands bands={bands} />;
 }
 
@@ -129,7 +129,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
                 key={row.public_id}
                 place={toPlaceSummary(row, config.kind)}
                 headingLevel={2}
-                hoursChart={config.kind === "workspace" && hoursChart(row.hours_text)}
+                hoursChart={config.kind === "workspace" && hoursChart(row)}
               />
             ))}
           </div>
