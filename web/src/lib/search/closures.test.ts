@@ -357,14 +357,20 @@ describe("the hours on a card of a place on its dated closing days, such as thos
     ]);
     const spaces = notices("workspaces");
     expect(spaces.filter(({ words }) => words).map(({ text, words }) => `${text} → ${words}`)).toEqual([
+      "祝日、夏季、年末年始（12月29日〜1月3日） → 1月3日まで休み",
       "年末年始（12月28日〜1月4日）。ほかに、学校休業期間を除く平日、図書館の休館日、図書館の事業で使う日 → 1月4日まで休み",
+      "年末年始（12月29日〜1月3日）。ほかに、つくばカピオの臨時休館日、催しで使う日 → 1月3日まで休み",
+      "年末年始（12月29日〜1月3日） → 1月3日まで休み",
       "12月29日〜1月3日、臨時休館日 → 1月3日まで休み",
+      "月曜日（第1月曜日・祝日を除く）、年末年始（12月28日〜1月4日）、特別整理日 → 1月4日まで休み",
       "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、12月29日〜1月4日、特別整理期間 → 1月4日まで休み",
       "第2月曜日（祝日のときは翌日）、1月1日〜3日、特別館内整理期間 → 1月3日まで休み",
       "第2・第4月曜日（祝日のときは次の平日）、12月31日〜1月3日、特別整理期間 → 1月3日まで休み",
       "12月29日〜1月3日 → 1月3日まで休み",
       "祝日、12月29日〜1月3日 → 1月3日まで休み",
+      "月曜日、祝日、年末年始（12月29日〜1月3日） → 1月4日まで休み",
       "月曜日、館内整理日（指定月の第3木曜日、12月28日）、12月29日〜1月3日、特別整理期間 → 1月4日まで休み",
+      "月曜日（祝日のときは次の平日）、年末年始（12月27日〜1月4日） → 1月4日まで休み",
       "月曜日（祝日を除く）、祝日の次の平日、第3金曜日（8月は第4金曜日）、12月29日〜1月4日、特別整理期間 → 1月4日まで休み",
     ]);
     expect(spaces.filter(({ text, words }) => !words && /12月(?:2[89]|3[01])日/.test(text)).map(({ text }) => text)).toEqual(["一時利用は12月29日〜1月3日が休み"]);
@@ -375,6 +381,15 @@ describe("the hours on a card of a place on its dated closing days, such as thos
     expect(unread.map(({ text }) => text)).toEqual([
       "野球場 12月1日〜2月末日、多目的広場 年末年始（12月28日〜1月4日）",
     ]);
+  });
+
+  it("name the last day off of the childrens centers of つくば市, whose text ends with where to ask about the other closings", () => {
+    const others = "ほかの休みは各館に確認";
+    const weekday = `土曜日（第2土曜日を除く）、日曜日・祝日・年末年始（12月29日〜1月3日）。${others}`;
+    for (const text of [`祝日・年末年始（12月29日〜1月3日）。${others}`, weekday]) {
+      for (const day of ["2026-12-29", "2027-01-03"]) expect(closureNow(text, null, day), day).toBe("1月3日まで休み");
+      expect(closureNow(text, null, "2027-01-04")).toBeNull();
+    }
   });
 
   it("go on over the weekly closing days that touch the dates, so nobody comes on a Monday that follows them", () => {

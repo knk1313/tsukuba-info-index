@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from tests.test_tsukuba_facilities import GYM, POOL, workbook
+from tests.test_tsukuba_facilities import CHILDCARE, GYM, POOL, workbook
 from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError
 from tsukuba_pipeline.adapters.moriya_facilities import FACILITIES_URL, MORIYA_FACILITIES, SPORTS_URL
 from tsukuba_pipeline.adapters.sports_hours import DATA_FILE, parse_sports_hours, with_checked_hours
@@ -77,14 +77,14 @@ def moriya(row: list, without: str | None = None) -> PlaceRecord:
     return record
 
 
-def moriya_library(others_in_the_file: bool = True) -> list[PlaceRecord]:
+def moriya_facilities(*left_out: str) -> dict[str, PlaceRecord]:
     header = ["№", "施設名", "郵便番号", "住所", "電話", "業務時間等", "備考"]
     hours = "午前9時から午後7時までです 休館日 第1月曜日"
-    rows = [[1, "高野公民館", "302-0125", "守谷市高野935番地", "0297", "午前9時から", None]]
-    if others_in_the_file:
-        rows.append([2, "守谷中央図書館", "302-0116", "守谷市大柏937番地の2", "0297", hours, "図書の貸出し"])
+    rows = [[1, "文化会館", "302-0125", "守谷市1番地", "0297", "午前9時から", None]]
+    rows += [[2, n, "302-0116", "守谷市1-1", "0297", hours, "図書の貸出し"] for n in names("moriya", "facility")]
+    rows = [row for row in rows if row[1] not in left_out]
     document = FetchResult(url=FACILITIES_URL, status=200, content_type="x", body=workbook(header, *rows))
-    return list(MORIYA_FACILITIES.extract(document, CONTEXT))
+    return {record.name: record for record in MORIYA_FACILITIES.extract(document, CONTEXT)}
 
 
 def test_a_gymnasium_of_the_spreadsheet_gets_the_hours_and_closed_days_read_on_its_official_page():
@@ -215,7 +215,7 @@ def test_the_verified_time_is_when_the_page_was_read_and_not_when_the_spreadshee
 
 
 def test_hours_of_another_city_are_not_used_for_a_place_with_the_same_key():
-    assert set(parse_sports_hours(DATA_FILE.read_bytes())) == {"tsuchiura", "tsukuba", "moriya"}
+    assert set(parse_sports_hours(DATA_FILE.read_bytes())) == {"tsuchiura", "tsukuba", "moriya", "joso", "ami"}
     assert parse_sports_hours(body(entry())).get("moriya") is None
 
 
@@ -263,7 +263,7 @@ def test_refuses_a_misspelled_field_a_repeated_key_and_a_checked_time_in_the_fut
 
 
 def test_the_central_library_of_moriya_says_first_that_it_is_closed_for_works_and_then_its_usual_closing_days():
-    [library] = [record for record in moriya_library() if record.name == "守谷中央図書館"]
+    library = moriya_facilities()["守谷中央図書館"]
     assert library.closed_days_text.startswith("2025年8月25日〜2027年1月31日は大規模改修工事のため休館。第1月曜日")
     assert library.hours_text == "9:00〜19:00"
     assert library.summary == "図書の貸出し"
@@ -271,14 +271,22 @@ def test_the_central_library_of_moriya_says_first_that_it_is_closed_for_works_an
 
 
 def test_the_public_facility_list_of_moriya_needs_only_its_own_checked_places_and_leaves_the_others_as_they_are():
-    [center, _] = moriya_library()
-    assert (center.name, center.hours_text, center.closed_days_text) == ("高野公民館", "午前9時から", None)
+    center = moriya_facilities()["文化会館"]
+    assert (center.hours_text, center.closed_days_text) == ("午前9時から", None)
     assert center.verified_at is None
 
 
 def test_a_checked_facility_that_the_public_facility_list_no_longer_names_is_an_error_like_a_sports_one():
     with pytest.raises(LookupError, match="守谷中央図書館"):
-        moriya_library(others_in_the_file=False)
+        moriya_facilities("守谷中央図書館")
+
+
+def test_a_community_center_of_moriya_closes_two_days_less_over_the_new_year_than_the_library_room_inside_it():
+    centers = moriya_facilities()
+    for name in ("中央公民館", "北守谷公民館", "郷州公民館", "高野公民館"):
+        assert centers[name].closed_days_text == "第2水曜日、年末年始（12月29日〜1月3日）、臨時休館日"
+        assert centers[name].hours_text == "9:00〜17:00"
+        assert centers[name].conditions_text.endswith("図書室は、ほかに第1月曜日と12月28日、1月4日も休み")
 
 
 @pytest.mark.parametrize(
@@ -374,19 +382,64 @@ def test_every_entry_points_to_its_city_or_its_known_operator_and_names_a_place_
     hosts = {"tsukuba": "www.city.tsukuba.lg.jp", "moriya": "www.city.moriya.ibaraki.jp"}
     operators = {
         "sports:常総運動公園": "www.joso-sportspark.com",
+        "childcare:すぎのこクラブ": "shimana-suginoko.com",
         "gymnasium:洞峰公園体育館": "www.doho-park.com",
         "pool:洞峰公園": "www.doho-park.com",
         "tennis:洞峰公園": "www.doho-park.com",
     }
-    prefixes = {"tsukuba": r"(gymnasium|tennis|ground|pool):\S+", "moriya": r"(sports|facility):\S+"}
+    prefixes = {"tsukuba": r"(gymnasium|tennis|ground|pool|childcare):\S+", "moriya": r"(sports|facility):\S+"}
     for city in hosts:
         for key, facts in parse_sports_hours(DATA_FILE.read_bytes())[city].items():
             assert re.fullmatch(prefixes[city], key)
             if facts.closure:
-                assert urlsplit(facts.closure.official_page).hostname == hosts[city]
+                assert urlsplit(facts.closure.official_page).hostname == operators.get(key, hosts[city])
             if facts.official_url is None:
                 continue
             assert urlsplit(facts.official_url).hostname == operators.get(key, hosts[city])
+
+
+def childcare(*rows: list[str]) -> dict[str, PlaceRecord]:
+    url = "https://www.city.tsukuba.lg.jp/material/files/group/65/chiikikosodateshiennkyotennR80601.xlsx"
+    document = FetchResult(url=url, status=200, content_type="x", body=workbook(CHILDCARE, *rows))
+    return {record.name: record for record in TSUKUBA_FACILITIES.extract(document, CONTEXT)}
+
+
+def base(name: str) -> list[str]:
+    return [
+        "1",
+        "地域子育て支援拠点",
+        name,
+        "月曜日～金曜日",
+        "9:30～12:00",
+        "つくば市1-1",
+        None,
+        None,
+        "140.1",
+        "36.1",
+    ]
+
+
+def test_a_childcare_support_base_gets_the_closing_days_its_own_page_gives_and_the_others_stay_as_listed():
+    bases = childcare(*(base(name) for name in ("子育て総合支援センター", "すぎのこクラブ", "つなぐ")))
+    assert bases["子育て総合支援センター"].closed_days_text == "祝日、年末年始（12月29日〜1月3日）"
+    assert bases["すぎのこクラブ"].closed_days_text == (
+        "2026年12月26日〜2027年1月3日は年末年始のため休館。土曜日、日曜日"
+    )
+    assert {record.hours_text for record in bases.values()} == {"月曜日〜金曜日 9:30〜12:00"}
+    assert (bases["つなぐ"].closed_days_text, bases["つなぐ"].verified_at) == (None, None)
+
+
+def test_a_new_year_closing_without_dates_is_left_only_where_works_close_the_place_until_after_the_new_year():
+    undated = {
+        (city, key)
+        for city, checked in parse_sports_hours(DATA_FILE.read_bytes()).items()
+        for key, facts in checked.items()
+        if re.search("年末年始(?!（12月)", facts.closed_days_text or "")
+    }
+    assert undated == {
+        ("tsuchiura", "上高津貝塚ふるさと歴史の広場（考古資料館）"),
+        ("moriya", "facility:守谷中央図書館"),
+    }
 
 
 @pytest.mark.parametrize(
