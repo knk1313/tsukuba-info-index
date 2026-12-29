@@ -3,6 +3,7 @@ from tsukuba_pipeline.reconcile import (
     origin_label,
     plan_update,
     review_reasons_for_new,
+    stated,
     withhold_rejected_summary,
     withhold_unverified_facts,
 )
@@ -125,8 +126,12 @@ def test_a_value_the_page_simply_no_longer_states_is_not_kept():
 
 def test_a_new_event_with_a_rejected_summary_goes_to_review_as_an_evidence_mismatch():
     event = EventRecord(
-        external_key="k", source_url="u", city_slug="ushiku", name="n",
-        summary="下書き", flags=["summary_rejected:style", "evidence_mismatch:summary"],
+        external_key="k",
+        source_url="u",
+        city_slug="ushiku",
+        name="n",
+        summary="下書き",
+        flags=["summary_rejected:style", "evidence_mismatch:summary"],
     )
     assert "evidence_mismatch" in review_reasons_for_new(event, False)
 
@@ -135,3 +140,17 @@ def test_only_missing_required_values_need_a_human_while_other_reasons_are_appro
     assert not needs_human(["new", "stale", "evidence_mismatch", "important_change"])
     assert needs_human(["new", "missing_required"])
     assert not needs_human([])
+
+
+def test_a_day_when_the_page_could_not_be_read_says_nothing_about_a_venue_or_city_the_page_may_have_given():
+    event = dict(external_key="e", source_url="u", name="祭り", city_slug="moriya", official_url="u")
+    unread = stated(EventRecord(**event, flags=["page_unread"]))
+    assert not {"venue_name", "city_slug"} & set(unread)
+    from_the_calendar = stated(EventRecord(**event, venue_name="公民館", flags=["page_unread"]))
+    assert (from_the_calendar["venue_name"], from_the_calendar["city_slug"]) == ("公民館", "moriya")
+
+
+def test_a_page_that_was_read_and_names_no_venue_any_more_takes_the_venue_away():
+    read = stated(EventRecord(external_key="e", source_url="u", name="祭り", city_slug="moriya", flags=["page_read"]))
+    assert read["venue_name"] is None
+    assert read["city_slug"] == "moriya"
