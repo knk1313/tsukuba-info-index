@@ -1,21 +1,18 @@
-import os
 from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime
 
-import psycopg
 import pytest
 
+from tests.local_db import connect_or_skip
 from tsukuba_pipeline.adapters.base import BloomReports
 from tsukuba_pipeline.adapters.bloom import RYUGASAKI_BLOOM
-from tsukuba_pipeline.db import Repository, connect
+from tsukuba_pipeline.db import Repository
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import BloomRecord
 from tsukuba_pipeline.runner import Runner
 from tsukuba_pipeline.storage import MemoryStore
 
 pytestmark = pytest.mark.db
-
-LOCAL_DB = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"
 
 
 class RolledBackRepository(Repository):
@@ -25,10 +22,7 @@ class RolledBackRepository(Repository):
 
 @pytest.fixture
 def repo():
-    try:
-        conn = connect(os.environ.get("TEST_DATABASE_URL", LOCAL_DB))
-    except psycopg.OperationalError:
-        pytest.skip("local Supabase database is not running (supabase start)")
+    conn = connect_or_skip()
     try:
         yield RolledBackRepository(conn)
     finally:

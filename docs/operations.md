@@ -18,7 +18,7 @@
 
 - VercelのプロジェクトをGitHubのリポジトリにつないである（2026-12-10）。`main`にpushすると本番に、ほかのブランチにpushするとプレビューにデプロイされる
 - 手で出すときは、ルートで`vercel deploy --prod`を実行する。Vercelのプロジェクトのルートは`web`にしてある
-- リポジトリは公開している。pushとPRのたびに、GitHub ActionsのCI（`.github/workflows/ci.yml`）がテスト、lint、型チェックを動かす
+- リポジトリは公開している。pushとPRのたびに、GitHub ActionsのCI（`.github/workflows/ci.yml`）がテスト、lint、型チェックを動かす。DBを使うテストは、`database`のジョブが空のSupabaseのDBを起動して動かす
 - 環境変数は[architecture.md](architecture.md)の「環境と設定」にある。Vercelでは、本番とプレビューの両方に入れる（Basic認証はプレビューだけ、`GA_MEASUREMENT_ID`は本番だけ）
 
 ## 運営者のアクセスを集計から除く
