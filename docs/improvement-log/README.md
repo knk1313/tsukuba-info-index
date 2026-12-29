@@ -61,6 +61,7 @@
 | [#102](https://github.com/knk1313/tsukuba-info-index/pull/102) 地域別の作業場所の一覧を「自習スペース・コワーキングスペース」と呼ぶ | つくば市とつくば駅周辺の作業場所の一覧 | 2026-12-28 | 2027-01-25 | 判定待ち |
 | [#126](https://github.com/knk1313/tsukuba-info-index/pull/126) [見た目の7つの案](2026-12-28-visuals.md) | トップ、`/calendar`、`/spots/map`、`/seasons`、`/seasons/sakura`、`/areas` | 2026-12-28 | 2027-01-25（`/calendar`と`/spots/map`だけ） | 判定待ち |
 | [#140](https://github.com/knk1313/tsukuba-info-index/pull/140) [見た目の第2弾](2026-12-29-visuals.md) | トップ、`/spots/map`、`/seasons`、`/areas/[slug]`、場所の詳細と一覧 | 2026-12-29 | まとめ公開と一緒 | 判定待ち |
+| [#150](https://github.com/knk1313/tsukuba-info-index/pull/150) [検索対応の6本](2026-12-29.md#この日のほかの公開) | サイトマップ、`/facilities/all`、トップ、地域のページ、自習場所7か所 | 2026-12-29 | まとめ公開と一緒 | 判定待ち |
 
 ### まとめ公開の例外
 
