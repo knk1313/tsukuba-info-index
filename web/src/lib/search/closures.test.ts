@@ -78,6 +78,179 @@ describe("the hours on a card of a place under a long closure", () => {
   });
 });
 
+describe("the hours on a card of a place on its dated closing days, such as those around New Year", () => {
+  const PLAZA = "祝日、12月29日〜1月3日";
+
+  it("say until when it is closed, in place of hours at which nobody can enter that day", () => {
+    expect(closureNow(PLAZA, "9:00〜21:00", "2026-12-29")).toBe("1月3日まで休み");
+    expect(closureNow("月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）", "9:00〜22:00", "2027-01-02")).toBe("1月4日まで休み");
+  });
+
+  it("count the first and the last day as closed every year, and leave the hours alone the day before and the day after", () => {
+    for (const [day, words] of [
+      ["2026-12-28", null],
+      ["2026-12-29", "1月3日まで休み"],
+      ["2027-01-03", "1月3日まで休み"],
+      ["2027-01-04", null],
+      ["2027-12-31", "1月3日まで休み"],
+    ]) {
+      expect(closureNow(PLAZA, "9:00〜21:00", String(day)), String(day)).toBe(words);
+    }
+  });
+
+  it("read every spelling of the dates that the sources use", () => {
+    for (const text of [
+      "年末年始（12月29日～1月3日）",
+      "年末・年始（12月29日から翌年1月3日まで）",
+      "年末年始（12月29日から翌年の1月3日まで）",
+      "年末年始（12/29～1/3）は休館",
+      "12月29日〜1月3日は休み",
+      "毎週火曜日。12月29日〜1月3日、臨時休館日",
+    ]) {
+      expect(closureNow(text, null, "2026-12-30"), text).toBe("1月3日まで休み");
+    }
+    expect(closureNow("第2月曜日（祝日のときは翌日）、1月1日〜3日、特別館内整理期間", null, "2027-01-01")).toBe("1月3日まで休み");
+  });
+
+  it("join single days that follow each other, and closing days that touch, into one closure", () => {
+    const pool = "第1水曜日（祝日の場合は翌週の水曜日）、12月31日、1月1日。大会などで使えない日もある（公式サイトで確認）";
+    expect(closureNow(pool, "9:00〜21:00", "2026-12-31")).toBe("1月1日まで休み");
+    expect(closureNow(pool, "9:00〜21:00", "2027-01-02")).toBeNull();
+    expect(closureNow("年末年始（12月29日〜1月3日）、1月4日", null, "2026-12-29")).toBe("1月4日まで休み");
+  });
+
+  it("are read from the hours too when the source writes the closing days there and gives none of their own", () => {
+    const library = "9:00〜19:00（火水木金土日）。毎月第3木曜日は館内整理日のため休館;年末年始（12/29～1/3）は休館。";
+    expect(closureNow(null, library, "2026-12-29")).toBe("1月3日まで休み");
+    expect(closureNow(null, library, "2027-01-04")).toBeNull();
+  });
+
+  it("stay as they are when the source says 年末年始 without dates, since the dates differ by place and would be a guess", () => {
+    for (const text of ["年末年始", "祝日、夏季、年末年始", "祝日・年末年始等"]) {
+      expect(closureNow(text, "9:00〜22:00", "2027-01-01"), text).toBeNull();
+    }
+    expect(closureNow(null, "10:00〜20:00。年末・年始休", "2027-01-01")).toBeNull();
+  });
+
+  it("stay as they are when the dates are for one part or one kind of user, since the rest may be open", () => {
+    for (const text of [
+      "一時利用は12月29日〜1月3日が休み",
+      "一時利用は月曜日、12月29日〜1月3日",
+      "野球場 12月1日〜2月末日、多目的広場 年末年始（12月28日〜1月4日）",
+      "テニスコート、多目的広場：12月28日から1月4日まで",
+      "テニスコート：月曜日、12月28日〜1月4日",
+      "テニスコート 月曜日、12月28日〜1月4日",
+      "【テニスコート】月曜日、12月28日〜1月4日",
+    ]) {
+      expect(closureNow(text, "9:00〜17:00", "2027-01-01"), text).toBeNull();
+    }
+  });
+
+  it("stay as they are when any other date in the closing days cannot be read, since it may open the place or lengthen the closure", () => {
+    expect(closureNow("毎月第3木曜日及び12月28日は館内整理日のため休館。年末年始（12/29～1/3）は休館", null, "2026-12-29")).toBeNull();
+    for (const text of [
+      "12月31日、1月1日（テニスコート）",
+      "12月29日、30日、31日",
+      "12月31日、1月1日、2日、3日",
+      "12月29日〜1月3日。1月2日、3日のみ開館",
+      "年末年始（12月29日〜1月3日）。ただし元日は開館",
+      "臨時開館、12月31日",
+      "年末年始（12月29日〜1月3日）。トレーニング室は年中無休",
+      "12月29日〜3日",
+    ]) {
+      for (const day of ["2026-12-31", "2027-01-01", "2027-06-01"]) expect(closureNow(text, "9:00〜17:00", day), `${text} on ${day}`).toBeNull();
+    }
+    for (const note of ["ただし1月2日は開館", "1月2日と3日は10:00〜15:00"]) {
+      expect(closureNow(null, `9:00〜17:00。年末年始（12月29日〜1月3日）は休館。${note}`, "2027-01-02"), note).toBeNull();
+    }
+    expect(closureNow("年末年始（12月29日〜1月3日）。ただし1月2日は開館", "9:00〜17:00", "2027-01-02")).toBeNull();
+    expect(closureNow("月曜日（12月29日〜1月3日を除く）", "9:00〜17:00", "2026-12-29")).toBeNull();
+  });
+
+  it("stay as they are for a date that does not exist, or one the text leaves open", () => {
+    for (const text of ["12月32日〜1月3日", "13月1日〜1月3日", "12月1日〜2月末日", "12月29日〜"]) {
+      expect(closureNow(text, "9:00〜17:00", "2027-01-01"), text).toBeNull();
+    }
+  });
+
+  it("name the longer closure of the whole place, but not one of a part, because on these days no part is open", () => {
+    const works = (part: string) => `2026年10月1日〜2027年1月31日は工事のため${part}。火曜日、年末年始（12月29日〜1月3日）`;
+    expect(closureNow(works("休館"), "9:00〜19:00", "2026-12-29")).toBe("1月31日まで休館");
+    expect(closureNow(works("アリーナを使用停止"), "9:00〜19:00", "2026-12-29")).toBe("1月3日まで休み");
+    expect(closureNow(works("アリーナを使用停止"), "9:00〜19:00", "2027-01-04")).toBe("9:00〜19:00（1月31日までアリーナを使用停止）");
+  });
+
+  it("still name the closure when the place opens on some weekdays or holidays, since those are not the dated days", () => {
+    for (const text of ["火曜日（祝日の場合は開館）、12月29日〜1月3日", "火曜日、祝日の翌日（土・日曜日に当たる場合は開館）、12月29日〜1月3日"]) {
+      expect(closureNow(text, null, "2026-12-29"), text).toBe("1月3日まで休み");
+    }
+  });
+
+  it("stay as they are when the dates cover the whole year, since a place that never opens is a misreading", () => {
+    expect(closureNow("1月1日〜12月31日", "9:00〜17:00", "2027-01-02")).toBeNull();
+  });
+
+  it("understand the closing days of the study spaces and the sports places as the import writes them, but for two texts that mix parts or seasons", () => {
+    const texts = (value: unknown): string[] => {
+      if (typeof value !== "object" || value === null) return [];
+      const { closed_days_text: text, ...rest } = value as Record<string, unknown>;
+      return [...(typeof text === "string" ? [text] : []), ...Object.entries(rest).flatMap(([key, inner]) => (key === "evidence" ? [] : texts(inner)))];
+    };
+    const notices = (file: string) =>
+      texts(JSON.parse(readFileSync(new URL(`../../../../pipeline/src/tsukuba_pipeline/adapters/${file}.json`, import.meta.url), "utf8"))).map((text) => ({
+        text,
+        words: closureNow(text, null, "2027-01-01"),
+      }));
+    const spaces = notices("workspaces");
+    expect(spaces.filter(({ words }) => words).map(({ text, words }) => `${text} → ${words}`)).toEqual([
+      "12月29日〜1月3日、臨時休館日 → 1月3日まで休み",
+      "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、12月29日〜1月4日、特別整理期間 → 1月4日まで休み",
+      "第2月曜日（祝日のときは翌日）、1月1日〜3日、特別館内整理期間 → 1月3日まで休み",
+      "第2・第4月曜日（祝日のときは次の平日）、12月31日〜1月3日、特別整理期間 → 1月3日まで休み",
+      "12月29日〜1月3日 → 1月3日まで休み",
+      "祝日、12月29日〜1月3日 → 1月3日まで休み",
+    ]);
+    const unread = notices("sports_hours").filter(({ text, words }) => !words && /12月(?:2[89]|3[01])日/.test(text));
+    expect(unread.map(({ text }) => text)).toEqual([
+      "野球場 12月1日〜2月末日、多目的広場 年末年始（12月28日〜1月4日）",
+      "火曜日（祝日の場合は開園。夏休みの期間は火曜日も開園し、日程は公式サイトで確認）、年末年始（12月29日〜1月3日）。陸上競技場は1月と2月も休場",
+    ]);
+  });
+
+  it("go on over the weekly closing days that touch the dates, so nobody comes on a Monday that follows them", () => {
+    const text = "月曜日（祝日の場合はその翌日）、年末年始（12月29日〜1月3日）";
+    for (const day of ["2026-12-29", "2027-01-03", "2027-01-04"]) expect(closureNow(text, "9:00〜17:00", day), day).toBe("1月4日まで休み");
+    for (const day of ["2026-12-28", "2027-01-05"]) expect(closureNow(text, "9:00〜17:00", day), day).toBeNull();
+    expect(closureNow("第1月曜日、12月29日〜1月3日", null, "2026-12-29")).toBe("1月4日まで休み");
+    expect(closureNow("月曜日（第1月曜日・祝日を除く）、12月29日〜1月3日", null, "2026-12-29")).toBe("1月3日まで休み");
+  });
+
+  it("do not count a holiday as a weekly closing day, since many places open on it", () => {
+    expect(closureNow("月曜日（祝日の場合はその翌日）、1月10日", null, "2027-01-10")).toBe("1月10日まで休み");
+  });
+
+  it("say nothing of weekly closing days away from the dates, since the list has never shown those", () => {
+    expect(closureNow("月曜日、12月29日〜1月3日", "9:00〜17:00", "2027-01-18")).toBeNull();
+    expect(closureNow("月曜日", "9:00〜17:00", "2027-01-18")).toBeNull();
+  });
+
+  it("join a closure for works of the whole place with the dates that touch it, before or after", () => {
+    const works = (from: string, to: string) => `${from}〜${to}は工事のため休館。年末年始（12月29日〜1月3日）`;
+    expect(closureNow(works("2026年10月1日", "2026年12月31日"), null, "2026-12-30")).toBe("1月3日まで休み");
+    expect(closureNow(works("2027年1月4日", "2027年1月31日"), null, "2026-12-30")).toBe("1月31日まで休館");
+  });
+
+  it("join closures that have only a weekly closing day between them", () => {
+    expect(closureNow("2027年1月5日〜2027年1月31日は工事のため休館。月曜日、12月29日〜1月3日", null, "2026-12-29")).toBe("1月31日まで休館");
+    expect(closureNow("月曜日、12月29日〜1月3日、1月5日", null, "2026-12-29")).toBe("1月5日まで休み");
+  });
+
+  it("ignore works with a date that does not exist instead of failing, since one typing error would take the notices off every card in the list", () => {
+    expect(closureNow("2026年12月1日〜2027年2月32日は工事のため休館", "9:00〜17:00", "2026-12-28")).toBeNull();
+    expect(closureNow("2026年12月1日〜2027年13月1日は工事のため休館。12月29日〜1月3日", "9:00〜17:00", "2026-12-29")).toBe("1月3日まで休み");
+  });
+});
+
 describe("a list of places", () => {
   it("changes only the hours of the places under a closure today", () => {
     const rows = [
@@ -87,6 +260,32 @@ describe("a list of places", () => {
     const closed = [{ closed_days_text: LIBRARY, entities: { public_id: "library" } }];
     expect(withClosures(rows, closed, "2026-12-28").map((row) => row.hours_text)).toEqual(["1月31日まで休館", "10:00〜17:00"]);
     expect(withClosures(rows, closed, "2027-02-01")).toEqual(rows);
+  });
+
+  it("keeps the usual hours of a wholly closed place beside the notice, so a card can hold its shape, but not of one that is open in part", () => {
+    const rows = [
+      { public_id: "plaza", hours_text: "8:30〜21:00" },
+      { public_id: "gym", hours_text: "9:00〜22:00" },
+      { public_id: "other", hours_text: "10:00〜17:00" },
+    ];
+    const closed = [
+      { closed_days_text: "12月29日〜1月3日", entities: { public_id: "plaza" } },
+      { closed_days_text: "2026年10月1日〜2027年1月4日はアリーナを使用停止", entities: { public_id: "gym" } },
+    ];
+    expect(withClosures(rows, closed, "2026-12-29")).toEqual([
+      { public_id: "plaza", hours_text: "1月3日まで休み", usual_hours_text: "8:30〜21:00" },
+      { public_id: "gym", hours_text: "9:00〜22:00（1月4日までアリーナを使用停止）" },
+      { public_id: "other", hours_text: "10:00〜17:00" },
+    ]);
+  });
+
+  it("reads the closing days in the hours of a row that has none of its own", () => {
+    const rows = [{ public_id: "library", hours_text: "9:00〜19:00。年末年始（12/29～1/3）は休館" }];
+    expect(withClosures(rows, [], "2026-12-29").map((row) => row.hours_text)).toEqual(["1月3日まで休み"]);
+  });
+
+  it("asks the database for the closing days of every place that has any, and leaves the reading to the code above", () => {
+    expect(functionBody("closuresToday")).toContain('.not("closed_days_text", "is", null)');
   });
 
   it("keeps the last closures that were read when a later read fails, because a failure is thrown and never cached as an empty list", () => {
