@@ -94,10 +94,9 @@ RSSと一覧の日付は掲載日であり、開催日ではない。開催日�
 | 催しの会場になる公共施設 | 市町の公式サイトで、名称、住所、利用時間、休館日を確かめて入れる。オープンデータにない施設だけを載せる |
 | 研究機関の展示施設（公園・スポットの「博物館・美術館」） | 各機関の公式サイトで確かめて入れる |
 | 季節の催し（`event-picks`） | [event-picks.md](event-picks.md) |
+| つくば市の公園の遊具と砂場（公園マップだけに出す） | [park-play.md](park-play.md) |
 
-作業場所は`workspaces.json`に書き、`workspaces`の取り込みで載せる。入れ方と載せていないものは[workspaces.md](workspaces.md)。
-
-会場の施設は同じ形で`venues.json`に書き、`venues`の取り込みで載せる（2026-12-27に29件）。`checked_at`と`evidence`の決まりは作業場所と同じ。
+会場の施設は、作業場所（`workspaces.json`）と同じ形で`venues.json`に書き、`venues`の取り込みで載せる（2026-12-27に29件）。`checked_at`と`evidence`の決まりは作業場所と同じ。
 
 - 名前は、イベントの会場の欄に出てくる書き方を含むようにする（結び付け方は`tests/test_dedupe.py`と`tests/test_venues.py`）
 - 位置は`locate-places`で付ける（[operations.md](operations.md)）

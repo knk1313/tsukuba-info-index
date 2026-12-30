@@ -72,6 +72,29 @@ describe("park map page", () => {
   });
 });
 
+describe("play equipment and sandboxes of つくば市 on the map", () => {
+  const checked = (id: string, name: string) => html(<ParkMapContent parks={toParks([row(id, name)])} />);
+
+  it("are in the list from the first view, though the database has none", () => {
+    const markup = checked("c56ab83f7a", "さくら運動公園");
+    expect(markup).toMatch(/<a href="\/spots\/c56ab83f7a">さくら運動公園<\/a><ul class="app__park-features".*遊具.*砂場/);
+  });
+
+  it("are credited with the year of both sources, a link to each and to the licence, and that they were modified, as CC BY 4.0 asks", () => {
+    const markup = checked("c56ab83f7a", "さくら運動公園");
+    expect(markup.replace(/<[^>]+>/g, "")).toContain(
+      "つくば市の遊具と砂場は、市の「公園施設長寿命化計画」（2025年）と「遊具のある公園一覧」（2018年時点）などから作成（CC BY 4.0を加工）。",
+    );
+    for (const url of ["https://www.city.tsukuba.lg.jp/kankobunka/kouen/1001696.html", "https://www.city.tsukuba.lg.jp/kosodatenavi/1005668/1004978.html", "https://creativecommons.org/licenses/by/4.0/deed.ja"]) {
+      expect(markup).toContain(`href="${url}" target="_blank" rel="noopener"`);
+    }
+  });
+
+  it("have no credit where no park on the page comes from those sources", () => {
+    expect(checked("p1", "二の宮公園")).not.toContain("長寿命化計画");
+  });
+});
+
 describe("park filters", () => {
   const filters = (over = {}) => html(<ParkFilters parks={parks} filter={{ ...NO_FILTER, ...over }} onChange={() => {}} />);
 
