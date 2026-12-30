@@ -1,8 +1,10 @@
 from tsukuba_pipeline.reconcile import (
+    compare,
     needs_human,
     origin_label,
     plan_update,
     review_reasons_for_new,
+    snapshot,
     stated,
     withhold_rejected_summary,
     withhold_unverified_facts,
@@ -147,6 +149,23 @@ def test_a_day_when_the_page_could_not_be_read_says_nothing_about_a_venue_the_pa
     assert "venue_name" not in stated(EventRecord(**event, flags=["page_unread"]))
     from_the_calendar = stated(EventRecord(**event, venue_name="公民館", flags=["page_unread"]))
     assert from_the_calendar["venue_name"] == "公民館"
+
+
+def test_a_day_the_page_was_not_read_counts_as_checked_only_when_nothing_shown_came_from_the_page():
+    record = EventRecord(external_key="e", source_url="u", name="祭り", city_slug="moriya", flags=["page_unread"])
+    shown = snapshot(record)
+    assert compare(record, shown, {}).checked
+    read = {"by": "rule", "extraction_id": "x1"}
+    for name, value in {
+        "fee_text": "500円",
+        "is_free": False,
+        "audiences": ["親子"],
+        "category_slug": "kids",
+        "venue_name": "公民館",
+        "official_url": "https://example.com/",
+    }.items():
+        assert not compare(record, shown | {name: value}, {name: read}).checked, name
+    assert compare(record, shown | {"category_slug": "kids"}, {"category_slug": {"by": "rule"}}).checked
 
 
 def test_a_page_that_was_read_and_names_no_venue_any_more_takes_the_venue_away():

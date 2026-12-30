@@ -7,7 +7,7 @@ from pydantic import ValidationError
 from tsukuba_pipeline.adapters.base import Adapter, BloomReports, ExtractContext, PermanentExtractError, standing
 from tsukuba_pipeline.adapters.events import japan_today
 from tsukuba_pipeline.address_points import AddressPoints
-from tsukuba_pipeline.db import ExistingEntity, MissingCategoryError, Repository, utcnow
+from tsukuba_pipeline.db import ExistingEntity, LastRead, MissingCategoryError, Repository, utcnow
 from tsukuba_pipeline.dedupe import (
     PLACE_DISTANCE_METERS,
     SIMILARITY_THRESHOLD,
@@ -23,24 +23,22 @@ from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.municipalities import held_in
 from tsukuba_pipeline.reconcile import (
     Change,
+    compare,
     needs_human,
     origin_label,
     plan_update,
     rejected_summary_reasons,
     review_reasons_for_new,
     snapshot,
-    stated,
     venue_unread,
-    withdrawn,
     withhold,
-    withhold_rejected_summary,
-    withhold_unverified_facts,
 )
 from tsukuba_pipeline.records import BloomRecord, EventRecord, Occurrence, PlaceRecord, Record
 from tsukuba_pipeline.storage import RawStore, content_hash, storage_path
 
 STALE_AFTER_MISSES = 2
 CALLED_OFF = ("cancelled", "postponed")
+ON_THE_SITE = ("published", "stale")
 
 
 @dataclass
@@ -93,8 +91,14 @@ class Runner:
             summary.errors += 1
             self.repo.record_error(job_id, source_id, "fetch", failure.message, detail={"url": failure.url})
         summary.fetched = len(documents)
+        skipped = []
         for document in documents:
-            self._process_document(adapter, document, source_id, job_id, summary)
+            skipped_id = self._process_document(adapter, document, source_id, job_id, summary)
+            if skipped_id:
+                skipped.append(skipped_id)
+            self.repo.commit()
+        if skipped:
+            self._check_skipped(spec.slug, source_id, job_id, skipped, summary)
             self.repo.commit()
         self.repo.restore_found_again(source_id, started_at, STALE_AFTER_MISSES, self.now())
         if summary.fetched and not summary.errors:
@@ -115,7 +119,7 @@ class Runner:
 
     def _process_document(
         self, adapter: Adapter, document: FetchResult, source_id: str, job_id: str, summary: RunSummary
-    ) -> None:
+    ) -> str | None:
         spec = adapter.spec
         fetched_at = self.now()
         digest = content_hash(document.body)
@@ -130,14 +134,14 @@ class Runner:
             except Exception as error:
                 summary.errors += 1
                 self.repo.record_error(job_id, source_id, "store", repr(error))
-                return
+                return None
         document_id = self.repo.insert_document(
             source_id, job_id, document.url, document.status, document.content_type, digest, path, changed, fetched_at
         )
         if not changed and not self.force:
             assert previous is not None
             self.repo.carry_seen(source_id, str(previous["id"]), document_id, self.now())
-            return
+            return document_id
         summary.changed += 1
         try:
             records = adapter.extract(document, ExtractContext(today=self.today()))
@@ -151,12 +155,12 @@ class Runner:
                 document_id,
                 {"errors": error.errors(include_url=False, include_context=False)},
             )
-            return
+            return None
         except Exception as error:
             summary.errors += 1
             retry = not isinstance(error, PermanentExtractError)
             self.repo.record_error(job_id, source_id, "extract", repr(error), document_id, {"retry": retry})
-            return
+            return None
         for record in records:
             summary.records += 1
             try:
@@ -184,6 +188,33 @@ class Runner:
                 self.repo.record_error(job_id, source_id, "reconcile", repr(error), document_id, detail)
         if isinstance(records, BloomReports):
             self.repo.withdraw_bloom_reports(source_id, records, records.since)
+        return None
+
+    def _check_skipped(
+        self, slug: str, source_id: str, job_id: str, document_ids: list[str], summary: RunSummary
+    ) -> None:
+        try:
+            with self.repo.conn.transaction():
+                reads = self.repo.last_reads(source_id, document_ids)
+                fetched = {read.entity.id for read in reads}
+                unchecked = {read.entity.id for read in reads if not self._still_agrees(read, standing([slug]))}
+                self.repo.touch_skipped(sorted(fetched), sorted(fetched - unchecked), self.now())
+        except Exception as error:
+            summary.errors += 1
+            self.repo.record_error(job_id, source_id, "reconcile", repr(error))
+
+    def _still_agrees(self, read: LastRead, rank: int) -> bool:
+        entity = read.entity
+        if read.output is None or entity.status not in ON_THE_SITE or rank < standing(read.source_slugs):
+            return False
+        try:
+            record = (EventRecord if entity.kind == "event" else PlaceRecord).model_validate(read.output)
+        except ValidationError:
+            return False
+        if record.verified_at is not None:
+            return False
+        found = compare(record, entity.snapshot, entity.field_origins)
+        return found.plan.unchanged and found.checked
 
     def apply_record(
         self,
@@ -248,19 +279,22 @@ class Runner:
             self._link_venue(entity_id, record)
             summary.created += 1
             return entity_id
+        called_off_elsewhere = False
         if isinstance(record, EventRecord):
             if rank < standing(self.repo.entity_source_slugs(existing.id)):
                 self._follow_status(existing, record, origin, extraction_id, summary)
                 self.repo.mark_seen(source_id, record.external_key, document_id, now)
                 return existing.id
-            if rank and record.event_status == "scheduled" and existing.snapshot["event_status"] in CALLED_OFF:
+            called_off_elsewhere = (
+                rank > 0
+                and record.event_status not in CALLED_OFF
+                and existing.snapshot["event_status"] in CALLED_OFF
+                and self.repo.called_off_by_another_source(existing.id, source_id)
+            )
+            if called_off_elsewhere:
                 record = record.model_copy(update={"event_status": existing.snapshot["event_status"]})
-        plan = plan_update(existing.snapshot, stated(record), existing.field_origins)
-        for change in withdrawn(record, existing.snapshot, existing.field_origins):
-            plan.updates[change.field] = change.after
-            plan.changes.append(change)
-        rejected = withhold_rejected_summary(plan, record.flags)
-        unverified = withhold_unverified_facts(plan, record.flags)
+        found = compare(record, existing.snapshot, existing.field_origins)
+        plan, rejected, unverified = found.plan, found.rejected, found.unverified
         corrected = [change.field for change in plan.human_conflicts if change.field in ("venue_name", "address")]
         unread = ["venue_name"] if venue_unread(record) else []
         kept = {name: existing.snapshot[name] for name in [*unverified, *unread, *corrected] if name != "occurrences"}
@@ -275,9 +309,10 @@ class Runner:
             plan.human_conflicts += moved.human_conflicts
         if record.category_slug and record.category_slug == existing.snapshot["category_slug"]:
             existing.field_origins.update(self.repo.confirm_category(existing.id, origin, extraction_id))
-        public = existing.status in ("published", "stale")
+        public = existing.status in ON_THE_SITE
+        verified = public and found.checked and not called_off_elsewhere
         if plan.unchanged:
-            self.repo.touch_fetched(existing.id, verified=public and not unverified, now=now, verified_at=checked_at)
+            self.repo.touch_fetched(existing.id, verified=verified, now=now, verified_at=checked_at)
             summary.unchanged += 1
         else:
             if plan.updates:
@@ -288,7 +323,7 @@ class Runner:
                     existing.field_origins,
                     origin,
                     extraction_id,
-                    verified=public and checked_at is not None and not plan.human_conflicts,
+                    verified=verified,
                     now=now,
                     verified_at=checked_at,
                 )

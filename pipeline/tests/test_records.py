@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, time
 
 import pytest
 from pydantic import ValidationError
@@ -58,3 +58,17 @@ def test_event_without_dates_is_missing_required_occurrences():
 def test_occurrence_cannot_end_before_it_starts():
     with pytest.raises(ValidationError):
         Occurrence(starts_on=date(2026, 12, 2), ends_on=date(2026, 12, 1))
+
+
+def test_a_day_given_twice_is_kept_once_and_the_days_stand_in_the_order_they_are_saved_in():
+    def on(day: int, start: time | None = None, end: time | None = None) -> Occurrence:
+        return Occurrence(starts_on=date(2027, 1, day), ends_on=date(2027, 1, day), start_time=start, end_time=end)
+
+    ten, noon = time(10, 0), time(12, 0)
+    record = EventRecord(
+        external_key="e",
+        source_url="u",
+        name="祭り",
+        occurrences=[on(16), on(9), on(9, ten, noon), on(9), on(9, ten), on(9, time(9, 0))],
+    )
+    assert record.occurrences == [on(9, time(9, 0)), on(9, ten, noon), on(9), on(16)]
