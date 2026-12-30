@@ -76,3 +76,23 @@ export async function withRecords<T extends { slug: string }>(
 export function regionTotal(summaries: readonly KindSummary[]): number {
   return summaries.reduce((sum, s) => sum + s.total, 0);
 }
+
+export function placeWords(summaries: readonly KindSummary[]): string[] {
+  const of = (kind: RegionKind["kind"]) => summaries.filter((s) => s.kind.kind === kind);
+  const parks = of("spot").flatMap((s) => s.categories).reduce((sum, c) => sum + (c.slug === "park" ? c.count : 0), 0);
+  const words = [
+    ...(regionTotal(of("facility")) > 0 ? ["公共施設"] : []),
+    ...(parks > 0 ? ["公園"] : []),
+    ...(regionTotal(of("spot")) > parks ? ["スポット"] : []),
+  ];
+  return words.length === 0 && regionTotal(of("workspace")) > 0 ? ["作業場所"] : words;
+}
+
+export function regionTopics(summaries: readonly KindSummary[]): string {
+  const words = placeWords(summaries);
+  return ["イベント", ...words.filter((word) => word !== "スポット" || !words.includes("公園"))].join("・");
+}
+
+export function shownKinds<T extends { summary: KindSummary }>(sections: readonly T[]): T[] {
+  return sections.filter(({ summary }) => summary.total > 0 || summary.kind.kind === "event");
+}
