@@ -44,6 +44,11 @@ describe("an exhibition whose dates are split by the days it is closed", () => {
     expect(wholeRun([first, run("2027-02-10", "2027-02-20")], NOW)).toEqual(first);
   });
 
+  it("takes in the days that stand alone before or after a longer part, as when the day before the last one closes later", () => {
+    const parts = [run("2027-01-20"), run("2027-01-21"), run("2027-01-22", "2027-01-24"), run("2027-01-26"), run("2027-01-27")];
+    expect(wholeRun(parts, NOW)).toMatchObject({ starts_on: "2027-01-20", ends_on: "2027-01-27" });
+  });
+
   it("is told apart from classes held on single days, whose title keeps the next one with its hours, even on two days in a row", () => {
     const classes = [run("2027-01-15"), run("2027-01-16"), run("2027-01-18")];
     expect(wholeRun(classes, NOW)).toEqual(classes[0]);

@@ -133,24 +133,23 @@ export function shownOccurrences<T extends OccurrenceTimes>(occurrences: readonl
 
 const CLOSED_DAYS_WITHIN_A_RUN = 3;
 
+const lastDay = (days: readonly OccurrenceTimes[]) => days.map((o) => o.ends_on).sort().at(-1) ?? "";
+
 function runsOf<T extends OccurrenceTimes>(occurrences: readonly T[]): T[][] {
-  const overDays = (o: T) => o.starts_on !== o.ends_on;
-  const lastDay = (run: readonly T[]) => run.map((o) => o.ends_on).sort().at(-1) ?? "";
-  const runs: T[][] = [];
+  const near: T[][] = [];
   for (const next of [...occurrences].sort((a, b) => a.starts_on.localeCompare(b.starts_on))) {
-    const run = runs.at(-1);
-    const near = run && next.starts_on <= addDays(lastDay(run), CLOSED_DAYS_WITHIN_A_RUN + 1);
-    if (near && [...run.slice(-1), next].some(overDays)) run.push(next);
-    else runs.push([next]);
+    const run = near.at(-1);
+    if (run && next.starts_on <= addDays(lastDay(run), CLOSED_DAYS_WITHIN_A_RUN + 1)) run.push(next);
+    else near.push([next]);
   }
-  return runs;
+  return near.flatMap((days) => (days.some((o) => o.starts_on !== o.ends_on) ? [days] : days.map((o) => [o])));
 }
 
 export function wholeRun<T extends OccurrenceTimes>(occurrences: readonly T[], now: Date): T | null {
   const { main } = shownOccurrences(occurrences, now);
   const run = main && runsOf(occurrences).find((days) => days.includes(main));
   if (!run || run.length === 1) return main;
-  return { ...main, starts_on: run[0].starts_on, ends_on: run.map((o) => o.ends_on).sort().at(-1) ?? main.ends_on };
+  return { ...main, starts_on: run[0].starts_on, ends_on: lastDay(run) };
 }
 
 export interface HeadingDate {
