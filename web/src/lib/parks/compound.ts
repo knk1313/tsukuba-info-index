@@ -3,7 +3,9 @@ const PART =
 const IN_PARK = new RegExp(`^(.+(?:公園|パーク))(?:\\(?${PART}(?:・${PART})*\\)?)?$`);
 
 export function parkNameOf(name: string): string | null {
-  return IN_PARK.exec(name.normalize("NFKC").replace(/\s/g, ""))?.[1] ?? null;
+  const text = name.normalize("NFKC").replace(/\s/g, "");
+  const formalName = /\(([^()]+)\)$/.exec(text)?.[1] ?? "";
+  return (IN_PARK.exec(formalName) ?? IN_PARK.exec(text))?.[1] ?? null;
 }
 
 function inPark(name: string, park: string): boolean {

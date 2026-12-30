@@ -12,6 +12,7 @@ from tsukuba_pipeline.adapters.moriya_facilities import DATASET_PAGE, FACILITIES
 from tsukuba_pipeline.adapters.official_pages import DATA_FILE, HOSTS, parse_official_pages, with_official_pages
 from tsukuba_pipeline.adapters.park_facilities import DATA_FILE as PARKS_FILE
 from tsukuba_pipeline.adapters.park_facilities import parse_park_facilities
+from tsukuba_pipeline.adapters.park_positions import park_positions
 from tsukuba_pipeline.adapters.parks import MORIYA_PARKS, TSUKUBA_PARKS, TSUKUBA_PARKS_PAGE
 from tsukuba_pipeline.adapters.sports_hours import DATA_FILE as HOURS_FILE
 from tsukuba_pipeline.adapters.sports_hours import parse_sports_hours
@@ -48,8 +49,9 @@ def park(name: str = "さくら交通公園", **overrides) -> PlaceRecord:
 
 
 def tsukuba(*names: str) -> dict[str, PlaceRecord]:
-    checked = [facts.name for facts in parse_park_facilities(PARKS_FILE.read_bytes()) if facts.name not in names]
-    listed = [*names, *checked]
+    checked = [facts.name for facts in parse_park_facilities(PARKS_FILE.read_bytes())]
+    placed = [position.name for position in park_positions("tsukuba-parks")]
+    listed = dict.fromkeys([*names, *checked, *placed])
     rows = [["近隣", number, name, "", None, 1, "桜", "吾妻四丁目", "3"] for number, name in enumerate(listed, 1)]
     sheet = workbook(TSUKUBA_HEADER, *rows)
     document = FetchResult(url=TSUKUBA_PARKS.url, status=200, content_type="x", body=sheet)
@@ -84,9 +86,10 @@ def test_a_park_without_a_page_of_its_own_keeps_no_link_even_when_another_park_h
 
 def test_a_park_of_moriya_links_to_its_page_and_never_to_the_page_of_a_park_of_the_same_name_in_tsukuba():
     rows = [[1, "立沢公園", "302", "守谷市久保ケ丘", "広場"], [2, "さくら公園", "302", "守谷市本町", "広場"]]
+    rows += [[3, position.name, "302", "守谷市本町", "広場"] for position in park_positions("moriya-parks")]
     sheet = workbook(MORIYA_PARK_HEADER, *rows)
     document = FetchResult(url=MORIYA_PARKS.url, status=200, content_type="x", body=sheet)
-    tatsuzawa, sakura = MORIYA_PARKS.extract(document, CONTEXT)
+    tatsuzawa, sakura, *_ = MORIYA_PARKS.extract(document, CONTEXT)
     assert tatsuzawa.official_url.endswith("/1004288/1004289.html")
     assert sakura.official_url is None
 

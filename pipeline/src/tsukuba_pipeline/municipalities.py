@@ -18,6 +18,7 @@ OUTSIDE_CITIES = (
     "那珂市|筑西市|坂東市|稲敷市|かすみがうら市|桜川市|神栖市|行方市|鉾田市|小美玉市"
 )
 OUTSIDE_TOWNS = "茨城町|大洗町|城里町|東海村|大子町|美浦村|河内町|八千代町|五霞町|境町|利根町"
+CHECKED_VENUES = {"霞ケ浦文化体育会館": "tsuchiura"}
 
 _NOT_THE_SITE = "(?!場|駅|から|産(?!業))"
 _BUILDING = "[館所場園校庁役室院寺階棟店]|センター|ホール|プラザ|スタジアム|コート|グラウンド|ビル|神社|教会"
@@ -31,6 +32,7 @@ _OTHERS_IN_BRACKETS = re.compile(rf"\([^()]*(?:{NOT_THE_VENUE})[^()]*\)")
 
 def _place(text: str | None) -> str:
     text = re.sub("[龍竜][ケヶガが]崎", "龍ケ崎", unicodedata.normalize("NFKC", text or ""))
+    text = re.sub("霞[ケヶガが]浦", "霞ケ浦", text)
     text = _OTHERS_IN_BRACKETS.sub(" ", text)
     return "" if re.search(NOT_THE_VENUE, text) else text
 
@@ -38,6 +40,7 @@ def _place(text: str | None) -> str:
 def held_in(source_city: str, address: str | None, venue: str | None) -> tuple[str, list[str]]:
     address, venue = _place(address), _place(venue)
     covered = {slug for slug in CITIES if _ADDRESS[slug].search(address) or _VENUE[slug].search(venue)}
+    covered |= {slug for name, slug in CHECKED_VENUES.items() if name in venue}
     outside = sorted({name for text in (address, venue) for name in _OUTSIDE.findall(re.sub(r"\s", "", text))})
     city = covered.pop() if len(covered) == 1 and not outside else source_city
     return city, [f"outside_covered_cities:{name}" for name in outside]

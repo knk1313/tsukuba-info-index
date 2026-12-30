@@ -8,6 +8,7 @@ import pytest
 from tests.test_parks import TSUKUBA_HEADER, workbook
 from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError
 from tsukuba_pipeline.adapters.park_facilities import DATA_FILE, parse_park_facilities, with_facilities
+from tsukuba_pipeline.adapters.park_positions import park_positions
 from tsukuba_pipeline.adapters.parks import MORIYA_PARKS, TSUKUBA_PARKS
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import PlaceRecord
@@ -47,7 +48,8 @@ def free_parking(**overrides):
 
 def tsukuba(*parks: tuple[str, str | None, str | None]) -> dict[str, PlaceRecord]:
     named = {name for name, _, _ in parks}
-    rows = [*parks, *((name, None, None) for name in CHECKED if name not in named)]
+    needed = dict.fromkeys([*CHECKED, *(position.name for position in park_positions("tsukuba-parks"))])
+    rows = [*parks, *((name, None, None) for name in needed if name not in named)]
     sheet = [
         ["近隣", i, name, "", None, 1, "桜", "一丁目", "1番地", None, parking, None, note]
         for i, (name, parking, note) in enumerate(rows, 1)
@@ -88,9 +90,10 @@ def test_the_parks_of_moriya_are_read_without_these_facilities():
     body = workbook(
         ["№", "名称", "郵便番号", "住所", "備考"],
         [1, "大池公園", "302", "守谷市御所ケ丘二丁目6番地", "遊具等：複合系遊具"],
+        *([2, position.name, "302", "守谷市本町", "広場"] for position in park_positions("moriya-parks")),
     )
     document = FetchResult(url=MORIYA_PARKS.url, status=200, content_type="x", body=body)
-    [record] = MORIYA_PARKS.extract(document, CONTEXT)
+    record, *_ = MORIYA_PARKS.extract(document, CONTEXT)
     assert (record.summary, record.official_url) == ("遊具等：複合系遊具", None)
 
 

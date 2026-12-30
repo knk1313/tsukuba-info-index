@@ -7,23 +7,32 @@ NOT_AN_EVENT = re.compile(
     "ボランティア募集|入居者募集|指導員募集|職員募集|申告相談"
 )
 
+ABOUT_CHILDREN = (
+    "赤ちゃん|親子|子ども|こども|子供|乳児|幼児|園児|キッズ|児童館|おはなし|絵本|人形劇|離乳食|パパママ|おもちゃ|子育て"
+)
+WITH_CHILDREN = (
+    "赤ちゃん|親子|キッズ|(?:子ども|こども|子供)"
+    "(?:向け|のための|と(?:いっしょ|一緒|楽し|たのし|作る|つくる|遊ぶ|あそぶ|学ぶ|まなぶ|聞く|聴く|きく))"
+)
+FESTIVE = "(?<![葬司])祭(?!礼)|まつり|フェス|マルシェ|イルミネーション|花火|縁日|盆踊|もったいない市(?![民内])"
+MORE_THAN_A_TALK = f"{FESTIVE}|おはなし会|人形劇|工作|ひろば|コンサート"
+SPORTS = (
+    "(?:(?<!e)スポーツ|マラソン|ランニング|ウォーキング|体操|ヨガ|ピラティス|サッカー|野球|テニス|卓球|"
+    "バスケットボール|バレーボール|水泳|モルック|相撲(?!甚句))(?!クラブ経営)"
+)
+
 RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     (slug, re.compile(pattern, re.IGNORECASE))
     for slug, pattern in (
-        (
-            "kids",
-            "赤ちゃん|親子|子ども|こども|子供|乳児|幼児|園児|キッズ|児童館|おはなし|絵本|人形劇|離乳食|パパママ|おもちゃ|子育て",
-        ),
+        ("kids", f"^(?:(?!.*講演)|(?=.*(?:{MORE_THAN_A_TALK}))).*(?:{ABOUT_CHILDREN})|{WITH_CHILDREN}"),
         (
             "it-business",
             "生成AI|プログラミング|パソコン|スマホ|スマートフォン|就職|起業|創業|ビジネス|スタートアップ|startup",
         ),
-        ("festival", "(?<![葬司])祭(?!礼)|まつり|フェス|マルシェ|イルミネーション|花火|縁日|盆踊"),
-        (
-            "sports",
-            "(?<!e)スポーツ|マラソン|ランニング|ウォーキング|体操|ヨガ|ピラティス|サッカー|野球|テニス|卓球|"
-            "バスケットボール|バレーボール|水泳|モルック|相撲(?!甚句)",
-        ),
+        ("music-culture", "公演[「『][^」』]*祭[」』]"),
+        ("sports", f"{SPORTS}(?:フェス|祭(?!礼)|まつり)"),
+        ("festival", FESTIVE),
+        ("sports", SPORTS),
         (
             "music-culture",
             "コンサート|演奏|音楽|(?<!ド)ライブ(?!ラリ)|合唱|第九|jazz|ジャズ|うたごえ|歌|寄席|落語|演芸|上映|映画|"
@@ -32,7 +41,7 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         (
             "exhibition-workshop",
             "(?<![発進])展(?!望)|ワークショップ|教室|講座|体験|講演|クッキング|セミナー|アカデミー|"
-            "プログラム|クラス(?!ター|メイト)|研修",
+            "プログラム|クラス(?!ター|メイト)|研修|クラブ経営",
         ),
         (
             "community",
@@ -42,10 +51,12 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
 )
 
 
-def category_from_city(labels: Sequence[str], name: str) -> str | None:
-    if "子ども・子育て" in labels and not NOT_AN_EVENT.search(unicodedata.normalize("NFKC", name)):
-        return "kids"
-    return None
+def category_from_city(labels: Sequence[str], name: str, audiences: Sequence[str] = ()) -> str | None:
+    if "子ども・子育て" not in labels or NOT_AN_EVENT.search(unicodedata.normalize("NFKC", name)):
+        return None
+    if "お祭り・催し" in labels:
+        return classify_event(name, audiences) or "kids"
+    return "kids"
 
 
 CHILDREN = re.compile(
@@ -62,7 +73,7 @@ AT_LEAST = re.compile("(歳|生|学年|年|児|年長)以上")
 CHILD_LIMIT = re.compile(
     r"[^\s、,。]*?((?<!\d)(\d|1[0-8])歳|生|学年|児)(以下|未満|まで)|の(未就学|幼児|園児|児童|小学生|子ども|こども|子供|お子)"
 )
-SIDE_NOTE = re.compile("同伴|不可|遠慮|除く|歓迎|連れ|募集人数|先着|無料")
+SIDE_NOTE = re.compile("同伴|不可|入場可|ません|断り|遠慮|除く|歓迎|連れ|募集人数|先着|無料")
 OF_PARENTS = re.compile("(を(持|も)つ|(が|の)いる|の(保護者|親(?!子)|父母|家族))")
 TOGETHER = re.compile("その(保護者|親|父母|家族)|親子|と(保護者|お子|子ども|こども|子供)")
 SHORTENED = "ほかにも条件あり"

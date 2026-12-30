@@ -20,6 +20,7 @@ from tsukuba_pipeline.adapters.base import (
     SourceSpec,
 )
 from tsukuba_pipeline.adapters.event_pages import (
+    AMOUNT,
     FAILURES_BEFORE_STOPPING,
     fee_is_free,
     fee_with_charges,
@@ -29,6 +30,7 @@ from tsukuba_pipeline.adapters.event_pages import (
 from tsukuba_pipeline.adapters.events import SITE_FACTS_LICENSE, Slot, japan_today, separate_slots, sessions, upcoming
 from tsukuba_pipeline.event_categories import classify_event
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
+from tsukuba_pipeline.reconcile import PAGE_READ
 from tsukuba_pipeline.records import EventRecord, Record
 
 log = logging.getLogger(__name__)
@@ -54,12 +56,33 @@ _ABOUT = re.compile("頃|ごろ")
 _NOT_OPEN = re.compile("関係者のみ")
 _OF_A_CLASS_OR_CLUB = re.compile("(?<!研究)(?<!成果)(?<!活動)発表会|団体戦|対抗戦")
 _SOLD_OUT = re.compile(r"\s*[(（](?:予定枚数終了|完売|受付終了)[)）]\s*$")
-_SEATS = re.compile(r"<?(?:全席)?(?:自由席?|指定席?)>?(?:\(税込\))?")
+_SEATS = re.compile(r"[<\[]?(?:全席)?(?:自由席?|指定席?)[>\]]?(?:\(税込\))?")
 _CONTACT = re.compile(
     r"(?<!\d)0\d{1,4}[-‐–−(]?\d{1,4}[-‐–−)]?\d{3,4}(?!\d)|@|(?<![A-Z])TEL(?![A-Z])|電話|☎|✉|問い?合", re.IGNORECASE
 )
 _BUYING_OR_PARKING = re.compile("こちら|チケット(?:情報|取扱)|完売した場合|駐車場")
-_PRICE = re.compile(r"円|¥\s*\d|無料|(?<!駐車場は)有料(?!駐車場)")
+_CHANGES_AND_REFUNDS = re.compile("キャンセル|払い?戻|変更|開場時間")
+_GOODS_OR_PARKING = re.compile(
+    r"グッズ|物販|パンフレット|駐車|^(?!.*(?:券|チケット|前売|当日は?\s*[\d,]+円)).*販売", re.DOTALL
+)
+_PRICE = re.compile(r"[\d百千万]\s*円|¥\s*\d|無料|半額|割引|(?<!駐車場は)有料(?!駐車場)")
+_CHILD = "未就学児|幼児|お子様|子ども|子供|こども"
+_WHO_OR_WHEN = re.compile(
+    rf"{_CHILD}|当日|前売|一般|大人|学生|小学|中学|高校|未就学|[歳才]|障|会員|メンバー|友の会|"
+    "シニア|高齢|親子|ペア|指定席|自由席"
+)
+_ENTRY = re.compile(
+    rf"(?:{_CHILD}|\d[歳才]|小学生|中学生|高校生).*"
+    r"(?:(?:入場|来場|入館|鑑賞|観覧)(?:.*(?:可|でき|遠慮|断り)|は?(?:いただけ|頂け))|同伴)"
+    r"|未就学児(?:は|の方は)?不可"
+)
+_MAX_ENTRY_CHARS = 40
+_BOOKING = re.compile(r"要(?:事前)?(?:申し?込み?|予約)|(?:事前)?(?:申し?込み?|予約)(?:制|が?必要)")
+_ONLY_THE_FEE = re.compile(
+    r"(?:(?:(?:参加|入場|観覧|受講|鑑賞)[費料]?は?)?(?:無料|有料)|(?:(?:一般|大人)\s*)?[\d,]+円|自由席|全席(?:自由|指定)席?|"
+    r"税込|先着(?:順|\d+名)|定員\d+名|です|[\s・、。,:※/()<>\[\]])*"
+)
+_ANY_BOOKING = re.compile("申し?込|予約")
 _CALLED_OFF = re.compile(
     r"(?:^|[【(\[※\s])(?:本)?(?:公演|開催|イベント)?は?(中止|延期)(?=$|[】)\]\s。!]|に|と|の|し|い|で)"
 )
@@ -156,20 +179,65 @@ def _status(row: dict[str, Any]) -> str:
     return "unknown"
 
 
+def _sentences(lines: Sequence[str]) -> list[tuple[str, bool]]:
+    found = []
+    for line in lines:
+        stated, *notes = re.sub(r"\(\s*※\s*", "(", _plain(line)).split("※")
+        found.append((re.sub(r"\(\s*\)", "", stated).strip(), False))
+        found += [(sentence.strip(), True) for note in notes for sentence in note.split("。")]
+    return [(text, is_note) for text, is_note in found if text and not _CONTACT.search(text)]
+
+
+def _tells_entry(text: str) -> bool:
+    return bool(_ENTRY.search(text)) and not _PRICE.search(text)
+
+
+def _tells_the_fee(text: str, is_note: bool) -> bool:
+    aside = _BUYING_OR_PARKING.search(text) or _CHANGES_AND_REFUNDS.search(text)
+    if is_note:
+        return bool(_PRICE.search(text) and _WHO_OR_WHEN.search(text)) and not (aside or _GOODS_OR_PARKING.search(text))
+    return bool(_PRICE.search(text)) or not (aside or _tells_entry(text))
+
+
 def _fee_lines(lines: Sequence[str]) -> list[str]:
-    plain = (re.sub(r"※.*|\(\s*\)", "", re.sub(r"\(\s*※\s*", "(", _plain(line))).strip() for line in lines)
-    return [
-        line
-        for line in plain
-        if line and not _CONTACT.search(line) and (_PRICE.search(line) or not _BUYING_OR_PARKING.search(line))
-    ]
+    return [text for text, is_note in _sentences(lines) if _tells_the_fee(text, is_note)]
 
 
-def _fee(lines: Sequence[str]) -> tuple[str | None, bool | None]:
+def _leaves_out_a_charge(lines: Sequence[str]) -> bool:
+    kept = "".join(_fee_lines(lines))
+    sentences = [text for line in lines for text in re.split("[※。]", _plain(line))]
+    return any(
+        AMOUNT.search(re.sub(r"[\s,]", "", text)) and text.strip() not in kept and not _GOODS_OR_PARKING.search(text)
+        for text in sentences
+    )
+
+
+def _entry_conditions(lines: Sequence[str]) -> list[str]:
+    conditions = [text for text, _ in _sentences(lines) if _tells_entry(text) and len(text) <= _MAX_ENTRY_CHARS]
+    return list(dict.fromkeys(conditions))
+
+
+def _booking(listed_note: str) -> str | None:
+    note = _plain(listed_note)
+    found = _BOOKING.search(note)
+    return found[0] if found and _ONLY_THE_FEE.fullmatch(_BOOKING.sub("", note)) else None
+
+
+def _fee(lines: Sequence[str], leaves_out_a_charge: bool, listed_note: str) -> tuple[str | None, bool | None]:
     text = " ".join(lines)
     if not re.search("円|無料|有料", text):
         return None, None
-    return fee_with_charges(text, {}), fee_is_free(_SEATS.sub("", text))
+    is_free = fee_is_free(_SEATS.sub("", text))
+    booking = _booking(listed_note)
+    if booking and not _ANY_BOOKING.search(text):
+        text += f"({booking})" if text.endswith("無料") else f" {booking}"
+    return fee_with_charges(text, {}), None if is_free and leaves_out_a_charge else is_free
+
+
+def _without_struck_out(part: Tag) -> Tag:
+    for withdrawn in part.select('del, s, strike, [style*="line-through"]'):
+        withdrawn.decompose()
+    return part
 
 
 def _category(name: str, venue: str) -> str:
@@ -193,6 +261,8 @@ def parse_list(html: bytes, today: date) -> list[dict[str, Any]]:
         cells = _cells(row)
         link = cells[0].find("a", href=True) if len(cells) == len(COLUMNS) else None
         url = urljoin(LIST_URL, link["href"]) if link else ""
+        if link:
+            _without_struck_out(cells[-1])
         name, days, venue, note = (" ".join(text_lines([cell])) for cell in cells) if link else ("",) * 4
         spans = listed_days(days)
         if link and not spans and re.search(r"\d", days):
@@ -217,9 +287,7 @@ def parse_list(html: bytes, today: date) -> list[dict[str, Any]]:
 
 
 def parse_page(html: bytes) -> dict[str, Any] | None:
-    soup = readable(html)
-    for withdrawn in soup.find_all(["del", "s", "strike"]):
-        withdrawn.decompose()
+    soup = _without_struck_out(readable(html))
     for table in soup.find_all("table"):
         found: dict[str, list[str]] = {}
         for row in table.find_all("tr"):
@@ -232,6 +300,8 @@ def parse_page(html: bytes) -> dict[str, Any] | None:
             return {
                 "when": when,
                 "fee": _fee_lines(entry),
+                "leaves_out_a_charge": _leaves_out_a_charge(entry),
+                "entry": _entry_conditions(entry),
                 "closed": any(_NOT_OPEN.search(line) for line in entry),
             }
     return None
@@ -280,7 +350,7 @@ class TsukubaHallsAdapter:
             return []
         path = _PAGE.fullmatch(urlsplit(row["url"]).path)
         assert path is not None
-        fee, is_free = _fee(page["fee"])
+        fee, is_free = _fee(page["fee"], page["leaves_out_a_charge"], row["note"])
         name = _SOLD_OUT.sub("", row["name"])
         return [
             EventRecord(
@@ -294,7 +364,9 @@ class TsukubaHallsAdapter:
                 venue_name=row["venue"] or None,
                 fee_text=fee,
                 is_free=is_free,
+                audiences=page["entry"],
                 official_url=row["url"],
+                flags=[PAGE_READ],
             )
         ]
 
@@ -311,7 +383,7 @@ TSUKUBA_HALLS = TsukubaHallsAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=1),
         open_data=False,
-        notes="ノバホール、つくばカピオなどの催しの、名称、日時、会場、料金だけを使う。"
+        notes="ノバホール、つくばカピオなどの催しの、名称、日時、会場、料金、入場の条件、申込の要否だけを使う。"
         "紹介文、写真、主催者、電話番号、メールアドレスは使わない。利用規約のページはなく、著作権の表示だけがある（2026-12-28に確認）",
     )
 )

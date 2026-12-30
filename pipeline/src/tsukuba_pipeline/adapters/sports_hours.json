@@ -2,20 +2,24 @@
   "tsuchiura": [
     {
       "key": "川口運動公園（陸上競技場）",
-      "checked_at": "2026-12-28T01:20:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "name": "J:COMフィールド土浦（川口運動公園陸上競技場）",
       "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月29日〜1月3日）",
       "official_url": "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sports/taiikushisetsu/ichiran/page005963.html",
       "evidence": {
-        "closed_days_text": "月曜日（祝日の場合はその翌日）及び12月29日から1月3日まで"
+        "closed_days_text": "月曜日（祝日の場合はその翌日）及び12月29日から1月3日まで",
+        "name": "愛称：Ｊ：ＣＯＭフィールド土浦"
       }
     },
     {
       "key": "川口運動公園（野球場）",
-      "checked_at": "2026-12-28T01:20:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "name": "J:COMスタジアム土浦（川口運動公園野球場）",
       "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月29日〜1月3日）",
       "official_url": "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sports/taiikushisetsu/ichiran/page005963.html",
       "evidence": {
-        "closed_days_text": "月曜日（祝日の場合はその翌日）及び12月29日から1月3日まで"
+        "closed_days_text": "月曜日（祝日の場合はその翌日）及び12月29日から1月3日まで",
+        "name": "愛称：Ｊ：ＣＯＭスタジアム土浦"
       }
     },
     {
@@ -241,18 +245,22 @@
     },
     {
       "key": "新治運動公園（多目的グラウンド）",
-      "checked_at": "2026-12-29T16:25:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "name": "つくば電気通信新治グラウンド（新治運動公園多目的グラウンド）",
       "closed_days_text": "年末年始（12月29日〜1月3日）",
       "evidence": {
-        "closed_days_text": "新治運動公園・乙戸ファミリースポーツ公園・新治トレーニングセンター・武道館 12/28(月) 開、12/29(火)～1/3(日) 休、1/4(月) 開（令和8年度の年末年始の休業・休館日 https://www.city.tsuchiura.lg.jp/shisei/shisei-info/page020843.html）"
+        "closed_days_text": "新治運動公園・乙戸ファミリースポーツ公園・新治トレーニングセンター・武道館 12/28(月) 開、12/29(火)～1/3(日) 休、1/4(月) 開（令和8年度の年末年始の休業・休館日 https://www.city.tsuchiura.lg.jp/shisei/shisei-info/page020843.html）",
+        "name": "つくば電気通信新治グラウンド（https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sports/taiikushisetsu/ichiran/page005972.html）"
       }
     },
     {
       "key": "新治運動公園（野球場）",
-      "checked_at": "2026-12-29T16:25:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "name": "雅電設ファミリー球場新治（新治運動公園野球場）",
       "closed_days_text": "年末年始（12月29日〜1月3日）",
       "evidence": {
-        "closed_days_text": "新治運動公園・乙戸ファミリースポーツ公園・新治トレーニングセンター・武道館 12/28(月) 開、12/29(火)～1/3(日) 休、1/4(月) 開（令和8年度の年末年始の休業・休館日 https://www.city.tsuchiura.lg.jp/shisei/shisei-info/page020843.html）"
+        "closed_days_text": "新治運動公園・乙戸ファミリースポーツ公園・新治トレーニングセンター・武道館 12/28(月) 開、12/29(火)～1/3(日) 休、1/4(月) 開（令和8年度の年末年始の休業・休館日 https://www.city.tsuchiura.lg.jp/shisei/shisei-info/page020843.html）",
+        "name": "雅電設ファミリー球場新治（https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sports/taiikushisetsu/ichiran/page005972.html）"
       }
     },
     {
@@ -265,19 +273,25 @@
     },
     {
       "key": "神立地区コミュニティセンター",
-      "checked_at": "2026-12-29T16:25:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
       "closed_days_text": "年末年始（12月29日〜1月3日）",
+      "hours_text": "8:00〜18:00（夜間の利用がある日は22:00まで）",
+      "reservation_text": "5名以上で団体登録をして、利用日の2か月前から予約する（電話もできる）。3日前までに窓口で申請が要る",
       "evidence": {
-        "closed_days_text": "神立地区コミュニティセンターは、12月28日と1月4日が開館（令和8年度の年末年始の休業・休館日 https://www.city.tsuchiura.lg.jp/shisei/shisei-info/page020843.html）"
+        "closed_days_text": "神立地区コミュニティセンターは、12月28日と1月4日が開館（令和8年度の年末年始の休業・休館日 https://www.city.tsuchiura.lg.jp/shisei/shisei-info/page020843.html）",
+        "hours_text": "8時から22時まで ※夜間の利用がない日は、18時まで（https://www.city.tsuchiura.lg.jp/kurashi-tetsuzuki/kokyoshisetsu/bunka-shogaigakushunoshisetsu/kandatsucommunitycenter/page008523.html）",
+        "reservation_text": "センターの利用には予約が必要です。予約は利用する日の2ヶ月前から受け付けます。（電話でも可）／利用する3日前までに窓口にて利用申請の手続きをしてください。／※5名以上の団体で利用してください。（団体登録が必要です。）（同じページ）"
       }
     },
     {
       "key": "市民会館",
-      "checked_at": "2026-12-29T16:25:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "name": "クラフトシビックホール土浦（土浦市民会館）",
       "closed_days_text": "月曜日（祝日の場合は翌平日）、年末年始（12月29日〜1月3日）",
       "official_url": "https://www.city.tsuchiura.lg.jp/craft-civic-hall-tsuchiura/page001031.html",
       "evidence": {
-        "closed_days_text": "毎週月曜日及び12月29日から1月3日まで（月曜日が祝日にあたるときは、その翌平日が振替休館になります。）"
+        "closed_days_text": "毎週月曜日及び12月29日から1月3日まで（月曜日が祝日にあたるときは、その翌平日が振替休館になります。）",
+        "name": "クラフトシビックホール土浦(土浦市民会館)"
       }
     },
     {
@@ -333,6 +347,28 @@
       "evidence": {
         "hours_text": "月曜日から土曜日の午前9時から午後4時まで",
         "closed_days_text": "日曜日・祝日・年末年始（12/29～1/3）はお休みです"
+      }
+    },
+    {
+      "key": "神立公園野球場",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "name": "田中冷設神立野球場（神立公園野球場）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sports/taiikushisetsu/ichiran/page005964.html",
+      "evidence": {
+        "name": "神立公園野球場【田中冷設神立野球場（TR神立）】"
+      }
+    },
+    {
+      "key": "水郷プール",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "name": "H-NACヒューナックアクアパーク水郷（水郷プール）",
+      "hours_text": "2026年は7月11日〜8月31日 9:00〜17:00（最終入場は16:30まで）",
+      "fee_text": "一般・高校生1,500円、小中学生750円、4歳〜就学前250円、3歳以下無料（2026年の料金）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/h-nac-aqua-park/page015734.html",
+      "evidence": {
+        "name": "H-NACヒューナックアクアパーク水郷",
+        "hours_text": "営業期間 令和8年7月11日(土曜日)〜令和8年8月31日(月曜日)／営業時間 9:00~17:00(入場は16:30まで)",
+        "fee_text": "令和8年7月1日より料金改定 個人券 一般・高校生 1,500円、小学生・中学生 750円、幼児(4歳以上就学前) 250円、乳幼児(3歳以下) 無料"
       }
     }
   ],
@@ -528,14 +564,14 @@
       "hours_text": "8:30〜21:00（12〜3月の土日祝は17:00まで）",
       "closed_days_text": "第1水曜日（祝日の場合は翌週の水曜日）、12月31日、1月1日。大会などで使えない日もある（公式サイトで確認）",
       "fee_text": "個人利用 2時間1人150円（バスケットボールは団体料金）。貸切 半面 午前3,810円、午後4,570円、全面 午前7,630円、午後9,150円。夜間は1時間ごとに半面1,090円、全面2,180円。催物や営利、興行が目的の場合は別の料金",
-      "reservation_text": "貸切は28日前から、公園の窓口か、つくば市体育施設WEB予約サービス（登録が必要）で予約。個人利用は予約できず、当日の空き状況による",
+      "reservation_text": "貸切は28日前の8:30から公園の窓口、その翌日の0:00からつくば市体育施設WEB予約サービス（登録が必要）で予約。個人利用は予約できず、当日の空き状況による",
       "official_url": "https://www.doho-park.com/guide/",
       "evidence": {
         "summary": "洞峰公園は、つくば市及び受託者株式会社東京アスレティッククラブが管理運営しています（ https://www.doho-park.com/manage/ ）／バドミントン8面、バレーボール3面、バスケットボール2面、卓球10台／通常、平日は半面をスポーツ教室で使用しています（有料施設 一般利用不可日のご案内（2026年12月〜2027年2月））",
         "hours_text": "貸切 午前8:30〜12:00、午後12:00〜17:00、夜間17:00〜21:00／12月〜3月の土日祝は、夜間(17:00〜21:00)はご利用いただけません（有料施設 一般利用不可日のご案内（2026年12月〜2027年2月））",
         "closed_days_text": "休館日は毎月第1水曜日です。ただし、第1水曜日が祝日の場合は翌週となります。12月31日〜翌年1月1日までは、年末年始の休館となります",
         "fee_text": "2時間 一人150円／※バスケットボールをお使いになる場合は団体利用料金になります／貸切 半面3,810円 4,570円、全面7,630円 9,150円／時間区分外（1時間までごとに）半面1,090円、全面2,180円（体育館は夜間も含む）",
-        "reservation_text": "利用日の28日前から予約。第1優先 来館予約 8:30〜20:30（12月〜3月の土日祝は17:00まで）、第2優先 インターネット予約／利用料金（予約はできません）、当日の空き状況によってご利用いただけます"
+        "reservation_text": "利用日の28日前から予約。第1優先 来館予約 8:30〜20:30（12月〜3月の土日祝は17:00まで）、第2優先 インターネット予約／利用料金（予約はできません）、当日の空き状況によってご利用いただけます／第1優先 来館予約 8:30〜20:30／第2優先 インターネット予約 当該日翌日0:00〜24時間対応"
       }
     },
     {
@@ -562,14 +598,14 @@
       "hours_text": "9:00〜21:00（4〜12月の土日祝は7:00から）",
       "closed_days_text": "第1水曜日（祝日の場合は翌週の水曜日）、12月31日、1月1日。大会などで使えない日もある（公式サイトで確認）",
       "fee_text": "1面2時間680円（早朝は1時間340円）。17:00からは照明料1時間80円を加える",
-      "reservation_text": "28日前から、公園の窓口か、つくば市体育施設WEB予約サービス（登録が必要）で予約",
+      "reservation_text": "28日前の8:30から公園の窓口、その翌日の0:00からつくば市体育施設WEB予約サービス（登録が必要）で予約",
       "official_url": "https://www.doho-park.com/guide/",
       "evidence": {
         "summary": "洞峰公園は、つくば市及び受託者株式会社東京アスレティッククラブが管理運営しています（ https://www.doho-park.com/manage/ ）／テニスコート・Aコートは、照明故障により「17:00〜21:00」のご予約を停止させていただきます。再開時期は未定（2026-11-02 https://www.doho-park.com/info_sports/5113/ ）",
         "hours_text": "早朝の部 4月〜12月（土日祝のみ）7:00〜8:00、8:00〜9:00／昼間の部 9:00〜17:00／夜間の部 1月〜12月 17:00〜19:00、19:00〜21:00（冬の土日祝に夜間を使えないという注記は、体育館の欄だけにある：有料施設 一般利用不可日のご案内）",
         "closed_days_text": "休館日 ※第1水曜（第1水曜が祝日の場合は、翌週の水曜）12/31、1/1（有料施設 一般利用不可日のご案内（2026年12月〜2027年2月））",
         "fee_text": "2時間680円／1時間340円／2時間680円＋照明料（1時間/80円）",
-        "reservation_text": "利用日の28日前から予約。第1優先 来館予約 8:30〜20:30（12月〜3月の土日祝は17:00まで）、第2優先 インターネット予約"
+        "reservation_text": "利用日の28日前から予約開始。第1優先 来館予約 8:30〜20:30（12月〜3月の土日祝は17:00まで）、第2優先 インターネット予約 当該日翌日0:00〜24時間対応"
       }
     },
     {
@@ -662,10 +698,11 @@
     },
     {
       "key": "tennis:さくら公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002816.html",
+      "summary": "コート：人工芝。面数：2面",
       "booking": {
         "checked_at": "2026-12-28T19:59:00+09:00",
         "fee_text": "1面2時間530円",
@@ -677,7 +714,8 @@
       },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
-        "closed_days_text": "12月28日から1月4日まで"
+        "closed_days_text": "12月28日から1月4日まで",
+        "summary": "コート数： 人工芝 2面（照明は書かれていない）"
       }
     },
     {
@@ -722,10 +760,11 @@
     },
     {
       "key": "tennis:台山公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002822.html",
+      "summary": "コート：人工芝。面数：2面",
       "booking": {
         "checked_at": "2026-12-28T19:59:00+09:00",
         "fee_text": "1面2時間530円",
@@ -737,7 +776,8 @@
       },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
-        "closed_days_text": "12月28日から1月4日まで"
+        "closed_days_text": "12月28日から1月4日まで",
+        "summary": "コート数： 人工芝 2面（照明は書かれていない）"
       }
     },
     {
@@ -862,7 +902,8 @@
     },
     {
       "key": "tennis:さくら運動公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "address": "茨城県つくば市流星台63",
       "hours_text": "9:00〜17:00（5〜8月は19:00まで、夜間照明付きのコートは21:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002815.html",
@@ -877,7 +918,8 @@
       },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで (注意)夜間照明付きは午後9時まで",
-        "closed_days_text": "12月28日から1月4日まで"
+        "closed_days_text": "12月28日から1月4日まで",
+        "address": "〒305-0018茨城県つくば市流星台63"
       }
     },
     {
@@ -1002,7 +1044,8 @@
     },
     {
       "key": "ground:さくら運動公園",
-      "checked_at": "2026-12-28T21:44:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "address": "茨城県つくば市流星台63",
       "hours_text": "8:30〜21:00",
       "closed_days_text": "12月1日〜2月末日",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002815.html",
@@ -1017,7 +1060,8 @@
       },
       "evidence": {
         "hours_text": "午前8時30分から午後9時まで",
-        "closed_days_text": "野球場、野球場設備：12月1日から2月末日まで"
+        "closed_days_text": "野球場、野球場設備：12月1日から2月末日まで",
+        "address": "〒305-0018茨城県つくば市流星台63"
       }
     },
     {
@@ -1302,7 +1346,8 @@
     },
     {
       "key": "ground:谷田部多目的広場",
-      "checked_at": "2026-12-27T17:35:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "address": "茨城県つくば市谷田部5665",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/24007.html",
       "booking": {
         "checked_at": "2026-12-28T19:59:00+09:00",
@@ -1312,6 +1357,9 @@
           "is_free": "無料開放施設のため、御予約無しで御利用いただけます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/24007.html ）",
           "reservation_text": "無料開放施設のため、御予約無しで御利用いただけます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/24007.html ）"
         }
+      },
+      "evidence": {
+        "address": "〒305-0861 つくば市谷田部5665"
       }
     },
     {
@@ -1363,10 +1411,12 @@
       "checked_at": "2026-12-29T16:25:00+09:00",
       "closed_days_text": "祝日、年末年始（12月29日〜1月3日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kodomobukodomoseisakuka/gyomuannai/5/1002787.html",
-      "conditions_text": "日曜日は「子育て親子のつどいの場」だけ使える",
+      "conditions_text": "つくば市に住む乳幼児と保護者。つどいの場は9:00〜16:00。日曜日は、つどいの場だけ使える",
+      "hours_text": "月〜土曜日 8:30〜17:00、日曜日 9:00〜16:00",
       "evidence": {
         "closed_days_text": "日曜日※、祝日、年末年始（12月29日から1月3日まで）",
-        "conditions_text": "日曜日は「子育て親子のつどいの場」のみご利用いただけます。"
+        "conditions_text": "日曜日は「子育て親子のつどいの場」のみご利用いただけます。／つくば市に在住の乳幼児とその保護者",
+        "hours_text": "つどいの場（けやき広場） 9時～16時／ラウンジ、一時預かり、相談室 8時30分～17時"
       }
     },
     {
@@ -1406,13 +1456,15 @@
     },
     {
       "key": "childcare:こどもの森広場",
-      "checked_at": "2026-12-30T11:20:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
       "hours_text": "月曜日〜金曜日 9:30〜12:00、13:30〜16:00",
       "closed_days_text": "土曜日、日曜日、祝日、園が指定した日",
       "official_url": "https://www.t-kodomori.jp/kodomonomori_hiroba/",
+      "reservation_text": "翌月分の予約は、毎月25日からネットで受け付ける",
       "evidence": {
         "hours_text": "月曜日～金曜日 9:30～16:00(12:00～13:30は利用できません｡)",
-        "closed_days_text": "日曜・祝祭日・土曜日・園が指定した日"
+        "closed_days_text": "日曜・祝祭日・土曜日・園が指定した日",
+        "reservation_text": "ネットで予約できるようになりました。毎月25日に次月の予約受付開始です。"
       }
     },
     {
@@ -1430,6 +1482,29 @@
       "evidence": {
         "closed_days_text": "休館日 ・祝日、年末年始（12月29日～1月3日）ほか（https://www.nakayoshikan.net/）"
       }
+    },
+    {
+      "key": "childcare:チェリークラブ",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "official_url": "https://sakura-gakuen.ed.jp/cherry-club/",
+      "reservation_text": "自由に遊ぶ時間は当日に電話で予約。イベントも予約制",
+      "evidence": {
+        "reservation_text": "当日、電話で予約してください。／予約制（電話予約可）／イベントの日は予約制のため、午後がフリーの時間になります。"
+      }
+    },
+    {
+      "key": "childcare:花畑ひろば",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "official_url": "https://www.hanabatake.jp/hanabatake_hiroba/",
+      "reservation_text": "予約サイトか電話で予約。空きがあれば当日も使える",
+      "evidence": {
+        "reservation_text": "ご予約は花畑ひろば予約サイトもしくはお電話でどうぞ（空きがある場合、当日のご利用も可能です）"
+      }
+    },
+    {
+      "key": "jidokan:吾妻西児童館",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/jidoukan/azumanishi/index.html"
     }
   ],
   "moriya": [
@@ -1501,13 +1576,15 @@
     },
     {
       "key": "sports:立沢公園テニスコート",
-      "checked_at": "2026-12-27T17:35:00+09:00",
+      "checked_at": "2026-12-30T12:00:00+09:00",
       "hours_text": "4〜9月 8:00〜18:00、11〜1月 8:00〜16:00、2〜3月 8:00〜17:00（10月は市に確認）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.moriya.ibaraki.jp/shisetsu/sports/1004309/index.html",
+      "fee_text": "1時間 市内の人320円、市外の人540円",
       "evidence": {
         "hours_text": "4月から9月：午前8時から午後6時 10月、2月から3月：午前8時から午後5時 11月から1月：午前8時から午後4時（貸出案内 1003522.html は「4月～10月 午前8時から午後6時まで」）",
-        "closed_days_text": "利用時間（12月28日～1月4日は除く）（貸出案内 1003522.html）"
+        "closed_days_text": "利用時間（12月28日～1月4日は除く）（貸出案内 1003522.html）",
+        "fee_text": "1時間当たりの料金 市内者：320円 市外者：540円（松ケ丘公園・立沢公園共通）"
       }
     },
     {
@@ -1549,49 +1626,57 @@
     {
       "key": "facility:中央公民館",
       "checked_at": "2026-12-29T16:25:00+09:00",
+      "name": "もりりん中央（中央公民館）",
       "hours_text": "9:00〜17:00",
       "closed_days_text": "第2水曜日、年末年始（12月29日〜1月3日）、臨時休館日",
       "conditions_text": "17:00から21:00までは、事前に許可を受けた利用があるときだけ開く。図書室は、ほかに第1月曜日と12月28日、1月4日も休み",
       "evidence": {
         "hours_text": "午前9時から午後5時まで（市のオープンデータ「公共施設一覧」から）",
         "closed_days_text": "毎月第2水曜日、年末年始、その他臨時に休館することがあります（市のオープンデータ「公共施設一覧」から）／各公民館 12月29日（火曜）から1月3日（日曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）",
-        "conditions_text": "午前9時以前及び午後5時以降9時までの利用は、事前に許可が出された場合のみ開館／公民館図書室は、第1月曜日も休館です（市のオープンデータ「公共施設一覧」から）／各公民館図書室 12月28日（月曜）から1月4日（月曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）"
+        "conditions_text": "午前9時以前及び午後5時以降9時までの利用は、事前に許可が出された場合のみ開館／公民館図書室は、第1月曜日も休館です（市のオープンデータ「公共施設一覧」から）／各公民館図書室 12月28日（月曜）から1月4日（月曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）",
+        "name": "もりりん中央（中央公民館）（https://www.city.moriya.ibaraki.jp/shisetsu/bunka/1004236/1004237.html）"
       }
     },
     {
       "key": "facility:北守谷公民館",
       "checked_at": "2026-12-29T16:25:00+09:00",
+      "name": "もりりん北守谷（北守谷公民館）",
       "hours_text": "9:00〜17:00",
       "closed_days_text": "第2水曜日、年末年始（12月29日〜1月3日）、臨時休館日",
       "conditions_text": "17:00から21:00までは、事前に許可を受けた利用があるときだけ開く。図書室は、ほかに第1月曜日と12月28日、1月4日も休み",
       "evidence": {
         "hours_text": "午前9時から午後5時まで（市のオープンデータ「公共施設一覧」から）",
         "closed_days_text": "毎月第2水曜日、年末年始、その他臨時に休館することがあります（市のオープンデータ「公共施設一覧」から）／各公民館 12月29日（火曜）から1月3日（日曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）",
-        "conditions_text": "午前9時以前及び午後5時以降9時までの利用は、事前に許可が出された場合のみ開館／公民館図書室は、第1月曜日も休館です（市のオープンデータ「公共施設一覧」から）／各公民館図書室 12月28日（月曜）から1月4日（月曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）"
+        "conditions_text": "午前9時以前及び午後5時以降9時までの利用は、事前に許可が出された場合のみ開館／公民館図書室は、第1月曜日も休館です（市のオープンデータ「公共施設一覧」から）／各公民館図書室 12月28日（月曜）から1月4日（月曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）",
+        "name": "もりりん北守谷（北守谷公民館）（https://www.city.moriya.ibaraki.jp/shisetsu/bunka/1004236/1004237.html）"
       }
     },
     {
       "key": "facility:郷州公民館",
       "checked_at": "2026-12-29T16:25:00+09:00",
+      "name": "もりりん郷州（郷州公民館）",
       "hours_text": "9:00〜17:00",
       "closed_days_text": "第2水曜日、年末年始（12月29日〜1月3日）、臨時休館日",
       "conditions_text": "17:00から21:00までは、事前に許可を受けた利用があるときだけ開く。図書室は、ほかに第1月曜日と12月28日、1月4日も休み",
       "evidence": {
         "hours_text": "午前9時から午後5時まで（市のオープンデータ「公共施設一覧」から）",
         "closed_days_text": "毎月第2水曜日、年末年始、その他臨時に休館することがあります（市のオープンデータ「公共施設一覧」から）／各公民館 12月29日（火曜）から1月3日（日曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）",
-        "conditions_text": "午前9時以前及び午後5時以降9時までの利用は、事前に許可が出された場合のみ開館／公民館図書室は、第1月曜日も休館です（市のオープンデータ「公共施設一覧」から）／各公民館図書室 12月28日（月曜）から1月4日（月曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）"
+        "conditions_text": "午前9時以前及び午後5時以降9時までの利用は、事前に許可が出された場合のみ開館／公民館図書室は、第1月曜日も休館です（市のオープンデータ「公共施設一覧」から）／各公民館図書室 12月28日（月曜）から1月4日（月曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）",
+        "name": "もりりん郷州（郷州公民館）（https://www.city.moriya.ibaraki.jp/shisetsu/bunka/1004236/1004237.html）"
       }
     },
     {
       "key": "facility:高野公民館",
       "checked_at": "2026-12-29T16:25:00+09:00",
+      "name": "もりりん高野（高野公民館）",
       "hours_text": "9:00〜17:00",
       "closed_days_text": "第2水曜日、年末年始（12月29日〜1月3日）、臨時休館日",
       "conditions_text": "17:00から21:00までは、事前に許可を受けた利用があるときだけ開く。図書室は、ほかに第1月曜日と12月28日、1月4日も休み",
       "evidence": {
         "hours_text": "午前9時から午後5時まで（市のオープンデータ「公共施設一覧」から）",
         "closed_days_text": "毎月第2水曜日、年末年始、その他臨時に休館することがあります（市のオープンデータ「公共施設一覧」から）／各公民館 12月29日（火曜）から1月3日（日曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）",
-        "conditions_text": "午前9時以前及び午後5時以降9時までの利用は、事前に許可が出された場合のみ開館／公民館図書室は、第1月曜日も休館です（市のオープンデータ「公共施設一覧」から）／各公民館図書室 12月28日（月曜）から1月4日（月曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）"
+        "conditions_text": "午前9時以前及び午後5時以降9時までの利用は、事前に許可が出された場合のみ開館／公民館図書室は、第1月曜日も休館です（市のオープンデータ「公共施設一覧」から）／各公民館図書室 12月28日（月曜）から1月4日（月曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）",
+        "name": "もりりん高野（高野公民館）（https://www.city.moriya.ibaraki.jp/shisetsu/bunka/1004236/1004237.html）"
       }
     },
     {
@@ -1763,14 +1848,18 @@
     {
       "key": "地域交流センター",
       "checked_at": "2026-12-30T11:20:00+09:00",
+      "name": "地域交流センター（豊田城）",
       "hours_text": "9:00〜16:30（最終入館は16:00）",
       "closed_days_text": "月曜日（祝日の場合は次の平日）、年末年始（12月28日〜1月4日）、1月9日",
       "official_url": "https://www.city.joso.lg.jp/",
       "conditions_text": "1階のホールは9:00〜22:00、2階の図書室は10:00〜18:00（貸出は17:40まで）",
+      "fee_text": "一般400円、小中学生200円。2027年3月31日までは無料",
       "evidence": {
         "hours_text": "午前9時から午後4時30分（但し、入館は午後4時まで）",
         "closed_days_text": "令和９年１月９日（土曜日）は「２０２７はたちのつどい」開催のため、臨時休館いたします／毎週月曜日（祝日の場合は次の平日が休館となります）／年末年始（12月28日から翌年1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/tiikikoryu/page001373.html）",
-        "conditions_text": "1階 ホール 9:00～22:00、2階 図書室 10:00～18:00 貸出は17:40まで（市のオープンデータ「公共施設一覧」から）"
+        "conditions_text": "1階 ホール 9:00～22:00、2階 図書室 10:00～18:00 貸出は17:40まで（市のオープンデータ「公共施設一覧」から）",
+        "name": "地域交流センター 別称 豊田城（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/tiikikoryu/page001373.html）",
+        "fee_text": "観覧料 個人 一般400円、小中学生200円／令和9年3月31日まで観覧料無料！"
       }
     },
     {
@@ -1853,12 +1942,14 @@
     {
       "key": "石下総合体育館",
       "checked_at": "2026-12-30T11:20:00+09:00",
+      "name": "LIXIL石下総合体育館",
       "hours_text": "9:00〜22:00",
       "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.joso.lg.jp/",
       "evidence": {
         "hours_text": "使用時間 9時00分～22時00分（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/ishige_sogo_taikukan.html）",
-        "closed_days_text": "月曜日（祝日に当たる場合は翌日）／年末年始期間（12月28日～1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/ishige_sogo_taikukan.html）"
+        "closed_days_text": "月曜日（祝日に当たる場合は翌日）／年末年始期間（12月28日～1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/ishige_sogo_taikukan.html）",
+        "name": "４月１日から石下総合体育館の愛称がLIXIL石下総合体育館になりました（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/page004922.html）"
       }
     },
     {
@@ -1938,12 +2029,23 @@
     {
       "key": "図書館",
       "checked_at": "2026-12-30T11:20:00+09:00",
+      "name": "常総市立図書館",
       "hours_text": "火・水・金曜日 9:00〜19:00（2027年1月5日は13:00から）、木曜日 13:00〜19:00、土・日曜日と祝日 9:00〜18:00",
       "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）。ほかに、資料整理日、蔵書点検期間",
       "official_url": "https://www.city.joso.lg.jp/",
       "evidence": {
         "hours_text": "火・水・金曜日 9時から19時まで、木曜日 13時から19時まで、土・日曜日・祝日 9時から18時まで／図書館は、１月５日（火）は13時から19時までの開館となります（https://www.city.joso.lg.jp/data/doc/1796170342_doc_24_0.pdf）",
-        "closed_days_text": "月曜日（祝日の場合は翌日）、資料整理日（年6日以内）、蔵書点検期間（年1回）、年末年始／市立図書館 12月28日から1月4日まで休（https://www.city.joso.lg.jp/data/doc/1796170342_doc_24_0.pdf）"
+        "closed_days_text": "月曜日（祝日の場合は翌日）、資料整理日（年6日以内）、蔵書点検期間（年1回）、年末年始／市立図書館 12月28日から1月4日まで休（https://www.city.joso.lg.jp/data/doc/1796170342_doc_24_0.pdf）",
+        "name": "常総市立図書館（https://www.city.joso.lg.jp/section.php?code=34）"
+      }
+    },
+    {
+      "key": "石下総合運動公園",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "official_url": "https://www.city.joso.lg.jp/",
+      "conditions_text": "石下多目的広場は、グラウンドの状態が悪いため12月中旬〜3月中旬は使えない",
+      "evidence": {
+        "conditions_text": "石下多目的広場は、12月中旬から3月中旬までグラウンドコンディション不良のためご利用できません。（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/ishige_sogo.html）"
       }
     }
   ],
@@ -2011,6 +2113,55 @@
       "evidence": {
         "hours_text": "午前9時～午後9時（利用予約のない場合は午後7時で閉館）（https://www.town.ami.lg.jp/0000000840.html）",
         "closed_days_text": "毎週月曜日（祝日の場合は、翌日も休館）、祝日、年末年始（12月29日～1月3日）（https://www.town.ami.lg.jp/0000000840.html）"
+      }
+    },
+    {
+      "key": "阿見町立図書館",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "hours_text": "火〜金曜日 9:00〜19:00、土・日曜日と祝日 9:00〜17:00",
+      "closed_days_text": "月曜日、館内整理日、12月28日、年末年始（12月29日〜1月3日）、特別整理期間",
+      "official_url": "https://www.town.ami.lg.jp/",
+      "conditions_text": "館内整理日は、指定月の第3木曜日と12月28日",
+      "evidence": {
+        "hours_text": "火曜日～金曜日 午前9時～午後7時、土曜日・日曜日・祝日 午前9時～午後5時",
+        "closed_days_text": "毎週月曜日、館内整理日（指定月の第三木曜日・12月28日）、年末年始（12月29日～1月3日）、蔵書点検のための特別整理期間（https://www.town.ami.lg.jp/0000000172.html）",
+        "conditions_text": "館内整理日（指定月の第三木曜日・12月28日）"
+      }
+    },
+    {
+      "key": "阿見町立吉原交流センター",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "hours_text": "9:00〜19:00（夜間の利用がある日は21:00まで）",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.town.ami.lg.jp/",
+      "reservation_text": "利用日の1か月前から5日前まで、窓口か電話で申し込む。5日前までに窓口で申請書を出し、使用料を払う",
+      "conditions_text": "館内は原則飲食禁止（水分補給はできる。館長の許可があれば食事もできる）",
+      "amenities": {
+        "food_allowed": "no"
+      },
+      "evidence": {
+        "hours_text": "午前9時～午後9時(利用予約のない場合は午後7時で閉館）",
+        "closed_days_text": "毎週月曜日（祝日の場合は、翌日も休館）、祝日、年末年始（12月29日～1月3日）（https://www.town.ami.lg.jp/0000008681.html）",
+        "reservation_text": "窓口または電話でお申し込みください／受付期間 利用予定日の1か月前から5日前まで／5日前までに利用申請書を窓口に提出し、使用料をお支払いください",
+        "conditions_text": "館内は，原則として飲食禁止ですが，申し出により，館長の許可を得た場合は，可能となります。（水分補給は，許可を取る必要はありません）",
+        "food_allowed": "館内は，原則として飲食禁止"
+      }
+    },
+    {
+      "key": "あみ子育て支援センター",
+      "checked_at": "2026-12-30T12:00:00+09:00",
+      "name": "まつうらわくわくパークあみ（あみ子育て支援センター）",
+      "hours_text": "9:00〜17:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.town.ami.lg.jp/",
+      "reservation_text": "来館の受付はLINEでする。事前の利用登録も受け付けている",
+      "conditions_text": "阿見町に住む0〜18歳の子と保護者、妊娠中の人",
+      "evidence": {
+        "name": "まつうらわくわくパークあみ（あみ子育て支援センター）",
+        "hours_text": "午前9時～午後5時",
+        "closed_days_text": "月曜日（当該日が休日に当たる場合は、その翌日とします）、年末年始（12月29日から1月3日）（https://www.town.ami.lg.jp/0000015631.html）",
+        "conditions_text": "町内に在住する0歳から18歳の児童及びその保護者の方、並びに妊婦の方",
+        "reservation_text": "LINEを使用した来館受付を行います。／現在、事前利用登録を受付中です。"
       }
     }
   ]

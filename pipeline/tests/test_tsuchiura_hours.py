@@ -31,7 +31,7 @@ def listed(name: str, opens: str = "9:00", closes: str = "17:00", note: str = NE
 def tsuchiura(row: list[str], without: str | None = None) -> PlaceRecord:
     others = [name for name in sports_hours("tsuchiura") if name not in (row[1], without)]
     records = extract([row, *(listed(name, number=i + 2) for i, name in enumerate(others))])
-    [record] = [record for record in records if record.name == row[1]]
+    [record] = [record for record in records if record.external_key == row[0]]
     return record
 
 
@@ -86,7 +86,11 @@ def test_every_checked_place_says_whether_it_is_open_on_mondays_because_that_is_
         "子育て交流サロン「のぞみ」",
         "子育て交流サロン「わらべ」",
     }
+    without_closing_days = {"神立公園野球場", "水郷プール"}
     for name, facts in sports_hours("tsuchiura").items():
+        if name in without_closing_days:
+            assert facts.closed_days_text is None, name
+            continue
         closed_on_mondays = name not in open_on_mondays | open_from_monday_to_saturday
         assert ("月曜日" in facts.closed_days_text) == closed_on_mondays, name
         if name in open_from_monday_to_saturday:
@@ -107,11 +111,20 @@ def test_the_ancient_site_museum_says_first_that_works_close_it_until_the_spring
     assert "広場についても全面閉鎖" in record.evidence["closure"]
 
 
-@pytest.mark.parametrize(("name", "opens"), [("武道館", "8:30"), ("神立地区コミュニティセンター", "8:00")])
+@pytest.mark.parametrize(("name", "opens"), [("武道館", "8:30")])
 def test_a_place_open_on_mondays_gets_the_dates_of_its_new_year_closing_and_keeps_the_hours_of_the_list(name, opens):
     record = tsuchiura(listed(name, opens, "21:00"))
     assert (record.hours_text, record.closed_days_text) == (f"{opens}〜21:00", "年末年始（12月29日〜1月3日）")
     assert record.official_url == "https://www.city.tsuchiura.lg.jp/old.html"
+
+
+def test_the_community_center_of_kandatsu_is_open_in_the_evening_only_when_a_room_is_booked_and_needs_a_booking():
+    center = tsuchiura(listed("神立地区コミュニティセンター", "8:00", "22:00"))
+    assert center.hours_text == "8:00〜18:00（夜間の利用がある日は22:00まで）"
+    assert center.closed_days_text == "年末年始（12月29日〜1月3日）"
+    assert center.reservation_text == (
+        "5名以上で団体登録をして、利用日の2か月前から予約する（電話もできる）。3日前までに窓口で申請が要る"
+    )
 
 
 def test_every_entry_points_to_the_city_or_to_the_two_sites_the_city_leaves_a_facility_to():
@@ -123,12 +136,20 @@ def test_every_entry_points_to_the_city_or_to_the_two_sites_the_city_leaves_a_fa
         ), name
 
 
-def test_a_place_with_no_official_dates_for_the_new_year_is_not_in_the_file_and_stays_as_listed():
-    left_alone = ["神立公園野球場", "生涯学習館"]
-    assert not set(left_alone) & set(sports_hours("tsuchiura"))
+def test_a_place_with_no_official_dates_for_the_new_year_keeps_the_hours_and_the_note_of_the_list():
     record = tsuchiura(listed("神立公園野球場", "6:00", "21:00"))
     assert (record.hours_text, record.closed_days_text) == ("6:00〜21:00。年末・年始休", None)
-    assert record.verified_at is None
+
+
+def test_a_place_that_closed_for_good_is_not_in_the_file():
+    assert "生涯学習館" not in sports_hours("tsuchiura")
+
+
+def test_the_pool_of_suigo_shows_its_season_and_hours_and_not_the_hours_its_tickets_are_sold():
+    pool = tsuchiura(listed("水郷プール", "8:30", "16:00"))
+    assert pool.hours_text == "2026年は7月11日〜8月31日 9:00〜17:00（最終入場は16:30まで）"
+    assert pool.closed_days_text is None
+    assert pool.fee_text == "一般・高校生1,500円、小中学生750円、4歳〜就学前250円、3歳以下無料（2026年の料金）"
 
 
 def checked(**overrides) -> dict:
@@ -186,7 +207,7 @@ def test_a_checked_name_that_the_list_lacks_or_has_twice_is_an_error_tried_again
 def of_city(adapter, name: str, note: str = NEW_YEAR) -> PlaceRecord:
     names = [name, *(checked for checked in sports_hours(adapter.options.city_slug) if checked != name)]
     records = extract([listed(each, note=note, number=i + 1) for i, each in enumerate(names)], adapter)
-    [record] = [record for record in records if record.name == name]
+    [record] = [record for record in records if record.external_key == "A1"]
     return record
 
 
@@ -233,8 +254,9 @@ def test_every_entry_of_joso_and_ami_links_the_top_page_as_the_two_sites_ask_and
     for city, host in (("joso", "https://www.city.joso.lg.jp/"), ("ami", "https://www.town.ami.lg.jp/")):
         for name, facts in sports_hours(city).items():
             assert facts.official_url == host, name
-            assert re.search(rf"（{re.escape(host)}.+）$", facts.evidence["closed_days_text"]), name
-            assert "年末年始（12月" in facts.closed_days_text, name
+            read = facts.evidence["closed_days_text" if facts.closed_days_text else "conditions_text"]
+            assert re.search(rf"（{re.escape(host)}.+）$", read), name
+            assert facts.closed_days_text is None or "年末年始（12月" in facts.closed_days_text, name
 
 
 def test_the_community_center_of_mitsukaido_that_closed_for_good_is_given_no_new_hours():

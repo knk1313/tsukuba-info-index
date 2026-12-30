@@ -8,7 +8,12 @@ import pytest
 from tests.test_tsukuba_facilities import CHILDCARE, GYM, POOL, workbook
 from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError
 from tsukuba_pipeline.adapters.moriya_facilities import FACILITIES_URL, MORIYA_FACILITIES, SPORTS_URL
-from tsukuba_pipeline.adapters.sports_hours import DATA_FILE, parse_sports_hours, with_checked_hours
+from tsukuba_pipeline.adapters.sports_hours import (
+    DATA_FILE,
+    parse_sports_hours,
+    with_checked_hours,
+    with_hours_checked_by_name,
+)
 from tsukuba_pipeline.adapters.tsukuba_facilities import TSUKUBA_FACILITIES
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import PlaceRecord
@@ -84,7 +89,7 @@ def moriya_facilities(*left_out: str) -> dict[str, PlaceRecord]:
     rows += [[2, n, "302-0116", "守谷市1-1", "0297", hours, "図書の貸出し"] for n in names("moriya", "facility")]
     rows = [row for row in rows if row[1] not in left_out]
     document = FetchResult(url=FACILITIES_URL, status=200, content_type="x", body=workbook(header, *rows))
-    return {record.name: record for record in MORIYA_FACILITIES.extract(document, CONTEXT)}
+    return {record.external_key.split(":", 1)[1]: record for record in MORIYA_FACILITIES.extract(document, CONTEXT)}
 
 
 def test_a_gymnasium_of_the_spreadsheet_gets_the_hours_and_closed_days_read_on_its_official_page():
@@ -228,7 +233,8 @@ def test_refuses_an_entry_that_cannot_be_traced(missing):
 
 
 @pytest.mark.parametrize(
-    "field", ["hours_text", "closed_days_text", "summary", "reservation_text", "fee_text", "conditions_text"]
+    "field",
+    ["name", "address", "hours_text", "closed_days_text", "summary", "reservation_text", "fee_text", "conditions_text"],
 )
 def test_refuses_a_fact_without_the_words_of_the_official_page(field):
     with pytest.raises(ValueError):
@@ -287,6 +293,8 @@ def test_a_community_center_of_moriya_closes_two_days_less_over_the_new_year_tha
         assert centers[name].closed_days_text == "第2水曜日、年末年始（12月29日〜1月3日）、臨時休館日"
         assert centers[name].hours_text == "9:00〜17:00"
         assert centers[name].conditions_text.endswith("図書室は、ほかに第1月曜日と12月28日、1月4日も休み")
+        assert centers[name].name == f"もりりん{name.removesuffix('公民館')}（{name}）"
+        assert centers[name].external_key == f"facility:{name}"
 
 
 @pytest.mark.parametrize(
@@ -386,6 +394,8 @@ def test_every_entry_points_to_its_city_or_its_known_operator_and_names_a_place_
         "childcare:かつらぎクラブ": "katsuragi.or.jp",
         "childcare:ままとーんつどいの広場": "www.mamatone.org",
         "childcare:こどもの森広場": "www.t-kodomori.jp",
+        "childcare:チェリークラブ": "sakura-gakuen.ed.jp",
+        "childcare:花畑ひろば": "www.hanabatake.jp",
         "gymnasium:洞峰公園体育館": "www.doho-park.com",
         "pool:洞峰公園": "www.doho-park.com",
         "tennis:洞峰公園": "www.doho-park.com",
@@ -425,6 +435,9 @@ def base(name: str) -> list[str]:
     ]
 
 
+WITH_HOURS = ("こどもの森広場", "子育て総合支援センター")
+
+
 def test_a_childcare_support_base_gets_the_closing_days_its_own_page_gives_and_the_others_stay_as_listed():
     bases = childcare(*(base(name) for name in (*names("tsukuba", "childcare"), "つなぐ")))
     assert bases["子育て総合支援センター"].closed_days_text == "祝日、年末年始（12月29日〜1月3日）"
@@ -435,9 +448,25 @@ def test_a_childcare_support_base_gets_the_closing_days_its_own_page_gives_and_t
     assert bases["ままとーんつどいの広場"].closed_days_text == "祝日"
     assert bases["こどもの森広場"].closed_days_text == "土曜日、日曜日、祝日、園が指定した日"
     assert bases["こどもの森広場"].hours_text == "月曜日〜金曜日 9:30〜12:00、13:30〜16:00"
-    listed = {record.hours_text for name, record in bases.items() if name != "こどもの森広場"}
+    listed = {record.hours_text for name, record in bases.items() if name not in WITH_HOURS}
     assert listed == {"月曜日〜金曜日 9:30〜12:00"}
     assert (bases["つなぐ"].closed_days_text, bases["つなぐ"].verified_at) == (None, None)
+
+
+def test_the_childcare_center_of_tsukuba_opens_for_fewer_hours_on_sundays_when_only_its_playroom_is_open():
+    center = childcare(*(base(name) for name in names("tsukuba", "childcare")))["子育て総合支援センター"]
+    assert center.hours_text == "月〜土曜日 8:30〜17:00、日曜日 9:00〜16:00"
+    assert "つどいの場は9:00〜16:00" in center.conditions_text
+    assert "日曜日は、つどいの場だけ使える" in center.conditions_text
+
+
+def test_a_childcare_support_base_that_takes_bookings_says_how_and_still_says_who_may_use_it():
+    bases = childcare(*(base(name) for name in names("tsukuba", "childcare")))
+    assert bases["チェリークラブ"].reservation_text == "自由に遊ぶ時間は当日に電話で予約。イベントも予約制"
+    assert bases["花畑ひろば"].reservation_text == "予約サイトか電話で予約。空きがあれば当日も使える"
+    assert bases["こどもの森広場"].reservation_text == "翌月分の予約は、毎月25日からネットで受け付ける"
+    for name in ("チェリークラブ", "花畑ひろば", "こどもの森広場"):
+        assert bases[name].conditions_text == "つくば市に住む0歳〜就学前の子と保護者、妊娠中の人"
 
 
 def test_a_new_year_closing_without_dates_is_left_only_where_works_close_the_place_until_after_the_new_year():
@@ -451,6 +480,105 @@ def test_a_new_year_closing_without_dates_is_left_only_where_works_close_the_pla
         ("tsuchiura", "上高津貝塚ふるさと歴史の広場（考古資料館）"),
         ("moriya", "facility:守谷中央図書館"),
     }
+
+
+@pytest.mark.parametrize(
+    ("key", "address", "outdated"),
+    [
+        ("tennis:さくら運動公園", "茨城県つくば市流星台63", "茨城県つくば市金田1603"),
+        ("ground:さくら運動公園", "茨城県つくば市流星台63", "茨城県つくば市金田1603"),
+        ("ground:谷田部多目的広場", "茨城県つくば市谷田部5665", "茨城県つくば市谷田部5210"),
+    ],
+)
+def test_an_address_read_on_the_page_of_the_place_replaces_the_one_of_the_spreadsheet(key, address, outdated):
+    facts = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"][key]
+    [record] = with_checked_hours([place(external_key=key, address=outdated)], {key: facts})
+    assert (record.address, record.external_key) == (address, key)
+
+
+@pytest.mark.parametrize("park", ["さくら公園", "台山公園"])
+def test_a_court_resurfaced_since_the_spreadsheet_shows_its_surface_and_no_lights_since_its_page_is_silent_on_them(
+    park,
+):
+    assert tsukuba_facts(f"tennis:{park}").summary == "コート：人工芝。面数：2面"
+
+
+@pytest.mark.parametrize("key", ["gymnasium:洞峰公園体育館", "tennis:洞峰公園"])
+def test_the_online_booking_of_doho_park_starts_a_day_after_its_desk(key):
+    text = tsukuba_facts(key).reservation_text
+    assert "28日前の8:30から公園の窓口、その翌日の0:00からつくば市体育施設WEB予約サービス（登録が必要）" in text
+
+
+def test_a_link_the_spreadsheet_misspells_is_replaced_by_the_one_the_city_lists():
+    assert tsukuba_facts("jidokan:吾妻西児童館").official_url.endswith("/jidoukan/azumanishi/index.html")
+
+
+def test_the_tennis_court_of_tatsuzawa_park_shows_the_same_fee_as_matsugaoka_and_not_the_old_note():
+    court = checked("moriya", "sports:立沢公園テニスコート")
+    assert court.fee_text == "1時間 市内の人320円、市外の人540円"
+
+
+@pytest.mark.parametrize(
+    ("city", "key", "name"),
+    [
+        ("tsuchiura", "川口運動公園（野球場）", "J:COMスタジアム土浦（川口運動公園野球場）"),
+        ("tsuchiura", "川口運動公園（陸上競技場）", "J:COMフィールド土浦（川口運動公園陸上競技場）"),
+        ("tsuchiura", "神立公園野球場", "田中冷設神立野球場（神立公園野球場）"),
+        ("tsuchiura", "新治運動公園（野球場）", "雅電設ファミリー球場新治（新治運動公園野球場）"),
+        (
+            "tsuchiura",
+            "新治運動公園（多目的グラウンド）",
+            "つくば電気通信新治グラウンド（新治運動公園多目的グラウンド）",
+        ),
+        ("tsuchiura", "水郷プール", "H-NACヒューナックアクアパーク水郷（水郷プール）"),
+        ("tsuchiura", "市民会館", "クラフトシビックホール土浦（土浦市民会館）"),
+        ("joso", "石下総合体育館", "LIXIL石下総合体育館"),
+        ("joso", "図書館", "常総市立図書館"),
+        ("joso", "地域交流センター", "地域交流センター（豊田城）"),
+        ("ami", "あみ子育て支援センター", "まつうらわくわくパークあみ（あみ子育て支援センター）"),
+    ],
+)
+def test_a_place_shows_the_name_on_its_sign_with_the_old_one_and_keeps_its_key_so_its_page_stays_where_it_is(
+    city, key, name
+):
+    facts = parse_sports_hours(DATA_FILE.read_bytes())[city][key]
+    [record] = with_hours_checked_by_name([place(external_key="0001", name=key)], {key: facts})
+    assert (record.name, record.external_key) == (name, "0001")
+
+
+def test_the_exchange_center_of_joso_says_that_its_fee_is_waived_until_the_end_of_march():
+    assert checked("joso", "地域交流センター").fee_text == "一般400円、小中学生200円。2027年3月31日までは無料"
+
+
+def test_the_sports_park_of_ishige_links_the_top_page_and_says_which_field_closes_in_winter():
+    park = checked("joso", "石下総合運動公園")
+    assert park.official_url == "https://www.city.joso.lg.jp/"
+    assert park.conditions_text == "石下多目的広場は、グラウンドの状態が悪いため12月中旬〜3月中旬は使えない"
+
+
+def test_the_community_center_of_yoshiwara_forbids_eating_though_the_list_marks_it_allowed():
+    center = checked("ami", "阿見町立吉原交流センター")
+    assert center.amenities == {"food_allowed": "no"}
+    assert center.hours_text == "9:00〜19:00（夜間の利用がある日は21:00まで）"
+    assert center.conditions_text == "館内は原則飲食禁止（水分補給はできる。館長の許可があれば食事もできる）"
+
+
+def test_an_amenity_of_the_list_that_was_not_checked_stays_beside_the_checked_one():
+    facts = parse_sports_hours(DATA_FILE.read_bytes())["ami"]["阿見町立吉原交流センター"]
+    listed = place(external_key="1", amenities={"food_allowed": "yes", "parking": "yes"})
+    [record] = with_checked_hours([listed], {"1": facts})
+    assert record.amenities == {"food_allowed": "no", "parking": "yes"}
+
+
+def test_refuses_an_amenity_without_the_words_of_the_official_page():
+    with pytest.raises(ValueError, match="food_allowed"):
+        parse_sports_hours(body(entry(amenities={"food_allowed": "no"})))
+
+
+def test_the_library_of_ami_has_one_line_of_hours_for_each_part_of_the_week():
+    library = checked("ami", "阿見町立図書館")
+    assert library.hours_text == "火〜金曜日 9:00〜19:00、土・日曜日と祝日 9:00〜17:00"
+    assert library.closed_days_text == "月曜日、館内整理日、12月28日、年末年始（12月29日〜1月3日）、特別整理期間"
 
 
 @pytest.mark.parametrize(

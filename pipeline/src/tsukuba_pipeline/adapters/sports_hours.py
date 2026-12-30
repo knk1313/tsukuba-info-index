@@ -8,10 +8,19 @@ from pathlib import Path
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from tsukuba_pipeline.records import PlaceRecord
+from tsukuba_pipeline.records import AmenityValue, PlaceRecord
 
 DATA_FILE = Path(__file__).with_name("sports_hours.json")
-READ_FROM_PAGE = ("summary", "hours_text", "closed_days_text", "fee_text", "reservation_text", "conditions_text")
+READ_FROM_PAGE = (
+    "name",
+    "address",
+    "summary",
+    "hours_text",
+    "closed_days_text",
+    "fee_text",
+    "reservation_text",
+    "conditions_text",
+)
 LISTED_DESK = re.compile(r"申込先：[^。]+")
 
 
@@ -87,12 +96,15 @@ class CheckedHours(BaseModel):
 
     key: str = Field(min_length=1)
     checked_at: AwareDatetime
+    name: str | None = None
+    address: str | None = None
     summary: str | None = None
     hours_text: str | None = None
     closed_days_text: str | None = None
     fee_text: str | None = None
     reservation_text: str | None = None
     conditions_text: str | None = None
+    amenities: dict[str, AmenityValue] = Field(default_factory=dict)
     official_url: str | None = Field(default=None, min_length=1)
     closure: LongClosure | None = None
     booking: CheckedBooking | None = None
@@ -100,7 +112,8 @@ class CheckedHours(BaseModel):
 
     @model_validator(mode="after")
     def _traceable(self) -> "CheckedHours":
-        unproven = [name for name in READ_FROM_PAGE if getattr(self, name) and not self.evidence.get(name)]
+        written = [*(name for name in READ_FROM_PAGE if getattr(self, name)), *self.amenities]
+        unproven = [name for name in written if not self.evidence.get(name)]
         if unproven:
             raise ValueError(f"公式ページの語句がない: {self.key} {unproven}")
         if self.closure and not self.closed_days_text:
@@ -145,6 +158,7 @@ def _merged(record: PlaceRecord, facts: CheckedHours | None) -> PlaceRecord:
     return record.model_copy(
         update={
             **read,
+            "amenities": {**record.amenities, **facts.amenities},
             "official_url": facts.official_url or record.official_url,
             "verified_at": facts.checked_at,
             "evidence": evidence,

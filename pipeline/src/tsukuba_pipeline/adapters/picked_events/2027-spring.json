@@ -25,11 +25,11 @@
  },
  {
   "key": "kasumigaura-marathon-2027",
-  "checked_at": "2026-12-28T09:48:00+09:00",
+  "checked_at": "2026-12-30T11:30:00+09:00",
   "name": "かすみがうらマラソン兼国際ブラインドマラソン2027",
   "city_slug": "tsuchiura",
   "category_slug": "sports",
-  "summary": "土浦市の川口運動公園を会場にするマラソン大会です。フルマラソン、10マイル、5キロの3種目があり、視覚に障害のある選手の大会を兼ねます。出場には事前のエントリーが必要で、どの種目も先着順です。雨でも開きます。",
+  "summary": "土浦市の川口運動公園を会場にするマラソン大会です。フルマラソン、10マイル、5キロの3種目があり、視覚に障害のある選手の大会を兼ねます。エントリーは1月25日までで、どの種目も先着順です。2月1日から2月28日までは、参加料が1割高いレイトエントリーを受け付けます。雨でも開きます。",
   "occurrences": [
    {
     "starts_on": "2027-04-18",
@@ -38,8 +38,9 @@
    }
   ],
   "venue_name": "川口運動公園 J:COMフィールド土浦",
+  "address": "土浦市川口二丁目12番75号",
   "is_free": false,
-  "fee_text": "フルマラソン12,000円、10マイル9,000円、5キロ6,000円",
+  "fee_text": "フルマラソン12,000円、10マイル9,000円、5キロ6,000円。レイトエントリーは13,200円、9,900円、6,600円",
   "audiences": [
    "高校生以上の健康な方"
   ],
@@ -50,17 +51,18 @@
    "occurrences": "2027年4月18日（日）雨天決行 / 9:20 10マイル スタート / 9:45 フルマラソン スタート / 10:30 5キロ スタート",
    "year": "2027年4月18日（日）",
    "venue_name": "茨城県土浦市川口運動公園J:COMフィールド土浦（JR土浦駅東口から徒歩5分）",
-   "fee_text": "フル 12,000円 / 10マイル 9,000円 / 5km 6,000円（表の読み取り）",
-   "summary": "※エントリーはいずれも先着順です / 3種目ともに高校生以上の健康な方 / 雨天決行"
+   "address": "川口運動公園 土浦市川口二丁目12番75号（https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/sports/taiikushisetsu/ichiran/page005963.html）",
+   "fee_text": "フル 12,000円 / 10マイル 9,000円 / 5km 6,000円（表の読み取り） / 括弧内はレイトエントリー（13,200円）（9,900円）（6,600円）",
+   "summary": "※エントリーはいずれも先着順です / 3種目ともに高校生以上の健康な方 / 雨天決行 / 通常 2026年12月1日（火）10時～2027年1月25日（月）23時59分 / レイト 2027年2月1日（月）10時～2月28日（日）23時59分 / 通常エントリーより参加料を10％加算（https://www.kasumigaura-marathon.jp/entry/）"
   }
  },
  {
   "key": "kise-yacho-2027",
-  "checked_at": "2026-12-28T09:45:00+09:00",
+  "checked_at": "2026-12-30T11:30:00+09:00",
   "name": "吉瀬の里山で野鳥観察",
   "city_slug": "tsukuba",
   "category_slug": "community",
-  "summary": "天王池や雑木林のある吉瀬の里山で、野鳥を観察する会です。申込が必要で、定員は30名、多いときは抽選です。小学生は親子で参加します。天気が荒れたときは2月13日に延期します。",
+  "summary": "天王池や雑木林のある吉瀬の里山で、野鳥を観察する会です。申込は2月7日までで、定員は30名、多いときは抽選です。小学生は親子で参加します。天気が荒れたときは2月13日に延期します。",
   "occurrences": [
    {
     "starts_on": "2027-02-11",
@@ -103,6 +105,7 @@
    }
   ],
   "venue_name": "もりりん中央",
+  "address": "守谷市百合ケ丘二丁目2540番地の1",
   "organizer_name": "もりりん中央",
   "official_url": "https://www.city.moriya.ibaraki.jp/_res/projects/default_project/_page_/001/013/164/20261210-2.pdf",
   "evidence": {
@@ -110,6 +113,7 @@
    "occurrences": "15：00~9：00 日㈯13月3年9令和 日（縦書きの並びが逆。令和9年3月13日(土) 9:00~15:00）",
    "year": "令和9年3月13日(土)（縦書き） / 2026年12月10日発行",
    "venue_name": "もりりん中央 場 / ホール　もりりん中央 場",
+   "address": "もりりん中央（中央公民館）ホール（守谷市百合ケ丘二丁目2540番地の1）（https://www.city.moriya.ibaraki.jp/_res/projects/default_project/_page_/001/013/164/20261210-2.pdf）",
    "summary": "ワークショップ・お買い物、音楽の発表も…も楽しめる / 出店者・出演者 / ブース18（屋内10、屋外8） / 1月29日（金）12:00まで"
   }
  },
@@ -129,6 +133,7 @@
    }
   ],
   "venue_name": "もりりん中央 ホール",
+  "address": "守谷市百合ケ丘二丁目2540番地の1",
   "is_free": true,
   "fee_text": "入場無料",
   "organizer_name": "守谷市、OZ STUDIOほか",
@@ -138,17 +143,18 @@
    "occurrences": "16：00~／13：00開場12：40　日㈰14月2年9令和 日時▼（縦書きの並びが逆。令和9年2月14日(日) 開場12:40／13:00~16:00）",
    "year": "令和9年2月14日(日)（縦書き） / 2026年12月10日発行",
    "venue_name": "ホール　もりりん中央　会場▼",
+   "address": "もりりん中央（中央公民館）ホール（守谷市百合ケ丘二丁目2540番地の1）（https://www.city.moriya.ibaraki.jp/_res/projects/default_project/_page_/001/013/164/20261210-2.pdf）",
    "fee_text": "入場無料",
    "summary": "青春の音を聴きに行こう、バレンタインデーは / 取手第一高等学校軽音楽部, 水海道第一高等学校軽音楽部, 水海道第二高等学校音楽部, 藤代紫水高等学校軽音楽部 / 特別ゲスト シンガーソングライター / 「バレンタイン」「プレゼント」「あります」"
   }
  },
  {
   "key": "naro-science-cafe-50-2027",
-  "checked_at": "2026-12-28T09:49:00+09:00",
+  "checked_at": "2026-12-30T11:30:00+09:00",
   "name": "農研機構サイエンスカフェ 第50回「にじのきらめき」とサツマイモのゾウムシ",
   "city_slug": "tsukuba",
   "category_slug": "it-business",
-  "summary": "農研機構の研究者が、農業の研究を一般の人に話す会です。第1部は暑さに強い稲の品種「にじのきらめき」、第2部はサツマイモを食べるゾウムシを取り上げます。1月5日から申込を受け付け、定員は各部とも先着40名です。",
+  "summary": "農研機構の研究者が、農業の研究を一般の人に話す会です。第1部は暑さに強い稲の品種「にじのきらめき」、第2部はサツマイモを食べるゾウムシを取り上げます。申込は1月5日から2月15日までで、定員は各部とも先着40名です。",
   "occurrences": [
    {
     "starts_on": "2027-02-20",
@@ -179,7 +185,7 @@
    "year": "2027年2月20日(土曜日)",
    "venue_name": "食と農の科学館 / 茨城県つくば市観音台3-1-1",
    "fee_text": "参加費無料・事前申込が必要です。",
-   "summary": "対象:農作物生産者、一般の方 / 定員 ①、② 各回40名 / 申込開始は1月5日(火)からです / 希望者多数の場合は、先着順とさせていただきます。"
+   "summary": "対象:農作物生産者、一般の方 / 定員 ①、② 各回40名 / 申込開始は1月5日(火)からです / 希望者多数の場合は、先着順とさせていただきます。 / 申込期限は2月15日(月)です。定員になり次第終了します。"
   }
  },
  {
@@ -215,11 +221,11 @@
  },
  {
   "key": "ryugasaki-relay-marathon-2027",
-  "checked_at": "2026-12-28T09:46:00+09:00",
+  "checked_at": "2026-12-30T11:30:00+09:00",
   "name": "龍ケ崎リレーマラソン大会2027",
   "city_slug": "ryugasaki",
   "category_slug": "sports",
-  "summary": "1周約1.6キロメートルのコースを、2人から8人のチームで3時間走るリレーマラソンです。小学1、2年生と保護者の親子ラン、小学3年生からのジュニアランもあります。どれも事前の申込が必要で、先着順です。",
+  "summary": "1周約1.6キロメートルのコースを、2人から8人のチームで3時間走るリレーマラソンです。小学1、2年生と保護者の親子ラン、小学3年生からのジュニアランもあります。申込はどれも2月19日までで、先着順です。",
   "occurrences": [
    {
     "starts_on": "2027-03-13",
@@ -228,6 +234,7 @@
    }
   ],
   "venue_name": "AIメカテックフィールド龍ケ崎（たつのこフィールド）、龍ヶ岡公園特設コース",
+  "address": "龍ケ崎市中里2丁目1番地7",
   "is_free": false,
   "fee_text": "リレー1人3,000円（学生2,000円）、親子1組2,000円、ジュニア1人1,000円",
   "audiences": [
@@ -242,6 +249,7 @@
    "occurrences": "令和9年3月13日（土曜日） / 競技スタート:午前9時から",
    "year": "令和9年3月13日（土曜日）",
    "venue_name": "AI(あい)メカテックフィールド龍ケ崎（龍ケ崎市陸上競技場「たつのこフィールド」） / 龍ケ崎市龍ヶ岡公園特設コース",
+   "address": "龍ケ崎市龍ヶ岡公園特設コース（龍ケ崎市中里2丁目1番地7）",
    "fee_text": "親子 2,000円（ペア） / ジュニア 1,000円（1人当たり） / 一般 3,000円（1人当たり） / 学生 2,000円（1人当たり）",
    "summary": "1周約1.6キロメートルの特設コース / 小学1年生から2年生までの児童と保護者 / 小学生3年生から6年生までの男女 / 中学生以上で、1チーム当たり2人から8人までの人数でチームを編成。 / タスキをつないで3時間で何周できるか周回数を競います。 / 参加定員（先着） / 令和9年2月19日（午後11時59分）"
   }
@@ -341,7 +349,7 @@
  },
  {
   "key": "shimotsuma-hina-2027",
-  "checked_at": "2026-12-28T09:49:00+09:00",
+  "checked_at": "2026-12-30T11:30:00+09:00",
   "name": "第15回ひなに魅せられて～博物館のひなまつり～（下妻市ふるさと博物館）",
   "city_slug": "shimotsuma",
   "category_slug": "exhibition-workshop",
@@ -349,18 +357,58 @@
   "occurrences": [
    {
     "starts_on": "2027-02-02",
-    "ends_on": "2027-03-07"
+    "ends_on": "2027-02-07",
+    "start_time": "09:00",
+    "end_time": "16:30"
+   },
+   {
+    "starts_on": "2027-02-09",
+    "ends_on": "2027-02-11",
+    "start_time": "09:00",
+    "end_time": "16:30"
+   },
+   {
+    "starts_on": "2027-02-13",
+    "ends_on": "2027-02-14",
+    "start_time": "09:00",
+    "end_time": "16:30"
+   },
+   {
+    "starts_on": "2027-02-16",
+    "ends_on": "2027-02-21",
+    "start_time": "09:00",
+    "end_time": "16:30"
+   },
+   {
+    "starts_on": "2027-02-23",
+    "ends_on": "2027-02-23",
+    "start_time": "09:00",
+    "end_time": "16:30"
+   },
+   {
+    "starts_on": "2027-02-25",
+    "ends_on": "2027-02-28",
+    "start_time": "09:00",
+    "end_time": "16:30"
+   },
+   {
+    "starts_on": "2027-03-02",
+    "ends_on": "2027-03-07",
+    "start_time": "09:00",
+    "end_time": "16:30"
    }
   ],
   "venue_name": "下妻市ふるさと博物館",
+  "address": "茨城県下妻市長塚乙77番地",
   "is_free": true,
   "fee_text": "会期中入館無料",
   "official_url": "https://www.city.shimotsuma.lg.jp/cal.php?mode=detail&lc=0&category=0&year=2027&month=2&day=2",
   "evidence": {
    "name": "ふるさと博物館企画展「第15回ひなに魅せられて～博物館のひなまつり～」",
-   "occurrences": "令和9年2月2日（火）～3月7日（日）",
+   "occurrences": "令和9年2月2日（火）～3月7日（日） / 休館日 2月8日（月）・12日（金）・15日（月）・22日（月）・24日（水）・3月1日（月） / 午前9時から午後4時30分まで（https://www.city.shimotsuma.lg.jp/sisetsu/page008204.html）",
    "year": "令和9年2月2日（火）～3月7日（日）",
    "venue_name": "ふるさと博物館",
+   "address": "〒304-0056 下妻市長塚乙77番地（https://www.city.shimotsuma.lg.jp/sisetsu/page008204.html）",
    "fee_text": "会期中入館無料",
    "summary": "当館の所蔵品をはじめ、市内のご家庭で大切に守られてきた江戸から令和にいたるおひなさまを展示します。 / 2月8日（月）・12日（金）・15日（月）・22日（月）・24日（水）・3月1日（月）"
   }
@@ -385,6 +433,7 @@
    }
   ],
   "venue_name": "下妻市ふるさと博物館 エントランスホール",
+  "address": "茨城県下妻市長塚乙77番地",
   "is_free": true,
   "fee_text": "無料",
   "official_url": "https://www.city.shimotsuma.lg.jp/cal.php?mode=detail&lc=0&category=0&year=2027&month=2&day=28",
@@ -393,6 +442,7 @@
    "occurrences": "令和9年2月28日（日） / 午前の部11時～ 午後の部1時30分～",
    "year": "令和9年2月28日（日）",
    "venue_name": "ふるさと博物館エントランスホール",
+   "address": "〒304-0056 下妻市長塚乙77番地（https://www.city.shimotsuma.lg.jp/sisetsu/page008204.html）",
    "fee_text": "無料",
    "summary": "バイオリン・二胡・ピアノ・歌唱によるコンサート （立見でのご鑑賞になります）"
   }
@@ -412,6 +462,7 @@
    }
   ],
   "venue_name": "イオンモール下妻 1階 フォレストコート",
+  "address": "茨城県下妻市堀篭972-1",
   "audiences": [
    "下妻市に在住、在園、在学の幼児と小学1、2年生（保護者が市内に在勤、祖父母が市内に在住の場合も可）"
   ],
@@ -422,17 +473,18 @@
    "occurrences": "令和9年2月21日（日）午後1時30分 開会",
    "year": "令和9年2月21日（日）",
    "venue_name": "イオンモール下妻 1階 フォレストコート",
+   "address": "茨城県下妻市堀篭972-1（https://www.aeonmall.com/facility/detail/1375/）",
    "summary": "カルタ取り競技は2人1組のチーム対抗によるトーナメント制とし / 就学前幼児、小学1年生、小学2年生を対象として / 各部門10組20名を募集します。 / 令和9年1月29日（金）まで",
    "audiences": "幼児、児童本人が、市内在住・在園・在学 / 保護者が市内在勤 / 祖父母が市内在住"
   }
  },
  {
   "key": "toride-emp-heiwa-2027",
-  "checked_at": "2026-12-28T09:46:00+09:00",
+  "checked_at": "2026-12-30T11:30:00+09:00",
   "name": "市民大学 東京大学EMP特別講座「平和の民衆的基盤：19世紀、第一次世界大戦、その後」",
   "city_slug": "toride",
   "category_slug": "community",
-  "summary": "取手市の市民大学の講座で、講師は東京大学の名誉教授、小野塚知二さんです。戦争が起きるには民衆の側の基盤が要るという見方から、平和の成り立つ条件を歴史の中に探ります。事前の申込が必要で、定員は先着400名です。",
+  "summary": "取手市の市民大学の講座で、講師は東京大学の名誉教授、小野塚知二さんです。戦争が起きるには民衆の側の基盤が要るという見方から、平和の成り立つ条件を歴史の中に探ります。申込は1月26日まで（必着）で、定員は先着400名です。",
   "occurrences": [
    {
     "starts_on": "2027-02-02",
@@ -442,6 +494,7 @@
    }
   ],
   "venue_name": "ニチガス取手ウェルネスプラザ 多目的ホール",
+  "address": "茨城県取手市新町2-5-25",
   "is_free": true,
   "fee_text": "無料",
   "official_url": "https://www.city.toride.ibaraki.jp/life-long/bunkakatsudo/shogaigakushu/boshujoho/r8/emp/heiwanominshutekikiban.html",
@@ -450,6 +503,7 @@
    "occurrences": "令和9年2月2日（火曜日）午後2時から午後4時（受付・開場は午後1時より）",
    "year": "令和9年2月2日（火曜日）",
    "venue_name": "ニチガス取手ウェルネスプラザ　多目的ホール",
+   "address": "取手市新町2-5-25（https://www.city.toride.ibaraki.jp/wellness/shisetsu/001.html）",
    "fee_text": "無料",
    "summary": "小野塚　知二　氏（東京大学名誉教授） / いかなる戦争も民衆的基盤なしには発生しなかったということに注目して、平和の民衆的基盤の歴史的な可能性を探ります。 / 400名（先着順） / 1月26日（火曜日）必着"
   }
@@ -488,7 +542,7 @@
  },
  {
   "key": "tsuchiura-kimuradai-york-2027",
-  "checked_at": "2026-12-28T09:49:00+09:00",
+  "checked_at": "2026-12-30T11:30:00+09:00",
   "name": "木村大×アンドリュー・ヨーク ギターコンサート（クラフトシビックホール土浦）",
   "city_slug": "tsuchiura",
   "category_slug": "music-culture",
@@ -500,7 +554,8 @@
     "start_time": "15:00"
    }
   ],
-  "venue_name": "クラフトシビックホール土浦",
+  "venue_name": "クラフトシビックホール土浦 小ホール",
+  "address": "茨城県土浦市東真鍋町2-6",
   "is_free": false,
   "fee_text": "全席指定6,000円、当日6,500円",
   "organizer_name": "木村大 Music Lab.",
@@ -510,6 +565,7 @@
    "occurrences": "2027年2月11日（木曜日・祝日） / 15時開演（14時30分開場）",
    "year": "2027年2月11日（木曜日・祝日）",
    "venue_name": "クラフトシビックホール土浦　（土浦市民会館）　小ホール（同じ会館のチケット一覧 page003470.html では大ホール）",
+   "address": "〒300-0052 茨城県土浦市東真鍋町2-6（https://www.city.tsuchiura.lg.jp/craft-civic-hall-tsuchiura/news/page023775.html）",
    "fee_text": "全席指定　6,000円　（税込） / 当日 6,500円（page003470.html）",
    "summary": "※未就学児入場不可 / 全席指定 / 029-822-8891（直）"
   }
@@ -608,6 +664,7 @@
    }
   ],
   "venue_name": "土浦市立博物館 視聴覚ホール",
+  "address": "茨城県土浦市中央一丁目15-18",
   "is_free": false,
   "fee_text": "各回100円",
   "audiences": [
@@ -620,6 +677,7 @@
    "occurrences": "令和8年3月3日・10日・17日・24日・31日　いずれも水曜日（「令和8年」はページの誤記。2026年の3月3日は火曜日） / 午前10時30分～正午",
    "year": "令和9年1月6日（水）～2月19日（金）（申込期間） / 【更新日】2026年12月26日 / いずれも水曜日",
    "venue_name": "当館　視聴覚ホール（定員40名）",
+   "address": "〒300-0043 茨城県土浦市中央一丁目15-18（博物館のページ）",
    "fee_text": "各回100円",
    "summary": "くずし字の学び方・読解のコツ・古文書の様式と機能 / 土浦藩の洪水記録を読む―出水見合之事— / 水辺の営みを古文書に見る―村方文書に見る水辺の村々― / 40名（高校生以上の方） / 電話、あるいは受付で（氏名・連絡先）"
   }
@@ -664,6 +722,7 @@
    }
   ],
   "venue_name": "クラフトシビックホール土浦 大ホール",
+  "address": "茨城県土浦市東真鍋町2-6",
   "is_free": false,
   "fee_text": "全席指定3,000円、当日3,500円",
   "organizer_name": "𠮷田正記念オーケストラ",
@@ -673,6 +732,7 @@
    "occurrences": "2027年3月7日（日曜日） / 14時30分開演（14時開場）",
    "year": "2027年3月7日（日曜日）",
    "venue_name": "クラフトシビックホール土浦（土浦市民会館）　大ホール",
+   "address": "〒300-0052 茨城県土浦市東真鍋町2-6（https://www.city.tsuchiura.lg.jp/craft-civic-hall-tsuchiura/news/page023775.html）",
    "fee_text": "全席指定　（税込）　3,000円　　当日券3,500円",
    "summary": "主催：𠮷田正記念オーケストラ / 未就学児入場不可 / 全席指定"
   }
@@ -687,16 +747,31 @@
   "occurrences": [
    {
     "starts_on": "2027-02-09",
-    "ends_on": "2027-02-21"
+    "ends_on": "2027-02-14",
+    "start_time": "09:30",
+    "end_time": "17:00"
+   },
+   {
+    "starts_on": "2027-02-16",
+    "ends_on": "2027-02-20",
+    "start_time": "09:30",
+    "end_time": "17:00"
+   },
+   {
+    "starts_on": "2027-02-21",
+    "ends_on": "2027-02-21",
+    "start_time": "09:30"
    }
   ],
   "venue_name": "茨城県つくば美術館",
+  "address": "茨城県つくば市吾妻2-8",
   "official_url": "https://www.tsukuba.museum.ibk.ed.jp/schedule.html",
   "evidence": {
    "name": "全室令和８年度 筑波大学芸術専門学群卒業制作展　[総合]※会期中、前期・後期の展示替えがあります",
-   "occurrences": "2/9(火)～2/21(日)※",
+   "occurrences": "2/9(火)～2/21(日)※ / 開館時間 9時30分～17時 ［入場は16時30分まで］ / 休館日 月曜日（ただし祝日の場合は開館、翌日休館）（https://www.tsukuba.museum.ibk.ed.jp/guide.html）",
    "year": "「2027年」の見出しの下の「２月」「3月」の行（schedule.html）",
    "venue_name": "茨城県つくば美術館（schedule.html の見出しとページ名）",
+   "address": "茨城県つくば美術館（つくば市吾妻2-8）（https://tsukubabunka.main.jp/activity/a2026/15/15.html）",
    "summary": "全室令和８年度 筑波大学芸術専門学群卒業制作展　[総合]※会期中、前期・後期の展示替えがあります / 月曜日（ただし祝日の場合は開館、翌日休館）（https://www.tsukuba.museum.ibk.ed.jp/guide.html） / ※都合により展覧会名や内容、開催週は変更する場合があります。"
   }
  },
@@ -714,12 +789,14 @@
    }
   ],
   "venue_name": "茨城県つくば美術館",
+  "address": "茨城県つくば市吾妻2-8",
   "official_url": "https://www.tsukuba.museum.ibk.ed.jp/schedule.html",
   "evidence": {
    "name": "全室第26回チャレンジアートフェスティバル in つくば　［総合］",
    "occurrences": "3/9(火)～3/14(日)",
    "year": "「2027年」の見出しの下の「２月」「3月」の行（schedule.html）",
    "venue_name": "茨城県つくば美術館（schedule.html の見出しとページ名）",
+   "address": "茨城県つくば美術館（つくば市吾妻2-8）（https://tsukubabunka.main.jp/activity/a2026/15/15.html）",
    "summary": "全室第26回チャレンジアートフェスティバル in つくば　［総合］ / 月曜日（ただし祝日の場合は開館、翌日休館）（https://www.tsukuba.museum.ibk.ed.jp/guide.html） / ※都合により展覧会名や内容、開催週は変更する場合があります。"
   }
  },
@@ -737,12 +814,14 @@
    }
   ],
   "venue_name": "茨城県つくば美術館",
+  "address": "茨城県つくば市吾妻2-8",
   "official_url": "https://www.tsukuba.museum.ibk.ed.jp/schedule.html",
   "evidence": {
    "name": "第1室Cosmic art Mira　こころで、かんじて、つくる、アートの作品展　［総合］",
    "occurrences": "3/2(火)～3/7(日)",
    "year": "「2027年」の見出しの下の「２月」「3月」の行（schedule.html）",
    "venue_name": "茨城県つくば美術館（schedule.html の見出しとページ名）",
+   "address": "茨城県つくば美術館（つくば市吾妻2-8）（https://tsukubabunka.main.jp/activity/a2026/15/15.html）",
    "summary": "第1室Cosmic art Mira　こころで、かんじて、つくる、アートの作品展　［総合］ / 月曜日（ただし祝日の場合は開館、翌日休館）（https://www.tsukuba.museum.ibk.ed.jp/guide.html） / ※都合により展覧会名や内容、開催週は変更する場合があります。"
   }
  },
@@ -760,12 +839,14 @@
    }
   ],
   "venue_name": "茨城県つくば美術館",
+  "address": "茨城県つくば市吾妻2-8",
   "official_url": "https://www.tsukuba.museum.ibk.ed.jp/schedule.html",
   "evidence": {
    "name": "全室光山茂・光山明 二人展―静かな告発、あるいはレクイエム―　[絵画・写真他]",
    "occurrences": "2/23(火・祝)～2/28(日)",
    "year": "「2027年」の見出しの下の「２月」「3月」の行（schedule.html）",
    "venue_name": "茨城県つくば美術館（schedule.html の見出しとページ名）",
+   "address": "茨城県つくば美術館（つくば市吾妻2-8）（https://tsukubabunka.main.jp/activity/a2026/15/15.html）",
    "summary": "全室光山茂・光山明 二人展―静かな告発、あるいはレクイエム―　[絵画・写真他] / 月曜日（ただし祝日の場合は開館、翌日休館）（https://www.tsukuba.museum.ibk.ed.jp/guide.html） / ※都合により展覧会名や内容、開催週は変更する場合があります。"
   }
  },
@@ -785,6 +866,7 @@
    }
   ],
   "venue_name": "茨城県つくば美術館 2階 講座室",
+  "address": "茨城県つくば市吾妻2-8",
   "is_free": true,
   "fee_text": "無料",
   "official_url": "https://www.tsukuba.museum.ibk.ed.jp/event.html",
@@ -793,6 +875,7 @@
    "occurrences": "2027年2月13日(土) 13:00～16:00",
    "year": "2027年2月13日(土)",
    "venue_name": "つくば美術館2階 講座室",
+   "address": "茨城県つくば美術館（つくば市吾妻2-8）（https://tsukubabunka.main.jp/activity/a2026/15/15.html）",
    "fee_text": "無料",
    "summary": "田島 直樹 氏（筑波大学芸術系教授） / 当日自由参加 / ※時間内はご自由にご覧いただけます / 今回の実演では様々な色インクを使用して、同一の版から異なる色彩の銅版画が生まれる様子をご覧いただけます。"
   }
@@ -811,12 +894,14 @@
    }
   ],
   "venue_name": "茨城県つくば美術館",
+  "address": "茨城県つくば市吾妻2-8",
   "official_url": "https://www.tsukuba.museum.ibk.ed.jp/schedule.html",
   "evidence": {
    "name": "全室中嶌虎威と游美会日本画展　［絵画］",
    "occurrences": "3/16(火)～3/22(月・振)",
    "year": "「2027年」の見出しの下の「２月」「3月」の行（schedule.html）",
    "venue_name": "茨城県つくば美術館（schedule.html の見出しとページ名）",
+   "address": "茨城県つくば美術館（つくば市吾妻2-8）（https://tsukubabunka.main.jp/activity/a2026/15/15.html）",
    "summary": "全室中嶌虎威と游美会日本画展　［絵画］ / 月曜日（ただし祝日の場合は開館、翌日休館）（https://www.tsukuba.museum.ibk.ed.jp/guide.html） / ※都合により展覧会名や内容、開催週は変更する場合があります。"
   }
  },
@@ -834,6 +919,7 @@
    }
   ],
   "venue_name": "つくば市役所 芝生広場（集合）",
+  "address": "茨城県つくば市研究学園一丁目1番地1",
   "organizer_name": "つくば市健康増進施設いきいきプラザ",
   "official_url": "https://www.city.tsukuba.lg.jp/kenko_iryo_fukushi/kenkoiryo/zoushin/23610.html",
   "evidence": {
@@ -841,6 +927,7 @@
    "occurrences": "令和9年3月7日 | つくば市役所芝生広場 | つくばエクスプレス沿線コース",
    "year": "令和9年3月7日",
    "venue_name": "つくば市役所芝生広場",
+   "address": "茨城県つくば市研究学園一丁目1番地1（https://www.city.tsukuba.lg.jp/shisetsu/bunkagakushu/1007121.html）",
    "summary": "令和9年3月7日 | つくば市役所芝生広場 | つくばエクスプレス沿線コース / 「つくばウォークの日」のイベントウォーク情報 / 雨天中止 / 不要",
    "fee_text": "無料"
   },
@@ -863,12 +950,14 @@
    }
   ],
   "venue_name": "中央生涯学習センター 駐車場",
+  "address": "茨城県牛久市柏田町1606-1",
   "official_url": "https://www.city.ushiku.lg.jp/data/doc/1798076683_doc_257_0.pdf",
   "evidence": {
    "name": "第176回うしくゴッ多市",
    "occurrences": "2 月 14日 （日） 午前９時～午後２時",
    "year": "広報うしく 2027年1月1日号 と「2 月 14日 （日）」",
    "venue_name": "所中央生涯学習センター駐車場",
+   "address": "〒300-1211 茨城県牛久市柏田町1606-1（https://www.city.ushiku.lg.jp/kanko-bunka-sports/culture/shogaigakushu-center/page000327.html）",
    "summary": "出店募集 / フリーマーケット / 個人・グループ・プロ・ア…マチュアは問いません / 約50区画 / ※定員を超えた場合は抽選 / ▼申込期間／１月 4日 （月） ～ 18日 （月）必着"
   }
  }

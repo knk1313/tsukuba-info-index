@@ -205,6 +205,20 @@ def test_leaves_the_fee_of_the_tennis_courts_of_ryugasaki_empty_since_the_page_m
     assert {venue(key).fee_text for key in keys} == {None}
 
 
+def test_the_library_room_in_four_community_centers_of_tsukuba_closes_on_days_the_center_itself_is_open():
+    by_key = {record.external_key: record for record in published()}
+    rooms = {key for key, record in by_key.items() if (record.conditions_text or "").startswith("図書室は")}
+    assert rooms == {f"{name}-exchange-center" for name in ("tsukuba", "yatabe", "onogawa", "kukizaki")}
+    for key in rooms:
+        assert by_key[key].conditions_text == (
+            "図書室は、火〜金曜日 9:30〜19:00、土・日曜日と祝日 9:30〜17:00。"
+            "月曜日（祝日の場合は原則翌日）と12月28日〜1月4日は休み"
+        )
+        assert (
+            "https://www.city.tsukuba.lg.jp/library/information/index.html" in by_key[key].evidence["conditions_text"]
+        )
+
+
 def test_covers_all_sixteen_community_centers_of_tsukuba():
     names = [name for _, name in venues_in("tsukuba") if name.endswith("交流センター")]
     assert len(names) == len(set(names)) == 16
