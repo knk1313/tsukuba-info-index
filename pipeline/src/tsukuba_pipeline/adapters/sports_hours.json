@@ -575,10 +575,10 @@
       "hours_text": "7月1日〜8月31日 9:30〜11:30、13:00〜15:00、15:30〜17:30",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html",
       "booking": {
-        "checked_at": "2026-12-28T19:59:00+09:00",
+        "checked_at": "2026-12-30T11:00:00+09:00",
         "fee_text": "2時間 一般220円、中学生以下110円",
         "evidence": {
-          "fee_text": "2時間=大人220円・子供110円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html ）／屋外プール 中学生以下 110円、一般 220円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）"
+          "fee_text": "利用区分 一般 中学生以下／1時間帯（2時間） 220円 110円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html ）／屋外プール 中学生以下 110円、一般 220円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）"
         }
       },
       "evidence": {
@@ -1264,10 +1264,12 @@
       "checked_at": "2026-12-27T17:35:00+09:00",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html",
       "booking": {
-        "checked_at": "2026-12-28T19:59:00+09:00",
+        "checked_at": "2026-12-30T11:00:00+09:00",
         "is_free": true,
+        "reservation_rule": "10日前までに公園使用申請書を提出",
         "evidence": {
-          "is_free": "花畑近隣公園のソフトボール場（使用料は無料）（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）／料金: 無料（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html ）"
+          "is_free": "花畑近隣公園のソフトボール場（使用料は無料）（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）／料金: 無料（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html ）",
+          "reservation_text": "ソフトボールグランドを使用しようとするときは、使用予定日の10日前までに公園使用申請書を公園・施設課に提出ください。（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html ）"
         }
       }
     },
@@ -1278,10 +1280,12 @@
       "closed_days_text": "第1・第3木曜日、12月31日、1月1日。プールや温浴施設は6月の定期点検の期間、多目的広場は芝生の養生日も休み（日程は施設に確認）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1003184.html",
       "booking": {
-        "checked_at": "2026-12-28T19:59:00+09:00",
+        "checked_at": "2026-12-30T11:00:00+09:00",
         "fee_text": "スポーツフィールド 1時間2,090円",
+        "reservation_rule": "スポーツフィールドは事前に予約",
         "evidence": {
-          "fee_text": "多目的広場「スポーツフィールド」利用料金：1時間につき2,090円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1003184.html ）／2,090円（ https://tsukuba-wp.com/price/ ）"
+          "fee_text": "多目的広場「スポーツフィールド」利用料金：1時間につき2,090円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1003184.html ）／2,090円（ https://tsukuba-wp.com/price/ ）",
+          "reservation_text": "スポーツフィールド（多目的広場）利用料金 ご利用には事前予約が必要です。（ https://tsukuba-wp.com/price/ ）"
         }
       },
       "evidence": {

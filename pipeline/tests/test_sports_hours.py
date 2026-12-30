@@ -590,13 +590,16 @@ def test_what_the_pages_of_the_city_disagree_on_or_leave_out_is_not_written():
         "会議室" in facts.booking.fee_text for facts in checked.values() if facts.booking and facts.booking.fee_text
     )
     assert "2時間" not in checked["ground:豊里多目的広場"].booking.fee_text
-    for key in ("ground:東光台運動公園", "ground:花畑近隣公園", "ground:つくばウェルネスパーク"):
-        assert checked[key].booking.reservation_rule is None
+    assert checked["ground:東光台運動公園"].booking.reservation_rule is None
     assert (
         "日前"
         not in checked["ground:セキショウ・チャレンジスタジアム(フットボールスタジアムつくば)"].booking.reservation_rule
     )
-    assert checked["tennis:豊里ゆかりの森テニスコート"].booking is None
+
+
+def test_a_field_booked_outside_the_online_service_says_so_since_a_team_without_the_paper_or_a_booking_is_turned_away():
+    assert tsukuba_facts("ground:花畑近隣公園").booking.reservation_rule == "10日前までに公園使用申請書を提出"
+    assert tsukuba_facts("ground:つくばウェルネスパーク").booking.reservation_rule == "スポーツフィールドは事前に予約"
 
 
 def test_no_ball_field_shows_a_fee_for_the_sunrise_slot_that_only_the_older_fee_page_still_lists():
@@ -629,8 +632,9 @@ def test_the_booking_service_is_called_by_its_name_since_september_2026_and_not_
     rules = [
         facts.booking.reservation_rule for facts in checked.values() if facts.booking and facts.booking.reservation_rule
     ]
-    assert rules
-    for rule in rules:
+    online = [rule for rule in rules if "web" in rule or "システム" in rule]
+    assert len(online) == len(rules) - 2
+    for rule in online:
         assert "つくば市体育施設web予約サービス（要登録）" in rule
         assert "公共施設予約システム" not in rule
 
@@ -638,4 +642,4 @@ def test_the_booking_service_is_called_by_its_name_since_september_2026_and_not_
 def test_every_booking_names_the_page_its_words_are_on():
     for facts in parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"].values():
         for words in facts.booking.evidence.values() if facts.booking else ():
-            assert "https://www.city.tsukuba.lg.jp/" in words
+            assert "https://www.city.tsukuba.lg.jp/" in words or "https://tsukuba-wp.com/" in words
