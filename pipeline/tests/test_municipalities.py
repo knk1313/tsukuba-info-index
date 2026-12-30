@@ -41,7 +41,6 @@ def test_every_spelling_of_ryugasaki_is_the_same_city(written):
     [
         ("ami", None),
         ("ami", "本郷ふれあいセンター 多目的ホール"),
-        ("ami", "霞ヶ浦文化体育会館"),
         ("ami", "土浦日大高等学校"),
         ("ami", "茨城県土浦合同庁舎"),
         ("tsuchiura", "つくばカピオ"),
@@ -53,6 +52,34 @@ def test_every_spelling_of_ryugasaki_is_the_same_city(written):
 )
 def test_a_place_name_without_the_word_for_city_or_town_proves_nothing_so_the_city_of_the_source_stays(source, venue):
     assert held_in(source, None, venue) == (source, [])
+
+
+@pytest.mark.parametrize(
+    "written",
+    [
+        "霞ヶ浦文化体育会館",
+        "霞ケ浦文化体育会館",
+        "霞が浦文化体育会館",
+        "霞ｹ浦文化体育会館",
+        "茨城県立霞ヶ浦文化体育会館 メインアリーナ",
+    ],
+)
+def test_a_venue_whose_address_was_checked_puts_the_event_in_its_city_though_its_name_carries_no_city(written):
+    assert held_in("ami", None, written) == ("tsuchiura", [])
+
+
+def test_a_checked_venue_that_stands_beside_another_municipality_does_not_decide_between_the_two():
+    assert held_in("ami", None, "霞ヶ浦文化体育会館、阿見町民体育館") == ("ami", [])
+    assert held_in("ami", "阿見町中央1-1-1", "霞ヶ浦文化体育会館") == ("ami", [])
+
+
+def test_a_checked_venue_named_only_for_rain_or_as_the_place_to_ask_does_not_move_the_event():
+    assert held_in("ami", None, "雨天時：霞ヶ浦文化体育会館") == ("ami", [])
+    assert held_in("ami", None, "総合運動公園（申込先：霞ヶ浦文化体育会館）") == ("ami", [])
+
+
+def test_only_checked_venues_are_looked_up_so_a_park_beside_one_still_proves_nothing():
+    assert held_in("ami", None, "霞ヶ浦総合公園") == ("ami", [])
 
 
 @pytest.mark.parametrize(
