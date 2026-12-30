@@ -81,7 +81,7 @@ def test_the_fee_of_a_court_does_not_become_the_fee_of_the_park_since_walking_in
 def test_a_park_that_was_not_checked_stays_as_the_spreadsheet_has_it():
     record = tsukuba(("洞峰公園", "332台(有料)", "桜"))["洞峰公園"]
     assert (record.summary, record.access_text) == ("特徴：桜", "駐車場332台（有料）")
-    assert (record.official_url, record.verified_at, record.evidence) == (None, None, {})
+    assert (record.verified_at, record.evidence) == (None, {"official_url": "洞峰公園"})
 
 
 def test_the_parks_of_moriya_are_read_without_these_facilities():
@@ -117,10 +117,11 @@ def test_a_park_whose_parking_the_city_page_does_not_call_free_does_not_say_so()
     assert record.access_text == "駐車場10台"
 
 
-def test_the_tower_and_the_go_karts_give_their_hours_and_closed_days_since_a_family_would_come_on_a_monday():
+def test_the_tower_and_the_park_with_go_karts_give_their_hours_and_closed_days_since_a_family_would_come_on_a_monday():
     tower, karts = CHECKED["松見公園"], CHECKED["さくら交通公園"]
     assert tower.closed_days_text == "展望塔は第2・第4月曜日、12月29日〜1月3日"
-    assert karts.closed_days_text.startswith("ゴーカートと貸し自転車は月曜日（祝日の場合は火曜日）")
+    assert karts.hours_text == "9:00〜17:00。ゴーカートと貸し自転車は10:00〜16:30"
+    assert karts.closed_days_text == "12月28日〜1月4日。ゴーカートと貸し自転車は月曜日（祝日の場合は火曜日）も休み"
     assert "木曜日" in karts.conditions_text
     [record] = with_facilities([park(name="さくら交通公園")], [karts])
     assert (record.hours_text, record.conditions_text) == (karts.hours_text, karts.conditions_text)
@@ -156,7 +157,7 @@ def test_a_pool_and_a_ball_field_that_open_only_part_of_the_year_say_when():
         assert "12〜2月は休み" in field.note
 
 
-def test_no_park_of_tsukuba_claims_play_equipment_since_the_city_publishes_no_list_of_it():
+def test_play_equipment_is_not_written_here_since_the_park_map_shows_it_from_a_list_with_its_own_evidence():
     assert not re.search("遊具|砂場", DATA_FILE.read_text())
 
 

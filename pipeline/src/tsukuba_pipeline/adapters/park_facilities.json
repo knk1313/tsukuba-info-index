@@ -215,15 +215,15 @@
         "note": "1時間50円"
       }
     ],
-    "hours_text": "ゴーカートと貸し自転車 10:00〜16:30",
-    "closed_days_text": "ゴーカートと貸し自転車は月曜日（祝日の場合は火曜日）、12月28日〜1月4日",
+    "hours_text": "9:00〜17:00。ゴーカートと貸し自転車は10:00〜16:30",
+    "closed_days_text": "12月28日〜1月4日。ゴーカートと貸し自転車は月曜日（祝日の場合は火曜日）も休み",
     "conditions_text": "木曜日は団体の貸し切りで、公園を使えないことがある",
     "free_parking": true,
     "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002817.html",
     "evidence": {
       "facilities": "足踏み式ゴーカート 1時間100円／自転車 1時間50円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
-      "hours_text": "ゴーカート、自転車 午前10時から午後4時30分まで（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
-      "closed_days_text": "ゴーカート、自転車 休業日 月曜日(月曜日が祝日の場合は火曜日) 及び 12月28日から1月4日まで（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
+      "hours_text": "午前9時から午後5時まで（閉門します。）（ https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002817.html ）／ゴーカート、自転車 午前10時から午後4時30分まで（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
+      "closed_days_text": "休館日 12月28日から1月4日まで（ https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002817.html ）／ゴーカート、自転車 休業日 月曜日(月曜日が祝日の場合は火曜日) 及び 12月28日から1月4日まで（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
       "conditions_text": "木曜日は団体利用で公園を貸切りの場合があるため、公園の利用ができない場合があります。（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）",
       "free_parking": "駐車場 無料（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/5/1001688.html ）"
     }
