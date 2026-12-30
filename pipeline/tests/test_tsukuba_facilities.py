@@ -15,7 +15,9 @@ from tsukuba_pipeline.adapters.tsukuba_facilities import (
     parse_tsukuba_facilities,
     spreadsheet_urls,
 )
+from tsukuba_pipeline.dedupe import place_duplicate
 from tsukuba_pipeline.http import FetchResult
+from tsukuba_pipeline.records import PlaceRecord
 
 GYM = [None, "施設名", "所在地", "施設の内容", "利用申込先", "電話番号", "備考"]
 TENNIS = [None, "施設名", "所在地", "コート", "面数", "照明", "利用申込先", "電話番号", "備考"]
@@ -152,13 +154,28 @@ def test_a_ground_row_that_lists_many_things_keeps_its_name_and_a_row_that_says_
                 None,
                 None,
             ],
-            [None, "大池公園", "つくば市北条1477-1", None, "なし", "筑波総合体育館", None, None],
+            [None, "テスト公園", "つくば市北条1477-1", None, "なし", "筑波総合体育館", None, None],
         ),
         "ground",
     )
     assert [(r.name, r.summary) for r in rows] == [
         ("つくばウェルネスパーク", "プール、温浴施設、多目的広場など。照明：あり")
     ]
+
+
+@pytest.mark.parametrize(("listed", "name"), [(None, "大池公園 野球場"), ("多目的広場", "大池公園 多目的広場")])
+def test_the_ground_of_oike_park_is_called_a_ball_field_as_on_its_page_until_the_spreadsheet_says_what_it_is(
+    listed, name
+):
+    row = [None, "大池公園", "つくば市北条1477-1", listed, "なし", "筑波総合体育館", None, None]
+    record = one("ground", GROUND, row)
+    assert (record.name, record.external_key) == (name, "ground:大池公園")
+    assert record.summary == f"{name.removeprefix('大池公園 ')}。照明：なし"
+
+
+def test_a_desk_written_as_the_same_is_the_place_itself_so_the_page_never_says_to_apply_to_the_same():
+    row = [None, "小貝川スポーツ公園", "小貝川スポーツ公園", "ハード", "2面", "なし", "同", None, None]
+    assert one("tennis", TENNIS, row).reservation_text == "申込先：小貝川スポーツ公園"
 
 
 def test_a_pool_is_named_after_its_place_and_the_months_it_is_open_are_shown_as_its_hours():
@@ -502,6 +519,53 @@ def test_each_document_is_read_as_the_kind_its_file_name_says_and_an_unknown_fil
     )
     with pytest.raises(PermanentExtractError):
         TSUKUBA_FACILITIES.extract(unknown, context)
+
+
+def checked_places(key: str, header: list, row: list) -> dict[str, PlaceRecord]:
+    names = [k.removeprefix(f"{key}:") for k in sports_hours("tsukuba", f"{key}:")]
+    rows = [row if name == row[1] else [None, name, "つくば市1-1", "x", "x", "x", "x"] for name in names]
+    url = {"tennis": "tenniscourt", "ground": "ground"}[key]
+    document = FetchResult(url=f"https://x/{url}.xlsx", status=200, content_type="x", body=workbook(header, *rows))
+    return {r.external_key: r for r in TSUKUBA_FACILITIES.extract(document, ExtractContext(today=date(2026, 12, 30)))}
+
+
+def test_the_courts_of_kokaigawa_sports_park_have_all_that_is_needed_to_be_shown_with_a_map():
+    row = [None, "小貝川スポーツ公園", "小貝川スポーツ公園", "ハード", "2面", "なし", "同", None, None]
+    courts = checked_places("tennis", TENNIS, row)["tennis:小貝川スポーツ公園"]
+    assert (courts.name, courts.address) == ("小貝川スポーツ公園 テニスコート", "茨城県つくば市高良田455-1")
+    assert courts.missing_required() == []
+    assert (courts.latitude, courts.longitude) == (36.06149, 140.01478)
+    assert courts.hours_text == "9:00〜17:00（5〜8月は19:00まで）"
+    assert courts.closed_days_text == "年末年始（12月28日〜1月4日）"
+    assert courts.fee_text == "1面2時間530円"
+    assert courts.reservation_text.startswith("申込先：小貝川スポーツ公園。28日前から窓口")
+
+
+def test_the_ball_field_of_oike_park_has_all_that_is_needed_to_be_shown_with_a_map():
+    row = [None, "大池公園", "つくば市北条1477-1", None, "なし", "筑波総合体育館", None, None]
+    field = checked_places("ground", GROUND, row)["ground:大池公園"]
+    assert (field.name, field.address) == ("大池公園 野球場", "茨城県つくば市北条1477-1")
+    assert field.missing_required() == []
+    assert (field.latitude, field.longitude) == (36.17401, 140.10452)
+    assert field.hours_text == "8:30〜17:00"
+    assert field.closed_days_text == "年末年始（12月28日〜1月4日）"
+    assert field.fee_text == "2時間30分1,060円"
+    assert field.reservation_text.startswith("申込先：筑波総合体育館。28日前から窓口")
+
+
+@pytest.mark.parametrize(
+    ("name", "address", "others"),
+    [
+        ("大池公園 野球場", "茨城県つくば市北条1477-1", ["大池公園", "大池公園 テニスコート", "筑波総合体育館"]),
+        (
+            "小貝川スポーツ公園 テニスコート",
+            "茨城県つくば市高良田455-1",
+            ["小貝川スポーツ公園", "小貝川スポーツ公園 野球場"],
+        ),
+    ],
+)
+def test_the_two_places_are_not_taken_for_the_park_or_the_other_places_in_it(name, address, others):
+    assert [o for o in others if place_duplicate(name, o, 0.0, (address, address))] == []
 
 
 def test_the_source_is_registered_as_open_data_under_cc_by():

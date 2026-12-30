@@ -488,6 +488,7 @@ def test_a_new_year_closing_without_dates_is_left_only_where_works_close_the_pla
         ("tennis:さくら運動公園", "茨城県つくば市流星台63", "茨城県つくば市金田1603"),
         ("ground:さくら運動公園", "茨城県つくば市流星台63", "茨城県つくば市金田1603"),
         ("ground:谷田部多目的広場", "茨城県つくば市谷田部5665", "茨城県つくば市谷田部5210"),
+        ("tennis:小貝川スポーツ公園", "茨城県つくば市高良田455-1", None),
     ],
 )
 def test_an_address_read_on_the_page_of_the_place_replaces_the_one_of_the_spreadsheet(key, address, outdated):
@@ -584,6 +585,7 @@ def test_the_library_of_ami_has_one_line_of_hours_for_each_part_of_the_week():
 @pytest.mark.parametrize(
     ("park", "hours"),
     [
+        ("大池公園", "8:30〜17:00"),
         ("大崎公園", "8:30〜17:00"),
         ("小貝川スポーツ公園", "8:30〜17:00"),
         ("手代木公園", "8:30〜17:00"),
@@ -835,6 +837,7 @@ def test_the_tennis_court_of_yukari_no_mori_shows_no_fee_while_the_regulation_an
 
 def test_a_field_in_a_park_is_said_to_be_bookable_online_only_when_the_service_lists_that_field():
     parks = (
+        "大池公園",
         "大崎公園",
         "小貝川スポーツ公園",
         "手代木公園",

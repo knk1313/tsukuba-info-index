@@ -984,7 +984,8 @@
     },
     {
       "key": "tennis:小貝川スポーツ公園",
-      "checked_at": "2026-12-27T17:35:00+09:00",
+      "checked_at": "2026-12-30T17:30:00+09:00",
+      "address": "茨城県つくば市高良田455-1",
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002814.html",
@@ -999,7 +1000,8 @@
       },
       "evidence": {
         "hours_text": "午前9時から午後5時(5月から8月は午後7時）まで",
-        "closed_days_text": "テニスコート、野球場：12月28日から1月4日まで"
+        "closed_days_text": "テニスコート、野球場：12月28日から1月4日まで",
+        "address": "〒300-2664 茨城県つくば市高良田455-1"
       }
     },
     {
@@ -1062,6 +1064,26 @@
         "hours_text": "午前8時30分から午後9時まで",
         "closed_days_text": "野球場、野球場設備：12月1日から2月末日まで",
         "address": "〒305-0018茨城県つくば市流星台63"
+      }
+    },
+    {
+      "key": "ground:大池公園",
+      "checked_at": "2026-12-30T17:30:00+09:00",
+      "hours_text": "8:30〜17:00",
+      "closed_days_text": "年末年始（12月28日〜1月4日）",
+      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002806.html",
+      "booking": {
+        "checked_at": "2026-12-30T17:30:00+09:00",
+        "fee_text": "2時間30分1,060円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間30分)=1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002806.html ）／野球場 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの空き状況に「大池公園 / 野球場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
+      "evidence": {
+        "hours_text": "午前8時30分から午後5時まで",
+        "closed_days_text": "テニスコート、野球場：12月28日から1月4日まで"
       }
     },
     {

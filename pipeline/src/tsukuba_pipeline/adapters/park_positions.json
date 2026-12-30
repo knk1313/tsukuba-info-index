@@ -111,6 +111,26 @@
       "official_words": "パンフレットの地図で、桜庁舎の南と西にある",
       "map_url": "https://maps.gsi.go.jp/#17/36.093020/140.127770/&base=ort&ls=ort&disp=1",
       "map_match": "庁舎と体育館の南に野球場がある。中心は野球場"
+    },
+    {
+      "name": "tennis:小貝川スポーツ公園",
+      "latitude": 36.06149,
+      "longitude": 140.01478,
+      "checked_at": "2026-12-30T17:30:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002814.html",
+      "official_words": "小貝川の河川敷を利用した公園で、野球場、全天候型テニスコート2面などがある",
+      "map_url": "https://maps.gsi.go.jp/#18/36.061490/140.014780/&base=ort&ls=ort&disp=1",
+      "map_match": "高良田の小貝川の堤防の北に、野球場とその西のテニスコート2面がある。中心はコート"
+    },
+    {
+      "name": "ground:大池公園",
+      "latitude": 36.17401,
+      "longitude": 140.10452,
+      "checked_at": "2026-12-30T17:30:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002806.html",
+      "official_words": "園内に北条大池、体育館、野球場、人工芝テニスコート2面がある",
+      "map_url": "https://maps.gsi.go.jp/#18/36.174010/140.104520/&base=ort&ls=ort&disp=1",
+      "map_match": "北条の大池の南に体育館があり、その東に野球場、北東にテニスコート2面がある。中心は野球場"
     }
   ],
   "moriya-parks": [
