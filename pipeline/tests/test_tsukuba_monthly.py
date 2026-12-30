@@ -294,6 +294,43 @@ def test_line_breaks_and_wide_spaces_in_names_and_venues_become_single_spaces():
     assert record.venue_name == "(1)大穂交流センター (2)みどりのプール"
 
 
+def places(days: str, venue: str, today: date = date(2026, 12, 21)):
+    row = ["文化財巡回企画展", 46305, days, venue, None, None, None]
+    [record] = parse_tsukuba_monthly(workbook(row), today)
+    return record
+
+
+TOUR_DAYS = "(1)小田城跡歴史ひろば案内所:\n10/10-12/6\n\n(2)谷田部郷土資料館:\n12/17-2/7\n\n9:00-16:30"
+TOUR_PLACES = "(1)小田城跡歴史ひろば案内所\n(2)谷田部郷土資料館"
+
+
+def test_a_numbered_place_is_left_out_once_the_days_with_its_number_have_passed_and_the_event_keeps_its_key():
+    both = places(TOUR_DAYS, TOUR_PLACES, date(2026, 12, 6))
+    assert both.venue_name == "(1)小田城跡歴史ひろば案内所 (2)谷田部郷土資料館"
+    second = places(TOUR_DAYS, TOUR_PLACES)
+    assert second.venue_name == "谷田部郷土資料館"
+    assert [(o.starts_on, o.ends_on) for o in second.occurrences] == [(date(2026, 12, 17), date(2027, 2, 7))]
+    assert second.external_key == both.external_key
+
+
+@pytest.mark.parametrize(
+    ("days", "venue"),
+    [
+        ("(1)1/19,26,\n2/2,9\n(2)1/27,\n2/3", "(1)大穂交流センター\n(2)みどりのプール"),
+        ("(1)12/6\n(2)1/17", "(1)大穂交流センター\n(3)みどりのプール"),
+        ("(1)12/6\n(2)1/17\n(3)1/18", "(1)大穂交流センター\n(2)みどりのプール"),
+        ("(1)みどりのプール:12/6\n(2)大穂交流センター:1/17", "(1)大穂交流センター\n(2)みどりのプール"),
+        ("(1)12/6\n(2)未定\n1/17", "(1)大穂交流センター\n(1)みどりのプール"),
+        ("12/6\n(1)10:00\n(2)1/17", "(1)大穂交流センター\n(2)みどりのプール"),
+        ("12/6,1/17", "(1)大穂交流センター\n(2)みどりのプール"),
+        ("(1)12/6\n(2)1/17", "大穂交流センターほか\n(1)和室\n(2)ホール"),
+        ("(1)12/6\n(2)1/17", "(1)\n(2)みどりのプール"),
+    ],
+)
+def test_numbered_places_stay_word_for_word_while_more_than_one_is_ahead_or_the_numbers_do_not_pair_up(days, venue):
+    assert places(days, venue).venue_name == venue.replace("\n", " ")
+
+
 TOP = (
     '<a href="/mayor/kishakaiken/R4/index.html">令和4年</a>'
     '<a href="/mayor/kishakaiken/R8/index.html">令和8年</a>'

@@ -213,7 +213,7 @@ class Runner:
             return False
         if record.verified_at is not None:
             return False
-        found = compare(record, entity.snapshot, entity.field_origins)
+        found = compare(record, entity.snapshot, entity.field_origins, self.today())
         return found.plan.unchanged and found.checked
 
     def apply_record(
@@ -293,7 +293,7 @@ class Runner:
             )
             if called_off_elsewhere:
                 record = record.model_copy(update={"event_status": existing.snapshot["event_status"]})
-        found = compare(record, existing.snapshot, existing.field_origins)
+        found = compare(record, existing.snapshot, existing.field_origins, self.today())
         plan, rejected, unverified = found.plan, found.rejected, found.unverified
         corrected = [change.field for change in plan.human_conflicts if change.field in ("venue_name", "address")]
         unread = ["venue_name"] if venue_unread(record) else []

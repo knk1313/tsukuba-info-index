@@ -1,3 +1,5 @@
+from datetime import date
+
 from tsukuba_pipeline.reconcile import (
     compare,
     needs_human,
@@ -10,6 +12,8 @@ from tsukuba_pipeline.reconcile import (
     withhold_unverified_facts,
 )
 from tsukuba_pipeline.records import EventRecord, PlaceRecord
+
+TODAY = date(2099, 1, 17)
 
 
 def test_unchanged_values_produce_no_changes():
@@ -154,7 +158,7 @@ def test_a_day_when_the_page_could_not_be_read_says_nothing_about_a_venue_the_pa
 def test_a_day_the_page_was_not_read_counts_as_checked_only_when_nothing_shown_came_from_the_page():
     record = EventRecord(external_key="e", source_url="u", name="祭り", city_slug="moriya", flags=["page_unread"])
     shown = snapshot(record)
-    assert compare(record, shown, {}).checked
+    assert compare(record, shown, {}, TODAY).checked
     read = {"by": "rule", "extraction_id": "x1"}
     for name, value in {
         "fee_text": "500円",
@@ -164,8 +168,57 @@ def test_a_day_the_page_was_not_read_counts_as_checked_only_when_nothing_shown_c
         "venue_name": "公民館",
         "official_url": "https://example.com/",
     }.items():
-        assert not compare(record, shown | {name: value}, {name: read}).checked, name
-    assert compare(record, shown | {"category_slug": "kids"}, {"category_slug": {"by": "rule"}}).checked
+        assert not compare(record, shown | {name: value}, {name: read}, TODAY).checked, name
+    assert compare(record, shown | {"category_slug": "kids"}, {"category_slug": {"by": "rule"}}, TODAY).checked
+
+
+def sessions_of(*sessions: tuple[str, str | None], flags: list[str]) -> EventRecord:
+    occurrences = [{"starts_on": day, "ends_on": day, "start_time": start} for day, start in sessions]
+    return EventRecord(external_key="e", source_url="u", name="講座", occurrences=occurrences, flags=flags)
+
+
+HOURS_UNREAD_DAY = ["page_unread", "hours_unread"]
+
+
+def kept_hours(shown: EventRecord, incoming: EventRecord) -> bool:
+    found = compare(incoming, snapshot(shown), {}, TODAY)
+    assert found.checked is False or "occurrences" in found.plan.updates
+    return "occurrences" not in found.plan.updates
+
+
+def test_hours_that_come_from_a_page_are_kept_and_not_counted_as_checked_on_a_day_that_page_was_not_read():
+    timed = sessions_of(("2099-01-24", "10:00"), ("2099-01-24", "13:00"), flags=[])
+    assert kept_hours(timed, sessions_of(("2099-01-24", None), flags=HOURS_UNREAD_DAY))
+
+
+def test_hours_the_list_no_longer_gives_are_removed_even_on_a_day_the_page_was_not_read():
+    timed = sessions_of(("2099-01-24", "10:00"), flags=[])
+    assert not kept_hours(timed, sessions_of(("2099-01-24", None), flags=["page_unread"]))
+
+
+def test_hours_are_replaced_when_the_page_was_read_or_the_day_moved_or_the_list_gives_other_hours():
+    timed = sessions_of(("2099-01-24", "10:00"), flags=[])
+    for incoming in (
+        sessions_of(("2099-01-24", None), flags=["page_read"]),
+        sessions_of(("2099-01-25", None), flags=HOURS_UNREAD_DAY),
+        sessions_of(("2099-01-24", "11:00"), flags=HOURS_UNREAD_DAY),
+    ):
+        assert not kept_hours(timed, incoming)
+
+
+def test_the_hours_of_the_days_ahead_are_kept_after_an_earlier_day_has_passed_but_today_is_not_past():
+    ahead = sessions_of(("2099-01-17", None), ("2099-01-22", None), flags=HOURS_UNREAD_DAY)
+    timed = sessions_of(("2099-01-16", "10:30"), ("2099-01-17", "10:30"), ("2099-01-22", "10:30"), flags=[])
+    assert kept_hours(timed, ahead)
+    assert not kept_hours(timed, sessions_of(("2099-01-22", None), flags=HOURS_UNREAD_DAY))
+    only_the_past_timed = sessions_of(("2099-01-16", "10:30"), ("2099-01-22", None), flags=[])
+    assert not kept_hours(only_the_past_timed, sessions_of(("2099-01-22", None), flags=HOURS_UNREAD_DAY))
+
+
+def test_a_day_ahead_that_the_list_cancels_or_adds_is_not_hidden_by_keeping_the_old_hours():
+    timed = sessions_of(("2099-01-22", "10:30"), ("2099-01-29", "10:30"), flags=[])
+    for days in (["2099-01-29"], ["2099-01-22"], ["2099-01-22", "2099-01-29", "2099-02-05"]):
+        assert not kept_hours(timed, sessions_of(*((day, None) for day in days), flags=HOURS_UNREAD_DAY)), days
 
 
 def test_a_page_that_was_read_and_names_no_venue_any_more_takes_the_venue_away():

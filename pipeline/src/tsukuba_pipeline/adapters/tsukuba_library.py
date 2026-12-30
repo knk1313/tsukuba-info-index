@@ -18,7 +18,9 @@ from tsukuba_pipeline.adapters.event_pages import (
     text_lines,
     with_facts,
 )
+from tsukuba_pipeline.adapters.events import Slot, numbered_slots, sessions
 from tsukuba_pipeline.event_status import without_status
+from tsukuba_pipeline.reconcile import HOURS_UNREAD
 from tsukuba_pipeline.records import EventRecord
 
 LIBRARY_EVENTS_URL = "https://www.city.tsukuba.lg.jp/library/information/event/index.html"
@@ -37,6 +39,7 @@ class Program(TypedDict):
     anchor: str
     regular: bool
     days: list[str]
+    hours: str
     place: str
     audience: str | None
     fee: str | None
@@ -99,6 +102,7 @@ def library_programs(html: bytes) -> list[Program]:
                 anchor=str(anchor["name"]),
                 regular=regular,
                 days=days,
+                hours=" ".join(rows.get("時間", ())),
                 place=" ".join(rows.get("場所", ())),
                 audience=audience_text(audience) if audience else None,
                 fee=_fee(rows, regular_fee if regular else None),
@@ -134,6 +138,22 @@ def _same_event(record: EventRecord, program: Program) -> bool:
         return True
     venue = name_key(record.venue_name or "")
     return bool(venue) and venue in name_key(program["place"]) and _shortened(name, title)
+
+
+def with_library_sessions(
+    record: EventRecord, listed: Sequence[Slot], programs: Sequence[Program] | None
+) -> EventRecord:
+    days = [(o.starts_on, o.ends_on) for o in record.occurrences]
+    if len(listed) < 2 or not at_library(record) or any(first != last for first, last in days):
+        return record
+    if not programs:
+        return record.model_copy(update={"flags": [*record.flags, HOURS_UNREAD]})
+    found = [program for program in programs if _same_event(record, program)]
+    if len(found) != 1 or not found[0]["regular"]:
+        return record
+    if list(listed) not in (numbered_slots(found[0]["hours"], "回"), numbered_slots(found[0]["hours"], "部")):
+        return record
+    return record.model_copy(update={"occurrences": sessions(days, listed)})
 
 
 def with_library_program(record: EventRecord, programs: Sequence[Program] | None) -> EventRecord:

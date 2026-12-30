@@ -1,5 +1,5 @@
 import io
-from datetime import date
+from datetime import date, time
 
 import httpx
 import openpyxl
@@ -10,6 +10,7 @@ from tsukuba_pipeline.adapters.event_pages import page_facts
 from tsukuba_pipeline.adapters.tsukuba_library import LIBRARY_EVENTS_URL, library_programs
 from tsukuba_pipeline.adapters.tsukuba_monthly import INDEX_URL, TSUKUBA_MONTHLY
 from tsukuba_pipeline.http import FetchResult
+from tsukuba_pipeline.reconcile import compare, snapshot
 
 TODAY = date(2099, 1, 5)
 CITY = "https://www.city.tsukuba.lg.jp/"
@@ -89,6 +90,81 @@ def test_a_regular_story_time_gets_its_ages_the_free_entry_and_a_link_to_its_pla
     assert (story.audiences, story.fee_text, story.is_free) == (["3歳から小学校低学年向け"], "無料", True)
     assert story.official_url == LIBRARY_EVENTS_URL + "#1"
     assert (baby.audiences, baby.official_url) == (["0歳から"], LIBRARY_EVENTS_URL + "#2")
+
+
+TWICE = "第1部：10時30分から10時50分まで<br>第2部：11時00分から11時20分まで"
+TWICE_LISTED = "1/16,22\n10:30-10:50,\n11:00-11:20"
+PARTS = [(time(10, 30), time(10, 50)), (time(11), time(11, 20))]
+
+
+def baby_times(days: str, *rows: tuple[str, str], when: str = "原則毎月第三金曜日"):
+    page = REGULAR + program("2", "おはなしぶんぶん（乳幼児向けおはなし会）", ("開催日", when), *rows)
+    [record] = events([listed("おはなしぶんぶん", days)], library=page)
+    return [(o.starts_on.day, o.start_time, o.end_time) for o in record.occurrences]
+
+
+def test_two_times_of_several_days_are_two_sessions_of_each_day_when_the_library_numbers_the_same_two_as_parts():
+    assert baby_times(TWICE_LISTED, ("時間", TWICE)) == [(day, *part) for day in (16, 22) for part in PARTS]
+
+
+@pytest.mark.parametrize(
+    ("days", "rows"),
+    [
+        (TWICE_LISTED, []),
+        (TWICE_LISTED, [("時間", "10時30分から10時50分まで")]),
+        (TWICE_LISTED, [("時間", "第1部：10時30分から10時50分まで<br>第2部：13時00分から13時20分まで")]),
+        (TWICE_LISTED, [("時間", TWICE + "<br>第二金曜日は第1部のみ")]),
+        (TWICE_LISTED, [("受付時間", TWICE)]),
+        ("1/16,22", [("時間", TWICE)]),
+        ("1/16\n10:30-10:50\n1/22\n11:00-11:20", [("時間", TWICE)]),
+        ("1/16,22\n受付10:30-10:50,\n11:00-11:20", [("時間", TWICE)]),
+    ],
+)
+def test_two_times_of_several_days_stay_empty_when_the_library_does_not_confirm_that_every_day_has_both(days, rows):
+    assert baby_times(days, *rows) == [(16, None, None), (22, None, None)]
+
+
+def test_the_parts_of_a_one_time_program_are_not_given_to_a_list_of_days():
+    when = "令和81年1月16日、22日"
+    assert baby_times(TWICE_LISTED, ("時間", TWICE), when=when) == [(16, None, None), (22, None, None)]
+
+
+UNREAD_LIBRARY = [OSError("reset"), "<p>準備中</p>"]
+
+
+@pytest.mark.parametrize("library", UNREAD_LIBRARY)
+def test_the_sessions_the_library_confirmed_are_kept_on_a_day_its_page_is_not_read_until_the_list_drops_them(library):
+    def baby(days: str, library: str | Exception):
+        [record] = events([listed("おはなしぶんぶん", days)], library=library)
+        return record
+
+    title = "おはなしぶんぶん（乳幼児向けおはなし会）"
+    read = baby(TWICE_LISTED, REGULAR + program("2", title, ("開催日", "原則毎月第三金曜日"), ("時間", TWICE)))
+    unread, dropped = baby(TWICE_LISTED, library), baby("1/16,22", library)
+    assert (set(unread.flags), dropped.flags) == ({"page_unread", "hours_unread"}, ["page_unread"])
+    assert "occurrences" not in compare(unread, snapshot(read), {}, TODAY).plan.updates
+    assert "occurrences" in compare(dropped, snapshot(read), {}, TODAY).plan.updates
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        listed("おはなしぶんぶん", "1/16-22\n10:30-10:50,\n11:00-11:20"),
+        listed("おはなしぶんぶん", "1/16,22\n10:30-10:50"),
+        listed("講座", TWICE_LISTED, venue="市役所", organizer="広聴室"),
+        listed("講座", TWICE_LISTED, page="https://example.org/b.html"),
+    ],
+)
+def test_an_event_whose_sessions_the_library_page_would_not_confirm_anyway_is_not_waiting_for_hours(row):
+    [record] = events([row], library=OSError("reset"))
+    assert "hours_unread" not in record.flags
+
+
+def test_the_time_in_the_list_is_kept_when_it_is_the_only_one_even_if_the_library_page_differs():
+    assert baby_times("1/16,22\n14:00-14:20", ("時間", TWICE)) == [
+        (16, time(14), time(14, 20)),
+        (22, time(14), time(14, 20)),
+    ]
 
 
 def test_a_cancelled_story_time_keeps_the_ages_and_the_link_it_had_before_its_name_gained_the_mark():

@@ -1,6 +1,6 @@
 import json
 from dataclasses import replace
-from datetime import date
+from datetime import date, time
 
 import httpx
 import pytest
@@ -9,6 +9,7 @@ from tsukuba_pipeline.adapters.base import ExtractContext
 from tsukuba_pipeline.adapters.event_pages import PAGE_READ, PAGE_UNREAD, page_facts, read_pages
 from tsukuba_pipeline.adapters.events import MORIYA_EVENTS, TSUKUBA_CALENDAR
 from tsukuba_pipeline.http import FetchResult
+from tsukuba_pipeline.reconcile import HOURS_UNREAD, compare, snapshot
 
 TODAY = date(2026, 12, 23)
 SITE = "https://www.city.moriya.ibaraki.jp/"
@@ -239,6 +240,125 @@ def test_tsukuba_leaves_the_venue_empty_when_one_label_holds_the_days_and_the_pl
     assert tsukuba_place(page).venue_name is None
 
 
+def tsukuba_times(page: str, *days: tuple[str, str]):
+    url = "https://www.city.tsukuba.lg.jp/a/1.html"
+    dates = [list(day) for day in days or [("2099-01-24", "2099-01-24")]]
+    item = {"page_no": 1, "page_name": "親子講座", "url": url, "date_list": dates}
+    site = Site({TSUKUBA_CALENDAR.data_url: json.dumps([item]).encode(), url: page.encode()})
+    [document] = TSUKUBA_CALENDAR.fetch(site)
+    [record] = TSUKUBA_CALENDAR.extract(document, ExtractContext(today=TODAY))
+    return [(o.starts_on.isoformat(), o.start_time, o.end_time) for o in record.occurrences]
+
+
+def held(day: str = "2099年1月24日（土曜日）", hours: str = "午前10時から午後1時まで") -> str:
+    return f"<h3>開催日</h3><div><p>{day}</p></div><h3>開催時間</h3><div><p>{hours}</p></div>"
+
+
+def test_tsukuba_takes_the_hours_from_the_page_because_its_calendar_has_only_days():
+    assert tsukuba_times(held()) == [("2099-01-24", time(10), time(13))]
+    assert tsukuba_times(held(day="令和81年1月24日(土)")) == [("2099-01-24", time(10), time(13))]
+    assert tsukuba_times(held(day="2099年1月24日")) == [("2099-01-24", time(10), time(13))]
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        held(hours="受付 午前9時30分から午前10時まで"),
+        held(hours="受付 午前9時30分から<br>午前10時から午後1時まで"),
+        held(hours="申込みは午後5時まで"),
+        held(hours="2時から4時まで"),
+        held(hours=""),
+        held(hours="第1部：午前10時から正午まで<br>第2部：午後1時から午後3時まで"),
+        held(day="2099年1月25日（日曜日）"),
+        held(day="2099年1月24日（日曜日）"),
+        held(day="2099年2月30日"),
+        held(day="1月24日（土曜日）"),
+        held(day="2099年1月24日（土曜日）<br>2099年1月31日（土曜日）"),
+        "<h3>開催時間</h3><div>午前10時から午後1時まで</div>",
+        held().replace("開催時間", "受付時間"),
+        held().replace("開催時間", "窓口受付時間"),
+        held().replace("開催日", "申込み締め切り日"),
+        held() + "<h3>開催時間</h3><div>午後2時から午後4時まで</div>",
+        held().replace("午前10時", "<h4>1組目</h4><p>午前10時"),
+    ],
+)
+def test_tsukuba_leaves_the_hours_empty_unless_the_page_gives_one_held_day_that_is_the_calendars_and_clear_hours(page):
+    assert tsukuba_times(page) == [("2099-01-24", None, None)]
+
+
+def test_tsukuba_gives_the_hours_of_a_page_to_no_day_of_an_event_that_has_several_days_or_a_period():
+    several = [("2099-01-24", "2099-01-24"), ("2099-01-31", "2099-01-31")]
+    assert tsukuba_times(held(), *several) == [("2099-01-24", None, None), ("2099-01-31", None, None)]
+    assert tsukuba_times(held(), ("2099-01-24", "2099-01-26")) == [("2099-01-24", None, None)]
+
+
+def test_moriya_keeps_the_hours_of_its_calendar_even_when_the_page_words_them_another_way():
+    event = moriya_event(1, day="2099/01/24") | {"times": ["午前9時00分から午前11時00分まで"]}
+    site = Site({SITE + "event.js": moriya_js(event), SITE + "kosodate/1.html": held().encode()})
+    [record] = moriya_records(site)
+    assert [(o.start_time, o.end_time) for o in record.occurrences] == [(time(9), time(11))]
+
+
+def tsukuba_event(page: str | Exception, *days: tuple[str, str], url: str = "https://www.city.tsukuba.lg.jp/a/1.html"):
+    item = {"page_no": 1, "page_name": "親子講座", "url": url, "date_list": [list(day) for day in days]}
+    pages = {url: page if isinstance(page, Exception) else page.encode()}
+    [document] = TSUKUBA_CALENDAR.fetch(Site({TSUKUBA_CALENDAR.data_url: json.dumps([item]).encode(), **pages}))
+    [record] = TSUKUBA_CALENDAR.extract(document, ExtractContext(today=TODAY))
+    return record
+
+
+def hours_left(shown, unread) -> bool:
+    return "occurrences" not in compare(unread, snapshot(shown), {}, TODAY).plan.updates
+
+
+LISTED_DAY = ("2099-01-24", "2099-01-24")
+
+
+def test_tsukuba_keeps_the_hours_of_its_own_page_on_a_day_that_page_does_not_load():
+    unread = tsukuba_event(OSError("reset"), LISTED_DAY)
+    assert unread.flags == [PAGE_UNREAD, HOURS_UNREAD]
+    assert hours_left(tsukuba_event(held(), LISTED_DAY), unread)
+
+
+def test_tsukuba_does_not_keep_hours_for_an_event_that_links_to_another_site_because_that_page_is_never_read():
+    elsewhere = tsukuba_event("", LISTED_DAY, url="https://example.org/1.html")
+    assert elsewhere.flags == [PAGE_UNREAD]
+    assert not hours_left(tsukuba_event(held(), LISTED_DAY), elsewhere)
+
+
+def test_an_event_of_several_days_or_a_period_is_not_waiting_for_hours_because_its_page_never_gives_them():
+    for days in ([LISTED_DAY, ("2099-01-31", "2099-01-31")], [("2099-01-24", "2099-01-26")]):
+        assert tsukuba_event(OSError("reset"), *days).flags == [PAGE_UNREAD]
+
+
+@pytest.mark.parametrize(
+    ("listed", "kept"),
+    [
+        ({"times": [], "time_texts": ""}, True),
+        ({"times": None, "time_texts": " "}, True),
+        ({"times": [], "time_texts": "時間は未定です"}, False),
+        ({"times": ["未定"]}, False),
+    ],
+)
+def test_moriya_keeps_the_hours_on_a_day_the_page_does_not_load_only_when_its_calendar_says_nothing_about_them(
+    listed, kept
+):
+    def record(page: bytes | Exception, **fields):
+        event = moriya_event(1, day="2099/01/24") | fields
+        [found] = moriya_records(Site({SITE + "event.js": moriya_js(event), SITE + "kosodate/1.html": page}))
+        return found
+
+    unread = record(OSError("reset"), **listed)
+    assert unread.flags == [PAGE_UNREAD, *([HOURS_UNREAD] if kept else [])]
+    assert hours_left(record(held().encode()), unread) is kept
+
+
+def test_moriya_does_not_keep_hours_for_an_event_that_links_to_another_site():
+    event = moriya_event(1) | {"url": "https://example.org/1.html"}
+    [record] = moriya_records(Site({SITE + "event.js": moriya_js(event)}))
+    assert record.flags == [PAGE_UNREAD]
+
+
 def test_the_venue_label_is_only_read_for_the_two_calendars_and_not_wherever_a_page_is_read_for_its_fee():
     assert "venue" not in page_facts(moriya_page(definition("開催場所", "もりりん中央")))
 
@@ -251,7 +371,7 @@ def test_other_city_categories_are_left_to_the_name_and_checkups_stay_out_of_the
 
 def test_a_page_that_does_not_load_leaves_the_calendar_facts_and_marks_the_rest_as_unread():
     [record] = moriya_records(moriya_site(httpx.ReadError("reset")))
-    assert (record.name, record.fee_text, record.flags) == ("親子クッキング", None, [PAGE_UNREAD])
+    assert (record.name, record.fee_text, record.flags) == ("親子クッキング", None, [PAGE_UNREAD, HOURS_UNREAD])
 
 
 def test_only_pages_of_coming_events_are_requested():
