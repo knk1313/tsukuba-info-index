@@ -31,6 +31,7 @@ def entry(**overrides) -> dict:
         "url": URL,
         "checked_at": "2026-12-30T12:00:00+09:00",
         "fee_text": {"value": "74歳までは1,300円。75歳からは無料", "words": ["料金1,300円", "基本の健診は無料"]},
+        "is_free": {"value": False, "words": ["料金1,300円"]},
         "summary": {"value": "予約の要らない健診です。", "words": ["事前の申込は不要"]},
     }
     return {name: value for name, value in {**data, **overrides}.items() if value is not None}
@@ -141,7 +142,13 @@ def test_the_mark_that_makes_the_page_be_read_again_is_not_part_of_the_text_the_
 @pytest.mark.parametrize(
     "wrong",
     [
-        {"summary": None, "fee_text": None},
+        {"summary": None, "fee_text": None, "is_free": None},
+        {"is_free": None},
+        {"is_free": {"value": "false", "words": ["料金1,300円"]}},
+        {"fee_text": {"value": False, "words": ["料金1,300円"]}},
+        {"audiences": {"value": "町民", "words": ["集団健診"]}},
+        {"summary": {"value": "", "words": ["集団健診"]}},
+        {"summary": {"value": "文", "words": [""]}},
         {"summary": {"value": "文", "words": []}},
         {"name": {"value": "健診", "words": ["集団健診"]}},
         {"occurrences": {"value": "2027-02-14", "words": ["2月14日"]}},
@@ -149,7 +156,7 @@ def test_the_mark_that_makes_the_page_be_read_again_is_not_part_of_the_text_the_
         {"url": "http://www.town.ami.lg.jp/1.html"},
     ],
 )
-def test_refuses_an_entry_without_words_from_the_page_or_one_that_would_change_the_name_or_the_dates(wrong):
+def test_refuses_an_entry_of_the_wrong_kind_or_without_words_or_that_would_change_the_name_or_the_dates(wrong):
     with pytest.raises(ValueError):
         checks(entry(**wrong))
 
@@ -179,6 +186,12 @@ def test_the_texts_written_by_hand_keep_the_style_asked_of_the_ai():
 def test_the_fee_of_the_health_check_tells_the_free_basic_check_of_the_older_group_from_the_paid_one():
     fee = event_checks()["https://www.town.ami.lg.jp/0000015699.html"].fee_text
     assert "1,300円" in fee.value and "無料" in fee.value
+
+
+def test_a_fee_the_ai_could_not_ground_is_filled_in_and_no_longer_flagged():
+    unread = read([]).model_copy(update={"fee_text": None, "is_free": None, "flags": ["evidence_mismatch:fee_text"]})
+    record = with_check(unread, PAGE, checks(entry())[URL])
+    assert (record.fee_text, record.is_free, record.flags) == ("74歳までは1,300円。75歳からは無料", False, [])
 
 
 def test_a_missing_check_leaves_the_record_as_it_is():

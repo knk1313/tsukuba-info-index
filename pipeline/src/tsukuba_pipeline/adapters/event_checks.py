@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
@@ -18,11 +19,14 @@ DATA_FILE = Path(__file__).with_name("event_checks.json")
 SUMMARY_FLAGS = ("summary_rejected:", "summary_failed")
 
 
-class CheckedFact(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+Written = Annotated[str, Field(min_length=1)]
 
-    value: str | bool | list[str]
-    words: list[str] = Field(min_length=1)
+
+class CheckedFact[Value](BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+
+    value: Value
+    words: list[Written] = Field(min_length=1)
 
 
 class CheckedEvent(BaseModel):
@@ -30,11 +34,11 @@ class CheckedEvent(BaseModel):
 
     url: str = Field(pattern=r"^https://")
     checked_at: AwareDatetime
-    summary: CheckedFact | None = None
-    venue_name: CheckedFact | None = None
-    fee_text: CheckedFact | None = None
-    is_free: CheckedFact | None = None
-    audiences: CheckedFact | None = None
+    summary: CheckedFact[Written] | None = None
+    venue_name: CheckedFact[Written] | None = None
+    fee_text: CheckedFact[Written] | None = None
+    is_free: CheckedFact[bool] | None = None
+    audiences: CheckedFact[Annotated[list[Written], Field(min_length=1)]] | None = None
 
     @property
     def facts(self) -> dict[str, CheckedFact]:
@@ -48,6 +52,8 @@ class CheckedEvent(BaseModel):
     def _usable(self) -> "CheckedEvent":
         if not self.facts:
             raise ValueError(f"直す項目がない: {self.url}")
+        if self.fee_text and self.is_free is None:
+            raise ValueError(f"料金を直すときは、無料かどうかも書く: {self.url}")
         if self.checked_at > datetime.now(UTC):
             raise ValueError(f"checked_atが未来の日時になっている: {self.url}")
         return self
