@@ -185,7 +185,7 @@ MORIYA_PARKS = WorkbookParkAdapter(
         MORIYA_DATASET_PAGE,
         "守谷市「公園一覧」（CC BY）を加工して作成",
         "xlsx",
-        "遊具などの備考がある公園だけを取り込む。緑地と備考のない公園は、ページが薄くなるため除く",
+        "遊具などの備考がある公園だけを取り込む。緑地と備考のない公園は、ページが薄くなるため除く。住所から位置を付けられない公園の位置はpark_positions.jsonに手で入れる",
     ),
     url=MORIYA_PARKS_URL,
     city="moriya",

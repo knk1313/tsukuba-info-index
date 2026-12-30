@@ -64,8 +64,8 @@ def moriya(*names: str) -> dict[str, PlaceRecord]:
 def test_a_park_whose_lot_is_not_in_the_address_points_gets_the_position_checked_by_hand():
     record = tsukuba()["川口公園"]
     assert (record.latitude, record.longitude) == (36.10411, 140.00929)
-    record = moriya()["守谷城址公園"]
-    assert (record.latitude, record.longitude) == (35.9492, 140.0051)
+    record = moriya()["北園森林公園"]
+    assert (record.latitude, record.longitude) == (35.9528, 140.0029)
 
 
 def test_the_position_keeps_the_page_of_the_city_and_the_map_it_was_matched_on_as_its_evidence():
@@ -148,4 +148,9 @@ def test_the_parks_whose_place_could_not_be_settled_with_two_pieces_of_evidence_
         "川口公園",
         "八坂公園",
     }
-    assert {position.name for position in MORIYA} == {"守谷城址公園", "北園森林公園"}
+    assert {position.name for position in MORIYA} == {"北園森林公園"}
+
+
+def test_the_castle_ruins_park_stays_without_a_position_while_the_hill_could_be_the_other_park_named_shiroyama():
+    parks = moriya("守谷城址公園", "城山公園")
+    assert (parks["守谷城址公園"].latitude, parks["城山公園"].latitude) == (None, None)

@@ -93,16 +93,6 @@
   ],
   "moriya-parks": [
     {
-      "name": "守谷城址公園",
-      "latitude": 35.9492,
-      "longitude": 140.0051,
-      "checked_at": "2026-12-30T12:15:00+09:00",
-      "official_url": "https://www.city.moriya.ibaraki.jp/_res/projects/default_project/_page_/001/006/036/moriyasiguidemap2026.pdf",
-      "official_words": "ガイドマップで、北園森林公園の南東から南へのびる公園",
-      "map_url": "https://maps.gsi.go.jp/#18/35.949200/140.005100/&base=std&ls=std&disp=1",
-      "map_match": "守谷沼の南西の、地図に「城山」とある台地に、園路が巡っている"
-    },
-    {
       "name": "北園森林公園",
       "latitude": 35.9528,
       "longitude": 140.0029,
