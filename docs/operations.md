@@ -67,7 +67,7 @@ GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、�
 座標のない場所には、国土交通省の街区レベル位置参照情報から、おおよその位置を付ける。利用約款を読んでから、茨城県のCSV（約110MB。リポジトリには入れない）を手元に置き、`pipeline/`で`uv run --env-file .env.production.local pipeline locate-places --points <CSV>`を実行する。
 
 - 番地まで当たり、代表点が細かい場所だけに付ける（基準と理由は`tests/test_address_points.py`）。取り込みで住所が変わると、その場所の位置は外れる。場所が増えたときと、年に1回の更新のときに動かす
-- 番地が位置参照情報にない公園は、国土地理院の地図で読んだ位置を`park_positions.json`に書く（2026-12-30に10件）。市の案内図や説明と、地図の名前か地形の2つが合うものだけを入れ、Googleの地図とOpenStreetMapの座標は写さない。直したら`tsukuba-parks`か`moriya-parks`を`--force`で取り込む。`locate-places`の位置より優先し、市の表に座標が載れば、市の座標を使う
+- 番地が位置参照情報にない公園は、国土地理院の地図で読んだ位置を`park_positions.json`に書く（2026-12-30に10件）。市の案内図や説明と、地図の名前か地形の2つが合うものだけを入れ、Googleの地図とOpenStreetMapの座標は写さない。直したら`tsukuba-parks`か`moriya-parks`を`--force`で取り込む。住所を公式ページの値に直して位置が外れたつくば市の施設（さくら運動公園のテニスコートと野球場）も、同じ表に`tennis:名前`の形の鍵で書き、`tsukuba-facilities`を取り込む。`locate-places`の位置より優先し、市の表に座標が載れば、市の座標を使う
 - 位置をまだ決められない守谷市の公園：あけぼのすぎ公園、さくら公園、さつき公園、つばき公園、ひまわり公園、星の広場、中之台児童公園、天の川公園、守谷城址公園（別に城山公園があり、地図の城山がどちらか分からない）
 - 新しい年度のデータを使ったら、`web/src/app/_site/NearbyParks.tsx`と`ParkFinder.tsx`の出典の年も直す
 
