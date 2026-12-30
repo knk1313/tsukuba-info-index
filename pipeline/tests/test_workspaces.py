@@ -203,9 +203,14 @@ def test_links_the_top_page_where_the_site_asks_for_it_and_keeps_the_page_that_w
 def test_links_the_top_page_of_the_toride_library_whose_address_is_not_the_root_of_the_site(key):
     [record] = [record for record in published() if record.external_key == key]
     assert record.source_url == record.official_url == "https://www.toride-toshokan.jp/toshow/asp/index.aspx"
-    for words in record.evidence.values():
+    for field, words in record.evidence.items():
         page, _, quote = words.partition(" ")
-        assert page.startswith("https://www.toride-toshokan.jp/toshow/html/") and quote
+        site = (
+            "www.city.toride.ibaraki.jp/toshokan"
+            if field == "closed_days_text"
+            else "www.toride-toshokan.jp/toshow/html"
+        )
+        assert page.startswith(f"https://{site}/") and quote
 
 
 @pytest.mark.parametrize(

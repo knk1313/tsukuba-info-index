@@ -128,12 +128,23 @@ def place_duplicate(a: str, b: str, distance: float | None, addresses: tuple[str
 
 
 VENUE_MIN_LENGTH = 4
+LISTED_VENUES = re.compile(r"、(?![^（(]*[）)])")
 VENUE_NICKNAMES = {
     "中央公民館": "もりりん中央",
     "郷州公民館": "もりりん郷州",
     "高野公民館": "もりりん高野",
     "北守谷公民館": "もりりん北守谷",
     "守谷市民交流館(モリヤガーレ)": "モリヤガーレ",
+    "エスカード生涯学習センター": "エスカードホール",
+    "ニューライフアリーナ龍ケ崎(たつのこアリーナ)": "たつのこアリーナ",
+    "tokiwaスタジアム龍ケ崎(たつのこスタジアム)": "たつのこスタジアム",
+    "大昭ホール龍ケ崎(龍ケ崎市文化会館)": "龍ケ崎市文化会館",
+    "lixil下妻総合体育館": "下妻総合体育館",
+    "下妻市にぎわい広場粉クリドームしもつま": "粉クリドームしもつま",
+    "jspi取手グリーンスポーツセンター(取手グリーンスポーツセンター)": "取手グリーンスポーツセンター",
+    "fuyouアリーナ藤代(藤代スポーツセンター)": "藤代スポーツセンター",
+    "常陽建設ふじしろ図書館(ふじしろ図書館)": "ふじしろ図書館",
+    "ニチガス取手ウェルネスプラザ": "取手ウェルネスプラザ",
 }
 
 
@@ -168,6 +179,11 @@ def names_several_venues(venue: str | None) -> bool:
 def match_venue(venue: str | None, places: list[tuple[str, str]]) -> str | None:
     if not venue or names_several_venues(venue):
         return None
+    listed = {_longest_match(part, places) for part in LISTED_VENUES.split(venue)} - {None}
+    return None if len(listed) > 1 else _longest_match(venue, places)
+
+
+def _longest_match(venue: str, places: list[tuple[str, str]]) -> str | None:
     hits: dict[str, int] = {}
     for place_id, name in places:
         if length := _matched_length(venue, name):

@@ -1,0 +1,551 @@
+[
+  {
+    "key": "ushiku-central-library",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "牛久市立中央図書館",
+    "city_slug": "ushiku",
+    "category_slug": "library",
+    "address": "茨城県牛久市柏田町3304番地1",
+    "summary": "地上2階・地下1階の市の図書館。1階に一般と児童の開架室、2階にレファレンスルーム、視聴覚室、学習室がある。",
+    "hours_text": "9:00〜19:00（12月29日・30日は17:00まで）",
+    "closed_days_text": "第2・第4月曜日（祝日の場合はその翌日）、年末年始（12月31日〜1月3日）、特別整理期間",
+    "access_text": "図書館の脇に駐車場がある。満車のときは中央生涯学習センターの駐車場を使う",
+    "amenities": {
+      "parking": "yes",
+      "wifi": "yes"
+    },
+    "official_url": "https://library.city.ushiku.ibaraki.jp/",
+    "evidence": {
+      "address": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html 牛久市柏田町3304番地1",
+      "hours_text": "https://library.city.ushiku.ibaraki.jp/pdf/youran_R7.pdf 午前9時から午後7時まで。ただし、12月29日及び30日は午前9時から午後5時までとする。",
+      "closed_days_text": "https://library.city.ushiku.ibaraki.jp/faq.html 毎月第2・第4月曜日です。／ただし、その日が祝日の場合には開館し、翌日の火曜日が休館となります。／また、12月31日～1月3日、特別整理期間中（15日以内）も休館となります。",
+      "parking": "https://library.city.ushiku.ibaraki.jp/faq.html 図書館脇に駐車場がございます。",
+      "access_text": "https://library.city.ushiku.ibaraki.jp/faq.html 図書館脇に駐車場がございます。／満車の際は、牛久市中央生涯学習センター共用の駐車場をご利用ください。",
+      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html 牛久市立中央図書館 UshikuCityFreeWi-Fi、IBARAKI FREE Wi-Fi"
+    }
+  },
+  {
+    "key": "ushiku-chuo-shogai-gakushu-center",
+    "checked_at": "2026-12-28T22:32:00+09:00",
+    "name": "牛久市中央生涯学習センター",
+    "city_slug": "ushiku",
+    "category_slug": "community-center",
+    "address": "茨城県牛久市柏田町1606-1",
+    "summary": "定員1,198名の文化ホールと255名の多目的ホールがある生涯学習センター。講座室、調理実習室、美術工芸室、音楽室、和室なども借りられる。",
+    "hours_text": "9:00〜22:00（17:00以降は利用がなければ閉館）",
+    "closed_days_text": "第2・第4月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）",
+    "reservation_text": "使用日の5日前までに申請する。登録した団体は講座棟と多目的ホールを牛久市公共施設予約システムで予約できる。電話での予約はできない",
+    "access_text": "駐車場は567台",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes",
+      "wifi": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/culture/shogaigakushu-center/page000327.html",
+    "evidence": {
+      "address": "〒300-1211 茨城県牛久市柏田町1606-1",
+      "hours_text": "開館時間：09:00～22:00（ただし、17:00以降、施設の利用がない場合は閉館となります。）",
+      "closed_days_text": "毎月第2・第4の月曜日。／第2・第4の月曜日が祝日に当たる場合は、翌日の火曜日になります。／年末・年始（12月29日～1月3日）。",
+      "reservation_text": "電話での予約はできません。／使用日5日前までに申請をし、許可を受けてください。",
+      "parking": "台数567台（内身障者、ハート・プラス用6台）。",
+      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html 中央生涯学習センター UshikuCityFreeWi-Fi、IBARAKI FREE Wi-Fi"
+    }
+  },
+  {
+    "key": "ushiku-mikazukibashi-shogai-gakushu-center",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "三日月橋生涯学習センター",
+    "city_slug": "ushiku",
+    "category_slug": "community-center",
+    "address": "茨城県牛久市庄兵衛新田町210番地3",
+    "summary": "研修室3室、調理実習室、講座室、和室、図書室がある生涯学習センター。研修室は3室をつなげると350名まで入る。",
+    "hours_text": "9:00〜21:00（17:00以降は利用がなければ閉館）",
+    "closed_days_text": "第2・第4月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）",
+    "reservation_text": "使用の5日前までに窓口で申請する（受付9:00〜17:00）。登録した団体は牛久市公共施設予約システムでも予約できる",
+    "access_text": "駐車場は敷地内に46台、隣の観光アヤメ園に41台",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes",
+      "wifi": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/culture/shogaigakushu-center/page000491.html",
+    "evidence": {
+      "address": "〒300-1224 茨城県牛久市庄兵衛新田町210番地3",
+      "hours_text": "午前9時から午後9時（ただし、午後5時以降、施設の利用がない場合は閉館となります。）",
+      "closed_days_text": "毎月第2・第4月曜日（第2・第4月曜日が国民の祝日と重なった場合は翌日）、年末年始（1月1日から1月3日及び12月29日から12月31日）",
+      "reservation_text": "使用申請は、インターネット（牛久市施設予約システム）と三日月橋生涯学習センター窓口で受け付けております。／使用5日前までに申請して、許可を受けてください。／登録団体は、予約ができます。／受付時間は、午前9時から午後5時までです。",
+      "parking": "敷地内駐車場46台、隣接の牛久市観光アヤメ園駐車場41台、身障者用2台、バス2台。",
+      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html 三日月橋生涯学習センター UshikuCityFreeWi-Fi、IBARAKI FREE Wi-Fi"
+    }
+  },
+  {
+    "key": "ushiku-okuno-shogai-gakushu-center",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "奥野生涯学習センター",
+    "city_slug": "ushiku",
+    "category_slug": "community-center",
+    "address": "茨城県牛久市島田町2700-1",
+    "summary": "研修室2室、多目的室、調理実習室、美術工芸室、和室、茶室がある生涯学習センター。図書室では本の貸し出しもしている。",
+    "hours_text": "9:00〜21:00（17:00以降は利用がなければ閉館）",
+    "closed_days_text": "第2・第4月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）",
+    "reservation_text": "使用の5日前までに窓口で申請する（受付9:00〜17:00）",
+    "amenities": {
+      "meeting_room": "yes",
+      "wifi": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/culture/shogaigakushu-center/page000492.html",
+    "evidence": {
+      "address": "〒300-1284 茨城県牛久市島田町2700-1",
+      "hours_text": "開館時間：09:00～21:00（ただし、17:00以降、施設の利用がない場合は閉館となります。）",
+      "closed_days_text": "毎月第2・第4月曜日（第2・第4月曜日が国民の祝日と重なった場合は翌日）／1月1日から1月3日及び12月29日から12月31日",
+      "reservation_text": "奥野生涯学習センター窓口へ申請してください。／使用5日前までに、申請して許可を受けてください。／受付時間は、09:00～17:00までです。",
+      "summary": "図書の閲覧のほか、館外貸出しも行います。",
+      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html 奥野生涯学習センター UshikuCityFreeWi-Fi、IBARAKI FREE Wi-Fi"
+    }
+  },
+  {
+    "key": "ushiku-kappanosato-shogai-gakushu-center",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "かっぱの里生涯学習センター",
+    "city_slug": "ushiku",
+    "category_slug": "community-center",
+    "address": "茨城県牛久市城中町1888番地",
+    "summary": "定員40名と20名の講座室がある生涯学習センター。",
+    "hours_text": "9:00〜21:00（17:00以降は利用がなければ閉館）",
+    "closed_days_text": "第2・第4月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）",
+    "reservation_text": "使用の5日前までに窓口で申請する（受付9:00〜17:00）。登録した団体は牛久市公共施設予約システムでも予約できる",
+    "access_text": "駐車場は敷地内に20台、ほかに砕石敷きの駐車場が約12台",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/culture/shogaigakushu-center/page000340.html",
+    "evidence": {
+      "address": "〒300-1223茨城県牛久市城中町1888番地",
+      "hours_text": "開館時間：午前9時から午後9時（ただし、午後5時以降、施設の利用がない場合は閉館となります）",
+      "closed_days_text": "毎月第2・第4月曜日（第2・第4月曜日が国民の祝日と重なった場合は翌日）、年末年始（1月1日から1月3日及び12月29日から12月31日）",
+      "reservation_text": "使用申請は、インターネット（牛久市施設予約システム）とかっぱの里生涯学習センター窓口で受け付けております。／※使用5日前までに申請し、許可を受けてください。／登録団体は、予約ができます。／受付時間は、午前9時から午後5時までです。",
+      "parking": "敷地内駐車場20台、身障者用1台。砕石敷駐車場約12台。"
+    }
+  },
+  {
+    "key": "ushiku-escard-shogai-gakushu-center",
+    "checked_at": "2026-11-27T15:53:00+09:00",
+    "name": "エスカード生涯学習センター",
+    "city_slug": "ushiku",
+    "category_slug": "community-center",
+    "address": "茨城県牛久市牛久町280 エスカード牛久4階",
+    "summary": "牛久駅西口の駅前ビルにある生涯学習センター。253席のホール、定員100名のスタジオ、講座室3室、和室がある。",
+    "hours_text": "10:00〜21:00（17:00以降は利用がなければ閉館）",
+    "closed_days_text": "年末年始（12月29日〜1月3日）。ほかに、エスカード牛久ビルの店休日",
+    "reservation_text": "ホールは使用月を含めて7か月前から20日前まで、スタジオと講座室は使用月を含めて6か月前から7日前までに申請する（受付10:00〜17:00）",
+    "access_text": "牛久駅西口の駅前。専用の駐車場はなく、地下か近くの有料駐車場を使う",
+    "amenities": {
+      "parking": "no",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/culture/shogaigakushu-center/page000344.html",
+    "evidence": {
+      "address": "茨城県牛久市牛久町280（牛久駅西口駅前エスカード牛久4階）",
+      "hours_text": "午前10時から午後9時（ただし、午後5時以降、施設の利用がない場合は閉館となります。）",
+      "closed_days_text": "年末年始（1月1日から1月3日及び12月29日から12月31日）、エスカード牛久ビル店休日",
+      "reservation_text": "エスカードホールは、使用月を含んで【7ヶ月前】から／エスカードスタジオ及び講座室は、使用月を含んで【6ヶ月前】から予約が可能です。／エスカードスタジオ及び講座室は、使用7日前までに、エスカードホールは、使用20日前までに申請して、許可を受けてください。／受付時間は、午前10時から午後5時までです。",
+      "parking": "駐車場はありません。／地下又は近隣の有料駐車場をご利用ください。"
+    }
+  },
+  {
+    "key": "ushiku-hitachino-refre-plaza",
+    "checked_at": "2026-12-21T05:39:00+09:00",
+    "name": "ひたち野リフレプラザ",
+    "city_slug": "ushiku",
+    "category_slug": "community-center",
+    "address": "茨城県牛久市ひたち野東1丁目33番地6",
+    "summary": "ひたち野うしく駅東口のリフレビルにある市の施設。2階に市民窓口と無料のフリースペース、3階に有料の1人用ブース、4階に会議室3室がある。",
+    "hours_text": "フリースペース 8:30〜21:00、スカイスペースと会議室 9:00〜21:00、市民窓口 8:30〜17:15",
+    "closed_days_text": "年末年始（12月29日〜1月3日）。市民窓口とスカイスペースは祝日も休み",
+    "fee_text": "フリースペースは無料、スカイスペースは1時間100円（18歳未満は50円）",
+    "reservation_text": "会議室は、市の事業に関わる市内の市民活動団体（10人以上で市民が6割以上）だけが使える。担当の窓口に申請する",
+    "access_text": "ひたち野うしく駅東口からすぐ。駐車場は台数に限りがある",
+    "amenities": {
+      "wifi": "yes",
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/tetsuduki-madoguti/jumin-koseki-mynumber-nado/tetsuduki-madoguchi/page012119.html",
+    "evidence": {
+      "address": "牛久市ひたち野東1丁目33番地6",
+      "hours_text": "平日および土・日の8:30～17:15（市民窓口）／8:30～21:00（フリースペース）／9:00～21:00（スカイスペース）／会議室 https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/hitachino-rifure/page000432.html 9:00~21:00",
+      "closed_days_text": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/hitachino-rifure/page000432.html 年末年始（12月29日から1月3日まで）",
+      "fee_text": "フリースペース 無料／スカイスペース 小人（18歳未満）1時間 50円、大人1時間 100円",
+      "reservation_text": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/hitachino-rifure/page000432.html 牛久市の事業に関連する牛久市内の市民活動団体（団体の構成は、人員が10人以上で市民が6割以上含まれること）に限ります。／会議室を利用しようとする団体は、担当する窓口に申請してください。",
+      "parking": "ひたち野リフレ前駐車場をご利用ください。",
+      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html リフレプラザ UshikuCityFreeWi-Fi、IBARAKI FREE Wi-Fi",
+      "access_text": "ひたち野うしく駅東口よりすぐ／https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/hitachino-rifure/page000432.html リフレ駐車場は駐車台数に限りがありますので、満車の際は民間駐車場等をご利用ください。"
+    }
+  },
+  {
+    "key": "ushiku-undo-koen-taiikukan",
+    "checked_at": "2026-12-14T13:38:00+09:00",
+    "name": "茨城トヨタ スポーツパークうしく（牛久運動公園）体育館",
+    "city_slug": "ushiku",
+    "category_slug": "sports",
+    "address": "茨城県牛久市下根町1400番地",
+    "summary": "バスケットボールのコートが3面とれるメインアリーナ、サブアリーナ、卓球室、トレーニング室がある市の体育館。",
+    "hours_text": "9:00〜21:00。トレーニング室は10:00〜20:00（受付は19:30まで）",
+    "closed_days_text": "第2・第4月曜日（祝日の場合は翌平日）、年末年始（12月28日〜1月4日）",
+    "reservation_text": "団体で借りるには、10名以上の名簿を体育館の受付に出して団体登録をする。予約は牛久市公共施設予約システム",
+    "amenities": {
+      "wifi": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sportsjigyo-torikumi/ibarakitoyota-sportspark-ushiku/page009574.html",
+    "evidence": {
+      "address": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html 牛久運動公園体育館 牛久市下根町1400番地",
+      "hours_text": "https://www.city.ushiku.lg.jp/d1w_reiki/reiki_honbun/z500RG00000856.html 体育館 午前9時から午後9時まで。／https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sports-shisetsu/ibarakitoyota-sportspark-ushiku/page009601.html トレーニング室 10時00分から20時00分（最終受付時間　19時30分）",
+      "closed_days_text": "毎月第2・第4月曜日（祝日は翌日以降）12月28日～12月31日・1月1日～1月4日",
+      "reservation_text": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sports-shisetsu/page012228.html ※体育館・武道館を予約する場合は、団体登録（10名以上の構成員名簿を体育館受付に提出）が必要となります。",
+      "summary": "https://www.city.ushiku.lg.jp/temporary/page009588.html バスケットコート…3面",
+      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html 牛久運動公園体育館 FREESPOT、IBARAKI FREE Wi-Fi"
+    }
+  },
+  {
+    "key": "ushiku-undo-koen-budokan",
+    "checked_at": "2026-12-24T23:57:00+09:00",
+    "name": "茨城トヨタ スポーツパークうしく（牛久運動公園）武道館",
+    "city_slug": "ushiku",
+    "category_slug": "sports",
+    "address": "茨城県牛久市下根町1400番地",
+    "summary": "公式サイズの試合場が3面とれる武道館。柔道、剣道、空手道、少林寺拳法などに使える。",
+    "hours_text": "9:00〜21:00",
+    "closed_days_text": "第2・第4月曜日（祝日の場合は翌平日）、年末年始（12月28日〜1月4日）",
+    "reservation_text": "団体は毎月1日（1月は4日）から翌月末までの分を受け付ける。個人は予約できず、当日に体育館の受付で空きを確かめて使う",
+    "amenities": {
+      "wifi": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sports-shisetsu/ibarakitoyota-sportspark-ushiku/page009363.html",
+    "evidence": {
+      "address": "〒300-1203 茨城県牛久市下根町1400番地",
+      "hours_text": "9：00-21：00",
+      "closed_days_text": "毎月第2・第4月曜日(ただし月曜日が祝日の場合は翌日以降直近の平日)、1月1日～4日および12月28日～31日",
+      "reservation_text": "武道館は、毎月1日(1月は4日)に団体利用に限り、翌月末日までの使用申請の受付を開始いたします。／個人の使用は使用当日のみとなり、事前の申請は受け付けておりません",
+      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html 牛久運動公園武道館 UshikuCityFreeWi-Fi、IBARAKI FREE Wi-Fi",
+      "summary": "公式3面サイズ"
+    }
+  },
+  {
+    "key": "ushiku-undo-koen-yakyujo",
+    "checked_at": "2026-10-24T18:59:00+09:00",
+    "name": "茨城トヨタ スポーツパークうしく（牛久運動公園）野球場",
+    "city_slug": "ushiku",
+    "category_slug": "sports",
+    "address": "茨城県牛久市下根町1400番地",
+    "summary": "両翼100m、中堅122mの野球場。280席の観客席と夜間照明がある。",
+    "hours_text": "9:00〜21:00（4〜11月は夜間照明を使って21:30まで）",
+    "closed_days_text": "第2・第4月曜日（祝日の場合は翌平日）、年末年始（12月28日〜1月4日）。12月中旬〜3月中旬は芝の養生で使えない",
+    "reservation_text": "毎月1日（1月は4日）から翌月末までの分を受け付ける",
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sports-shisetsu/ibarakitoyota-sportspark-ushiku/page000490.html",
+    "evidence": {
+      "address": "〒300-1203 茨城県牛久市下根町1400番地",
+      "hours_text": "使用時間：午前9時から午後9時／4月から11月までの間は、夜9時30分まで使用可能です。",
+      "closed_days_text": "毎月第2・第4月曜日(ただし月曜日が祝日の場合は翌日以降直近の平日)、1月1日～4日および12月28日～31日／12月中旬より3月中旬までは芝養生期間とさせていただくため利用できません。",
+      "reservation_text": "毎月1日(1月は4日となります)に、翌月末日までの使用申請の受付を開始いたします。",
+      "summary": "両翼 100m、センター 122m、単設観客席 280席"
+    }
+  },
+  {
+    "key": "ushiku-undo-koen-tennis",
+    "checked_at": "2026-11-08T13:18:00+09:00",
+    "name": "茨城トヨタ スポーツパークうしく（牛久運動公園）テニスコート",
+    "city_slug": "ushiku",
+    "category_slug": "sports",
+    "address": "茨城県牛久市下根町1400番地",
+    "summary": "砂入り人工芝のコートが10面ある。うち4面に照明がある。",
+    "hours_text": "1〜4番コート 9:00〜21:00、5〜10番コート 9:00〜17:00",
+    "closed_days_text": "第2・第4月曜日（祝日の場合は翌平日）、年末年始（12月28日〜1月4日）",
+    "reservation_text": "毎月1日（1月は4日）から翌月末までの分を受け付ける。電話での予約はできない",
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sports-shisetsu/ibarakitoyota-sportspark-ushiku/page011683.html",
+    "evidence": {
+      "address": "〒300-1203 茨城県牛久市下根町1400番地",
+      "hours_text": "No.1～4 9：00～21：00／No.5～10 9：00～17：00",
+      "closed_days_text": "毎月第2・第4月曜日(ただし月曜日が祝日の場合は翌日以降直近の平日)、1月1日～4日および12月28日～31日",
+      "reservation_text": "毎月1日(1月は4日となります)に、翌月末日までの使用申請の受付を開始いたします。／電話でのご予約は受付しておりませんのでご注意ください。",
+      "summary": "砂入人工芝のコートを10面ご用意しております。／そのうち4面には照明設備を完備しております。"
+    }
+  },
+  {
+    "key": "ushiku-undo-koen-tamokuteki",
+    "checked_at": "2026-10-19T10:27:00+09:00",
+    "name": "茨城トヨタ スポーツパークうしく（牛久運動公園）多目的広場",
+    "city_slug": "ushiku",
+    "category_slug": "sports",
+    "address": "茨城県牛久市下根町1400番地",
+    "summary": "サッカー、野球（硬式は禁止）、ソフトボールなどができる広場。サッカー1面、野球1面、ソフトボール2面までとれる。",
+    "hours_text": "9:00〜21:30（2時間30分ごと）",
+    "closed_days_text": "第2・第4月曜日（祝日の場合は翌平日）、年末年始（12月28日〜1月4日）",
+    "reservation_text": "毎月1日（1月は4日）から翌月末までの分を受け付ける。牛久市公共施設予約システムでも予約できる。電話での予約はできない",
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sports-shisetsu/ibarakitoyota-sportspark-ushiku/page011695.html",
+    "evidence": {
+      "address": "〒300-1203 茨城県牛久市下根町1400番地",
+      "hours_text": "9：00～11：30／11：30～14：00／14：00～16：30／16：30～19：00／19：00～21：30",
+      "closed_days_text": "毎月第2・第4月曜日(ただし月曜日が祝日の場合は翌日以降直近の平日)、1月1日～4日および12月28日～31日",
+      "reservation_text": "毎月1日(1月は4日となります)に、翌月末日までの使用申請の受付を開始いたします。／電話でのご予約は受付しておりません",
+      "summary": "サッカー1面、野球1面、ソフトボール2面"
+    }
+  },
+  {
+    "key": "ushiku-ushiku-undo-hiroba",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "牛久運動広場",
+    "city_slug": "ushiku",
+    "category_slug": "sports",
+    "address": "茨城県牛久市城中町1865番地",
+    "summary": "夜間照明のある多目的広場1面、テニスコート2面、弓道場がある。",
+    "hours_text": "多目的広場と弓道場 9:00〜21:00（12〜3月は17:00まで）、テニスコート 9:00〜17:00",
+    "closed_days_text": "第2・第4月曜日（祝日の場合は翌平日）、年末年始（12月28日〜1月4日）",
+    "reservation_text": "毎月1日（1月は4日）から翌月末までの分を受け付ける。申請は牛久運動公園か牛久市公共施設予約システム。電話での予約はできない",
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sports-shisetsu/undohiroba/page000489.html",
+    "evidence": {
+      "address": "〒300-1223茨城県牛久市城中町1865番地",
+      "hours_text": "多目的広場： 9：00～21：00(4月1日～11月30日)、9：00～17：00(12月1日～3月31日)／弓道場： 9：00～21：00(4月1日～11月30日)、9：00～17：00(12月1日～3月31日)／テニスコート： 9：00～17：00",
+      "closed_days_text": "毎月第2・第4月曜日(ただし月曜日が祝日の場合は翌日以降直近の平日)、1月1日～4日及び12月28日～31日",
+      "reservation_text": "毎月1日(1月は4日となります)に、茨城トヨタ スポーツパークうしく（牛久運動公園）で翌月末日までの使用申請の受付を開始いたします。",
+      "summary": "夜間照明をそなえた多目的広場1面と、テニスコート2面、弓道場をご用意しております。"
+    }
+  },
+  {
+    "key": "ushiku-okuno-undo-hiroba",
+    "checked_at": "2026-12-30T09:20:00+09:00",
+    "name": "奥野運動広場",
+    "city_slug": "ushiku",
+    "category_slug": "sports",
+    "address": "茨城県牛久市島田町2695番地の2",
+    "summary": "夜間照明のある多目的広場1面、砂入り人工芝のテニスコート2面、クロッケー・ゲートボール場がある。奥野生涯学習センターの隣。",
+    "hours_text": "多目的広場 9:00〜21:00（12〜3月は17:00まで）、テニスコートとクロッケー・ゲートボール場 9:00〜17:00",
+    "closed_days_text": "第2・第4月曜日（祝日の場合は翌平日）、年末年始（12月28日〜1月4日）",
+    "reservation_text": "毎月1日（1月は4日）から翌月末までの分を受け付ける。申請は奥野生涯学習センターか牛久運動公園の体育館、または牛久市公共施設予約システム。電話での予約はできない",
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sports-shisetsu/undohiroba/page000578.html",
+    "evidence": {
+      "address": "https://www.city.ushiku.lg.jp/d1w_reiki/reiki_honbun/z500RG00000468.html 牛久市奥野運動広場 牛久市島田町2695番地の2",
+      "hours_text": "多目的広場9：00～21：00（4月1日～11月30日）、9：00～17：00（12月1日～3月31日）／テニスコート：9：00～17：00／https://www.city.ushiku.lg.jp/d1w_reiki/reiki_honbun/z500RG00000469.html クロッケー・ゲートボール場 午前9時から午後5時までとし",
+      "closed_days_text": "https://www.city.ushiku.lg.jp/data/doc/1777265801_doc_389_0.pdf 休場日（第２、第４月曜日。祝日にあたる場合は、翌火曜日）／年末年始は https://www.city.ushiku.lg.jp/d1w_reiki/reiki_honbun/z500RG00000469.html 運動広場の休場日は、次に掲げるとおりとする。 1月1日から1月4日まで 12月28日から12月31日まで",
+      "reservation_text": "毎月1日(1月は4日となります)に、茨城トヨタ スポーツパークうしく（牛久運動公園）で翌月末日までの使用申請の受付を開始いたします。／使用申請及び料金支払は、奥野生涯学習センター（奥野運動広場に隣接）ならびに茨城トヨタ スポーツパークうしく（牛久運動公園）体育館にて行うことができます。／電話でのご予約はお受けしておりませんのでご注意ください。",
+      "summary": "夜間照明をそなえた多目的広場1面と、砂入人工芝テニスコート2面、クロッケー・ゲートボール場"
+    }
+  },
+  {
+    "key": "ushiku-onabake-undo-hiroba",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "女化運動広場",
+    "city_slug": "ushiku",
+    "category_slug": "sports",
+    "address": "茨城県牛久市さくら台4丁目36番地1",
+    "summary": "サッカーやグラウンドゴルフができる無料のグラウンド。",
+    "hours_text": "9:00〜17:00",
+    "closed_days_text": "年末年始（12月28日〜1月4日）",
+    "is_free": true,
+    "fee_text": "無料",
+    "reservation_text": "牛久運動公園で申請する。電話での予約はできない",
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sports-shisetsu/undohiroba/page000580.html",
+    "evidence": {
+      "address": "300-1214 茨城県牛久市さくら台4丁目36番地1",
+      "hours_text": "多目的広場 9:00-17:00",
+      "closed_days_text": "1月1日～4日および12月28日～31日",
+      "fee_text": "料金は無料です。",
+      "reservation_text": "茨城トヨタ スポーツパークうしく（牛久運動公園）にて行うことができます。／電話でのご予約はお受けしておりませんのでご注意ください。",
+      "conditions_text": "市内在住・在勤・在学の方に限らせていただいております",
+      "summary": "サッカー、グラウンドゴルフなどのプレイが可能なグラウンドです。"
+    },
+    "conditions_text": "牛久市に住むか、通勤・通学している人"
+  },
+  {
+    "key": "ushiku-sakaecho-undo-hiroba",
+    "checked_at": "2026-10-19T10:27:00+09:00",
+    "name": "栄町運動広場",
+    "city_slug": "ushiku",
+    "category_slug": "sports",
+    "address": "茨城県牛久市栄町4丁目196番地",
+    "summary": "野球、ソフトボール、グラウンドゴルフなどができる無料の多目的広場。",
+    "hours_text": "9:00〜17:00",
+    "closed_days_text": "年末年始（12月28日〜1月4日）",
+    "is_free": true,
+    "fee_text": "無料",
+    "reservation_text": "毎月1日（1月は4日）から翌月末までの分を受け付ける。申請は牛久運動公園。電話での予約はできない",
+    "access_text": "駐車場は隣の中央生涯学習センターのものを使う",
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/sports/sports-shisetsu/undohiroba/page000579.html",
+    "evidence": {
+      "address": "〒300-1233茨城県牛久市栄町4丁目196番地",
+      "hours_text": "多目的広場 9:00-17:00",
+      "closed_days_text": "1月1日～4日および12月28日～31日",
+      "fee_text": "料金は無料となっております",
+      "reservation_text": "毎月1日(1月は4日となります)に翌月末日までの使用申請の受付を朝8時から茨城トヨタ スポーツパークうしく（牛久運動公園）で開始いたします",
+      "access_text": "お車でご来場の方は、隣接の中央生涯学習センター駐車場をご利用ください。",
+      "summary": "野球・ソフトボール・グラウンドゴルフなどにご使用いただける多目的広場です。"
+    }
+  },
+  {
+    "key": "ushiku-sukusuku-hiroba",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "牛久市子育て広場 すくすく広場",
+    "city_slug": "ushiku",
+    "category_slug": "childcare",
+    "address": "茨城県牛久市上柏田3-48-1",
+    "summary": "就学前の子どもと保護者が遊べる市の子育て広場。柏田第2街区公園の隣にある。",
+    "hours_text": "月〜土曜日 10:00〜17:00",
+    "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "is_free": true,
+    "fee_text": "無料",
+    "reservation_text": "予約はいらない。受付で名前などを書く",
+    "conditions_text": "牛久市に住む就学前の子どもと保護者",
+    "official_url": "https://www.city.ushiku.lg.jp/oyako-kosodate-kyoiku/kosodate/kosodate-hiroba/page009219.html",
+    "evidence": {
+      "address": "牛久市上柏田3-48-1 柏田第2街区公園隣り",
+      "hours_text": "月～土曜日10:00～17:00（祝日・12/29～1/3除く）",
+      "closed_days_text": "月～土曜日10:00～17:00（祝日・12/29～1/3除く）",
+      "fee_text": "利用料は無料です。",
+      "reservation_text": "予約は必要ありませんが、受付でお名前などの記入をお願いします。",
+      "conditions_text": "市内にお住まいの就学前のお子さんとその保護者"
+    }
+  },
+  {
+    "key": "ushiku-nobinobi-hiroba",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "牛久市子育て広場 のびのび広場",
+    "city_slug": "ushiku",
+    "category_slug": "childcare",
+    "address": "茨城県牛久市女化町859-3 牛久市総合福祉センター内",
+    "summary": "就学前の子どもと保護者が遊べる市の子育て広場。総合福祉センターの入口近くにある。",
+    "hours_text": "月〜土曜日 10:00〜16:30",
+    "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "is_free": true,
+    "fee_text": "無料",
+    "reservation_text": "予約はいらない。受付で名前などを書く",
+    "conditions_text": "牛久市に住む就学前の子どもと保護者",
+    "official_url": "https://www.city.ushiku.lg.jp/oyako-kosodate-kyoiku/kosodate/kosodate-hiroba/page010239.html",
+    "evidence": {
+      "address": "牛久市女化町859-3／牛久市総合福祉センター内（入口すぐ右奥）",
+      "hours_text": "月～土曜日 10:00～16:30　（祝日・12/29～1/3除く）",
+      "closed_days_text": "月～土曜日 10:00～16:30　（祝日・12/29～1/3除く）",
+      "fee_text": "利用料は無料です。",
+      "reservation_text": "予約は必要ありませんが、受付でお名前などの記入をお願いします。",
+      "conditions_text": "市内にお住まいの就学前のお子さんとその保護者"
+    }
+  },
+  {
+    "key": "ushiku-nikoniko-hiroba",
+    "checked_at": "2026-10-03T02:40:00+09:00",
+    "name": "牛久市子育て広場 にこにこ広場",
+    "city_slug": "ushiku",
+    "category_slug": "childcare",
+    "address": "茨城県牛久市さくら台2-8-8",
+    "summary": "就学前の子どもと保護者が遊べる市の子育て広場。",
+    "hours_text": "月〜水曜日 10:00〜17:00",
+    "closed_days_text": "木〜日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "is_free": true,
+    "fee_text": "無料",
+    "reservation_text": "予約はいらない。受付で名前などを書く",
+    "conditions_text": "牛久市に住む就学前の子どもと保護者",
+    "official_url": "https://www.city.ushiku.lg.jp/oyako-kosodate-kyoiku/kosodate/kosodate-hiroba/page009389.html",
+    "evidence": {
+      "address": "牛久市さくら台2-8-8",
+      "hours_text": "月~水曜日 10:00~17:00(祝日・12/29~1/3除く)",
+      "closed_days_text": "月~水曜日 10:00~17:00(祝日・12/29~1/3除く)",
+      "fee_text": "利用料は無料です。",
+      "reservation_text": "予約は必要ありませんが、受付でお名前などの記入をお願いします。",
+      "conditions_text": "市内にお住まいの就学前のお子さんとその保護者"
+    }
+  },
+  {
+    "key": "ushiku-sumii-sue-bungakukan",
+    "checked_at": "2026-12-14T13:49:00+09:00",
+    "name": "牛久市住井すゑ文学館",
+    "city_slug": "ushiku",
+    "category_slug": "culture",
+    "address": "茨城県牛久市城中町77番",
+    "summary": "作家・住井すゑの原稿や蔵書、愛用品を展示する文学館。展示棟のほかに抱樸舎があり、敷地と抱樸舎は無料で入れる。",
+    "hours_text": "10:00〜15:30（入館は15:00まで）",
+    "closed_days_text": "月・火・水曜日（祝日の場合はその翌日）、年末年始（12月26日〜1月6日）、8月13日〜15日",
+    "fee_text": "一般100円、10名以上の団体は50円、高校生以下と、障害者手帳のある人と付き添い1名は無料",
+    "access_text": "駐車場は10台、第2駐車場も10台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/culture/bunka/page010300.html",
+    "evidence": {
+      "address": "牛久市城中町77番",
+      "hours_text": "10時00分～15時30分（最終入館は15時00分まで）",
+      "closed_days_text": "月曜日、火曜日、水曜日（祝日の場合は開館、翌日休館）、年末年始（12月26日～1月6日）、お盆休館（8月13日～8月15日）",
+      "fee_text": "一般：100円　／　団体（10名以上）：50円／高校生以下、障がい者手帳等をお持ちの方とその付き添いの方1名は無料",
+      "parking": "駐車場あり。10台収容（うち1台は身障者用）。第2駐車場（10台収容）あり。"
+    }
+  },
+  {
+    "key": "ushiku-ungyotei",
+    "checked_at": "2026-10-29T05:32:00+09:00",
+    "name": "雲魚亭（小川芋銭記念館）",
+    "city_slug": "ushiku",
+    "category_slug": "culture",
+    "address": "茨城県牛久市城中町2690-3",
+    "summary": "小川芋銭の記念館。",
+    "hours_text": "土・日曜日、祝日 10:00〜15:30",
+    "closed_days_text": "月〜金曜日（祝日を除く）、年末年始（12月26日〜1月6日）、8月13日〜15日",
+    "is_free": true,
+    "fee_text": "無料",
+    "access_text": "車は河童の碑の駐車場を使う",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/culture/rekishi/page000312.html",
+    "evidence": {
+      "address": "牛久市城中町2690-3",
+      "hours_text": "10時00分～15時30分",
+      "closed_days_text": "土曜日，日曜日，祝日のみ／ただし12月26日～1月6日は年末年始休館、8月13日～15日はお盆休館",
+      "fee_text": "無料",
+      "access_text": "※駐車場は河童の碑駐車場をご利用ください。",
+      "parking": "※駐車場は河童の碑駐車場をご利用ください。"
+    }
+  },
+  {
+    "key": "ushiku-hoken-center",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "牛久市保健センター",
+    "city_slug": "ushiku",
+    "category_slug": "other",
+    "address": "茨城県牛久市中央3丁目15番地1",
+    "summary": "市役所と同じ番地にある保健センター。健康づくり推進課の窓口がある。",
+    "hours_text": "8:30〜17:15",
+    "closed_days_text": "土・日曜日、祝日、年末年始",
+    "official_url": "https://www.city.ushiku.lg.jp/section.php?code=18",
+    "evidence": {
+      "address": "〒300-1292 茨城県牛久市中央3丁目15番地1 保健センター",
+      "hours_text": "https://www.city.ushiku.lg.jp/d1w_reiki/reiki_honbun/z500RG00000674.html 開館時間は、午前8時30分から午後5時15分までとする。",
+      "closed_days_text": "https://www.city.ushiku.lg.jp/d1w_reiki/reiki_honbun/z500RG00000674.html 保健センターの休館日は、牛久市の休日を定める条例(平成元年条例第39号)に規定する日とする。／市の業務時間 月曜日から金曜日 (祝日・年末年始を除く)"
+    }
+  },
+  {
+    "key": "ushiku-shizen-kansatsu-no-mori",
+    "checked_at": "2026-10-27T20:52:00+09:00",
+    "name": "牛久自然観察の森",
+    "city_slug": "ushiku",
+    "category_slug": "other",
+    "address": "茨城県牛久市結束町489-1",
+    "summary": "スギ・ヒノキの林を中心に、雑木林、草はら、池や流れがある自然観察の森。ネイチャーセンターがある。",
+    "hours_text": "2〜10月 9:00〜16:45、11〜1月 9:00〜16:00",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、祝日の翌日（土・日曜日に当たる場合は開館）、年末年始（12月29日〜1月3日）",
+    "is_free": true,
+    "fee_text": "無料",
+    "access_text": "駐車場は無料",
+    "amenities": {
+      "parking": "yes",
+      "wifi": "yes"
+    },
+    "official_url": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/kanko/miryoku-hasshin/ushiku-nature-sanctuary/page000405.html",
+    "evidence": {
+      "address": "〒300-1212  茨城県牛久市結束町489-1",
+      "hours_text": "午前9時～午後4時45分（2月1日～10月31日）／午前9時～午後4時（11月1日～1月31日）",
+      "closed_days_text": "毎週月曜日と祝日の翌日、12月29日～1月3日／https://www.city.ushiku.lg.jp/kanko-bunka-sports/kanko/miryoku-hasshin/ushiku-nature-sanctuary/page004752.html （月曜日が祝日の場合は開園し、翌火曜日が休園日となります。祝日の翌日が土日の場合は通常開園いたします）",
+      "fee_text": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/kanko/miryoku-hasshin/ushiku-nature-sanctuary/page004752.html 牛久自然観察の森への入園、駐車場は無料です。",
+      "parking": "https://www.city.ushiku.lg.jp/kanko-bunka-sports/kanko/miryoku-hasshin/ushiku-nature-sanctuary/page004752.html 牛久自然観察の森への入園、駐車場は無料です。",
+      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html 牛久自然観察の森ネイチャーセンター IBARAKI FREE Wi-Fi",
+      "summary": "その植生の大半は用材林として植えられたスギ・ヒノキの二次林が占め、残りは雑木林、草はら、そして新たに造成した池や流れからなっています。"
+    }
+  }
+]

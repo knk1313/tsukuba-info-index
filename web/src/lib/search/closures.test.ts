@@ -341,7 +341,7 @@ describe("the hours on a card of a place on its dated closing days, such as thos
     expect(closureNow("1月1日〜12月31日", "9:00〜17:00", "2027-01-02")).toBeNull();
   });
 
-  it("understand the closing days of the study spaces, the central library of つくば市 and the sports places as the import writes them, but for one that needs the parts named in the hours", () => {
+  it("understand the closing days of the study spaces, the central library of つくば市, the facilities of the four cities taken in whole and the sports places as the import writes them, but for one that needs the parts named in the hours", () => {
     const texts = (value: unknown): string[] => {
       if (typeof value !== "object" || value === null) return [];
       const { closed_days_text: text, ...rest } = value as Record<string, unknown>;
@@ -355,6 +355,10 @@ describe("the hours on a card of a place on its dated closing days, such as thos
     expect(notices("venues").filter(({ text }) => text.endsWith("特別整理期間"))).toEqual([
       { text: "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）、館内整理日、特別整理期間", words: "1月4日まで休み" },
     ]);
+    const cities = ["ryugasaki", "shimotsuma", "toride", "ushiku"].flatMap((city) => notices(`city_venues/${city}`));
+    const dated = cities.filter(({ text }) => /12月\d+日〜(?:1月\d日|2月末日)|1月1日〜/.test(text));
+    expect(dated.length).toBeGreaterThan(100);
+    expect(dated.filter(({ words }) => !words)).toEqual([]);
     const spaces = notices("workspaces");
     expect(spaces.filter(({ words }) => words).map(({ text, words }) => `${text} → ${words}`)).toEqual([
       "祝日、夏季、年末年始（12月29日〜1月3日） → 1月3日まで休み",
@@ -369,9 +373,12 @@ describe("the hours on a card of a place on its dated closing days, such as thos
       "12月29日〜1月3日 → 1月3日まで休み",
       "祝日、12月29日〜1月3日 → 1月3日まで休み",
       "月曜日、祝日、年末年始（12月29日〜1月3日） → 1月4日まで休み",
+      "月曜日（祝日の場合は開館）、12月28日〜1月4日、特別整理期間。ほかに、毎月最終水曜日 → 1月4日まで休み",
       "月曜日、館内整理日（指定月の第3木曜日、12月28日）、12月29日〜1月3日、特別整理期間 → 1月4日まで休み",
       "月曜日（祝日のときは次の平日）、年末年始（12月27日〜1月4日） → 1月4日まで休み",
       "月曜日（祝日を除く）、祝日の次の平日、第3金曜日（8月は第4金曜日）、12月29日〜1月4日、特別整理期間 → 1月4日まで休み",
+      "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、12月29日〜1月4日、特別整理期間 → 1月4日まで休み",
+      "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、12月29日〜1月4日、特別整理期間 → 1月4日まで休み",
     ]);
     expect(spaces.filter(({ text, words }) => !words && /12月(?:2[89]|3[01])日/.test(text)).map(({ text }) => text)).toEqual(["一時利用は12月29日〜1月3日が休み"]);
     const seasons = (day: string) =>

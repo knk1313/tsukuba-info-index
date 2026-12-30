@@ -1,0 +1,1254 @@
+[
+  {
+    "key": "toride-terahara-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "寺原公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市本郷1-32-1",
+    "summary": "45人が入る講座室、レクリエーション室、和室、図書室、料理室がある。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "access_text": "駐車場は16台（うち身障者用1台）",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/002.html",
+    "evidence": {
+      "address": "取手市本郷1-32-1",
+      "summary": "45人が収容できる講座室をはじめ、レクリエーション室、和室、図書室、料理室などがあり",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数16台うち身障者用1台",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-hakusan-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "白山公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市白山5-1-5",
+    "summary": "ステージ付きの講座室、会議室、和室がある。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/003.html",
+    "evidence": {
+      "address": "取手市白山5-1-5",
+      "summary": "会議室や和室の他、ステージ付きの講座室があり、各種講座やサークル活動に利用されており",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数46台うち身障者用2台(働く婦人の家、勤労青少年ホーム共用)",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-nagayama-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "永山公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市下高井2256",
+    "summary": "ステージ付きの講座室、調理室、和室、図書室がある。屋外にゲートボール場もある。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "access_text": "駐車場は17台（うち身障者用1台）",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/004.html",
+    "evidence": {
+      "address": "取手市下高井2256",
+      "summary": "ステージ付きの広い講座室や調理室、和室、図書室、その他屋外にはゲートボール場もあり",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数17台うち身障者用1台",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-togashira-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "戸頭公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市戸頭6-30-1",
+    "summary": "ステージ付きの講座室、料理室、和室、会議室がある。市立図書館の分室にあたる図書室も入る。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/005.html",
+    "evidence": {
+      "address": "取手市戸頭6-30-1",
+      "summary": "図書館の分室的機能を有する図書室をはじめ、ステージ付きの講座室や料理室、和室、会議室などを備え",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数24台うち身障者用1台",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-soma-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "相馬公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市椚木2423",
+    "summary": "小さなホールにもなる会議室、調理実習室、創作室、和室がある。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "access_text": "駐車場は30台（うち身障者用2台）",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/006.html",
+    "evidence": {
+      "address": "取手市椚木2423",
+      "summary": "小さなホールとしても利用できる会議室、調理実習室、創作室、和室があり",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数30台うち身障者用2台",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-fujishiro-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "藤代公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市藤代491",
+    "summary": "300人が入る講堂、視聴覚室、和室、調理実習室、4つの会議室、創作室がある。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "access_text": "駐車場は51台（うち身障者用2台）",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/007.html",
+    "evidence": {
+      "address": "取手市藤代491",
+      "summary": "300人を収容できる講堂のほか、視聴覚室、和室、調理実習室、大小4つの会議室、創作室が有り",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数51台うち身障者用2台",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-kuga-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "久賀公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市萱場891-2",
+    "summary": "会議室、調理実習室、図書室、和室がある。屋外にゲートボール場もある。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "access_text": "駐車場は25台（うち身障者用1台）",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/008.html",
+    "evidence": {
+      "address": "取手市萱場891-2",
+      "summary": "会議室、調理実習室、図書室、和室を備え、屋外には、ゲートボール場があります。",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数25台うち身障者用1台",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-sanno-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "山王公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市山王389",
+    "summary": "会議室、和室、調理実習室がある。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "access_text": "駐車場は16台（うち身障者用1台）",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/009.html",
+    "evidence": {
+      "address": "取手市山王389",
+      "summary": "会議室、和室、調理実習室を備え",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数16台うち身障者用1台",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-soma-minami-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "相馬南公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市平野302",
+    "summary": "会議室、調理実習室、創作室、和室、図書室がある。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "access_text": "駐車場は12台（うち身障者用1台）",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/010.html",
+    "evidence": {
+      "address": "取手市平野302",
+      "summary": "会議室、調理実習室、創作室、和室、図書室があり",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数12台うち身障者用1台",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-rokugo-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "六郷公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市清水400-1",
+    "summary": "会議室、和室、調理実習室がある。講座や地域の集まりに使われる。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "access_text": "駐車場は25台（うち身障者用1台）",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/011.html",
+    "evidence": {
+      "address": "取手市清水400-1",
+      "summary": "会議室、和室、調理実習室があり、様々な講座や地域の集会に利用され",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数25台うち身障者用1台",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-takasu-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "高須公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市高須2157",
+    "summary": "会議室、和室、調理実習室がある。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "access_text": "駐車場は14台（うち身障者用1台）",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/012.html",
+    "evidence": {
+      "address": "取手市高須2157",
+      "summary": "会議室、和室、調理実習室を備え、地域集会などにも利用されています。",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数14台うち身障者用1台",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-chuo-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "取手市立中央公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市東1-1-5",
+    "summary": "340人が入る講座室のほか、大小の和室、洋室、調理室がある。福祉会館との複合施設。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/013.html",
+    "evidence": {
+      "address": "取手市東1-1-5",
+      "summary": "340人収容の講座室をはじめ、大小さまざまな大きさの和室、洋室、調理室などがあり／中央公民館は福祉会館との複合施設となっております。",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "parking": "駐車台数67台うち身障者用6台(市民会館、福祉会館共用)",
+      "name": "中央公民館／http://reiki.city.toride.ibaraki.jp/reiki_honbun/e016RG00000316.html 取手市立中央公民館",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること",
+      "closed_days_text": "祝日、年末年始（12月29日から1月3日）／https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html 月末・祝日・年末年始（12月29日から翌年1月3日）"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末の休みは館に確認"
+  },
+  {
+    "key": "toride-omonma-kominkan",
+    "checked_at": "2026-12-30T09:16:00+09:00",
+    "name": "小文間公民館",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市小文間4240",
+    "summary": "舞台付きの広い和室、レクリエーション室、調理室、図書室、和室がある。",
+    "hours_text": "9:00〜21:00（受付は9:00〜17:00）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、月末",
+    "reservation_text": "取手市のLINE公式アカウント（スマホ市役所）か各公民館の窓口で予約。利用希望日の90日前から当日まで、17:00以降の利用は7日前まで",
+    "access_text": "駐車場は10台（うち身障者用1台）",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/kominkan/shisetsu/014.html",
+    "evidence": {
+      "address": "取手市小文間4240",
+      "summary": "舞台付きの広い和室とレクリエーション室をメインに、調理室や図書室、和室があり",
+      "hours_text": "午前9時から午後9時（受付は午前9時から午後5時）",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/yoyakumouoshikomi.html 予約申し込みは、スマホ市役所（取手市LINE公式アカウント）または各公民館窓口で行うことができます。／利用希望日の90日前から当日まで予約が可能です。／夜間利用（午後5時から午後9時まで）／利用希望日の90日前から7日前まで予約が可能です。",
+      "closed_days_text": "月末、祝日、年末年始（12月29日から1月3日）",
+      "parking": "駐車台数10台うち身障者用1台",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/kominkan-fujishiro/shisetsu/kominkanriyo.html （2026年12月21日の写し）教育委員会に団体登録を申請し、登録を認められた団体であること／会員の半数以上が、取手市在住、在勤、在学のかたであること／教育委員会に利用登録を申請し、登録を認められたかたであること／取手市在住、在勤、在学のかたであること"
+    },
+    "conditions_text": "部屋を借りるには先に登録がいる。個人は市内に在住・在勤・在学の人、団体は会員の半数以上がそうであること"
+  },
+  {
+    "key": "toride-library",
+    "checked_at": "2026-12-30T09:17:00+09:00",
+    "name": "取手図書館",
+    "city_slug": "toride",
+    "category_slug": "library",
+    "address": "茨城県取手市取手1-12-16",
+    "summary": "3階建ての市立図書館。1階に一般と児童の開架室、2階にレファレンスルーム、3階に学習室と読書活動室がある。",
+    "hours_text": "9:30〜18:00",
+    "closed_days_text": "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、年末年始（12月29日〜1月4日）、特別整理期間",
+    "access_text": "取手駅東口から徒歩15分。駐車場は24台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/toshokan/shisetsu/001.html",
+    "evidence": {
+      "address": "取手市取手1-12-16",
+      "summary": "1階：一般開架室、児童開架室、おはなしコーナー、ティーンズコーナー、朗読CDコーナー／2階：レファレンスルーム（参考図書・郷土資料・インターネットコーナー）／3階：学習室、読書活動室",
+      "hours_text": "午前9時30分から午後6時",
+      "closed_days_text": "月曜日（祝日をのぞく）、祝日の翌日、月末整理休館日、年末年始（12月29日から1月4日）、特別整理期間",
+      "access_text": "https://www.toride-toshokan.jp/toshow/html/access.html ＪＲ常磐線 取手駅　東口より徒歩１５分",
+      "parking": "https://www.toride-toshokan.jp/toshow/html/access.html ２４台分（満車時は、河川敷駐車場をご利用ください）"
+    }
+  },
+  {
+    "key": "toride-fujishiro-library",
+    "checked_at": "2026-12-30T09:17:00+09:00",
+    "name": "常陽建設ふじしろ図書館（ふじしろ図書館）",
+    "city_slug": "toride",
+    "category_slug": "library",
+    "address": "茨城県取手市藤代415",
+    "summary": "1階に一般開架室、2階に児童開架室、集会室、ミーティング室、公開書庫がある市立図書館。",
+    "hours_text": "9:30〜18:00",
+    "closed_days_text": "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、年末年始（12月29日〜1月4日）、特別整理期間",
+    "access_text": "藤代駅北口から徒歩10分。駐車場は57台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/toshokan/shisetsu/002.html",
+    "evidence": {
+      "address": "取手市藤代415",
+      "summary": "1階：一般開架室、インターネットコーナー、CDブース、DVDブース、録音室、読書サービス室／2階：児童開架室、児童おはなししつ、インターネットコーナー、DVDブース、集会室、ミーティング室、公開書庫",
+      "hours_text": "午前9時30分から午後6時",
+      "closed_days_text": "月曜日（祝日をのぞく）、祝日の翌日、月末整理休館日、年末年始（12月29日から1月4日）、特別整理期間",
+      "access_text": "https://www.toride-toshokan.jp/toshow/html/access.html ＪＲ常磐線 藤代駅　北口より徒歩１０分",
+      "parking": "https://www.toride-toshokan.jp/toshow/html/access.html ５７台分（満車時は、バイパス下駐車場をご利用ください）"
+    }
+  },
+  {
+    "key": "toride-togashira-kominkan-library",
+    "checked_at": "2026-12-30T09:17:00+09:00",
+    "name": "戸頭公民館図書室",
+    "city_slug": "toride",
+    "category_slug": "library",
+    "address": "茨城県取手市戸頭6-30-1",
+    "summary": "戸頭公民館の中にある市立図書館の図書室で、専用の出入口がある。一般と児童の開架室、郷土資料、雑誌・新聞コーナーがある。",
+    "hours_text": "10:00〜17:00",
+    "closed_days_text": "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、年末年始（12月29日〜1月4日）、特別整理期間",
+    "access_text": "戸頭駅から徒歩5分。戸頭公民館の駐車場が使える",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/toshokan/shisetsu/003.html",
+    "evidence": {
+      "address": "取手市戸頭6-30-1",
+      "summary": "一般開架室、児童開架室、おはなしコーナー、ティーンズコーナー、参考図書、郷土資料、インターネットコーナー、朗読CDコーナー、雑誌・新聞コーナー／戸頭駅から続く歩行者用道路に面して図書室専用出入口があります。",
+      "hours_text": "午前10時から午後5時",
+      "closed_days_text": "月曜日（祝日をのぞく）、祝日の翌日、月末整理休館日、年末年始（12月29日から1月4日）、特別整理期間",
+      "access_text": "https://www.toride-toshokan.jp/toshow/html/access.html 関東鉄道常総線　戸頭駅　徒歩５分",
+      "parking": "戸頭公民館駐車場をご利用いただけます。"
+    }
+  },
+  {
+    "key": "toride-green-sports-center",
+    "checked_at": "2026-12-30T09:17:00+09:00",
+    "name": "JSPI取手グリーンスポーツセンター（取手グリーンスポーツセンター）",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市野々井1299",
+    "summary": "総合体育館、公認50mの室内プール、トレーニング室、武道場、弓道場がある。夏は遊水プールも開く。",
+    "hours_text": "室内プール・トレーニング室 9:00〜22:00（受付は21:00まで）、総合体育館 9:00〜21:00（受付は20:00まで）",
+    "closed_days_text": "月曜日（祝日を除く）、年末年始（12月29日〜1月3日）。ほかに、施設点検日。夏の遊水プールの期間は休みなし",
+    "reservation_text": "団体は団体登録をしてから申し込む。受付は利用日の3か月前から",
+    "access_text": "稲戸井駅・ゆめみ野駅から徒歩15分。駐車場は510台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/life-long/shisetsu/001.html",
+    "evidence": {
+      "address": "取手市野々井1299番地",
+      "summary": "総合体育館をメイン施設に、室内プール（公認50メートル）・遊水プール（夏期のみ）を備えた市民スポーツの拠点です。／第2体育室（個人利用）・武道場・弓道場・トレーニング室・健康相談室などがあります。",
+      "hours_text": "室内プール、トレーニング室 午前9時から午後10時（ただし受付は午後9時まで）／総合体育館 午前9時から午後9時まで（ただし受付は午後8時まで）",
+      "closed_days_text": "月曜日（祝日を除く）、年末年始(12月29日から1月3日)、施設点検日(不定期)。ただし、夏期遊水プール開設期間中は毎日開館しております。",
+      "reservation_text": "施設を団体で利用する場合は、団体登録をしてから申し込みをして下さい。／予約の受付は利用日の3カ月前からです。",
+      "access_text": "https://www.toride-green-sports.com/access/ 関東鉄道常総線「ゆめみ野駅」または「稲戸井駅」より徒歩15分程度",
+      "parking": "https://www.toride-green-sports.com/access/ 510台 （北・東・中央駐車場）"
+    }
+  },
+  {
+    "key": "toride-fujishiro-sports-center",
+    "checked_at": "2026-12-30T09:17:00+09:00",
+    "name": "FUYOUアリーナ藤代（藤代スポーツセンター）",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市椚木15",
+    "summary": "体育館、野球場、多目的グランド、テニスコートがある。",
+    "hours_text": "8:30〜21:00",
+    "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）",
+    "access_text": "藤代駅から徒歩約30分。駐車場は第一172台、第二59台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/life-long/shisetsu/002.html",
+    "evidence": {
+      "address": "取手市椚木15番地",
+      "summary": "施設は体育館、野球場、多目的グランド、テニスコート等を備え、各種スポーツ大会や講習会も開催されています。",
+      "hours_text": "午前8時30分から午後9時",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月29日から1月3日）",
+      "access_text": "JR常磐線「藤代駅」より徒歩約30分",
+      "parking": "第一駐車場：172台／第二駐車場：59台",
+      "reservation_text": "予約については、窓口予約開始の2日後から可能です。／0297-82-6699（予約専用）"
+    },
+    "reservation_text": "窓口か予約専用の電話で予約。電話は、窓口の受付が始まった2日後から"
+  },
+  {
+    "key": "toride-fujishiro-budojo",
+    "checked_at": "2026-12-30T09:17:00+09:00",
+    "name": "藤代武道場",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市藤代430-5",
+    "hours_text": "平日 9:00〜21:00、土・日曜日と祝日 6:00〜21:00（6:00〜9:00は団体の利用だけ）",
+    "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）",
+    "access_text": "藤代駅から徒歩約10分",
+    "official_url": "https://www.city.toride.ibaraki.jp/life-long/shisetsu/003.html",
+    "evidence": {
+      "address": "取手市藤代430番地5",
+      "hours_text": "平日：午前9時から午後9時／土曜・日曜日・祝日：午前6時から午後9時／（ただし、午前6時から午前9時までの時間にあっては、団体による利用に限る。）",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月29日から1月3日）",
+      "access_text": "JR常磐線「藤代駅」より徒歩約10分",
+      "name": "藤代武道場",
+      "summary": "JR常磐線「藤代駅」より徒歩約10分"
+    }
+  },
+  {
+    "key": "toride-takasu-gym",
+    "checked_at": "2026-12-30T09:17:00+09:00",
+    "name": "高須体育館・グラウンド",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市高須2151",
+    "summary": "体育館とグラウンド。体育館はミニバスケットボールとバレーボールが1面、バドミントンが2面とれる広さ。",
+    "hours_text": "9:00〜21:00",
+    "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）",
+    "reservation_text": "利用には団体登録が必要。問い合わせはFUYOUアリーナ藤代へ",
+    "access_text": "藤代駅から徒歩約45分。駐車場は15台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/life-long/shisetsu/takasutaiikukan.html",
+    "evidence": {
+      "address": "取手市高須2151番地",
+      "summary": "体育館はミニバスケットボールコートは1面、バレーボールコートは1面、バドミントンコートは2面が利用できる広さです。",
+      "hours_text": "午前9時から午後9時",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月29日から1月3日）",
+      "reservation_text": "高須体育館・グラウンド使用には、団体登録が必要となります。／FUYOUアリーナ藤代（電話0297-82-7200）にお問い合わせください。",
+      "access_text": "JR常磐線「藤代駅」より徒歩約45分",
+      "parking": "15台"
+    }
+  },
+  {
+    "key": "toride-ino-gym",
+    "checked_at": "2026-12-30T09:17:00+09:00",
+    "name": "井野体育館・グラウンド",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市井野3-15-1",
+    "summary": "旧取手第一中学校の体育館を改修し、2026年7月に開館した体育館とグラウンド。グラウンドは団体だけが使える。",
+    "hours_text": "9:00〜21:00（グラウンドは18:00まで）",
+    "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月29日〜1月3日）",
+    "fee_text": "体育館は団体1,800円、個人は1人につき一般300円、小中学生140円。市内に在住・在学・在勤でない人は5割増し。グラウンドは無料",
+    "reservation_text": "団体は登録（10人以上の名簿がいる）をしたうえで、利用の3か月前から前日までにFUYOUアリーナ藤代の窓口か電話で予約。個人は当日に体育館で受付（予約はできない）",
+    "access_text": "取手駅から徒歩20分。駐車場は76台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/sports/shisetsu-inotaiikukan.html",
+    "evidence": {
+      "address": "取手市井野三丁目15番1号",
+      "summary": "旧取手第一中学校体育館の耐震改修工事完了後、新たに取手市立井野体育館として7月1日から開館する運びとなりました。／https://www.city.toride.ibaraki.jp/sports/inotaikukanriyouannai/inotaikukanriyouannai.html グラウンドは団体利用のみ。予約必須",
+      "hours_text": "午前9時から午後9時（土曜・日曜日・祝日も含む）／https://www.city.toride.ibaraki.jp/sports/inotaikukanriyouannai/inotaikukanriyouannai.html 午後6時から午後9時まで (体育館のみ)",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月29日から1月3日）",
+      "fee_text": "https://www.city.toride.ibaraki.jp/sports/inotaikukanriyouannai/inotaikukanriyouannai.html 団体：1,800円／個人(一般)1人：300円／個人(小中学生)1人：140円／無料／市民（市内在住、在学、在勤）以外の利用者の施設使用料は、5割増しの額となります。",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/sports/inotaikukanriyouannai/inotaikukanriyouannai.html 団体名簿（10名以上）を持参し登録手続きを行ってください。／団体での予約受付は利用する3ヶ月前から利用の前日まで／利用当日のみ井野体育館で随時行います。（予約不可）／予約申し込みは令和8年6月16日からFUYOUアリーナ藤代窓口又は電話で受け付けます。",
+      "access_text": "JR常磐線「取手駅」より徒歩20分",
+      "parking": "76台"
+    }
+  },
+  {
+    "key": "toride-kinro-seishonen-gym",
+    "checked_at": "2026-12-30T09:17:00+09:00",
+    "name": "取手勤労青少年体育センター",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市寺田5139",
+    "summary": "市役所取手庁舎の裏にある体育館。働く若い人の体力づくりやアマチュアスポーツのためにつくられた。",
+    "hours_text": "9:00〜21:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）",
+    "official_url": "https://www.city.toride.ibaraki.jp/sanshin/shisetsu/toridekinrouseisyounentaikusenta.html",
+    "evidence": {
+      "address": "取手市寺田5139",
+      "summary": "取手地域の勤労青少年等の健康増進、体力向上、非行防止と、アマチュアスポーツ精神の高揚を図る／https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html 取手勤労青少年体育センター（取手庁舎裏体育館）",
+      "hours_text": "午前9時から午後9時まで",
+      "closed_days_text": "年末年始(12月29日から1月3日まで)"
+    }
+  },
+  {
+    "key": "toride-kofudai-tennis",
+    "checked_at": "2026-11-08T13:24:00+09:00",
+    "name": "光風台テニスコート",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市光風台3丁目",
+    "summary": "全天候のテニスコートが2面ある。",
+    "hours_text": "9:00〜17:00（6〜8月は19:00まで）",
+    "closed_days_text": "年末年始（12月29日〜1月3日）",
+    "fee_text": "1時間 市内350円、市外520円（市内に在勤・在学の人と我孫子市民も市内料金）",
+    "reservation_text": "スマホ市役所（取手市のLINE公式アカウント）で利用登録をして予約。前々月の10〜15日に申し込むと抽選、空きは前月1日から利用日まで先着順",
+    "access_text": "駐車場はない",
+    "amenities": {
+      "parking": "no"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/008.html",
+    "evidence": {
+      "address": "取手市光風台3丁目",
+      "summary": "テニスコート　全天候（2面）",
+      "hours_text": "午前9時から午後5時（6月1日から8月31日までは、午後7時まで）",
+      "closed_days_text": "https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html 各有料公園施設 12月29日（火曜日）から令和9年1月3日（日曜日）まで休業",
+      "fee_text": "テニスコート（全天候）A,B　1時間　市内350円、市外520円／市内とは、取手市内に在住、在勤、在学のかた及び我孫子市民です。",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/guide/yuryoshisetsu-riyoannai.html 有料公園施設を利用するには、事前にスマホ市役所などから予約が必要です。／申込みには、スマホ市役所からの利用登録が必要です。／申込期間（利用希望日の前々月の10日から15日まで）／先着方式による予約受付は、利用希望日の前月1日から利用希望日まで可能です。",
+      "parking": "当公園に駐車場はございません。"
+    }
+  },
+  {
+    "key": "toride-sakuragaoka-tennis",
+    "checked_at": "2026-11-08T13:02:00+09:00",
+    "name": "桜が丘テニスコート",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市桜が丘2丁目",
+    "summary": "全天候のテニスコートが2面ある。",
+    "hours_text": "9:00〜17:00（6〜8月は19:00まで）",
+    "closed_days_text": "年末年始（12月29日〜1月3日）",
+    "fee_text": "1時間 市内350円、市外520円（市内に在勤・在学の人と我孫子市民も市内料金）",
+    "reservation_text": "スマホ市役所（取手市のLINE公式アカウント）で利用登録をして予約。前々月の10〜15日に申し込むと抽選、空きは前月1日から利用日まで先着順",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/007.html",
+    "evidence": {
+      "address": "取手市桜が丘2丁目",
+      "summary": "テニスコート　全天候（2面）",
+      "hours_text": "午前9時から午後5時（6月1日から8月31日までは、午後7時まで）",
+      "closed_days_text": "https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html 各有料公園施設 12月29日（火曜日）から令和9年1月3日（日曜日）まで休業",
+      "fee_text": "テニスコート（全天候）A,B　1時間　市内350円、市外520円／市内とは、取手市内に在住、在勤、在学のかた及び我孫子市民です。",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/guide/yuryoshisetsu-riyoannai.html 有料公園施設を利用するには、事前にスマホ市役所などから予約が必要です。／申込みには、スマホ市役所からの利用登録が必要です。／申込期間（利用希望日の前々月の10日から15日まで）／先着方式による予約受付は、利用希望日の前月1日から利用希望日まで可能です。",
+      "parking": "駐車場は混雑する場合がありますので、乗り合いでのご来園にご協力ください。"
+    }
+  },
+  {
+    "key": "toride-togashira-park-sports",
+    "checked_at": "2026-11-08T13:03:00+09:00",
+    "name": "とがしら公園feat.練馬製作所",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市戸頭8丁目",
+    "summary": "野球場1面と、砂入り人工芝のテニスコート3面がある公園。バーベキュー広場や、遊具のある芝生広場もある。",
+    "hours_text": "9:00〜17:00（6〜8月は19:00まで）",
+    "closed_days_text": "年末年始（12月29日〜1月3日）",
+    "fee_text": "1時間 野球場は市内500円・市外750円、テニスコートは市内480円・市外720円（市内に在勤・在学の人と我孫子市民も市内料金）",
+    "reservation_text": "スマホ市役所（取手市のLINE公式アカウント）で利用登録をして予約。前々月の10〜15日に申し込むと抽選、空きは前月1日から利用日まで先着順",
+    "official_url": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/012.html",
+    "evidence": {
+      "address": "取手市戸頭（とがしら）8丁目",
+      "summary": "野球場（1面）／テニスコート　全天候、砂入り人工芝（3面）／バーベキュー広場／芝生広場（複合遊具や健康遊具などの遊具がある広場）",
+      "hours_text": "午前9時から午後5時（6月1日から8月31日は、午後7時まで）",
+      "closed_days_text": "https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html 各有料公園施設 12月29日（火曜日）から令和9年1月3日（日曜日）まで休業",
+      "fee_text": "野球場　1時間　市内500円　市外750円／テニスコート（全天候、砂入り人工芝）A,B,C　1時間　市内480円、市外720円／市内とは、取手市内に在住、在勤、在学のかた及び我孫子市民です。",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/guide/yuryoshisetsu-riyoannai.html 有料公園施設を利用するには、事前にスマホ市役所などから予約が必要です。／申込みには、スマホ市役所からの利用登録が必要です。／申込期間（利用希望日の前々月の10日から15日まで）／先着方式による予約受付は、利用希望日の前月1日から利用希望日まで可能です。",
+      "parking": "車は公園の駐車場に停め、路上駐車はおやめください。"
+    },
+    "amenities": {
+      "parking": "yes"
+    }
+  },
+  {
+    "key": "toride-ryokuchi-sports-park",
+    "checked_at": "2026-11-09T13:20:00+09:00",
+    "name": "取手緑地運動公園",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市取手1丁目地先",
+    "summary": "成年野球場3面、少年野球場4面、ソフトボール場、サッカー場2面、テニスコート11面がある運動公園。",
+    "hours_text": "9:00〜17:00（6〜8月は19:00まで）",
+    "closed_days_text": "年末年始（12月29日〜1月3日）",
+    "fee_text": "市内の1時間 成年野球場250円、少年野球場・サッカー場120円、ソフトボール場100円、テニスコートは全天候350円・クレー190円。市外は370円、180円、150円、520円・280円",
+    "reservation_text": "スマホ市役所（取手市のLINE公式アカウント）で利用登録をして予約。前々月の10〜15日に申し込むと抽選、空きは前月1日から利用日まで先着順",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/011.html",
+    "evidence": {
+      "address": "茨城県取手市取手1丁目地先",
+      "summary": "成年野球場（3面）／少年野球場（4面）／ソフトボール場（1面）／サッカー場（2面）／テニスコート　全天候（4面）／テニスコート　クレー　ソフト用（2面）／テニスコート　クレー　硬式用（5面）",
+      "hours_text": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/ryokuchiundo-riyoannai.html 6月1日から8月31日までの期間 午前9時から午後7時まで／9月1日から5月31日までの期間 午前9時から午後5時まで",
+      "closed_days_text": "https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html 各有料公園施設 12月29日（火曜日）から令和9年1月3日（日曜日）まで休業",
+      "fee_text": "成年野球場　1時間　市内250円、市外370円／少年野球場　1時間　市内120円、市外180円／ソフトボール場　1時間　市内100円、市外150円／サッカー場　1時間　市内120円、市外180円／テニスコート（全天候）A,B,C,D　1時間　市内350円、市外520円／テニスコート（クレー）E,F,G,H,I,J,K　1時間　市内190円、市外280円",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/guide/yuryoshisetsu-riyoannai.html 有料公園施設を利用するには、事前にスマホ市役所などから予約が必要です。／申込みには、スマホ市役所からの利用登録が必要です。／申込期間（利用希望日の前々月の10日から15日まで）／先着方式による予約受付は、利用希望日の前月1日から利用希望日まで可能です。",
+      "parking": "駐車場は混雑する場合がありますので、乗り合いでのご来園にご協力ください。"
+    }
+  },
+  {
+    "key": "toride-hanawa-sports-park",
+    "checked_at": "2026-11-08T13:04:00+09:00",
+    "name": "花輪スポーツ公園",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市戸頭1638-1",
+    "summary": "全天候のテニスコートが3面ある公園。そのうち1面（Cコート）は状態が悪く、利用中止の案内が出ている。",
+    "hours_text": "9:00〜17:00（6〜8月は19:00まで）",
+    "closed_days_text": "年末年始（12月29日〜1月3日）",
+    "fee_text": "1時間 市内350円、市外520円（市内に在勤・在学の人と我孫子市民も市内料金）",
+    "reservation_text": "スマホ市役所（取手市のLINE公式アカウント）で利用登録をして予約。前々月の10〜15日に申し込むと抽選、空きは前月1日から利用日まで先着順",
+    "official_url": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/009.html",
+    "evidence": {
+      "address": "取手市戸頭（とがしら）1638-1",
+      "summary": "テニスコート　全天候（3面）／1面はコートコンディション不良により現在利用中止です。",
+      "hours_text": "午前9時から午後5時（6月1日から8月31日までは、午後7時まで）",
+      "closed_days_text": "https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html 各有料公園施設 12月29日（火曜日）から令和9年1月3日（日曜日）まで休業",
+      "fee_text": "テニスコート（全天候）A,B,C1時間市内350円、市外520円／市内とは、取手市内に在住、在勤、在学のかた及び我孫子市民です。",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/guide/yuryoshisetsu-riyoannai.html 有料公園施設を利用するには、事前にスマホ市役所などから予約が必要です。／申込みには、スマホ市役所からの利用登録が必要です。／申込期間（利用希望日の前々月の10日から15日まで）／先着方式による予約受付は、利用希望日の前月1日から利用希望日まで可能です。",
+      "parking": "公園を利用する際には、公園指定の駐車場をご利用下さい。"
+    },
+    "amenities": {
+      "parking": "yes"
+    }
+  },
+  {
+    "key": "toride-mukaihara-park-tennis",
+    "checked_at": "2026-11-09T13:21:00+09:00",
+    "name": "向原公園",
+    "city_slug": "toride",
+    "category_slug": "sports",
+    "address": "茨城県取手市西1丁目22",
+    "summary": "テニスコートが3面ある公園。砂入り人工芝が2面、クレーが1面。",
+    "hours_text": "9:00〜17:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）",
+    "fee_text": "1時間 砂入り人工芝は市内480円・市外720円、クレーは市内250円・市外370円（市内に在勤・在学の人と我孫子市民も市内料金）",
+    "reservation_text": "スマホ市役所（取手市のLINE公式アカウント）で利用登録をして予約。前々月の10〜15日に申し込むと抽選、空きは前月1日から利用日まで先着順",
+    "access_text": "駐車場は8:30〜17:30",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/010.html",
+    "evidence": {
+      "address": "取手市西1丁目22",
+      "summary": "テニスコート　全天候　砂入り人工芝（2面）／テニスコート　クレー（1面）",
+      "hours_text": "午前9時から午後5時",
+      "closed_days_text": "https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html 各有料公園施設 12月29日（火曜日）から令和9年1月3日（日曜日）まで休業",
+      "fee_text": "テニスコート（全天候　砂入り人工芝）A,B　1時間　市内480円、市外720円／テニスコート（クレー）C　1時間　市内250円、市外370円／市内とは、取手市内に在住、在勤、在学のかた及び我孫子市民です。",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/mizutomidori/shisetsu/guide/yuryoshisetsu-riyoannai.html 有料公園施設を利用するには、事前にスマホ市役所などから予約が必要です。／申込みには、スマホ市役所からの利用登録が必要です。／申込期間（利用希望日の前々月の10日から15日まで）／先着方式による予約受付は、利用希望日の前月1日から利用希望日まで可能です。",
+      "parking": "駐車場の利用時間は午前8時30分から午後5時30分までです。"
+    }
+  },
+  {
+    "key": "toride-art-gallery",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "とりでアートギャラリー",
+    "city_slug": "toride",
+    "category_slug": "culture",
+    "address": "茨城県取手市中央町2-5 アトレ取手4階",
+    "summary": "アトレ取手の4階、たいけん美じゅつ場VIVAの中にある市のギャラリー。展示スペースは3つで、約196㎡、約95㎡、約118㎡。",
+    "hours_text": "10:00〜19:00（展示により異なる）",
+    "closed_days_text": "木曜日、年末年始（12月29日〜1月3日）。ほかに、利用のない日",
+    "fee_text": "展示で借りる場合の1日の料金 3つ全部6,000円、ギャラリー1だけ3,500円、ギャラリー3だけ2,000円。市民以外は2倍",
+    "reservation_text": "展示で借りる場合、利用する月の6か月前の初日から1か月前までに市の文化芸術課の窓口で申し込む。期間は5日間か6日間",
+    "official_url": "https://www.city.toride.ibaraki.jp/art/shisetsu/torideartgallery.html",
+    "evidence": {
+      "address": "取手市中央町2番5号（アトレ取手（旧ボックスヒル取手）4階）",
+      "summary": "https://www.city.toride.ibaraki.jp/art/shisetsu/bunkashisetsu/torideartgallery.html 取手市中央町2番5号（アトレ取手（旧ボックスヒル取手）4階　たいけん美じゅつ場VIVA内）／展示スペースは、ギャラリー1が約196平方メートル、ギャラリー2が約95平方メートル、ギャラリー3が約118平方メートルです。",
+      "hours_text": "午前10時から午後7時まで（展示により異なります）",
+      "closed_days_text": "年末年始（12月29日から1月3日）、利用のない日／https://www.city.toride.ibaraki.jp/art/shisetsu/bunkashisetsu/torideartgallery.html 毎週木曜日が館内整理日です。",
+      "fee_text": "https://www.city.toride.ibaraki.jp/art/shisetsu/bunkashisetsu/torideartgallery.html ギャラリー1,2,3を全部利用の場合は、6,000円／ギャラリー1のみ利用の場合は、3,500円／ギャラリー3のみ利用の場合は、2,000円／（市民以外）ギャラリー1,2,3を全部利用の場合は、12,000円／ギャラリー1のみ利用の場合は、7,000円／ギャラリー3のみ利用の場合は、4,000円",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/art/shisetsu/bunkashisetsu/torideartgallery.html 申し込みは、利用日の属する月の6か月前の初日から1か月前までに文化芸術課の窓口で受け付けます。／利用期間は5日間または6日間です。"
+    }
+  },
+  {
+    "key": "toride-maizo-bunkazai-center",
+    "checked_at": "2026-12-27T20:24:00+09:00",
+    "name": "取手市埋蔵文化財センター",
+    "city_slug": "toride",
+    "category_slug": "culture",
+    "address": "茨城県取手市吉田383",
+    "summary": "市内の遺跡の調査と保存を担う施設。企画展も開く。",
+    "hours_text": "9:00〜17:00（入場は16:30まで）",
+    "closed_days_text": "土・日曜日、祝日、年末年始（12月29日〜1月3日）。企画展の期間は、原則月曜日だけ休み",
+    "access_text": "取手駅東口から大利根交通バス「吉田」下車、徒歩10分。駐車場は11台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/maibun/shisetsu/001.html",
+    "evidence": {
+      "address": "取手市吉田383",
+      "name": "埋蔵文化財センター（ページの題は「取手市／埋蔵文化財センター」）",
+      "summary": "埋蔵文化財センターは、市内の遺跡の調査や保護・保存の中枢を担う施設として、平成11年9月2日に開館しました。／埋蔵文化財センター第57回企画展「古文書が語る郷土の歩み」を開催します",
+      "hours_text": "午前9時から午後5時（入場は午後4時30分まで）",
+      "closed_days_text": "土曜日、日曜日、祝日、年末年始（12月29日から1月3日）／（注意）企画展開催中は、休館日は原則月曜日に変更となります。",
+      "access_text": "JR常磐線取手駅東口から 大利根交通バスで吉田バス停下車（徒歩10分）",
+      "parking": "11台。駐車場への進入路は施設わきの小道から入り、建物の奥になります。"
+    }
+  },
+  {
+    "key": "toride-shimin-kaikan",
+    "checked_at": "2026-10-09T15:35:00+09:00",
+    "name": "取手市民会館",
+    "city_slug": "toride",
+    "category_slug": "culture",
+    "address": "茨城県取手市東1-1-5",
+    "summary": "市民の文化教養と福祉のための会館。中央公民館、福祉会館と同じ住所にある。",
+    "hours_text": "9:00〜21:00（受付は8:30〜17:00）",
+    "closed_days_text": "月曜日（祝日の場合は次の平日）、年末年始（12月29日〜1月3日）",
+    "access_text": "取手駅から約15分。専用駐車場と河川敷駐車場がある",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/art/shisetsu/001.html",
+    "evidence": {
+      "address": "取手市東1-1-5",
+      "name": "市民会館／https://www.city.toride.ibaraki.jp/shisetsu/index.html 取手市民会館",
+      "hours_text": "午前9時から午後9時（受付は午前8時30分から午後5時）",
+      "closed_days_text": "月曜日（祝日の場合は次の平日）、年末年始（12月29日から1月3日）",
+      "access_text": "最寄駅 JR常磐線・関東鉄道常総線 取手駅／駅からの時間はおよそ15分程度です。",
+      "parking": "駐車場は、福祉・市民会館専用駐車場（36台）と河川敷駐車場（約130台）がありますが",
+      "summary": "市民会館は、市民の文化教養の向上と、福祉の増進のため作られた施設です。"
+    }
+  },
+  {
+    "key": "toride-wellness-plaza",
+    "checked_at": "2026-12-28T14:01:00+09:00",
+    "name": "ニチガス取手ウェルネスプラザ",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市新町2-5-25",
+    "summary": "ホールと貸室、トレーニングジム、健康スタジオ、キッズプレイルームがある複合施設。保健センターも入る。",
+    "hours_text": "8:30〜22:00。総合案内 9:00〜21:00、トレーニングジム 8:30〜22:00、キッズプレイルーム 10:00〜18:00",
+    "closed_days_text": "年末年始（12月29日〜1月3日）。トレーニングジムとキッズプレイルームは月曜日（祝日の場合は翌日）も休み",
+    "access_text": "取手駅から徒歩約3分。駐車場は3か所で計62台、30分まで無料、3時間まで60分200円、以後60分250円",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/wellness/shisetsu/001.html",
+    "evidence": {
+      "address": "取手市新町2-5-25",
+      "summary": "https://www.toride-wellness-plaza.com/ ホール・貸室／トレーニングジム・健康スタジオ／キッズプレイルーム",
+      "hours_text": "総合案内窓口（午前9時から午後9時）／トレーニングジム（午前8時30分から午後10時）／キッズプレイルーム（午前10時から午後6時）／https://www.toride-wellness-plaza.com/ 8:30～22:00",
+      "closed_days_text": "12月29日から1月3日／上記のほか、トレーニングジム及びキッズプレイルームは月曜日も休業（月曜日が祝日の場合は翌日の火曜日が休業）",
+      "access_text": "https://www.toride-wellness-plaza.com/ JR常磐線取手駅・関東鉄道常総線取手駅より徒歩約3分",
+      "parking": "https://www.toride-wellness-plaza.com/about/ 第1駐車場 20台／第2駐車場 22台／第3駐車場 20台／入庫から30分まで 無料／30分経過後の3時間まで 200円/60分／上記以降 250円/60分"
+    }
+  },
+  {
+    "key": "toride-yuai-plaza",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "ゆうあいプラザ",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市白山5-1-1",
+    "summary": "軽運動室、料理実習室、会議室、和室の講話室、音楽室がある。講習会やサークル活動に使われる。",
+    "hours_text": "9:00〜21:00（夜間の利用がない日は17:00まで）",
+    "closed_days_text": "祝日、年末年始（12月29日〜1月3日）。ほかに、毎月末日",
+    "access_text": "駐車場は国道294号を挟んだ向かい側（白山公民館と共用）",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/sanshin/shisetsu/002.html",
+    "evidence": {
+      "address": "取手市白山5-1-1",
+      "summary": "施設としては、軽運動室、料理実習室、会議室、講話室（和室）、音楽室があり、講習会やサークル活動などに利用されています。",
+      "hours_text": "午前9時から午後9時まで／（注意）夜間（午後5時から午後9時）の利用がない場合は、午後5時で閉館",
+      "closed_days_text": "毎月末日、祝日、年末年始（12月29日から1月3日）",
+      "parking": "（注意）駐車場は、国道294号線を挟んだ向側にあります。／白山公民館と共用する駐車場となっているため",
+      "reservation_text": "https://www.city.toride.ibaraki.jp/sanshin/shisetsu/yuuaipurazariyouannai.html 電話による仮予約を行うことができます。／利用日の3か月前の日から利用日当日",
+      "conditions_text": "https://www.city.toride.ibaraki.jp/sanshin/shisetsu/yuuaipurazariyouannai.html 取手市に在住・在勤のかた"
+    },
+    "reservation_text": "昼間の利用は、3か月前から当日まで受け付ける。電話で仮予約もできる",
+    "conditions_text": "取手市に在住・在勤の人が使える"
+  },
+  {
+    "key": "toride-shimin-katsudo-center",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "取手市市民活動支援センター",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市藤代700",
+    "summary": "市内で社会貢献の活動をする人や団体のための施設。会議室が2つあり、最大24人と18人が入る。",
+    "hours_text": "火〜土曜日 9:00〜16:00。第1・第3日曜日は予約のあった時間だけ",
+    "closed_days_text": "日・月曜日、祝日、年末年始（12月29日〜1月3日）",
+    "fee_text": "無料（ファクスとプリンタは実費）",
+    "access_text": "藤代駅北口から約8分。藤代庁舎の駐車場が使える",
+    "amenities": {
+      "parking": "yes",
+      "meeting_room": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/shimin-kyodo/shisetsu/001.html",
+    "evidence": {
+      "address": "取手市藤代700番地",
+      "name": "市民活動支援センター（ページの題は「取手市／市民活動支援センター」）",
+      "summary": "会議室A（42平方メートル、最大24名程度）、会議室B（31平方メートル、最大18名程度）",
+      "hours_text": "火曜日から土曜日　午前9時から午後4時／第1・第3日曜の予約のあった時間帯",
+      "closed_days_text": "日曜日、月曜日、祝日、年末年始（12月29日から1月3日）",
+      "fee_text": "無料（ただし、ファクス、プリンタの利用については実費相当分を負担いただきます。）",
+      "access_text": "JR藤代駅北口から国道6号線を経由して東京方面に向かい、市役所藤代庁舎まで約8分程度となります。",
+      "parking": "お車の場合は、国道6号線沿いの市役所藤代庁舎駐車場をご利用ください。",
+      "conditions_text": "利用いただく際には、一部のサービスを除き事前登録が必要になります。／取手市内で社会貢献活動（不特定多数の人、あるいは地域・社会の利益の増進に寄与することを目的とした活動）を行う、または行おうとしている市民及び団体のかたが利用登録できます。"
+    },
+    "conditions_text": "一部を除き、先に利用登録がいる。登録できるのは、市内で社会貢献の活動をする、またはしようとしている市民と団体"
+  },
+  {
+    "key": "toride-kataraino-sato",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "かたらいの郷",
+    "city_slug": "toride",
+    "category_slug": "community-center",
+    "address": "茨城県取手市長兵衛新田193-2",
+    "summary": "世代を問わず誰でも使える交流施設。カラオケのできる大広間、囲碁や将棋の娯楽室、研修室、クッキングサロンと、露天風呂やサウナのある2つの浴室がある。",
+    "hours_text": "9:00〜17:00（7〜9月は19:00まで）。浴室 10:00〜16:30（7〜9月は18:30まで）",
+    "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月2日）",
+    "official_url": "https://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/003.html",
+    "evidence": {
+      "address": "取手市長兵衛新田193番地2",
+      "summary": "どなたでもご利用になれますので、お気軽にお越しください。／あらゆる世代の交流を目的とした多目的福祉施設、機能的コミュニティスペースです。／かたらいの間（カラオケ、休息、談話ができる大広間）／娯楽室（囲碁、将棋など趣味による交流の場）／大利根の湯、つつじの湯（超音波風呂、スチームサウナ、露天風呂）／研修室／クッキングサロン",
+      "hours_text": "7月から9月午前9時から午後7時まで／10月から6月午前9時から午後5時まで／（つつじの湯、大利根の湯）7月から9月午前10時から午後6時30分まで／10月から6月午前10時から午後4時30分まで",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月31日から1月2日）／https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html かたらいの郷 12月28日（月曜日）から令和9年1月2日（土曜日）まで休業（年末年始の始まりの日が食い違うため、新しいお知らせに合わせた）",
+      "fee_text": "https://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/katarairiyou.html （2026年11月3日の写し）市内に居住する、60歳以上のかたまたは心身障害者及び付添い者200円／市内に居住する中学生以上60歳未満のかた300円／市外に居住する、60歳以上のかたまたは心身障害者及び付添い者400円／市外に居住する中学生以上60歳未満のかた600円／小学生200円／未就学児無料"
+    },
+    "fee_text": "市内の中学生〜59歳300円、60歳以上200円、市外の中学生〜59歳600円、60歳以上400円、小学生200円、未就学児無料"
+  },
+  {
+    "key": "toride-mikurosu-hiroba",
+    "checked_at": "2026-12-04T11:20:00+09:00",
+    "name": "取手駅前地域子育て支援センター（みくろすひろば）",
+    "city_slug": "toride",
+    "category_slug": "childcare",
+    "address": "茨城県取手市新町1-9-1 リボンとりで4階",
+    "summary": "未就学の子どもがいる家庭と、これから親になる人のための場。取手駅前みつぼし保育園の中にある。",
+    "hours_text": "8:30〜12:30、14:30〜16:30",
+    "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "reservation_text": "イベントのときだけ予約が必要",
+    "official_url": "https://www.city.toride.ibaraki.jp/kosodate/shisetsu/mitsuboshimikurosu.html",
+    "evidence": {
+      "address": "取手市新町1-9-1 リボンとりで4階（取手駅前みつぼし保育園内）",
+      "summary": "小学校就学前のお子さんのいるご家庭やこれから親になるかたを対象に",
+      "hours_text": "開所日：月曜日、火曜日、水曜日、木曜日、金曜日、土曜日／午前8時30分から午後0時30分、午後2時30分から午後4時30分",
+      "closed_days_text": "日曜日、祝日、年末年始（12月29日から1月3日）",
+      "reservation_text": "イベント時のみ予約制です。"
+    }
+  },
+  {
+    "key": "toride-fujishiron",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "藤代駅前地域子育て支援センター（フジシロン）",
+    "city_slug": "toride",
+    "category_slug": "childcare",
+    "address": "茨城県取手市宮和田1136-1",
+    "summary": "未就学の子どもがいる家庭と、これから親になる人のための場。藤代駅前ナーサリースクールの中にある。",
+    "hours_text": "月・水・金曜日 9:00〜12:00、13:00〜16:00",
+    "closed_days_text": "火・木・土・日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "reservation_text": "予約が必要。電話か公式LINEで受け付ける",
+    "official_url": "https://www.city.toride.ibaraki.jp/kosodate/shisetsu/035.html",
+    "evidence": {
+      "address": "取手市宮和田1136-1（藤代駅前NURSERY SCHOOL内）",
+      "summary": "小学校就学前のお子さんのいるご家庭やこれから親になるかたを対象に",
+      "hours_text": "開所日：月曜日、水曜日、金曜日／午前9時から正午、午後1時から午後4時",
+      "closed_days_text": "火曜日、木曜日、土曜日、日曜日、祝日、年末年始（12月29日から1月3日）",
+      "reservation_text": "予約制です。／電話と公式LINEで受付けをしています。"
+    }
+  },
+  {
+    "key": "toride-fujishiro-kosodate-center",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "藤代地域子育て支援センター",
+    "city_slug": "toride",
+    "category_slug": "childcare",
+    "address": "茨城県取手市藤代700 藤代庁舎内",
+    "summary": "未就学の子どもがいる家庭と、これから親になる人のための場。",
+    "hours_text": "10:00〜16:00",
+    "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "reservation_text": "イベントのときだけ、1週間前から当日までに電話で予約",
+    "official_url": "https://www.city.toride.ibaraki.jp/kosodate/shisetsu/010.html",
+    "evidence": {
+      "address": "取手市藤代700（藤代庁舎内）",
+      "summary": "小学校就学前のお子さんのいるご家庭やこれから親になるかたを対象に／市内在住のかた、取手市に実家があるかたがご利用になれます。",
+      "hours_text": "午前10時から午後4時",
+      "closed_days_text": "日曜日、祝日、年末年始（12月29日から1月3日）",
+      "reservation_text": "イベント時のみ予約制です。／利用希望日の1週間前から当日までの予約を開所日の午前10時から午後4時まで電話にて受付けます。"
+    },
+    "conditions_text": "市内に住む人と、市内に実家がある人"
+  },
+  {
+    "key": "toride-hakusan-kosodate-center",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "白山地域子育て支援センター",
+    "city_slug": "toride",
+    "category_slug": "childcare",
+    "address": "茨城県取手市白山5-16-8 白山保育所2階",
+    "summary": "未就学の子どもがいる家庭と、これから親になる人のための場。",
+    "hours_text": "9:00〜12:00、13:15〜15:15",
+    "closed_days_text": "土・日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "reservation_text": "イベントのときだけ、1週間前から当日までに電話で予約",
+    "official_url": "https://www.city.toride.ibaraki.jp/kosodate/shisetsu/008.html",
+    "evidence": {
+      "address": "取手市白山5-16-8（白山保育所2階）",
+      "summary": "小学校就学前のお子さんのいるご家庭やこれから親になるかたを対象に／市内在住のかた、取手市に実家があるかたがご利用になれます。",
+      "hours_text": "午前9時から正午、午後1時15分から午後3時15分",
+      "closed_days_text": "土曜日、日曜日、祝日、年末年始（12月29日から1月3日）",
+      "reservation_text": "イベント時のみ予約制です。／利用希望日の1週間前から当日までの予約を平日の午前9時から午後5時まで電話にて受付けます。"
+    },
+    "conditions_text": "市内に住む人と、市内に実家がある人"
+  },
+  {
+    "key": "toride-ino-nanairo-kosodate-center",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "井野なないろ地域子育て支援センター",
+    "city_slug": "toride",
+    "category_slug": "childcare",
+    "address": "茨城県取手市井野3-15-1",
+    "summary": "未就学の子どもがいる家庭と、これから親になる人のための場。井野なないろ保育所の隣にある。",
+    "hours_text": "9:00〜12:00、13:15〜15:15",
+    "closed_days_text": "土・日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "reservation_text": "イベントのときだけ予約が必要",
+    "official_url": "https://www.city.toride.ibaraki.jp/kosodate/shisetsu/011.html",
+    "evidence": {
+      "address": "取手市井野3-15-1（井野なないろ保育所となり）",
+      "summary": "小学校就学前のお子さんのいるご家庭やこれから親になるかたを対象に／市内在住のかた、取手市に実家があるかたがご利用になれます。",
+      "hours_text": "午前9時から正午、午後1時15分から午後3時15分",
+      "closed_days_text": "土曜日、日曜日、祝日、年末年始（12月29日から1月3日）",
+      "reservation_text": "イベント時のみ予約制です。"
+    },
+    "conditions_text": "市内に住む人と、市内に実家がある人"
+  },
+  {
+    "key": "toride-hoken-center",
+    "checked_at": "2026-12-24T14:15:00+09:00",
+    "name": "取手市保健センター",
+    "city_slug": "toride",
+    "category_slug": "other",
+    "address": "茨城県取手市新町2-5-25 取手ウェルネスプラザ2階",
+    "summary": "市民の健康づくりの事業を行う施設。ニチガス取手ウェルネスプラザの2階にある。",
+    "hours_text": "9:00〜16:30（窓口と電話の受付）",
+    "closed_days_text": "土・日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "access_text": "取手駅西口から徒歩3分。駐車場は3か所で計62台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/hokencenter/shisetsu/001.html",
+    "evidence": {
+      "address": "取手市新町2-5-25 取手ウェルネスプラザ2階",
+      "name": "保健センター",
+      "hours_text": "https://www.city.toride.ibaraki.jp/seisaku/shisetsu/jitan.html 令和8年10月1日（木曜日）から／午前9時から午後4時30分までに変更となりました。／保健センター及び健康づくり推進課（ニチガス 取手ウェルネスプラザ内）／https://www.city.toride.ibaraki.jp/wellness/shisetsu/001.html 受付時間 午前9時から午後4時30分（施設自身のページは2022年4月14日の更新で「午前8時30分から午後5時15分」のまま。新しい2つのページに従う）",
+      "closed_days_text": "土曜日、日曜日、祝日／https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html 保健センター 12月29日（火曜日）から令和9年1月3日（日曜日）まで休業",
+      "access_text": "取手駅西口から徒歩3分",
+      "parking": "第1駐車場 20台／第2駐車場 22台／第3駐車場 20台",
+      "summary": "市民の健康保持並びにその増進に資するため、以下のような事業を行っています。"
+    }
+  },
+  {
+    "key": "toride-fukushi-koryu-center",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "取手市福祉交流センター",
+    "city_slug": "toride",
+    "category_slug": "other",
+    "address": "茨城県取手市寺田5144-3",
+    "summary": "市役所の隣にある市社会福祉協議会の施設。1階の多目的ホールを一般に貸し出す。",
+    "closed_days_text": "祝日、年末年始（12月28日〜1月4日）。ほかに、毎月末日",
+    "reservation_text": "市社会福祉協議会に問い合わせる",
+    "access_text": "寺原駅から徒歩7分",
+    "official_url": "https://www.city.toride.ibaraki.jp/shakaifukushi/shisetsu/001.html",
+    "evidence": {
+      "address": "取手市寺田5144-3",
+      "summary": "取手市役所本庁舎敷地に隣接して立地する、取手市社会福祉協議会の施設です。／1階 多目的ホール、交流室、事務室",
+      "closed_days_text": "毎月末日、祝日、年末年始／https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html 福祉交流センター 12月28日（月曜日）から1月4日（月曜日）",
+      "reservation_text": "施設予約等に関するお問い合わせは、取手市社会福祉協議会へ直接ご連絡ください。",
+      "access_text": "関東鉄道常総線寺原駅から徒歩7分",
+      "name": "取手市福祉交流センター",
+      "conditions_text": "当施設の一般貸出は、1階多目的ホールのみとなります。／それ以外の部屋に関しましては当協議会へ登録済のボランティア団体のみへの貸出となります。"
+    },
+    "conditions_text": "一般に借りられるのは1階の多目的ホールだけ。ほかの部屋は、社会福祉協議会に登録したボランティア団体が使う"
+  },
+  {
+    "key": "toride-fukushi-kaikan",
+    "checked_at": "2026-10-23T15:40:00+09:00",
+    "name": "取手市福祉会館",
+    "city_slug": "toride",
+    "category_slug": "other",
+    "address": "茨城県取手市東1-1-5",
+    "summary": "地域の福祉のための会館。中央公民館との複合施設。",
+    "hours_text": "9:00〜21:00（受付は8:30〜17:00）",
+    "closed_days_text": "年末年始（12月29日〜1月3日）",
+    "access_text": "専用駐車場と河川敷の駐車場がある",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/art/shisetsu/002.html",
+    "evidence": {
+      "address": "取手市東1-1-5",
+      "name": "福祉会館（ページの題は施設名だけなので、市の名前を付けた）",
+      "summary": "福祉会館は、地域福祉の増進と住民生活の向上を図るために設置された施設です。／https://www.city.toride.ibaraki.jp/kominkan-chuo/shisetsu/shiyoryo.html 中央公民館は福祉会館との複合施設となっております。",
+      "hours_text": "午前9時から午後9時（受付は午前8時30分から午後5時）",
+      "closed_days_text": "年末年始（12月29日から1月3日）",
+      "parking": "駐車場は、福祉・市民会館専用駐車場（36台）と河川敷駐車場（約130台）がありますが"
+    }
+  },
+  {
+    "key": "toride-sakuraso",
+    "checked_at": "2026-12-30T09:19:00+09:00",
+    "name": "老人福祉センターさくら荘",
+    "city_slug": "toride",
+    "category_slug": "other",
+    "address": "茨城県取手市岡1025",
+    "summary": "高齢者の健康づくりやレクリエーションのための施設。和室、洋室、調理室、浴場がある。",
+    "hours_text": "9:00〜17:00（入浴は10:00〜17:00）",
+    "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "official_url": "https://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/002.html",
+    "evidence": {
+      "address": "取手市岡1025番地",
+      "summary": "健康の増進、教養の向上及びレクリエーションを営むための施設です。／和室（大・小）／浴場（男・女）／ロビー／洋室／調理室",
+      "hours_text": "午前9時から午後5時／午前10時から午後5時（入浴時間）",
+      "closed_days_text": "日曜日、祝日、年末年始（12月29日から1月3日）",
+      "fee_text": "http://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/sakuraso-riyoannai.html 入浴施設の利用を伴う場合200円／入浴施設の利用を伴わない場合無料／市内に居住する中学生以上60歳未満のかた300円／市外に居住する、60歳以上のかたまたは心身障害者及び付添い者400円／市外に居住する中学生以上60歳未満のかた600円／未就学児無料",
+      "conditions_text": "http://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/sakuraso-riyoannai.html 市内に居住する、60歳以上のかたまたは心身障害者及び付添い者／「取手市立社会福祉施設利用券」を発行いたします。",
+      "reservation_text": "http://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/sakuraso-riyoannai.html 団体利用（7人以上）の場合／施設を利用する日の3か月前の日から受付いたします。"
+    },
+    "fee_text": "市内の60歳以上は無料（入浴する場合200円）、市内の中学生〜59歳300円、市外の60歳以上400円、市外の中学生〜59歳600円",
+    "conditions_text": "主に60歳以上の人のための施設。60歳未満や市外の人も、料金を払えば使える。受付で利用券を作る",
+    "reservation_text": "7人以上の団体で使う場合は、3か月前から施設の受付で申し込む"
+  },
+  {
+    "key": "toride-akebono",
+    "checked_at": "2026-12-30T09:19:00+09:00",
+    "name": "老人福祉センターあけぼの",
+    "city_slug": "toride",
+    "category_slug": "other",
+    "address": "茨城県取手市寺田4723",
+    "summary": "高齢者の憩いとサークル活動の場。カラオケのできる大広間、中広間、会議室、陶芸の窯がある工作室、浴場がある。",
+    "hours_text": "9:00〜17:00（入浴は10:00〜17:00）",
+    "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）。敬老の日は開く",
+    "official_url": "https://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/001.html",
+    "evidence": {
+      "address": "取手市寺田4723番地",
+      "summary": "地域高齢者の憩いの場、趣味のサークル活動の場として／大広間(72畳の和室、カラオケ設備)／浴場(超音波マッサージ装置設置)／中広間(囲碁、将棋などの趣味教室に利用)／会議室(手芸教室などの趣味教室に利用)／工作室(陶芸、木彫などの趣味教室に利用、陶芸用電気釜・ガス釜を設置)",
+      "hours_text": "午前9時から午後5時(入浴は午前10時から午後5時)",
+      "closed_days_text": "日曜日、祝日(ただし、敬老の日を除く)、年末年始(12月29日から1月3日)",
+      "fee_text": "http://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/akebono-riyoannai.html 入浴施設の利用を伴う場合200円／入浴施設の利用を伴わない場合無料／市内に居住する中学生以上60歳未満のかた300円／市外に居住する、60歳以上のかたまたは心身障害者及び付添い者400円／市外に居住する中学生以上60歳未満のかた600円／未就学児無料",
+      "conditions_text": "http://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/akebono-riyoannai.html 市内に居住する、60歳以上のかたまたは心身障害者及び付添い者／「取手市立社会福祉施設利用券」を発行いたします。",
+      "reservation_text": "http://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/akebono-riyoannai.html 団体利用（7人以上）の場合／施設を利用する日の3か月前の日から受付いたします。"
+    },
+    "fee_text": "市内の60歳以上は無料（入浴する場合200円）、市内の中学生〜59歳300円、市外の60歳以上400円、市外の中学生〜59歳600円",
+    "conditions_text": "主に60歳以上の人のための施設。60歳未満や市外の人も、料金を払えば使える。受付で利用券を作る",
+    "reservation_text": "7人以上の団体で使う場合は、3か月前から施設の受付で申し込む"
+  },
+  {
+    "key": "toride-ikiiki-plaza",
+    "checked_at": "2026-12-30T09:19:00+09:00",
+    "name": "取手市いきいきプラザ",
+    "city_slug": "toride",
+    "category_slug": "other",
+    "address": "茨城県取手市取手2-8-2",
+    "summary": "ボランティアの協力で開く高齢者の憩いの場。カラオケ、そば打ち、絵手紙、健康体操などができる。",
+    "hours_text": "月・水・木・金曜日 9:30〜16:00",
+    "closed_days_text": "火・土・日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "access_text": "駐車場はない",
+    "amenities": {
+      "parking": "no"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/wellness/shisetsu/004.html",
+    "evidence": {
+      "address": "取手市取手2-8-2",
+      "summary": "ボランティアの協力を得ながら運営する高齢者の憩いの場です。／カラオケ、そば打ち、絵手紙、ハーモニカ、健康体操など、いろいろなメニューを取り揃えてお待ちしております。",
+      "hours_text": "毎週月曜日、水曜日、木曜日、金曜日／午前9時30分から午後4時まで",
+      "closed_days_text": "毎週月曜日、水曜日、木曜日、金曜日／（注意）祝日、年末年始を除く／https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html げんきサロン（戸頭西・稲・藤代・いきいきプラザ） 12月29日（火曜日）から令和9年1月3日（日曜日）まで休業",
+      "name": "いきいきプラザ",
+      "parking": "駐車場はありません。"
+    }
+  },
+  {
+    "key": "toride-genki-salon-ine",
+    "checked_at": "2026-12-30T09:19:00+09:00",
+    "name": "げんきサロン稲",
+    "city_slug": "toride",
+    "category_slug": "other",
+    "address": "茨城県取手市稲70 取手西小学校内",
+    "summary": "ボランティアの協力で開く高齢者の憩いの場。取手西小学校の中にあり、カラオケ、そば打ち、絵手紙、健康体操などができる。",
+    "hours_text": "火・木・金曜日 9:30〜16:00",
+    "closed_days_text": "月・水・土・日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "official_url": "https://www.city.toride.ibaraki.jp/wellness/shisetsu/005.html",
+    "evidence": {
+      "address": "取手市稲70番地（取手西小学校内）",
+      "summary": "ボランティアの協力を得ながら運営する高齢者の憩いの場です。／カラオケ、そば打ち、絵手紙、ハーモニカ、健康体操など、いろいろなメニューを取り揃えてお待ちしております。",
+      "hours_text": "毎週火曜日、木曜日、金曜日／午前9時30分から午後4時まで",
+      "closed_days_text": "毎週火曜日、木曜日、金曜日／（注意）祝日、年末年始を除く／https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html げんきサロン（戸頭西・稲・藤代・いきいきプラザ） 12月29日（火曜日）から令和9年1月3日（日曜日）まで休業"
+    }
+  },
+  {
+    "key": "toride-genki-salon-togashira-nishi",
+    "checked_at": "2026-12-30T09:19:00+09:00",
+    "name": "げんきサロン戸頭西",
+    "city_slug": "toride",
+    "category_slug": "other",
+    "address": "茨城県取手市戸頭8-10-1",
+    "summary": "ボランティアの協力で開く高齢者の憩いの場。旧戸頭西小学校の中にあり、カラオケ、そば打ち、絵手紙、健康体操などができる。",
+    "hours_text": "月〜金曜日 9:30〜16:00",
+    "closed_days_text": "土・日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "access_text": "駐車場はない",
+    "amenities": {
+      "parking": "no"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/wellness/shisetsu/006.html",
+    "evidence": {
+      "address": "取手市戸頭8-10-1（旧戸頭西小学校内）",
+      "summary": "ボランティアの協力を得ながら運営する高齢者の憩いの場です。／カラオケ、そば打ち、絵手紙、ハーモニカ、健康体操など、いろいろなメニューを取り揃えてお待ちしております。",
+      "hours_text": "毎週月曜日から金曜日／午前9時30分から午後4時まで",
+      "closed_days_text": "毎週月曜日から金曜日／（注意）祝日、年末年始を除く／https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html げんきサロン（戸頭西・稲・藤代・いきいきプラザ） 12月29日（火曜日）から令和9年1月3日（日曜日）まで休業",
+      "parking": "駐車場はありません。"
+    }
+  },
+  {
+    "key": "toride-genki-salon-fujishiro",
+    "checked_at": "2026-12-30T09:19:00+09:00",
+    "name": "げんきサロン藤代",
+    "city_slug": "toride",
+    "category_slug": "other",
+    "address": "茨城県取手市藤代700 藤代庁舎内",
+    "summary": "ボランティアの協力で開く高齢者の憩いの場。藤代庁舎の中にあり、カラオケ、そば打ち、絵手紙、健康体操などができる。",
+    "hours_text": "月・火・水・金曜日 9:30〜16:00",
+    "closed_days_text": "木・土・日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "official_url": "https://www.city.toride.ibaraki.jp/wellness/shisetsu/007.html",
+    "evidence": {
+      "address": "取手市藤代700番地（藤代庁舎内）",
+      "summary": "ボランティアの協力を得ながら運営する高齢者の憩いの場です。／カラオケ、そば打ち、絵手紙、ハーモニカ、健康体操など、いろいろなメニューを取り揃えてお待ちしております。",
+      "hours_text": "毎週月曜日、火曜日、水曜日、金曜日／午前9時30分から午後4時まで",
+      "closed_days_text": "毎週月曜日、火曜日、水曜日、金曜日／（注意）祝日、年末年始は除く／https://www.city.toride.ibaraki.jp/miryoku/shisetsu/oshirase/r8-9nenmatsunenshi.html げんきサロン（戸頭西・稲・藤代・いきいきプラザ） 12月29日（火曜日）から令和9年1月3日（日曜日）まで休業"
+    }
+  },
+  {
+    "key": "toride-togashira-oyasumidokoro",
+    "checked_at": "2026-12-30T09:19:00+09:00",
+    "name": "戸頭おやすみ処",
+    "city_slug": "toride",
+    "category_slug": "other",
+    "address": "茨城県取手市戸頭6-30-5-107 戸頭ショッピングセンター内",
+    "summary": "お茶を飲んだり話したりできる、地域の人の立ち寄り場所。",
+    "hours_text": "10:00〜15:00",
+    "closed_days_text": "土・日曜日、祝日、お盆、年末年始",
+    "official_url": "https://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/011.html",
+    "evidence": {
+      "address": "取手市戸頭6-30-5-107戸頭ショッピングセンター内",
+      "summary": "高齢者をはじめとする地域のみなさまがいつでも立ち寄れ、お茶を飲んだり、歓談を楽しむいこいの場です。",
+      "hours_text": "午前10時から午後3時まで",
+      "closed_days_text": "土曜日、日曜日、祝日、お盆、年末年始"
+    }
+  },
+  {
+    "key": "toride-ino-danchi-oyasumidokoro",
+    "checked_at": "2026-12-30T09:19:00+09:00",
+    "name": "取手井野団地お休み処 いこいーの＋タッピーノ",
+    "city_slug": "toride",
+    "category_slug": "other",
+    "address": "茨城県取手市井野団地3-19-104 井野ショッピングセンター内",
+    "summary": "誰でも使える団地の休憩所。おしゃべりや打ち合わせ、読書、勉強に使われる。",
+    "hours_text": "10:00〜14:00",
+    "closed_days_text": "火・水・土・日曜日、祝日、お盆、年末年始",
+    "amenities": {
+      "wifi": "yes"
+    },
+    "official_url": "https://www.city.toride.ibaraki.jp/koreifukushi/shisetsu/012.html",
+    "evidence": {
+      "address": "取手市井野団地3-19-104井野ショッピングセンター内",
+      "summary": "どなたでも利用することが出来る「いこいーの＋タッピーノ」は／おしゃべりや趣味・サークルの打ち合わせ、読書や勉強の場として利用されており",
+      "hours_text": "午前10時から午後2時まで",
+      "closed_days_text": "火曜日、水曜日、土曜日、日曜日、祝日、お盆、年末年始",
+      "wifi": "無線Wi-Fiも喜ばれています。"
+    }
+  }
+]
