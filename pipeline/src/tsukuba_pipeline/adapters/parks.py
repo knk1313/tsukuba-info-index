@@ -11,6 +11,7 @@ from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.adapters.facilities import PORTAL, StandardFacilityAdapter
 from tsukuba_pipeline.adapters.official_pages import official_pages, with_official_pages
 from tsukuba_pipeline.adapters.park_facilities import DATA_FILE, parse_park_facilities, with_facilities
+from tsukuba_pipeline.adapters.park_positions import park_positions, with_positions
 from tsukuba_pipeline.adapters.standard_facilities import StandardFacilityOptions, classify_spot
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import AmenityValue, PlaceRecord, Record
@@ -144,6 +145,7 @@ class WorkbookParkAdapter:
             records = with_facilities(parse_tsukuba_parks(document.body), parse_park_facilities(DATA_FILE.read_bytes()))
         else:
             records = parse_moriya_parks(document.body)
+        records = with_positions(records, park_positions(self.spec.slug))
         return with_official_pages(records, official_pages(self.spec.slug))
 
 
@@ -170,7 +172,7 @@ TSUKUBA_PARKS = WorkbookParkAdapter(
         TSUKUBA_PARKS_PAGE,
         "つくば市「公園・緑地一覧」（CC BY 4.0）を加工して作成",
         "xlsx",
-        "総合、運動、地区、近隣の公園だけを取り込む。街区公園と都市緑地は情報が名前と住所だけで、ページが薄くなるため除く。有料施設と駐車場の無料は、市のページで確かめてpark_facilities.jsonに手で入れる",
+        "総合、運動、地区、近隣の公園だけを取り込む。街区公園と都市緑地は情報が名前と住所だけで、ページが薄くなるため除く。有料施設と駐車場の無料は、市のページで確かめてpark_facilities.jsonに手で入れる。住所から位置を付けられない公園の位置はpark_positions.jsonに手で入れる",
     ),
     url=TSUKUBA_PARKS_URL,
     city="tsukuba",
@@ -183,7 +185,7 @@ MORIYA_PARKS = WorkbookParkAdapter(
         MORIYA_DATASET_PAGE,
         "守谷市「公園一覧」（CC BY）を加工して作成",
         "xlsx",
-        "遊具などの備考がある公園だけを取り込む。緑地と備考のない公園は、ページが薄くなるため除く",
+        "遊具などの備考がある公園だけを取り込む。緑地と備考のない公園は、ページが薄くなるため除く。住所から位置を付けられない公園の位置はpark_positions.jsonに手で入れる",
     ),
     url=MORIYA_PARKS_URL,
     city="moriya",
