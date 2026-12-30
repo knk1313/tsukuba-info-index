@@ -188,7 +188,7 @@ export function UnknownNote({ features }: { features: readonly ParkFeature[] }) 
   return note && <p className="app__guide-note">{note}</p>;
 }
 
-export function ParkFinder({ parks }: { parks: readonly Park[] }) {
+export function ParkFinder({ parks, children }: { parks: readonly Park[]; children?: ReactNode }) {
   const search = useSyncExternalStore(subscribe, () => window.location.search, () => "");
   const [choice, setChoice] = useState<{ search: string; filter: ParkFilter; station: Station | null } | null>(null);
   const linkedCity = useMemo(() => cityFromSearch(search, parks.flatMap((park) => park.city?.slug ?? [])), [search, parks]);
@@ -212,6 +212,7 @@ export function ParkFinder({ parks }: { parks: readonly Park[] }) {
       <ParkCount parks={shown} />
       {placed.length > 0 && <ParkMap parks={pins} frame={frame} label="公園の地図" station={station} />}
       <PositionNote parks={parks} station={station} />
+      {children}
       <UnknownNote features={features} />
       {shown.length === 0 ? (
         <p className="app__empty">

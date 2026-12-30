@@ -12,6 +12,7 @@
 | [data-sources.md](data-sources.md) | 使う情報源と使わない情報源 |
 | [workspaces.md](workspaces.md) | 作業場所を手で入れる決まりと、載せていない場所 |
 | [event-picks.md](event-picks.md) | 季節の催しを手で入れる決まり |
+| [park-play.md](park-play.md) | つくば市の公園の遊具と砂場を確かめる決まりと、分からない公園 |
 | [data-pipeline.md](data-pipeline.md) | 取得から公開までの処理 |
 | [seo-strategy.md](seo-strategy.md) | 検索エンジンに載せるページとメタデータ |
 | [featured-places.md](featured-places.md) | トップと地域のページで先に出す施設と公園の選び方、見直し方 |
