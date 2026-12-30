@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import placePages from "../app/_site/PlacePages.tsx?raw";
-import { applicationDesk, parkingSpaces, placeFacts, splitHours, type PlaceFactsInput } from "./place-facts";
+import { applicationDesk, listedFacilities, parkingSpaces, placeFacts, splitHours, type PlaceFactsInput } from "./place-facts";
 
 const input: PlaceFactsInput = {
   summary: null, address: null, areas: [], hours: null, closedDays: null, fee: null, isFree: null, reservation: null, conditions: null, access: null,
@@ -85,6 +85,23 @@ describe("place fact rows", () => {
     expect(placeFacts({ ...input, summary: "遊具等：すべり台" })).toEqual({ summary: "遊具等：すべり台", rows: [] });
   });
 
+  it("gives the facilities of a park their own row and leaves its flowers as the summary", () => {
+    expect(placeFacts({ ...input, summary: "施設：テニスコート2面（1面2時間530円）、野球場。特徴：桜、蓮", access: "駐車場150台（無料）" })).toEqual({
+      summary: "特徴：桜、蓮",
+      rows: [
+        { term: "施設", value: "テニスコート2面（1面2時間530円）、野球場" },
+        { term: "駐車場", value: "150台（無料）" },
+      ],
+    });
+  });
+
+  it("reads the facilities only from a sentence that is that list, so the notes other cities write about a park never count as facilities", () => {
+    expect(listedFacilities("施設：プール（屋外、7・8月）、展望塔。特徴：桜")).toBe("プール（屋外、7・8月）、展望塔");
+    for (const text of ["遊具等：複合系遊具 健康器具：ぶら下がり系", "遊具等：砂場。近くの施設：プール", "桜がきれいな施設：公園", "特徴：桜", "", null]) {
+      expect(listedFacilities(text)).toBeNull();
+    }
+  });
+
   it("says 無料 or 有料 in the fee row when only that much is known, and keeps the wording of the source when there is one", () => {
     expect(row({ isFree: true }, "料金")).toBe("無料");
     expect(row({ isFree: true, fee: "無料（一部有料）" }, "料金")).toBe("無料（一部有料）");
@@ -112,8 +129,18 @@ describe("place fact rows", () => {
 });
 
 describe("the place that takes applications", () => {
-  it("reads the name only when the reservation text is nothing but that name", () => {
-    expect(applicationDesk("申込先：東光台体育館")).toBe("東光台体育館");
-    for (const text of ["申込先：豊里ゆかりの森昆虫館。ネット予約は不可", "予約不要", null]) expect(applicationDesk(text)).toBeNull();
+  it("reads the name that follows 申込先 up to the first full stop, and keeps what comes after it so the way to book is shown beside the link", () => {
+    expect(applicationDesk("申込先：東光台体育館")).toEqual({ name: "東光台体育館", rest: "" });
+    expect(applicationDesk("申込先：東光台体育館。28日前から窓口で予約")).toEqual({ name: "東光台体育館", rest: "。28日前から窓口で予約" });
+  });
+
+  it("shows the way to book after the link on the detail page", () => {
+    expect(placePages).toMatch(/<Link href=\{desk\.href\}>\{desk\.name\}<\/Link>\s*\{desk\.rest\}/);
+  });
+
+  it("reads no name when the text names no single place, since a link would then go to the wrong page", () => {
+    for (const text of ["申込先：東光台体育館、豊里体育館", "申込先：窓口：東光台体育館", "28日前から窓口で予約", "予約不要", "", null]) {
+      expect(applicationDesk(text)).toBeNull();
+    }
   });
 });

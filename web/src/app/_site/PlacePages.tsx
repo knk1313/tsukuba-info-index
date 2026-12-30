@@ -15,13 +15,16 @@ import {
   SourceAttribution,
   hiddenFieldsFrom,
 } from "@/components";
+import { CompoundPlaces } from "./CompoundPlaces";
 import { MapLink } from "./MapLink";
 import { Around } from "./NearbyParks";
 import { ParkMapLink } from "./ParkMapLink";
 import { NextStep, placeNextStep } from "./NextStep";
 import { placeFilterGroups, unknownAmenityNote } from "./filters";
 import { LaterCategoryLinks, categoriesWithRecords } from "./CategoryLinks";
+import { compoundOf, parkNameOf, type Compound } from "@/lib/parks/compound";
 import { nearbyPins, type PlacePosition } from "@/lib/parks/nearby";
+import type { Park } from "@/lib/parks/parks";
 import { PLACE_KINDS, type PlaceKindConfig } from "@/lib/places";
 import { withRecords } from "@/lib/regions";
 import { AreaLinks } from "./AreaLinks";
@@ -30,7 +33,7 @@ import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listCategories, listCities, listIndexableEntities, listParks, nearbyPlaces, placePosition, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
-import { applicationDesk, feeValue, placeFacts, splitHours } from "@/lib/place-facts";
+import { applicationDesk, feeValue, listedFacilities, placeFacts, splitHours, type ApplicationDesk } from "@/lib/place-facts";
 import { cardBands, openWeek } from "@/lib/open-hours";
 import { HoursBands, OpenWeek } from "./OpenWeek";
 import { sourcesFirst } from "./detail-order";
@@ -165,6 +168,7 @@ function describedFacts(entity: EntityDetail, place: NonNullable<EntityDetail["p
     name: entity.name,
     city: entity.city?.name ?? null,
     category: entity.category?.name ?? null,
+    categorySlug: entity.category?.slug ?? null,
     address: place.address,
     hours,
     closed,
@@ -173,12 +177,14 @@ function describedFacts(entity: EntityDetail, place: NonNullable<EntityDetail["p
     parking: place.amenities?.parking,
     play: place.amenities,
     access: place.access_text,
+    facilities: entity.category?.slug === "park" ? listedFacilities(entity.summary) : null,
   };
 }
 
-async function applicationDeskLink(entity: EntityDetail): Promise<{ name: string; href: string } | null> {
-  const name = applicationDesk(entity.place?.reservation_text ?? null);
-  if (!name || !entity.city) return null;
+async function applicationDeskLink(entity: EntityDetail): Promise<(ApplicationDesk & { href: string }) | null> {
+  const desk = applicationDesk(entity.place?.reservation_text ?? null);
+  if (!desk || !entity.city) return null;
+  const { name } = desk;
   const query = { ...parsePlaceQuery({ q: name }), cities: [entity.city.slug] };
   const found = await Promise.all(
     (["facility", "spot"] as const).map(async (kind) =>
@@ -188,7 +194,7 @@ async function applicationDeskLink(entity: EntityDetail): Promise<{ name: string
     ),
   );
   const [href] = found.flat();
-  return href ? { name, href } : null;
+  return href ? { ...desk, href } : null;
 }
 
 async function cachedPlaceMetadata(kind: PlaceKindConfig["kind"], id: string): Promise<Metadata> {
@@ -224,6 +230,15 @@ async function knownPosition(id: string, { latitude, longitude }: NonNullable<En
   return { point: { lat: latitude, lng: longitude }, approximate: false };
 }
 
+async function loadCompound(entity: EntityDetail): Promise<Compound<PlaceRow, Park> | null> {
+  if (!entity.city || !parkNameOf(entity.name)) return null;
+  const [sports, parks] = await Promise.all([
+    searchPlaces("facility", { ...parsePlaceQuery({}), cities: [entity.city.slug], categories: ["sports"] }, RELATED_CANDIDATES),
+    listParks(),
+  ]);
+  return compoundOf({ id: entity.public_id, name: entity.name, city: entity.city.slug }, sports.items, parks);
+}
+
 async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; id: string }) {
   "use cache";
   cacheLife(PUBLIC_CACHE_LIFE);
@@ -233,7 +248,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
   if (!entity || entity.kind !== config.kind || !entity.place) notFound();
   const now = new Date().toISOString();
   const place = entity.place;
-  const [events, parks, position, nearby] = await Promise.all([
+  const [events, parks, position, nearby, compound] = await Promise.all([
     searchEvents({ ...parseEventQuery({}), place: entity.public_id }, new Date(now), 6),
     nearbyPlaces(entity.public_id, "park"),
     knownPosition(entity.public_id, place),
@@ -244,9 +259,11 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
           RELATED_CANDIDATES,
         )
       : Promise.resolve(null),
+    loadCompound(entity),
   ]);
+  const inCompound = new Set([...(compound?.parks ?? []).map((park) => park.id), ...(compound?.facilities ?? []).map((row) => row.public_id)]);
   const pins = position && parks.length > 0 ? nearbyPins(parks, await listParks()) : [];
-  const related = relatedRows(nearby?.items ?? [], entity.public_id);
+  const related = relatedRows((nearby?.items ?? []).filter((row) => !inCompound.has(row.public_id)), entity.public_id);
   const regionList = entity.city
     ? `/areas/${entity.city.slug}${config.path}${entity.category ? `/${entity.category.slug}` : ""}`
     : null;
@@ -325,6 +342,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
                   ) : row.term === "予約" && desk ? (
                     <>
                       申込先：<Link href={desk.href}>{desk.name}</Link>
+                      {desk.rest}
                     </>
                   ) : (
                     row.value
@@ -349,6 +367,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
           </div>
         </section>
       )}
+      <CompoundPlaces compound={compound} listed={parks} />
       <Around id={entity.public_id} name={entity.name} position={position} parks={parks} pins={pins} />
       {related.length > 0 && entity.city && (
         <section className="app__detail">

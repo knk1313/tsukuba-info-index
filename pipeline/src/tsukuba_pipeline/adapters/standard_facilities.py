@@ -1,6 +1,7 @@
 import csv
 import io
 import re
+import unicodedata
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -69,6 +70,13 @@ ALIASES: Mapping[str, tuple[str, ...]] = {
     "fee_basic": ("料金(基本)", "料金（基本）"),
     "fee_detail": ("料金(詳細)", "料金（詳細）"),
 }
+
+
+HALF_WIDTH_KANA = re.compile("[ｳｶ-ﾄﾊ-ﾎ]ﾞ|[ﾊ-ﾎ]ﾟ|[･-ﾝ]")
+
+
+def full_width_kana(text: str) -> str:
+    return HALF_WIDTH_KANA.sub(lambda kana: unicodedata.normalize("NFKC", kana.group()), text)
 
 
 @dataclass(frozen=True)
@@ -220,7 +228,7 @@ def parse_standard_facilities(body: bytes, options: StandardFacilityOptions) -> 
                 kind=options.kind,
                 external_key=key,
                 source_url=url or options.dataset_url,
-                name=name,
+                name=full_width_kana(name),
                 city_slug=options.city_slug,
                 category_slug=category,
                 summary=_pick(row, "description"),

@@ -1,6 +1,7 @@
-import { parkingSpaces } from "../place-facts";
+import { facilitiesWithoutNotes, facilityNames, parkingSpaces } from "../place-facts";
 import type { Metadata } from "next";
 import { OG_IMAGE, SITE_NAME } from "./config";
+import { searchedName } from "../regions";
 import type { RawParams } from "../search/params";
 
 const CONDITION_NAMES = new Set(["q", "city", "category", "date", "fee", "amenity", "sort"]);
@@ -89,11 +90,12 @@ export function listLanding(params: RawParams, { subject, categories, weekend }:
       tail: "を、開催日、市町村、料金で探せます。出典と最終確認日時つきです。",
     };
   }
+  const words = searchedName(category);
   return {
     query,
-    heading: `${category.name}を探す`,
-    title: `つくば周辺の${category.name}`,
-    lead: `つくば市と周辺の市町村の${category.name}`,
+    heading: `${words}を探す`,
+    title: `つくば周辺の${words}`,
+    lead: `つくば市と周辺の市町村の${words}`,
     tail: "を、市町村や設備で探せます。出典と最終確認日時つきです。",
   };
 }
@@ -165,7 +167,31 @@ export function eventDescription(facts: EventFacts): string {
 }
 
 function headingPlace(name: string, details: readonly (string | null)[]): string {
-  return `${name}（${details.filter(Boolean).join("・")}）`;
+  const known = details.filter(Boolean);
+  return known.length ? `${name}（${known.join("・")}）` : name;
+}
+
+const HEADING_WIDTH = 32;
+
+function textWidth(text: string): number {
+  return [...text].reduce((sum, char) => sum + (/[ -~｡-ﾟ]/.test(char) ? 0.5 : 1), 0);
+}
+
+function firstFitting(headings: readonly string[]): string {
+  return headings.find((heading) => textWidth(heading) <= HEADING_WIDTH) ?? headings[headings.length - 1];
+}
+
+function cityUnlessNamed(name: string, city: string | null): string | null {
+  const plain = (text: string) => text.normalize("NFKC").replaceAll("ヶ", "ケ");
+  return city && plain(name).includes(plain(city)) ? null : (city ?? "つくば周辺");
+}
+
+const FACTS_BY_NEED: readonly (string | null)[] = ["利用時間", "予約", "駐車場", "休み", "料金"];
+
+function withoutLeastNeeded(facts: readonly (string | null)[]): (string | null)[] {
+  const rank = (fact: string | null) => (FACTS_BY_NEED.includes(fact) ? FACTS_BY_NEED.indexOf(fact) : FACTS_BY_NEED.length);
+  const least = facts.reduce((found, fact, index) => (rank(fact) >= rank(facts[found]) ? index : found), 0);
+  return facts.filter((_, index) => index !== least);
 }
 
 export interface EventHeading {
@@ -194,14 +220,20 @@ function datedText(name: string, startsOn: string, endsOn: string): string {
 }
 
 export function eventHeading({ name, city, startsOn, endsOn, ended = false }: EventHeading): string {
-  if (ended && endsOn) return headingPlace(name, [city ?? "つくば周辺", `${datedText(name, endsOn, endsOn)}終了`]);
-  return headingPlace(name, [city ?? "つくば周辺", startsOn ? datedText(name, startsOn, endsOn ?? startsOn) : null]);
+  const dated = ended && endsOn ? `${datedText(name, endsOn, endsOn)}終了` : startsOn && datedText(name, startsOn, endsOn ?? startsOn);
+  const shortCity = cityUnlessNamed(name, city);
+  return firstFitting([
+    headingPlace(name, [city ?? "つくば周辺", dated]),
+    headingPlace(name, [shortCity, dated]),
+    `${dated ? `【${dated}】` : ""}${headingPlace(name, [shortCity])}`,
+  ]);
 }
 
 export interface PlaceFacts {
   name: string;
   city: string | null;
   category: string | null;
+  categorySlug?: string | null;
   address: string | null;
   hours: string | null;
   closed?: string | null;
@@ -210,20 +242,35 @@ export interface PlaceFacts {
   parking?: string | null;
   access?: string | null;
   play?: { playground?: string; sandbox?: string } | null;
+  facilities?: string | null;
 }
 
 const HEADING_FACTS = 3;
+const BOOKED_CATEGORY = "sports";
+const NO_BOOKING = /^(?:(?:席の)?予約(?:なし|は?(?:不要|いらない)|はできない)|イベントのときだけ)/;
 
-export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "hours" | "closed" | "fee" | "reservation" | "parking">): string {
-  const known = [
+function parkWords(facilities: readonly string[], parking: boolean): string[] {
+  return parking ? [...facilities.slice(0, HEADING_FACTS - 1), "駐車場"] : [...facilities];
+}
+
+export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "categorySlug" | "hours" | "closed" | "fee" | "reservation" | "parking" | "facilities">): string {
+  const fee = facts.fee?.trim() ? "料金" : null;
+  const reservation = facts.reservation?.trim() && !NO_BOOKING.test(facts.reservation.trim()) ? "予約" : null;
+  const facilities = facilityNames(facts.facilities);
+  const known = facilities.length ? parkWords(facilities, facts.parking === "yes") : [
     facts.hours?.trim() ? "利用時間" : null,
     facts.closed?.trim() ? "休み" : null,
-    facts.fee?.trim() ? "料金" : null,
-    facts.reservation?.trim() ? "予約" : null,
+    ...(facts.categorySlug === BOOKED_CATEGORY ? [reservation, fee] : [fee, reservation]),
     facts.parking === "yes" ? "駐車場" : null,
   ].filter(Boolean);
-  const heading = headingPlace(facts.name, [facts.city ?? "つくば周辺"]);
-  return known.length ? `${heading}の${known.slice(0, HEADING_FACTS).join("・")}` : heading;
+  const heading = (city: string | null, shown: readonly (string | null)[]) =>
+    `${headingPlace(facts.name, [city])}${shown.length ? `の${shown.join("・")}` : ""}`;
+  const shortCity = cityUnlessNamed(facts.name, facts.city);
+  const three = known.slice(0, HEADING_FACTS);
+  const two = three.length > 1 ? withoutLeastNeeded(three) : three;
+  const besidesParking = two.filter((fact) => fact !== "駐車場");
+  const one = besidesParking.length === 1 ? besidesParking : two.length > 1 ? withoutLeastNeeded(two) : two;
+  return firstFitting([heading(facts.city ?? "つくば周辺", three), ...[three, two, one, two].map((shown) => heading(shortCity, shown))]);
 }
 
 function parkingText(parking: string | null | undefined, access: string | null | undefined): string | null {
@@ -241,22 +288,32 @@ function shortened(text: string | null | undefined): string | null {
   return line.length > FACT_LENGTH ? `${line.slice(0, FACT_LENGTH - 1)}…` : line;
 }
 
+function firstSentence(text: string | null | undefined): string | null {
+  return text?.split("。")[0] ?? null;
+}
+
+function facilitiesText(facilities: string | null | undefined): string | null {
+  if (!facilities || facilities.length <= FACT_LENGTH) return facilities ?? null;
+  return facilitiesWithoutNotes(facilities);
+}
+
 export function placeDescription(facts: PlaceFacts): string {
+  const booked = facts.categorySlug === BOOKED_CATEGORY;
   const play = [facts.play?.playground === "yes" ? "遊具" : null, facts.play?.sandbox === "yes" ? "砂場" : null].filter(Boolean);
-  const parts: [string, string | null | undefined][] = [
+  const parts: [string, string | null | undefined, (string | null)?][] = [
+    ["施設", facilitiesText(facts.facilities)],
     ["利用時間", facts.hours],
     ["休み", facts.closed],
-    ["料金", facts.fee],
-    ["予約", facts.reservation],
+    ["料金", booked ? firstSentence(facts.fee) : facts.fee],
+    ["予約", facts.reservation, booked ? firstSentence(facts.reservation) : null],
     ["駐車場", parkingText(facts.parking, facts.access)],
     ["遊び場", play.join("、")],
     ["住所", facts.address],
   ];
   let text = `${facts.city ?? "つくば周辺"}の${facts.category ?? "施設"}「${facts.name}」の情報。`;
-  for (const [term, value] of parts) {
-    const fact = shortened(value);
-    const sentence = fact ? `${term}：${fact}。` : "";
-    if (text.length + sentence.length <= DESCRIPTION_LENGTH) text += sentence;
+  for (const [term, ...versions] of parts) {
+    const sentences = versions.map(shortened).map((fact) => (fact ? `${term}：${fact}。` : ""));
+    text += sentences.find((sentence) => sentence && text.length + sentence.length <= DESCRIPTION_LENGTH) ?? "";
   }
   return text;
 }

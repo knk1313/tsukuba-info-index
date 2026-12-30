@@ -30,7 +30,7 @@
 
 | 形式 | 方法 |
 | --- | --- |
-| CSV、Excel、JSON | 列と項目の対応を決めた変換。AIは使わない。`extractions`の抽出の方法は`rule` |
+| CSV、Excel、JSON | 列と項目の対応を決めた変換。AIは使わない。`extractions`の抽出の方法は`rule`。公共施設一覧の標準形式では、名前の半角カナだけを全角に直す（`standard_facilities.py`） |
 | HTML、RSS（PDFは未対応） | 本文を取り出してから、Claude APIで項目を取り出す。抽出の方法は`ai` |
 
 HTMLとRSSをAIで抽出する決まり、概要と対象者の生成、APIを使わない抽出は、[ai-extraction.md](ai-extraction.md)に書く。

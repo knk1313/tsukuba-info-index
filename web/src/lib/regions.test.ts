@@ -70,16 +70,17 @@ describe("regions", () => {
     expect(listLabel(facilities, undefined)).toBe("公共施設");
   });
 
-  it("names a region's list of study and work places by the words people type, 自習スペース and コワーキングスペース, because nobody searches for 作業場所, and always puts 自習スペース first, so the title does not flip when the counts change or are equal", () => {
+  it("names a region's list of study and work places by the words people type, 自習室, 勉強スペース and コワーキングスペース, because nobody searches for 作業場所, and always puts the study places first, so the title does not flip when the counts change or are equal", () => {
     const workspaces = REGION_KINDS[3];
     const coworking = { slug: "coworking", name: "コワーキングスペース", count: 3 };
     const study = { slug: "study-room", name: "自習スペース", count: 5 };
-    const both = "自習スペース・コワーキングスペース";
+    const both = "自習室・勉強スペース・コワーキングスペース";
     expect(regionListLabel({ kind: workspaces, total: 8, categories: [coworking, study] })).toBe(both);
     expect(regionListLabel({ kind: workspaces, total: 14, categories: [{ ...coworking, count: 9 }, study] })).toBe(both);
     expect(regionListLabel({ kind: workspaces, total: 6, categories: [coworking, { ...study, count: 3 }] })).toBe(both);
-    expect(regionListLabel({ kind: workspaces, total: 5, categories: [study] })).toBe("自習スペース");
-    expect(regionListLabel({ kind: workspaces, total: 8, categories: [coworking, study] }, "自習スペース")).toBe("自習スペース");
+    expect(regionListLabel({ kind: workspaces, total: 5, categories: [study] })).toBe("自習室・勉強スペース");
+    expect(regionListLabel({ kind: workspaces, total: 8, categories: [coworking, study] }, study)).toBe("自習室・勉強スペース");
+    expect(regionListLabel({ kind: workspaces, total: 8, categories: [coworking, study] }, coworking)).toBe("コワーキングスペース");
   });
 
   it("falls back to 作業場所 when the two words would not cover every place on the list: another kind, a place without a kind, その他の作業場所, or an empty list", () => {
@@ -97,6 +98,6 @@ describe("regions", () => {
   it("leaves the names of the event, facility and park lists as they are, since those words are already what people type", () => {
     const library = { slug: "library", name: "図書館", count: 5 };
     expect(regionListLabel({ kind: REGION_KINDS[1], total: 5, categories: [library] })).toBe("公共施設");
-    expect(regionListLabel({ kind: REGION_KINDS[0], total: 5, categories: [{ slug: "kids", name: "子供向け", count: 5 }] }, "子供向け")).toBe("子供向けのイベント");
+    expect(regionListLabel({ kind: REGION_KINDS[0], total: 5, categories: [{ slug: "kids", name: "子供向け", count: 5 }] }, { slug: "kids", name: "子供向け" })).toBe("子供向けのイベント");
   });
 });

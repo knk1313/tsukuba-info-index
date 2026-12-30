@@ -10,6 +10,8 @@ from tests.test_parks import TSUKUBA_HEADER, workbook
 from tsukuba_pipeline.adapters.base import ExtractContext
 from tsukuba_pipeline.adapters.moriya_facilities import DATASET_PAGE, FACILITIES_URL, MORIYA_FACILITIES, SPORTS_URL
 from tsukuba_pipeline.adapters.official_pages import DATA_FILE, HOSTS, parse_official_pages, with_official_pages
+from tsukuba_pipeline.adapters.park_facilities import DATA_FILE as PARKS_FILE
+from tsukuba_pipeline.adapters.park_facilities import parse_park_facilities
 from tsukuba_pipeline.adapters.parks import MORIYA_PARKS, TSUKUBA_PARKS, TSUKUBA_PARKS_PAGE
 from tsukuba_pipeline.adapters.sports_hours import DATA_FILE as HOURS_FILE
 from tsukuba_pipeline.adapters.sports_hours import parse_sports_hours
@@ -46,10 +48,12 @@ def park(name: str = "さくら交通公園", **overrides) -> PlaceRecord:
 
 
 def tsukuba(*names: str) -> dict[str, PlaceRecord]:
-    rows = [["近隣", number, name, "", None, 1, "桜", "吾妻四丁目", "3"] for number, name in enumerate(names, 1)]
+    checked = [facts.name for facts in parse_park_facilities(PARKS_FILE.read_bytes()) if facts.name not in names]
+    listed = [*names, *checked]
+    rows = [["近隣", number, name, "", None, 1, "桜", "吾妻四丁目", "3"] for number, name in enumerate(listed, 1)]
     sheet = workbook(TSUKUBA_HEADER, *rows)
     document = FetchResult(url=TSUKUBA_PARKS.url, status=200, content_type="x", body=sheet)
-    return {record.name: record for record in TSUKUBA_PARKS.extract(document, CONTEXT)}
+    return {record.name: record for record in TSUKUBA_PARKS.extract(document, CONTEXT) if record.name in names}
 
 
 def moriya(url: str, header: list, *names: str) -> dict[str, PlaceRecord]:
@@ -59,10 +63,18 @@ def moriya(url: str, header: list, *names: str) -> dict[str, PlaceRecord]:
 
 
 def test_a_park_of_tsukuba_links_to_the_page_of_the_city_about_that_park():
-    records = tsukuba("さくら交通公園", "中央公園")
+    records = tsukuba("さくら交通公園", "中央公園", "洞峰公園")
     assert records["さくら交通公園"].official_url == PARK_PAGE
-    assert records["さくら交通公園"].evidence == {"official_url": "さくら交通公園"}
+    assert records["洞峰公園"].official_url.endswith("/1002827.html")
+    assert records["洞峰公園"].evidence == {"official_url": "洞峰公園"}
     assert records["中央公園"].official_url.endswith("/1002823.html")
+
+
+def test_a_park_whose_facilities_were_checked_has_the_same_link_in_both_files_so_neither_can_send_people_elsewhere():
+    listed = parse_official_pages(DATA_FILE.read_bytes())["tsukuba-parks"].values()
+    linked = {page.key: page.official_url for page in listed}
+    checked = {facts.name: facts.official_url for facts in parse_park_facilities(PARKS_FILE.read_bytes())}
+    assert {name: linked[name] for name in checked} == checked
 
 
 def test_a_park_without_a_page_of_its_own_keeps_no_link_even_when_another_park_has_a_similar_name():

@@ -549,3 +549,189 @@ def test_the_hours_of_a_park_whose_page_covers_only_its_lawn_say_they_are_for_th
     assert park.hours_text == "芝生広場 4〜10月 8:00〜18:00、11〜3月 8:00〜16:00"
     assert park.closed_days_text == "年末年始（12月28日〜1月4日）"
     assert park.official_url is None
+
+
+def booking(**overrides) -> dict:
+    data = {
+        "checked_at": "2026-12-28T20:03:00+09:00",
+        "fee_text": "アリーナ1時間410円",
+        "reservation_rule": "28日前から窓口で予約",
+        "evidence": {"fee_text": "アリーナ 410円", "reservation_text": "窓口予約は利用日の28日前"},
+    }
+    data.update(overrides)
+    return {name: value for name, value in data.items() if value is not None}
+
+
+def booked(record: PlaceRecord, **overrides) -> PlaceRecord:
+    [merged] = with_checked_hours([record], parse_sports_hours(body(entry(booking=booking(**overrides))))["tsukuba"])
+    return merged
+
+
+def tsukuba_facts(key: str):
+    return parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"][key]
+
+
+def test_the_booking_rule_follows_the_desk_named_in_the_spreadsheet_so_the_place_to_apply_is_not_lost():
+    record = booked(place(reservation_text="申込先：桜総合体育館"))
+    assert record.reservation_text == "申込先：桜総合体育館。28日前から窓口で予約"
+    assert record.fee_text == "アリーナ1時間410円"
+
+
+def test_an_older_remark_on_booking_in_the_spreadsheet_gives_way_to_the_rule_so_the_two_never_contradict_each_other():
+    record = booked(place(reservation_text="申込先：昆虫館。ネット予約は不可"))
+    assert record.reservation_text == "申込先：昆虫館。28日前から窓口で予約"
+    assert booked(place(reservation_text="要予約")).reservation_text == "28日前から窓口で予約"
+
+
+def test_the_booking_rule_stands_alone_when_the_spreadsheet_names_no_desk():
+    assert booked(place()).reservation_text == "28日前から窓口で予約"
+
+
+def test_a_place_used_without_booking_does_not_show_a_desk_to_apply_to():
+    facts = dict(reservation_rule=None, reservation_text="予約なしで使える", fee_text=None, is_free=True)
+    evidence = {"reservation_text": "御予約無しで", "is_free": "無料開放施設"}
+    record = booked(place(reservation_text="申込先：谷田部総合体育館"), **facts, evidence=evidence)
+    assert (record.reservation_text, record.is_free, record.fee_text) == ("予約なしで使える", True, None)
+
+
+def test_a_booking_without_a_fee_or_a_way_to_book_leaves_what_the_spreadsheet_says():
+    record = booked(
+        place(reservation_text="申込先：窓口", is_free=True), reservation_rule=None, evidence={"fee_text": "410円"}
+    )
+    assert (record.reservation_text, record.is_free) == ("申込先：窓口", True)
+
+
+def test_reading_the_fee_does_not_make_the_hours_look_newly_verified():
+    assert booked(place()).verified_at == CHECKED_AT
+
+
+def test_the_words_the_fee_and_the_booking_were_read_from_are_kept_beside_those_of_the_hours():
+    assert booked(place()).evidence == {
+        "hours_text": "午前9時から午後10時まで",
+        "fee_text": "アリーナ 410円",
+        "reservation_text": "窓口予約は利用日の28日前",
+    }
+
+
+@pytest.mark.parametrize(
+    "wrong",
+    [
+        {"evidence": {"reservation_text": "窓口予約は利用日の28日前"}},
+        {"evidence": {"fee_text": "アリーナ 410円"}},
+        {"evidence": {"fee_text": "", "reservation_text": "窓口予約は利用日の28日前"}},
+        {"fee_text": None, "is_free": True},
+        {"evidence": {"fee_text": "410円", "reservation_text": "28日前", "hours_text": "午前9時から"}},
+        {"fee_text": None, "reservation_rule": None, "evidence": {}},
+        {"reservation_text": "予約なしで使える"},
+        {"is_free": True, "evidence": {"fee_text": "410円", "is_free": "無料", "reservation_text": "28日前"}},
+        {"checked_at": None},
+        {"checked_at": "2026-12-28T20:03:00"},
+        {"checked_at": (datetime.now(UTC) + timedelta(days=1)).isoformat()},
+        {"reservation_url": "https://a.jp/"},
+    ],
+)
+def test_refuses_a_booking_without_the_words_or_the_real_time_or_with_two_answers_to_one_question(wrong):
+    with pytest.raises(ValueError):
+        parse_sports_hours(body(entry(booking=booking(**wrong))))
+
+
+@pytest.mark.parametrize("field", ["fee_text", "reservation_text"])
+def test_refuses_a_booking_that_would_silently_replace_what_the_same_entry_already_says(field):
+    evidence = {"hours_text": "午前9時から午後10時まで", field: "前の語句"}
+    with pytest.raises(ValueError, match="2か所"):
+        parse_sports_hours(body(entry(**{field: "前の値"}, evidence=evidence, booking=booking())))
+
+
+@pytest.mark.parametrize(
+    ("key", "fee"),
+    [
+        ("gymnasium:桜総合体育館", "アリーナ1時間 全面830円、半面410円"),
+        ("gymnasium:豊里体育館", "アリーナ1時間410円"),
+        ("tennis:かつらぎ公園", "1面2時間530円"),
+        ("tennis:筑波北部公園", "1面2時間530円、照明30分220円"),
+        ("tennis:谷田部テニスコート", "1面2時間530円、照明30分210円"),
+        ("ground:谷田部野球場", "2時間30分1,600円、照明30分1,060円"),
+        ("ground:高崎サッカー場", "2時間1,570円"),
+        ("pool:二の宮公園", "2時間 一般220円、中学生以下110円"),
+    ],
+)
+def test_a_sports_facility_of_tsukuba_starts_its_fee_with_what_most_people_pay_for(key, fee):
+    assert tsukuba_facts(key).booking.fee_text.startswith(fee)
+
+
+def test_the_arena_fees_say_they_are_for_amateur_sport_without_an_entrance_fee_since_the_city_charges_others_more():
+    arenas = [
+        facts.booking.fee_text
+        for key, facts in parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"].items()
+        if facts.booking and "アリーナ" in (facts.booking.fee_text or "")
+    ]
+    assert len(arenas) == 7
+    assert all(fee.endswith("アマチュアのスポーツで入場料を取らない場合の額") for fee in arenas)
+
+
+def test_only_a_place_the_city_opens_for_free_is_marked_free():
+    checked = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"]
+    free = {key for key, facts in checked.items() if facts.booking and facts.booking.is_free}
+    assert free == {"ground:あしび野多目的広場", "ground:谷田部多目的広場", "ground:花畑近隣公園"}
+    assert not any(facts.booking and facts.booking.is_free is False for facts in checked.values())
+
+
+def test_what_the_pages_of_the_city_disagree_on_or_leave_out_is_not_written():
+    checked = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"]
+    assert not any(
+        "会議室" in facts.booking.fee_text for facts in checked.values() if facts.booking and facts.booking.fee_text
+    )
+    assert "2時間" not in checked["ground:豊里多目的広場"].booking.fee_text
+    assert checked["ground:東光台運動公園"].booking.reservation_rule is None
+    assert (
+        "日前"
+        not in checked["ground:セキショウ・チャレンジスタジアム(フットボールスタジアムつくば)"].booking.reservation_rule
+    )
+
+
+def test_a_field_booked_outside_the_online_service_says_so_since_a_team_without_the_paper_or_a_booking_is_turned_away():
+    assert tsukuba_facts("ground:花畑近隣公園").booking.reservation_rule == "10日前までに公園使用申請書を提出"
+    assert tsukuba_facts("ground:つくばウェルネスパーク").booking.reservation_rule == "スポーツフィールドは事前に予約"
+
+
+def test_no_ball_field_shows_a_fee_for_the_sunrise_slot_that_only_the_older_fee_page_still_lists():
+    for key, facts in parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"].items():
+        if key.startswith("ground:") and facts.booking and facts.booking.fee_text:
+            assert not re.search("日の出|早朝", facts.booking.fee_text), key
+
+
+def test_the_tennis_court_of_yukari_no_mori_shows_no_fee_while_the_regulation_and_the_fee_page_give_different_amounts():
+    facts = tsukuba_facts("tennis:豊里ゆかりの森テニスコート")
+    assert (facts.fee_text, facts.booking) == (None, None)
+
+
+def test_a_field_in_a_park_is_said_to_be_bookable_online_only_when_the_service_lists_that_field():
+    parks = (
+        "大崎公園",
+        "小貝川スポーツ公園",
+        "手代木公園",
+        "桜南スポーツ公園",
+        "羽成公園",
+        "さくら運動公園",
+        "茎崎運動公園",
+    )
+    for park in parks:
+        assert f"「{park} / 野球場」" in tsukuba_facts(f"ground:{park}").booking.evidence["reservation_text"]
+
+
+def test_the_booking_service_is_called_by_its_name_since_september_2026_and_not_by_the_one_the_park_pages_still_give():
+    checked = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"]
+    rules = [
+        facts.booking.reservation_rule for facts in checked.values() if facts.booking and facts.booking.reservation_rule
+    ]
+    online = [rule for rule in rules if "web" in rule or "システム" in rule]
+    assert len(online) == len(rules) - 2
+    for rule in online:
+        assert "つくば市体育施設web予約サービス（要登録）" in rule
+        assert "公共施設予約システム" not in rule
+
+
+def test_every_booking_names_the_page_its_words_are_on():
+    for facts in parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"].values():
+        for words in facts.booking.evidence.values() if facts.booking else ():
+            assert "https://www.city.tsukuba.lg.jp/" in words or "https://tsukuba-wp.com/" in words

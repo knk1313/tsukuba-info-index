@@ -7,6 +7,7 @@ import { FEATURED_PLACES, toFeaturedPlaces, type FeaturedPlaces, type FeaturedRo
 import { placePositionFrom, type PlacePosition, type PlacePositionRow } from "../parks/nearby";
 import { toParks, type Park, type ParkRow } from "../parks/parks";
 import { publicClient } from "../supabase";
+import type { EventPlace } from "../venues";
 import { withClosures, type ClosedDaysRow } from "./closures";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, eventSearchArgs, type EventSearchArgs } from "./cache";
 import { tokyoToday, type DateRange } from "./dates";
@@ -35,6 +36,41 @@ async function loadEvents(args: EventSearchArgs, page: number): Promise<Page<Eve
     if (error) fail("search_events", error);
     return (data ?? []) as EventRow[];
   });
+}
+
+export async function eventPlaces(city: string): Promise<EventPlace[]> {
+  try {
+    return await loadEventPlaces(city);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    return [];
+  }
+}
+
+interface EventPlaceRow {
+  public_id: string;
+  events: { places: { entities: EventPlace["place"] } } | { places: { entities: EventPlace["place"] } }[];
+}
+
+async function loadEventPlaces(city: string, pageSize = 1000): Promise<EventPlace[]> {
+  "use cache: remote";
+  publicCache();
+  const all: EventPlace[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await publicClient()
+      .from("entities")
+      .select("public_id, cities!inner(slug), events!inner(places!inner(entities!inner(public_id, kind, name)))")
+      .eq("kind", "event")
+      .in("status", ["published", "stale"])
+      .eq("cities.slug", city)
+      .order("public_id")
+      .range(from, from + pageSize - 1);
+    if (error) fail("entities", error);
+    const rows = (data ?? []) as unknown as EventPlaceRow[];
+    all.push(...rows.flatMap(({ public_id, events }) => [events].flat().map(({ places }) => ({ event_id: public_id, place: places.entities }))));
+    if (rows.length < pageSize) return all;
+  }
 }
 
 async function closuresToday(): Promise<{ closed: ClosedDaysRow[]; today: string }> {
