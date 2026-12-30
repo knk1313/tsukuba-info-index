@@ -14,11 +14,34 @@ function withoutPriceBrackets(text: string): string {
   return text;
 }
 
+const SEPARATORS = /^[\s：:、，,。．.・／/！!♪]+/;
+const BREAK = String.raw`[\s¥￥（([［【：:、，,。．.・／/！!♪※]`;
+const FEE_NAMES = "(?:(?:参加|入場|観覧|鑑賞|観賞|受講|聴講|見学|入館|入園|利用)(?:費|料金|料)?|費用|料金)";
+const RANGE = /^[～〜~]/;
+const OTHER_CHARGE = /[円¥￥費料代]|別途|負担/;
+const BRACKETS = ["（）", "()", "【】", "［］", "[]"];
+
+function repeated(label: string): RegExp {
+  const digit = label === "有料" ? String.raw`|[\d０-９]` : "";
+  const bare = `${label}(?:です|ご招待)?(?=$|${BREAK}${digit})`;
+  const enclosed = BRACKETS.map(([open, close]) => `\\${open}${label}\\${close}`).join("|");
+  return new RegExp(String.raw`^(?:(${FEE_NAMES}(?:は|が)?[\s：:]*)?${bare}|(${enclosed}))`);
+}
+
+function withoutLabel(label: string, text: string): string {
+  const [opening, named, enclosed] = repeated(label).exec(text) ?? [];
+  if (opening === undefined) return text;
+  const rest = text.slice(opening.length).replace(SEPARATORS, "");
+  if (RANGE.test(rest) || ((named || enclosed) && OTHER_CHARGE.test(rest))) return text;
+  return withoutPriceBrackets(rest).trim();
+}
+
 export function feeDetail(label: string | null, text: string | null): string | null {
-  const trimmed = text?.trim();
-  if (!trimmed) return null;
-  if (!label || !trimmed.startsWith(label)) return trimmed;
-  const rest = trimmed.slice(label.length);
-  if (rest && !/^[\s\d０-９¥￥（(［[【：:、。，・／/]/.test(rest)) return trimmed;
-  return withoutPriceBrackets(rest.replace(/^[\s：:、。，・／/]+/, "")).trim() || null;
+  let detail = text?.trim() ?? "";
+  while (label && detail) {
+    const shorter = withoutLabel(label, detail);
+    if (shorter === detail) break;
+    detail = shorter;
+  }
+  return detail || null;
 }

@@ -71,6 +71,15 @@ describe("event fact rows", () => {
     expect(fee.detail).toBe("全席自由席・予約不要");
   });
 
+  it("does not print a second 無料 under the first when the source words it differently, and keeps whom it is for", async () => {
+    const { eventFacts } = await import("./facts");
+    const detail = (feeText: string) => eventFacts({ ...base, fee: "無料", feeText })[0].detail;
+    expect(detail("参加無料")).toBeNull();
+    expect(detail("無料！")).toBeNull();
+    expect(detail("入場無料（要整理券）")).toBe("要整理券");
+    expect(detail("小学生以下無料")).toBe("小学生以下無料");
+  });
+
   it("keeps the line breaks of a long fee text so each ticket type reads on its own line", async () => {
     const { eventFacts } = await import("./facts");
     const feeText = "【前売券】 大人　2,000円\n【当日券】 大人　2,500円";
