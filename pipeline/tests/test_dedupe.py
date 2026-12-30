@@ -146,6 +146,18 @@ def test_an_event_held_at_several_numbered_venues_is_linked_to_none_of_them():
     assert match_venue("みどりのプール 会議室(2)", places) == "1"
 
 
+def test_an_event_that_lists_two_registered_places_is_linked_to_neither():
+    places = [("1", "取手市民会館"), ("2", "取手緑地運動公園")]
+    assert match_venue("取手市民会館（式典）、取手緑地運動公園（消防演技）", places) is None
+
+
+def test_an_event_that_lists_one_registered_place_among_others_is_linked_to_it():
+    places = [("1", "取手市民会館"), ("2", "取手緑地運動公園")]
+    assert match_venue("駅前広場、取手市民会館", places) == "1"
+    assert match_venue("取手市民会館 大ホール、取手市民会館 会議室", places) == "1"
+    assert match_venue("取手市民会館（大ホール、会議室）", places) == "1"
+
+
 def test_a_place_registered_with_its_municipality_is_found_by_the_short_name_events_use():
     places = [("1", "阿見町立かすみ公民館"), ("2", "阿見町立中央公民館"), ("3", "つくば市立中央図書館")]
     assert match_venue("かすみ公民館 1階 多目的ホール", places) == "1"

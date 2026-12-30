@@ -386,7 +386,7 @@
     "category_slug": "study-room",
     "address": "茨城県下妻市砂沼新田35-1",
     "hours_text": "平日 9:00〜21:00、土日祝日 9:00〜17:00",
-    "closed_days_text": "図書館の開館カレンダーで確認",
+    "closed_days_text": "月曜日（祝日の場合は開館）、12月28日〜1月4日、特別整理期間。ほかに、毎月最終水曜日",
     "conditions_text": "だれでも使える。2階の64席で、1人掛けと4人掛けの机がある。飲食は1階のラウンジだけ。館内のWi-Fiは一部で使えない",
     "access_text": "下妻駅から徒歩約20分",
     "amenities": {
@@ -405,7 +405,8 @@
       "wifi": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002079.html 館内で公衆無線LANサービス（NTT東日本 ギガ楽Wi-Fi）がご利用いただけます。（一部利用できないエリアがあります）",
       "power": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002079.html 電源コンセントの提供や資料のプリントサービスは行っておりません",
       "food_allowed": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002079.html 飲食は1階ラウンジのみ可能",
-      "parking": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002071.html 駐車場（111台）"
+      "parking": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002071.html 駐車場（111台）",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/data/doc/1761008732_doc_354_0.pdf 毎週月曜日（月曜日が祝日の場合は開館）、毎月最終水曜日（館内整理日）、年末年始（12月28日～1月4日）、特別整理期間（年1回）"
     }
   },
   {
@@ -491,7 +492,7 @@
     "category_slug": "study-room",
     "address": "茨城県取手市藤代415",
     "hours_text": "9:30〜18:00",
-    "closed_days_text": "図書館カレンダーで確認",
+    "closed_days_text": "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、12月29日〜1月4日、特別整理期間",
     "conditions_text": "学習室はなく、勉強できる席がある。ノートパソコンを使えるのは1階のキャレル席28席と2階の8席。Wi-Fiはカウンターで尋ねる",
     "access_text": "藤代駅北口から徒歩10分",
     "amenities": {
@@ -506,7 +507,7 @@
       "wifi": "https://www.toride-toshokan.jp/toshow/html/faq.html 利用をご希望のかたは、取手図書館、常陽建設ふじしろ図書館、戸頭公民館図書室の各カウンターにお尋ねください",
       "parking": "https://www.toride-toshokan.jp/toshow/html/access.html ５７台分",
       "access_text": "https://www.toride-toshokan.jp/toshow/html/access.html ＪＲ常磐線 藤代駅 北口より徒歩１０分",
-      "closed_days_text": "https://www.toride-toshokan.jp/toshow/html/faq.html 休館日は施設ごとに異なります。詳しくは図書館カレンダーをご覧下さい",
+      "closed_days_text": "https://www.city.toride.ibaraki.jp/toshokan/shisetsu/002.html 月曜日（祝日をのぞく）、祝日の翌日、月末整理休館日、年末年始（12月29日から1月4日）、特別整理期間",
       "conditions_text": "https://www.toride-toshokan.jp/toshow/html/faq.html 28席 1階 キャレル席、8席 2階 公開書庫前"
     }
   },
@@ -518,7 +519,7 @@
     "category_slug": "study-room",
     "address": "茨城県取手市戸頭6-30-1",
     "hours_text": "10:00〜17:00",
-    "closed_days_text": "図書館カレンダーで確認",
+    "closed_days_text": "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、12月29日〜1月4日、特別整理期間",
     "conditions_text": "学習室はなく、勉強できる席がある。Wi-Fiはカウンターで尋ねる",
     "access_text": "戸頭駅から徒歩5分",
     "amenities": {
@@ -533,7 +534,7 @@
       "wifi": "https://www.toride-toshokan.jp/toshow/html/faq.html 利用をご希望のかたは、取手図書館、常陽建設ふじしろ図書館、戸頭公民館図書室の各カウンターにお尋ねください",
       "parking": "https://www.toride-toshokan.jp/toshow/html/access.html ２０台分",
       "access_text": "https://www.toride-toshokan.jp/toshow/html/access.html 関東鉄道常総線 戸頭駅 徒歩５分",
-      "closed_days_text": "https://www.toride-toshokan.jp/toshow/html/faq.html 休館日は施設ごとに異なります。詳しくは図書館カレンダーをご覧下さい"
+      "closed_days_text": "https://www.city.toride.ibaraki.jp/toshokan/shisetsu/003.html 月曜日（祝日をのぞく）、祝日の翌日、月末整理休館日、年末年始（12月29日から1月4日）、特別整理期間"
     }
   }
 ]

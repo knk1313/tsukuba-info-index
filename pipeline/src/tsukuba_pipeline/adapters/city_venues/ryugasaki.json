@@ -30,7 +30,8 @@
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/matsuba2.pdf 29台／身障者等用駐車場1台含む",
       "meeting_room": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/matsuba2.pdf 会議室"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-nagato-community-center",
@@ -63,7 +64,8 @@
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/nagato.pdf ４２台／身障者等用駐車場2台含む",
       "meeting_room": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/nagato.pdf 会議室"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-omiya-community-center",
@@ -94,7 +96,8 @@
       "wifi": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/sonota/2013091903998.html 大宮コミュニティセンター",
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/omiya2.pdf 10台 駐車場"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-kitamonma-community-center",
@@ -124,7 +127,8 @@
       "wifi": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/sonota/2013091903998.html 北文間コミュニティセンター",
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/kitamonma2.pdf 身障者等用駐車場1台含む"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-nareshiba-community-center",
@@ -157,7 +161,8 @@
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/nareshiba2.pdf 27台／身障者等用駐車場1台含む",
       "meeting_room": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/nareshiba2.pdf 会議室"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-nagayama-community-center",
@@ -189,7 +194,8 @@
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/nagayama2.pdf (優先駐車場1台含む)",
       "meeting_room": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/nagayama2.pdf 会議室"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-kawarashiro-community-center",
@@ -220,7 +226,8 @@
       "wifi": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/sonota/2013091903998.html 川原代コミュニティセンター",
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/kawarasiro2.pdf 23台／身障者等用駐車場1台含む"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-yahara-community-center",
@@ -253,7 +260,8 @@
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/yahara.pdf 11台／身障者等用駐車場1台含む",
       "meeting_room": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/yahara.pdf 会議室"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-nareumadai-community-center",
@@ -285,7 +293,8 @@
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/nareumadai2.pdf (身障者等用駐車場1台含む)",
       "meeting_room": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/nareumadai2.pdf 会議室"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-community-center",
@@ -315,7 +324,8 @@
       "wifi": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/sonota/2013091903998.html 龍ケ崎コミュニティセンター",
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/ryugasaki2.pdf (身障者等用駐車場1台含む)"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-ryugasaki-nishi-community-center",
@@ -345,7 +355,8 @@
       "wifi": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/sonota/2013091903998.html 龍ケ崎西コミュニティセンター",
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/ryugasakinishi2.pdf (身障者等用駐車場３台含む)"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-kubodai-community-center",
@@ -377,7 +388,8 @@
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/kubodai2.pdf (身障者等用駐車場1台含む)",
       "meeting_room": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/kubodai2.pdf 会議室"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-jonouchi-community-center",
@@ -410,7 +422,8 @@
       "parking": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/jonouti.pdf 計36台／身障者等用駐車場1台含む",
       "meeting_room": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/community/2016092300148.files/jonouti.pdf 会議室"
     },
-    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない"
+    "conditions_text": "おおむね5人以上の団体で使う。市外の人だけでは使えない",
+    "is_free": true
   },
   {
     "key": "ryugasaki-citizens-plaza",
@@ -422,7 +435,7 @@
     "summary": "サロン棟にサロン（約50人）とラウンジ・キッチン（約20人）、コミュニティ棟に教室2つ（約20人・約10人）がある。",
     "hours_text": "9:00〜17:00（コミュニティ棟は22:00まで）",
     "closed_days_text": "水曜日、年末年始（12月29日〜1月3日）",
-    "reservation_text": "初回に団体登録をして、市の公式LINEで1か月前から予約",
+    "reservation_text": "2か月前から窓口で申請する。1か月前からは市の公式LINEでも予約できる",
     "access_text": "バス停「藤ケ丘5丁目」から徒歩約5分。駐車場は36台",
     "amenities": {
       "parking": "yes",
@@ -558,7 +571,8 @@
       "closed_days_text": "月曜日 ※月曜日が祝日の場合は開館し、翌日が休館日となります。・年末年始（12月2８日～1月４日）",
       "fee_text": "無料",
       "parking": "https://www.ryubun.org/アクセスマップ/ 歴史民俗資料館約１００台"
-    }
+    },
+    "is_free": true
   },
   {
     "key": "ryugasaki-central-library",
@@ -578,11 +592,12 @@
       "hours_text": "午前9時30分から午後7時30分／（12月31日のみ午後5時まで）",
       "closed_days_text": "毎月第2月曜日（祝日の場合は開館します。翌日が休館です。）／年始（1月1日～1月3日）／特別館内整理期間（年間10日以内）",
       "access_text": "https://tosyo.city.ryugasaki.ibaraki.jp/access.html 竜ケ崎駅下車、徒歩１０分",
-      "wifi": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/sonota/2013091903998.html 龍ケ崎市立中央図書館"
+      "wifi": "https://tosyo.city.ryugasaki.ibaraki.jp/info/info20271028.html フリーWi-Fiの不具合のため"
     },
     "amenities": {
-      "wifi": "yes"
-    }
+      "wifi": "no"
+    },
+    "conditions_text": "館内のWi-Fiは不具合で使えない（2026年12月15日のお知らせ。工事は年明け以降の見込み）"
   },
   {
     "key": "ryugasaki-tatsunoko-library",
@@ -711,7 +726,8 @@
       "parking": "15台",
       "fee_text": "野球場（少年用） 1時間あたり利用料 無"
     },
-    "fee_text": "無料"
+    "fee_text": "無料",
+    "is_free": true
   },
   {
     "key": "ryugasaki-kitamonma-gym",
@@ -788,7 +804,8 @@
       "parking": "42台",
       "fee_text": "多目的広場 1時間あたり利用料 無"
     },
-    "fee_text": "無料"
+    "fee_text": "無料",
+    "is_free": true
   },
   {
     "key": "ryugasaki-ryugaoka-park-tennis",
@@ -915,7 +932,8 @@
       "reservation_text": "施設の予約（電話可）・利用許可申請は「たつのこアリーナ」までお願いします。／在住者・在勤者・在学者は利用日の2ヶ月前〜利用日時。、https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/shisetsu-yoyaku.html インターネットでの予約は、上の表の予約受付開始日の午前9時から受け付けます。／市内在住・在勤・在学の方でID及びパスワードを登録している方が利用できます。",
       "parking": "39台",
       "fee_text": "多目的広場 1時間あたり利用料 無"
-    }
+    },
+    "is_free": true
   },
   {
     "key": "ryugasaki-hokuryudai-park-ballpark",
@@ -942,7 +960,8 @@
       "reservation_text": "施設の予約（電話可）・利用許可申請は「たつのこアリーナ」までお願いします。／在住者・在勤者・在学者は利用日の2ヶ月前〜利用日時。、https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/shisetsu-yoyaku.html インターネットでの予約は、上の表の予約受付開始日の午前9時から受け付けます。／市内在住・在勤・在学の方でID及びパスワードを登録している方が利用できます。",
       "parking": "14台",
       "fee_text": "野球場 1時間あたり利用料 無"
-    }
+    },
+    "is_free": true
   },
   {
     "key": "ryugasaki-yokotagawa-sports-park",
@@ -969,7 +988,8 @@
       "reservation_text": "施設の予約（電話可）・利用許可申請は「たつのこアリーナ」までお願いします。／在住者・在勤者・在学者は利用日の2ヶ月前〜利用日時。、https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/shisetsu-yoyaku.html インターネットでの予約は、上の表の予約受付開始日の午前9時から受け付けます。／市内在住・在勤・在学の方でID及びパスワードを登録している方が利用できます。",
       "parking": "23台",
       "fee_text": "サッカー場(少年用) 1時間あたり利用料 無"
-    }
+    },
+    "is_free": true
   },
   {
     "key": "ryugasaki-kokaigawa-sports-park",
@@ -1069,7 +1089,8 @@
       "parking": "https://www.city.ryugasaki.ibaraki.jp/fukushi/kosodate/dekakeru/kosodateshien/2013081300547.html 敷地内の駐車場をご利用ください。",
       "access_text": "https://www.city.ryugasaki.ibaraki.jp/fukushi/kosodate/dekakeru/kosodateshien/2013081300547.html 関東鉄道バス「さんさん館」停留所、コミュニティバス【循環ルート】「東部出張所」停留所"
     },
-    "fee_text": "無料"
+    "fee_text": "無料",
+    "is_free": true
   },
   {
     "key": "ryugasaki-ekimae-kodomo-station",
@@ -1079,7 +1100,7 @@
     "category_slug": "childcare",
     "address": "茨城県龍ケ崎市佐貫3丁目5番地5",
     "summary": "0〜3歳の子どもと保護者が過ごせる子育て支援センター。月・金・土曜日に開く。火〜木曜日は、子どもを預かるリフレッシュ保育だけをしている。",
-    "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）",
+    "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）。子育て支援センターは火〜木曜日も休み",
     "fee_text": "子育て支援センターは無料",
     "reservation_text": "事前に予約する",
     "conditions_text": "市内に住む0〜3歳の子どもと保護者",

@@ -6,6 +6,7 @@ import pytest
 
 from tsukuba_pipeline.adapters.base import ExtractContext
 from tsukuba_pipeline.adapters.venues import VENUES, parse_venues
+from tsukuba_pipeline.adapters.workspaces import WORKSPACES
 from tsukuba_pipeline.dedupe import match_venue
 from tsukuba_pipeline.registry import RULE_ADAPTERS
 
@@ -116,6 +117,7 @@ def test_follows_the_same_rules_as_the_workspaces_for_entries_that_cannot_be_tra
         ("ryugasaki", "龍ケ崎市歴史民俗資料館 2階多目的室", "ryugasaki-history-museum"),
         ("toride", "ニチガス取手ウェルネスプラザ 多目的ホール", "toride-wellness-plaza"),
         ("toride", "かたらいの郷", "toride-kataraino-sato"),
+        ("toride", "取手市民会館", "toride-shimin-kaikan"),
         ("shimotsuma", "千代川公民館ホール", "shimotsuma-chiyokawa-kominkan"),
         ("shimotsuma", "下妻市立図書館 2階 映像ホール", "shimotsuma-library"),
         ("shimotsuma", "下妻市ふるさと博物館 エントランスホール", "shimotsuma-furusato-museum"),
@@ -126,15 +128,34 @@ def test_the_way_events_write_a_venue_leads_to_the_registered_facility(city, ven
 
 
 @pytest.mark.parametrize(
+    ("city", "venue", "key"),
+    [
+        ("ryugasaki", "たつのこアリーナ", "ryugasaki-newlife-arena"),
+        ("ryugasaki", "たつのこスタジアム", "ryugasaki-tokiwa-stadium"),
+        ("ryugasaki", "龍ケ崎市文化会館 大ホール", "ryugasaki-culture-hall"),
+        ("shimotsuma", "下妻総合体育館", "shimotsuma-general-gymnasium"),
+        ("shimotsuma", "粉クリ・ドームしもつま", "shimotsuma-konakuri-dome"),
+        ("toride", "取手グリーンスポーツセンター 総合体育館", "toride-green-sports-center"),
+        ("toride", "藤代スポーツセンター", "toride-fujishiro-sports-center"),
+        ("toride", "ふじしろ図書館 集会室", "toride-fujishiro-library"),
+        ("toride", "取手ウェルネスプラザ", "toride-wellness-plaza"),
+    ],
+)
+def test_the_name_a_facility_had_before_its_naming_rights_were_sold_still_leads_to_it(city, venue, key):
+    assert match_venue(venue, venues_in(city)) == key
+
+
+@pytest.mark.parametrize(
     ("city", "venue"),
     [
+        ("toride", "取手市民会館（式典）、取手緑地運動公園（消防演技）"),
         ("ryugasaki", "AIメカテックフィールド龍ケ崎（たつのこフィールド）、龍ヶ岡公園特設コース"),
         ("ryugasaki", "龍ヶ岡公園"),
         ("ushiku", "茨城トヨタスポーツパークうしく（牛久運動公園）"),
         ("toride", "取手駅市民ギャラリー（取手駅東西連絡地下通路内）"),
     ],
 )
-def test_a_place_that_is_not_listed_or_only_a_whole_park_is_not_taken_for_one_of_its_courts(city, venue):
+def test_a_place_not_listed_a_whole_park_or_two_places_at_once_is_not_taken_for_one_facility(city, venue):
     assert match_venue(venue, venues_in(city)) is None
 
 
@@ -146,12 +167,33 @@ def test_covers_every_community_center_of_the_whole_cities(city, ending, count):
     assert len([name for _, name in venues_in(city) if name.endswith(ending)]) == count
 
 
+def test_a_facility_said_to_be_free_is_marked_free_so_that_its_page_shows_it():
+    for record in published():
+        if record.fee_text == "無料":
+            assert record.is_free is True, record.name
+
+
+def test_a_library_that_is_also_a_study_place_says_the_same_about_its_wifi_on_both_pages():
+    [document] = WORKSPACES.fetch(None)
+    spaces = {record.external_key: record for record in WORKSPACES.extract(document, CONTEXT)}
+    assert spaces["ryugasaki-library-study-room"].amenities["wifi"] == "no"
+    assert venue("ryugasaki-central-library").amenities["wifi"] == "no"
+
+
 def test_leaves_out_a_center_that_is_partly_closed_for_works_with_no_end_date():
     assert "牛久市総合福祉センター" not in [name for _, name in venues_in("ushiku")]
 
 
 @pytest.mark.parametrize(
-    "key", ["shimotsuma-daiho-kominkan", "shimotsuma-tobanoe-center", "ryugasaki-tatsunoko-library"]
+    "key",
+    [
+        "ryugasaki-tatsunoko-library",
+        "shimotsuma-daiho-kominkan",
+        "shimotsuma-kamitsuma-center",
+        "shimotsuma-takasai-center",
+        "shimotsuma-tobanoe-center",
+        "shimotsuma-toyokami-center",
+    ],
 )
 def test_leaves_the_closed_days_empty_when_no_official_page_states_them(key):
     assert venue(key).closed_days_text is None

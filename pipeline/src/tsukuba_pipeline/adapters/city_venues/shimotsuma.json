@@ -40,7 +40,8 @@
       "closed_days_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 休館日：毎週月曜時（月曜日が国民の祝日にあたる時は翌日）、年末年始（12月28日～1月4日）",
       "reservation_text": "使用3日前までに、それぞれの申請場所へ利用許可申請をして、許可を受けて、使用料を前納してください。",
       "summary": "主競技場・卓球場・格技場"
-    }
+    },
+    "conditions_text": "屋根の改修のあと、段階的に再開している。使える部屋は体育館に確認"
   },
   {
     "key": "shimotsuma-chiyokawa-sports-park",
@@ -51,7 +52,7 @@
     "address": "茨城県下妻市鬼怒257番地",
     "summary": "野球場と多目的広場のある運動公園。ふれあいハウスには和室、多目的室、厨房があり、宿泊もできる。",
     "hours_text": "野球場・多目的広場 6:00〜22:00、ふれあいハウス 9:00〜22:00",
-    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）。野球場は2月末まで休み",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）。野球場は年末年始から2月末まで休み",
     "reservation_text": "利用日の3日前までに、千代川運動公園の窓口で申請し、使用料を先に払う",
     "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html",
     "evidence": {
@@ -89,9 +90,9 @@
     "city_slug": "shimotsuma",
     "category_slug": "sports",
     "address": "茨城県下妻市柳原791番地1",
-    "summary": "野球場とテニスコートがある。申し込みはLIXIL下妻総合体育館で受け付ける。",
+    "summary": "野球場とテニスコートがある。",
     "hours_text": "6:00〜18:00",
-    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）。野球場は2月末まで休み",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）。野球場は年末年始から2月末まで休み",
     "reservation_text": "利用日の3日前までに、LIXIL下妻総合体育館の窓口で申請し、使用料を先に払う",
     "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html",
     "evidence": {
@@ -395,7 +396,7 @@
     "address": "茨城県下妻市下妻丁91番地",
     "summary": "屋根付きの多目的広場、地域交流センター「わいわいハウス」、スケートボードパークのある広場。",
     "hours_text": "粉クリ・ドーム 6:00〜21:00（貸切は9:00から）、わいわいハウスとスケートボードパーク 9:00〜21:00",
-    "closed_days_text": "火曜日（祝日の場合はその翌日）、年末年始。有料施設以外のふだんの利用は無休",
+    "closed_days_text": "火曜日（祝日の場合はその翌日）、年末年始。駐車場と有料施設のほかは、ふだんの利用は無休",
     "amenities": {
       "parking": "yes"
     },
@@ -466,7 +467,7 @@
     "summary": "小さな子と保護者が過ごせる子育て支援センター。西原保育園の敷地にある。",
     "hours_text": "月〜金曜日 9:00〜12:00、13:00〜15:00",
     "fee_text": "無料（内容により材料費がかかる）",
-    "reservation_text": "催しは予約が要る日がある。祝日と年末年始に開くかは、予定表かセンターで確かめる",
+    "reservation_text": "催しは予約が要る日がある",
     "conditions_text": "市内に住むおおむね3歳未満の子と保護者",
     "amenities": {
       "parking": "yes"
@@ -479,7 +480,8 @@
       "conditions_text": "下妻市内にお住まいの、おおむね3歳未満の児童とその保護者",
       "reservation_text": "イベント等は定員がある場合があり、予約が必要な日もあります。／祝日や年末年始の開設状況は、予定表または各センターにご確認ください。",
       "parking": "駐車場"
-    }
+    },
+    "closed_days_text": "祝日と年末年始に開くかは、予定表かセンターで確認"
   },
   {
     "key": "shimotsuma-mominoki-fureai-hiroba",
@@ -491,7 +493,7 @@
     "summary": "小さな子と保護者が過ごせる子育て支援センター。もみの木保育園の敷地にある。",
     "hours_text": "月〜金曜日 9:00〜12:00、13:00〜15:00",
     "fee_text": "無料（内容により材料費がかかる）",
-    "reservation_text": "催しは予約が要る日がある。祝日と年末年始に開くかは、予定表かセンターで確かめる",
+    "reservation_text": "催しは予約が要る日がある",
     "conditions_text": "市内に住むおおむね3歳未満の子と保護者",
     "amenities": {
       "parking": "yes"
@@ -504,7 +506,8 @@
       "conditions_text": "下妻市内にお住まいの、おおむね3歳未満の児童とその保護者",
       "reservation_text": "イベント等は定員がある場合があり、予約が必要な日もあります。／祝日や年末年始の開設状況は、予定表または各センターにご確認ください。",
       "parking": "駐車場"
-    }
+    },
+    "closed_days_text": "祝日と年末年始に開くかは、予定表かセンターで確認"
   },
   {
     "key": "shimotsuma-sanumaso",
