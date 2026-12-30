@@ -20,6 +20,7 @@ from tsukuba_pipeline.adapters.base import (
     SourceSpec,
 )
 from tsukuba_pipeline.adapters.event_pages import (
+    AMOUNT,
     FAILURES_BEFORE_STOPPING,
     fee_is_free,
     fee_with_charges,
@@ -61,14 +62,26 @@ _CONTACT = re.compile(
 )
 _BUYING_OR_PARKING = re.compile("こちら|チケット(?:情報|取扱)|完売した場合|駐車場")
 _CHANGES_AND_REFUNDS = re.compile("キャンセル|払い?戻|変更|開場時間")
-_PRICE = re.compile(r"円|¥\s*\d|無料|(?<!駐車場は)有料(?!駐車場)")
-_WHO_OR_WHEN = re.compile("当日|前売|一般|大人|学生|小学|中学|高校|未就学|歳|障|会員|メンバー")
+_GOODS_OR_PARKING = re.compile(
+    r"グッズ|物販|パンフレット|駐車|^(?!.*(?:券|チケット|前売|当日は?\s*[\d,]+円)).*販売", re.DOTALL
+)
+_PRICE = re.compile(r"[\d百千万]\s*円|¥\s*\d|無料|半額|割引|(?<!駐車場は)有料(?!駐車場)")
+_CHILD = "未就学児|幼児|お子様|子ども|子供|こども"
+_WHO_OR_WHEN = re.compile(
+    rf"{_CHILD}|当日|前売|一般|大人|学生|小学|中学|高校|未就学|[歳才]|障|会員|メンバー|友の会|"
+    "シニア|高齢|親子|ペア|指定席|自由席"
+)
 _ENTRY = re.compile(
-    r"(?:未就学児|幼児|\d歳|小学生|中学生|高校生|お子様|子ども).*"
-    r"(?:(?:入場|来場|入館|鑑賞|観覧).*(?:可|でき|遠慮|断り)|同伴)"
+    rf"(?:{_CHILD}|\d[歳才]|小学生|中学生|高校生).*"
+    r"(?:(?:入場|来場|入館|鑑賞|観覧)(?:.*(?:可|でき|遠慮|断り)|は?(?:いただけ|頂け))|同伴)"
+    r"|未就学児(?:は|の方は)?不可"
 )
 _MAX_ENTRY_CHARS = 40
 _BOOKING = re.compile(r"要(?:事前)?(?:申し?込み?|予約)|(?:事前)?(?:申し?込み?|予約)(?:制|が?必要)")
+_ONLY_THE_FEE = re.compile(
+    r"(?:(?:(?:参加|入場|観覧|受講|鑑賞)[費料]?は?)?(?:無料|有料)|(?:(?:一般|大人)\s*)?[\d,]+円|自由席|全席(?:自由|指定)席?|"
+    r"税込|先着(?:順|\d+名)|定員\d+名|です|[\s・、。,:※/()<>\[\]])*"
+)
 _ANY_BOOKING = re.compile("申し?込|予約")
 _CALLED_OFF = re.compile(
     r"(?:^|[【(\[※\s])(?:本)?(?:公演|開催|イベント)?は?(中止|延期)(?=$|[】)\]\s。!]|に|と|の|し|い|で)"
@@ -182,7 +195,7 @@ def _tells_entry(text: str) -> bool:
 def _tells_the_fee(text: str, is_note: bool) -> bool:
     aside = _BUYING_OR_PARKING.search(text) or _CHANGES_AND_REFUNDS.search(text)
     if is_note:
-        return bool(_PRICE.search(text) and _WHO_OR_WHEN.search(text)) and not aside
+        return bool(_PRICE.search(text) and _WHO_OR_WHEN.search(text)) and not (aside or _GOODS_OR_PARKING.search(text))
     return bool(_PRICE.search(text)) or not (aside or _tells_entry(text))
 
 
@@ -190,19 +203,35 @@ def _fee_lines(lines: Sequence[str]) -> list[str]:
     return [text for text, is_note in _sentences(lines) if _tells_the_fee(text, is_note)]
 
 
+def _leaves_out_a_charge(lines: Sequence[str]) -> bool:
+    kept = "".join(_fee_lines(lines))
+    sentences = [text for line in lines for text in re.split("[※。]", _plain(line))]
+    return any(
+        AMOUNT.search(re.sub(r"[\s,]", "", text)) and text.strip() not in kept and not _GOODS_OR_PARKING.search(text)
+        for text in sentences
+    )
+
+
 def _entry_conditions(lines: Sequence[str]) -> list[str]:
     conditions = [text for text, _ in _sentences(lines) if _tells_entry(text) and len(text) <= _MAX_ENTRY_CHARS]
     return list(dict.fromkeys(conditions))
 
 
-def _fee(lines: Sequence[str], listed_note: str) -> tuple[str | None, bool | None]:
+def _booking(listed_note: str) -> str | None:
+    note = _plain(listed_note)
+    found = _BOOKING.search(note)
+    return found[0] if found and _ONLY_THE_FEE.fullmatch(_BOOKING.sub("", note)) else None
+
+
+def _fee(lines: Sequence[str], leaves_out_a_charge: bool, listed_note: str) -> tuple[str | None, bool | None]:
     text = " ".join(lines)
     if not re.search("円|無料|有料", text):
         return None, None
-    booking = _BOOKING.search(_plain(listed_note))
+    is_free = fee_is_free(_SEATS.sub("", text))
+    booking = _booking(listed_note)
     if booking and not _ANY_BOOKING.search(text):
-        text += f"({booking[0]})" if text.endswith("無料") else f" {booking[0]}"
-    return fee_with_charges(text, {}), fee_is_free(_SEATS.sub("", text))
+        text += f"({booking})" if text.endswith("無料") else f" {booking}"
+    return fee_with_charges(text, {}), None if is_free and leaves_out_a_charge else is_free
 
 
 def _without_struck_out(part: Tag) -> Tag:
@@ -271,6 +300,7 @@ def parse_page(html: bytes) -> dict[str, Any] | None:
             return {
                 "when": when,
                 "fee": _fee_lines(entry),
+                "leaves_out_a_charge": _leaves_out_a_charge(entry),
                 "entry": _entry_conditions(entry),
                 "closed": any(_NOT_OPEN.search(line) for line in entry),
             }
@@ -320,7 +350,7 @@ class TsukubaHallsAdapter:
             return []
         path = _PAGE.fullmatch(urlsplit(row["url"]).path)
         assert path is not None
-        fee, is_free = _fee(page["fee"], row["note"])
+        fee, is_free = _fee(page["fee"], page["leaves_out_a_charge"], row["note"])
         name = _SOLD_OUT.sub("", row["name"])
         return [
             EventRecord(
