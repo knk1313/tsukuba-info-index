@@ -7,6 +7,7 @@ from tsukuba_pipeline.adapters.base import EVENT_PICKS_SLUG, ExtractContext, sta
 from tsukuba_pipeline.adapters.tsukuba_halls import LIST_URL, TSUKUBA_HALLS, listed_days, parse_list, stated_times
 from tsukuba_pipeline.dedupe import is_same_room
 from tsukuba_pipeline.http import FetchResult
+from tsukuba_pipeline.reconcile import PAGE_READ
 from tsukuba_pipeline.registry import RULE_ADAPTERS
 
 TODAY = date(2026, 12, 28)
@@ -275,7 +276,7 @@ def test_a_mark_that_an_event_is_called_off_is_followed_wherever_the_list_puts_i
         ("平成18年4月2日から平成19年4月1日生まれの方", (None, None)),
     ],
 )
-def test_the_fee_is_what_stands_without_struck_out_text_and_notes(fee, expected):
+def test_the_fee_is_what_stands_without_struck_out_text_and_notes_that_change_no_price(fee, expected):
     [event] = read(row(), page(fee=fee))
     assert (event.fee_text, event.is_free) == expected
 
@@ -301,7 +302,7 @@ def test_the_fee_is_what_stands_without_struck_out_text_and_notes(fee, expected)
             "駐車場には限りがございます。公共交通機関でのご来場をお願いいたします<br>"
             "当公演は、つくばシニア割対象公演です<br>前売で完売した場合、当日券の販売はございません",
             (
-                "全席自由(税込) 一般 3,000円(当日500円増し) TCFメンバーズ 2,800円 未就学児の入場はご遠慮ください "
+                "全席自由(税込) 一般 3,000円(当日500円増し) TCFメンバーズ 2,800円 "
                 "TCFメンバーズ割引は1人4枚まで、当日券適用不可 当公演は、つくばシニア割対象公演です",
                 False,
             ),
@@ -311,11 +312,194 @@ def test_the_fee_is_what_stands_without_struck_out_text_and_notes(fee, expected)
             ("一般 3,500円", False),
         ),
         ("無料<br>駐車場は有料です", ("無料", True)),
+        (
+            "全席自由（税込）<br>一般 1ライブ 3,500円<br>都合により、出演者・内容等は変更となる場合がございます<br>"
+            "開場時間は天候等の都合により早まる場合がございます<br>料金支払い後の変更・キャンセルはいたしかねます",
+            ("全席自由(税込) 一般 1ライブ 3,500円", False),
+        ),
     ],
 )
 def test_lines_on_how_to_buy_a_ticket_or_where_to_park_are_not_part_of_the_fee(fee, expected):
     [event] = read(row(), page(fee=fee))
     assert (event.fee_text, event.is_free) == expected
+
+
+@pytest.mark.parametrize(
+    ("fee", "expected"),
+    [
+        (
+            "一般3,000円　<br>高校生以下2,000円<br>※当日券は各500円増し<br>※未就学児入場不可",
+            "一般3,000円 高校生以下2,000円 当日券は各500円増し",
+        ),
+        ("一般 2,000円 ※当日は2,500円", "一般 2,000円 当日は2,500円"),
+        ("一般 2,000円<br>※2歳以下は膝上鑑賞無料", "一般 2,000円 2歳以下は膝上鑑賞無料"),
+        ("一般 2,000円<br>※学生は500円引き。詳しくは財団（029-856-7007）まで", "一般 2,000円 学生は500円引き"),
+        ("学生 1,500円<br>※座席指定券配布 午前の部9：00", "学生 1,500円"),
+        ("一般 2,000円<br>※当日券の販売はございません", "一般 2,000円"),
+        ("一般 2,000円<br>※車椅子席は 029-856-7007 まで", "一般 2,000円"),
+        ("一般 2,000円<br>※前売2,000円の払い戻しはできません", "一般 2,000円"),
+        ("一般 2,000円<br>※当日券の販売は2,500円", "一般 2,000円 当日券の販売は2,500円"),
+        ("一般 2,000円<br>※前売は1,800円で販売", "一般 2,000円 前売は1,800円で販売"),
+        ("一般 2,000円<br>※学生は半額", "一般 2,000円 学生は半額"),
+        ("一般 2,000円<br>※シニア割引あり", "一般 2,000円 シニア割引あり"),
+        ("一般 2,000円<br>※4才以下は無料", "一般 2,000円 4才以下は無料"),
+        ("一般 2,000円<br>※一般の方も円滑にご案内します", "一般 2,000円"),
+        ("一般 2,000円<br>※当日パンフレット500円", "一般 2,000円"),
+        ("一般 2,000円<br>※当日グッズを1,000円から用意", "一般 2,000円"),
+        ("一般 2,000円<br>※当日CDを2,500円で販売", "一般 2,000円"),
+        ("一般 2,000円<br>※当日の物販は500円から", "一般 2,000円"),
+        ("一般 2,000円<br>※当日の駐車は500円", "一般 2,000円"),
+        ("無料<br>※パンフレットは500円", "無料"),
+    ],
+)
+def test_a_note_stays_in_the_fee_only_when_it_says_who_pays_another_amount_or_when(fee, expected):
+    [event] = read(row(), page(fee=fee))
+    assert event.fee_text == expected
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        "お子様 500円",
+        "子ども500円",
+        "子供500円",
+        "こども500円",
+        "幼児500円",
+        "シニア1,000円",
+        "高齢の方 1,000円",
+        "親子1,000円",
+        "ペア1,500円",
+        "友の会 500円",
+        "指定席は1,000円",
+        "自由席は1,000円",
+    ],
+)
+def test_an_event_free_for_some_is_not_free_when_a_note_names_who_or_which_seat_pays(note):
+    [event] = read(row(), page(fee=f"無料<br>※{note}"))
+    assert (event.fee_text, event.is_free) == (f"無料 {note}", False)
+
+
+@pytest.mark.parametrize(
+    ("line", "is_free"),
+    [
+        ("※2階席は1,000円", None),
+        ("※資料代 500 円", None),
+        ("※指定席は1,000円。申込はこちら", False),
+        ("※指定席1,000円の申込はこちら", None),
+        ("※指定席は1,000円（029-856-7007）", None),
+        ("指定席 1,000円 電話 029-856-7007", None),
+        ("※パンフレットは500円", True),
+        ("※グッズは500円から", True),
+        ("※物販は500円から", True),
+        ("※CDを2,500円で販売", True),
+        ("※駐車場は1回500円", True),
+        ("※円滑な進行にご協力ください", True),
+    ],
+)
+def test_an_amount_left_out_of_a_free_fee_makes_it_unknown_unless_it_is_for_goods_or_parking(line, is_free):
+    [event] = read(row(), page(fee=f"無料<br>{line}"))
+    assert event.is_free is is_free
+
+
+def test_the_saved_page_tells_that_an_amount_was_left_out_but_not_the_phone_number_beside_it():
+    detail = page(fee="無料<br>指定席 1,000円 電話 029-856-7007")
+    [document] = TSUKUBA_HALLS.fetch(Site({"": listing(row()), "027598": detail}))
+    assert "029-" not in document.body.decode()
+
+
+def test_a_fee_too_long_with_its_notes_is_left_out_because_the_price_without_them_would_mislead():
+    [event] = read(row(), page(fee="一般 2,000円<br>" * 11 + "※当日券は各500円増し"))
+    assert (event.fee_text, event.is_free) == (None, False)
+
+
+@pytest.mark.parametrize(
+    ("line", "audiences"),
+    [
+        ("※未就学児入場不可", ["未就学児入場不可"]),
+        ("未就学児入場不可", ["未就学児入場不可"]),
+        ("※未就学児入場可", ["未就学児入場可"]),
+        ("未就学児の入場はご遠慮ください", ["未就学児の入場はご遠慮ください"]),
+        ("※4歳以上入場可。託児は 029-856-7007 まで", ["4歳以上入場可"]),
+        ("未就学児はご入場いただけません", ["未就学児はご入場いただけません"]),
+        ("※未就学児はご入場いただけません", ["未就学児はご入場いただけません"]),
+        ("未就学児の鑑賞は頂けません", ["未就学児の鑑賞は頂けません"]),
+        ("未就学児不可", ["未就学児不可"]),
+        ("※入場は未就学児不可", ["入場は未就学児不可"]),
+        ("4才以上入場可", ["4才以上入場可"]),
+        ("※小学生以下は保護者同伴", ["小学生以下は保護者同伴"]),
+        ("※未就学児入場不可<br>※未就学児入場不可", ["未就学児入場不可"]),
+        ("※車椅子でご来場の方は事前にご連絡ください", []),
+        ("※事前予約の方を優先してご案内させていただきます", []),
+        ("※未就学児のご入場は、ほかのお客様の鑑賞の妨げになるおそれがあるため、固くお断りいたします", []),
+    ],
+)
+def test_who_may_enter_goes_to_the_audience_and_never_into_the_fee(line, audiences):
+    [event] = read(row(), page(fee=f"無料<br>{line}"))
+    assert (event.audiences, event.fee_text, event.is_free) == (audiences, "無料", True)
+
+
+def test_an_age_line_that_states_a_price_is_part_of_the_fee_and_not_of_the_audience():
+    [event] = read(row(), page(fee="小学生以下 500円<br>2歳以下膝上鑑賞無料・3歳以上有料"))
+    assert (event.audiences, event.fee_text) == ([], "小学生以下 500円 2歳以下膝上鑑賞無料・3歳以上有料")
+
+
+def test_the_page_counts_as_read_so_that_a_condition_it_no_longer_states_is_withdrawn():
+    [event] = read(row(), page())
+    assert PAGE_READ in event.flags
+
+
+@pytest.mark.parametrize(
+    ("note", "fee", "expected"),
+    [
+        ("無料・事前申込制", "無料", ("無料(事前申込制)", True)),
+        ("＜自由席＞無料（要事前申込）", "＜自由席＞<br>無料", ("<自由席> 無料(要事前申込)", True)),
+        ("3,000円（要予約）", "一般 3,000円", ("一般 3,000円 要予約", False)),
+        (
+            "無料（要予約）",
+            "無料（事前予約・当日申し込み両方可能）<br>※事前予約の方を優先してご案内させていただきます",
+            ("無料(事前予約・当日申し込み両方可能)", True),
+        ),
+        ("無料（<del>要予約</del>）", "無料", ("無料", True)),
+        ('無料<span style="text-decoration: line-through">要予約</span>', "無料", ("無料", True)),
+        ("無料（事前申込不要）", "無料", ("無料", True)),
+        ("事前申込が必要", "入場無料", ("入場無料(事前申込が必要)", True)),
+        ("要予約", "入場無料です", ("入場無料です 要予約", True)),
+        ("要予約", "無料。", ("無料。 要予約", True)),
+        ("入場無料・全席自由・要申込・先着100名", "無料", ("無料(要申込)", True)),
+        ("一般 3,000円 要予約です", "一般 3,000円", ("一般 3,000円 要予約", False)),
+        ("要予約", "ノバホール窓口にてチケット取扱中", (None, None)),
+    ],
+)
+def test_a_booking_the_list_asks_for_is_added_to_a_fee_that_says_nothing_of_booking(note, fee, expected):
+    [event] = read(row(note=note), page(fee=fee))
+    assert (event.fee_text, event.is_free) == expected
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        "申込必要なし",
+        "予約必要ありません",
+        "無料・予約制ではありません",
+        "一部要予約",
+        "一部 要予約",
+        "要予約（一部）",
+        "ワークショップは要予約",
+        "無料（ワークショップのみ要予約）",
+        "観覧無料・参加者要申込",
+        "出場は要申込",
+        "自由席 無料 指定席 要予約",
+        "学生 無料 一般 要予約",
+    ],
+)
+def test_a_booking_that_is_denied_or_may_be_for_only_a_part_is_not_added_to_the_fee(note):
+    [event] = read(row(note=note), page(fee="無料"))
+    assert (event.fee_text, event.is_free) == ("無料", True)
+
+
+def test_the_seats_written_before_free_do_not_hide_that_it_is_free():
+    [event] = read(row(), page(fee="[全席自由]<br>無料"))
+    assert event.is_free is True
 
 
 @pytest.mark.parametrize(
