@@ -84,6 +84,26 @@ def test_an_event_whose_facts_could_not_be_checked_is_not_marked_as_checked_toda
     assert apply(page()).touch_fetched.call_args.kwargs["verified"] is True
 
 
+def test_an_event_that_takes_over_a_new_value_is_checked_today_only_when_everything_else_was_checked_too():
+    fee = {"fee_text": fact("500円"), "is_free": EvidencedBool(value=False, evidence="500円")}
+    text = TEXT.replace("無料", "500円")
+
+    def checked(answer: AIEventPage, **given) -> bool:
+        return apply(answer, text, **given).update_entity.call_args.kwargs["verified"]
+
+    assert checked(page(**fee)) is True
+    assert checked(page(date_evidence="2027年1月10日 日曜日", **fee)) is False
+    assert checked(page(**fee), corrected={"venue_name": "三日月橋生涯学習センター"}) is False
+    assert checked(page(**fee), flags=["summary_rejected:style"]) is False
+    assert checked(page(**fee), flags=["page_unread"], venue_name="三日月橋生涯学習センター") is False
+
+
+def test_a_read_that_changes_nothing_because_a_part_was_refused_or_unread_is_not_a_check():
+    assert apply(page()).touch_fetched.call_args.kwargs["verified"] is True
+    for flag in ("summary_rejected:style", "page_unread"):
+        assert apply(page(), flags=[flag]).touch_fetched.call_args.kwargs["verified"] is False, flag
+
+
 def test_the_facts_that_were_checked_are_still_updated_when_the_date_was_not():
     text = TEXT.replace("中央生涯学習センター", "三日月橋生涯学習センター")
     moved = page(date_evidence="2027年1月10日 日曜日", venue_name=fact("三日月橋生涯学習センター"))
