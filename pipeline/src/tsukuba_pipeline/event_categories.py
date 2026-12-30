@@ -7,23 +7,27 @@ NOT_AN_EVENT = re.compile(
     "ボランティア募集|入居者募集|指導員募集|職員募集|申告相談"
 )
 
+ABOUT_CHILDREN = (
+    "赤ちゃん|親子|子ども|こども|子供|乳児|幼児|園児|キッズ|児童館|おはなし|絵本|人形劇|離乳食|パパママ|おもちゃ|子育て"
+)
+WITH_CHILDREN = "親子|キッズ|(?:子ども|こども|子供)(?:向け|のための)"
+SPORTS = (
+    "(?<!e)スポーツ|マラソン|ランニング|ウォーキング|体操|ヨガ|ピラティス|サッカー(?!クラブ経営)|野球|テニス|卓球|"
+    "バスケットボール|バレーボール|水泳|モルック|相撲(?!甚句)"
+)
+
 RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     (slug, re.compile(pattern, re.IGNORECASE))
     for slug, pattern in (
-        (
-            "kids",
-            "赤ちゃん|親子|子ども|こども|子供|乳児|幼児|園児|キッズ|児童館|おはなし|絵本|人形劇|離乳食|パパママ|おもちゃ|子育て",
-        ),
+        ("kids", f"^(?!.*講演).*(?:{ABOUT_CHILDREN})|{WITH_CHILDREN}"),
         (
             "it-business",
             "生成AI|プログラミング|パソコン|スマホ|スマートフォン|就職|起業|創業|ビジネス|スタートアップ|startup",
         ),
+        ("music-culture", "公演[「『][^」』]*祭[」』]"),
+        ("sports", f"(?:{SPORTS})(?:フェス|祭(?!礼)|まつり)"),
         ("festival", "(?<![葬司])祭(?!礼)|まつり|フェス|マルシェ|イルミネーション|花火|縁日|盆踊"),
-        (
-            "sports",
-            "(?<!e)スポーツ|マラソン|ランニング|ウォーキング|体操|ヨガ|ピラティス|サッカー|野球|テニス|卓球|"
-            "バスケットボール|バレーボール|水泳|モルック|相撲(?!甚句)",
-        ),
+        ("sports", SPORTS),
         (
             "music-culture",
             "コンサート|演奏|音楽|(?<!ド)ライブ(?!ラリ)|合唱|第九|jazz|ジャズ|うたごえ|歌|寄席|落語|演芸|上映|映画|"
@@ -32,7 +36,7 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
         (
             "exhibition-workshop",
             "(?<![発進])展(?!望)|ワークショップ|教室|講座|体験|講演|クッキング|セミナー|アカデミー|"
-            "プログラム|クラス(?!ター|メイト)|研修",
+            "プログラム|クラス(?!ター|メイト)|研修|クラブ経営",
         ),
         (
             "community",
@@ -42,10 +46,12 @@ RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
 )
 
 
-def category_from_city(labels: Sequence[str], name: str) -> str | None:
-    if "子ども・子育て" in labels and not NOT_AN_EVENT.search(unicodedata.normalize("NFKC", name)):
-        return "kids"
-    return None
+def category_from_city(labels: Sequence[str], name: str, audiences: Sequence[str] = ()) -> str | None:
+    if "子ども・子育て" not in labels or NOT_AN_EVENT.search(unicodedata.normalize("NFKC", name)):
+        return None
+    if "お祭り・催し" in labels:
+        return classify_event(name, audiences) or "festival"
+    return "kids"
 
 
 CHILDREN = re.compile(

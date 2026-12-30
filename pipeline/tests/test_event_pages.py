@@ -244,6 +244,14 @@ def test_other_city_categories_are_left_to_the_name_and_checkups_stay_out_of_the
     assert moriya_records(moriya_site(moriya_page(""), title="3歳5か月児健康診査"))[0].category_slug is None
 
 
+def test_an_event_filed_under_both_festivals_and_children_is_put_under_children_only_when_its_audience_is_children():
+    labels = "<span>お祭り・催し</span><span>子ども・子育て</span>"
+    everyone = moriya_page(definition("参加資格", "どなたでも"), labels)
+    pupils = moriya_page(definition("対象", "小学生とその保護者"), labels)
+    assert moriya_records(moriya_site(everyone, title="お宝さがし"))[0].category_slug == "festival"
+    assert moriya_records(moriya_site(pupils, title="お宝さがし"))[0].category_slug == "kids"
+
+
 def test_a_page_that_does_not_load_leaves_the_calendar_facts_and_marks_the_rest_as_unread():
     [record] = moriya_records(moriya_site(httpx.ReadError("reset")))
     assert (record.name, record.fee_text, record.flags) == ("親子クッキング", None, [PAGE_UNREAD])

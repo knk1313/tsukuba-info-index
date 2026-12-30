@@ -252,13 +252,14 @@ def with_page_facts(record: EventRecord, pages: Mapping[str, PageFacts | None]) 
 def with_facts(record: EventRecord, facts: PageFacts | None) -> EventRecord:
     if facts is None:
         return record.model_copy(update={"flags": [*record.flags, PAGE_UNREAD]})
+    audiences = [facts["audience"]] if facts["audience"] else []
     evidence = {"audiences": facts["audience"], "fee_text": facts["fee"]}
     return record.model_copy(
         update={
-            "audiences": [facts["audience"]] if facts["audience"] else [],
+            "audiences": audiences,
             "fee_text": facts["fee"],
             "is_free": fee_is_free(facts["fee"]),
-            "category_slug": category_from_city(facts["categories"], record.name),
+            "category_slug": category_from_city(facts["categories"], record.name, audiences),
             "flags": [*record.flags, PAGE_READ],
             "evidence": {**record.evidence, **{key: value for key, value in evidence.items() if value}},
         }

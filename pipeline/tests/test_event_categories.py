@@ -1,6 +1,6 @@
 import pytest
 
-from tsukuba_pipeline.event_categories import classify_event, for_children
+from tsukuba_pipeline.event_categories import category_from_city, classify_event, for_children
 from tsukuba_pipeline.reconcile import plan_update
 
 
@@ -199,3 +199,68 @@ def test_the_audience_wins_over_the_name_but_a_checkup_or_a_call_for_volunteers_
 
 def test_a_smartphone_is_the_same_topic_whether_its_name_is_shortened_or_not():
     assert classify_event("スマートフォン申告についての相談会") == classify_event("スマホ申告研修会") == "it-business"
+
+
+def test_a_talk_about_running_a_club_is_a_talk_and_not_a_match():
+    assert classify_event("コンサルからサッカークラブ経営へ。「自分らしく生きる、働く。」") == "exhibition-workshop"
+    assert classify_event("少年サッカークラブ体験会") == "sports"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "令和8年度男女共同参画推進講演会『子どもとジェンダーを考える～子育て・保育を見つめ直すヒント～』",
+        "子育て講演会",
+        "講演会「こどもの睡眠」",
+    ],
+)
+def test_a_lecture_about_children_is_a_lecture_because_its_listeners_are_adults(name):
+    assert classify_event(name) == "exhibition-workshop"
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["親子で聞く宇宙の講演会", "子ども向け講演会", "こどものための科学講演会", "キッズ講演会"],
+)
+def test_a_lecture_that_says_children_come_to_it_is_still_for_children(name):
+    assert classify_event(name) == "kids"
+
+
+def test_a_lecture_about_children_that_children_are_invited_to_follows_the_audience():
+    assert classify_event("子育て講演会", ["小学生とその保護者"]) == "kids"
+
+
+def test_a_performance_titled_as_a_festival_is_music_and_culture_but_a_festival_with_performances_stays_a_festival():
+    assert classify_event("筑波大学応援部WINS単独公演「第十五回桐華祭」") == "music-culture"
+    assert classify_event("桐華祭") == "festival"
+    assert classify_event("秋まつり ステージ公演") == "festival"
+    assert classify_event("公演「冬の旅」と門前の縁日祭") == "festival"
+
+
+@pytest.mark.parametrize("name", ["第32回つくば体操フェスティバル", "市民スポーツフェスタ", "ヨガ祭"])
+def test_a_festival_of_one_sport_is_sports(name):
+    assert classify_event(name) == "sports"
+
+
+def test_a_festival_that_only_has_a_sport_in_it_or_is_of_e_sports_stays_a_festival():
+    assert classify_event("駅前フェスティバル ヨガ体験あり") == "festival"
+    assert classify_event("体操とあそびのフェスティバル") == "festival"
+    assert classify_event("eスポーツフェスティバル") == "festival"
+
+
+def test_an_event_the_city_files_under_children_alone_is_for_children():
+    assert category_from_city(["子ども・子育て"], "守谷おもちゃ病院") == "kids"
+    assert category_from_city(["子ども・子育て", "文化・芸術"], "尺八クラブ") == "kids"
+
+
+def test_an_event_the_city_also_files_under_festivals_is_for_everyone_so_the_name_and_the_audience_come_first():
+    labels = ["お祭り・催し", "子ども・子育て", "文化・芸術", "自然・環境"]
+    assert category_from_city(labels, "令和8年度第4回SDGsもったいない市deお宝さがし") == "festival"
+    assert category_from_city(labels, "親子夏まつり") == "kids"
+    assert category_from_city(labels, "冬の催し", ["小学生とその保護者"]) == "kids"
+    assert category_from_city(labels, "駅前コンサート") == "music-culture"
+
+
+def test_festivals_without_the_childrens_label_and_notices_still_get_nothing_from_the_labels_of_the_city():
+    assert category_from_city(["お祭り・催し"], "冬の催し") is None
+    assert category_from_city(["お祭り・催し", "子ども・子育て"], "3歳5か月児健康診査") is None
