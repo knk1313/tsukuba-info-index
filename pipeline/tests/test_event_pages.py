@@ -155,6 +155,11 @@ def moriya_site(page: bytes | Exception, title: str = "親子クッキング") -
         ("無料（入館料が必要）", None),
         ("無料 ※教材費は各自負担", None),
         ("無料（申込不要）", True),
+        ("無料（要事前申込）", True),
+        ("無料（申し込み不要）", True),
+        ("無料（事前予約・当日申し込み両方可能）", True),
+        ("無料（事前申込）", None),
+        ("無料（要予約、材料費は実費）", None),
     ],
 )
 def test_an_event_is_free_only_when_the_fee_says_so_and_names_no_amount_or_other_charge(fee, is_free):
