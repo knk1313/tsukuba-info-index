@@ -5,7 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { EntityHeader, EventCard, SourceAttribution, eventBadge, formatEventFee, getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
-import { eventFee, eventPath, eventSchedule, eventStatus, headingDate, isOver, placePath, shownOccurrences, toEventSummary, toSources, wholeRun, type OccurrenceTimes } from "@/lib/search/mappers";
+import { eventFee, eventPath, eventSchedule, eventStatus, headingDate, isOver, placePath, runUntilOver, shownOccurrences, toEventSummary, toSources, wholeRun, type OccurrenceTimes } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, eventHeading, title } from "@/lib/seo/metadata";
@@ -89,8 +89,9 @@ async function CachedEventDetail({ id }: { id: string }) {
   const run = wholeRun(event.occurrences, new Date(now));
   const ended = isOver(event.occurrences, new Date(now));
   const schedules = shown.map(occurrenceText).filter((text): text is string => Boolean(text));
+  const current = main && runUntilOver(main, event.occurrences, new Date(now));
   const summary = {
-    schedule: main ? eventSchedule(main.starts_on, main.ends_on, main.start_time, main.end_time) : null,
+    schedule: current ? eventSchedule(current.starts_on, current.ends_on, current.start_time, current.end_time) : null,
     status: eventStatus(event.event_status),
   };
   const place = [event.venue_name, event.address].filter(Boolean).join("　");

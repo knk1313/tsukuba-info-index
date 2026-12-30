@@ -143,11 +143,28 @@ function runsOf<T extends OccurrenceTimes>(occurrences: readonly T[]): T[][] {
   return near.flatMap((days) => (days.some((o) => o.starts_on !== o.ends_on) ? [days] : days.map((o) => [o])));
 }
 
+export function widened<T extends OccurrenceTimes>(part: T, occurrences: readonly OccurrenceTimes[]): T {
+  const run = runsOf(occurrences).find((days) => days.some((o) => o.starts_on === part.starts_on && o.ends_on === part.ends_on));
+  return run && run.length > 1 ? { ...part, starts_on: run[0].starts_on, ends_on: lastDay(run) } : part;
+}
+
 export function wholeRun<T extends OccurrenceTimes>(occurrences: readonly T[], now: Date): T | null {
   const { main } = shownOccurrences(occurrences, now);
-  const run = main && runsOf(occurrences).find((days) => days.includes(main));
-  if (!run || run.length === 1) return main;
-  return { ...main, starts_on: run[0].starts_on, ends_on: lastDay(run) };
+  return main && widened(main, occurrences);
+}
+
+export function runUntilOver<T extends OccurrenceTimes>(part: T, occurrences: readonly OccurrenceTimes[], now: Date): T {
+  return hasEnded(part, now) ? part : widened(part, occurrences);
+}
+
+export function withWholeRun(row: EventRow, occurrences: readonly OccurrenceTimes[], now: Date): EventRow {
+  const part = { starts_on: row.next_starts_on, ends_on: row.next_ends_on, start_time: row.next_start_time, end_time: row.next_end_time };
+  const run = runUntilOver(part, occurrences, now);
+  return { ...row, next_starts_on: run.starts_on, next_ends_on: run.ends_on };
+}
+
+export function isSplit(occurrences: readonly OccurrenceTimes[]): boolean {
+  return runsOf(occurrences).some((days) => days.length > 1);
 }
 
 export interface HeadingDate {

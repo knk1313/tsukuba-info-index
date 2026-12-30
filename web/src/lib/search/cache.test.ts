@@ -6,6 +6,7 @@ import { parseEventQuery } from "./params";
 
 const PUBLIC_READS = [
   "loadEvents",
+  "loadSplitEvents",
   "loadEventPlaces",
   "loadPlaces",
   "loadFeaturedPlaces",
@@ -59,13 +60,22 @@ describe("public data cache", () => {
   });
 
   it("reads the calendar for the same days on the top page and on /calendar, so both share one cached read of all days of every coming event, in pages under the limit of 1000 rows", () => {
-    expect(repository).toContain("return loadCalendarEvents(calendarRange(now));");
+    expect(body("calendarEvents")).toContain("loadCalendarEvents(calendarRange(now))");
     const code = body("loadCalendarEvents");
     expect(repository).toContain("async function loadCalendarEvents({ from: firstDay, to: lastDay }: DateRange, pageSize = 1000)");
     expect(code).toContain('.lte("events.event_occurrences.starts_on", lastDay)');
     expect(code).toContain('.gte("events.event_occurrences.ends_on", firstDay)');
     expect(code).toContain('.order("public_id")');
     expect(code).toContain("if (rows.length < pageSize) return all;");
+  });
+
+  it("reads the parts of split exhibitions once for every list and the calendar, whole and not only the coming ones, and lists the events as they are when that read fails", () => {
+    for (const name of ["searchEvents", "calendarEvents"]) expect(body(name), name).toContain("splitEvents()");
+    const code = body("loadSplitEvents");
+    expect(code).not.toMatch(/\.(gte|lte)\(/);
+    expect(code).toContain("isSplit(occurrences)");
+    expect(code).toContain("if (rows.length < pageSize) return all;");
+    expect(body("splitEvents")).toContain("return new Map();");
   });
 
   it("drops the cached public data whenever the admin changes data, so approvals show up at once", () => {
