@@ -18,6 +18,7 @@ from tsukuba_pipeline.adapters.event_pages import (
     text_lines,
     with_facts,
 )
+from tsukuba_pipeline.adapters.events import Slot, sessions, stated_slots
 from tsukuba_pipeline.event_status import without_status
 from tsukuba_pipeline.records import EventRecord
 
@@ -37,6 +38,7 @@ class Program(TypedDict):
     anchor: str
     regular: bool
     days: list[str]
+    hours: str
     place: str
     audience: str | None
     fee: str | None
@@ -99,6 +101,7 @@ def library_programs(html: bytes) -> list[Program]:
                 anchor=str(anchor["name"]),
                 regular=regular,
                 days=days,
+                hours=" ".join(rows.get("時間", ())),
                 place=" ".join(rows.get("場所", ())),
                 audience=audience_text(audience) if audience else None,
                 fee=_fee(rows, regular_fee if regular else None),
@@ -134,6 +137,18 @@ def _same_event(record: EventRecord, program: Program) -> bool:
         return True
     venue = name_key(record.venue_name or "")
     return bool(venue) and venue in name_key(program["place"]) and _shortened(name, title)
+
+
+def with_library_sessions(
+    record: EventRecord, listed: Sequence[Slot], programs: Sequence[Program] | None
+) -> EventRecord:
+    found = [program for program in programs or () if _same_event(record, program)] if at_library(record) else []
+    if len(listed) < 2 or len(found) != 1 or not found[0]["regular"]:
+        return record
+    days = [(o.starts_on, o.ends_on) for o in record.occurrences]
+    if any(first != last for first, last in days) or stated_slots(found[0]["hours"], one_day=True) != list(listed):
+        return record
+    return record.model_copy(update={"occurrences": sessions(days, listed)})
 
 
 def with_library_program(record: EventRecord, programs: Sequence[Program] | None) -> EventRecord:

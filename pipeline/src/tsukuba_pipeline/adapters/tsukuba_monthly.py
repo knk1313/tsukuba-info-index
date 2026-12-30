@@ -24,6 +24,7 @@ from tsukuba_pipeline.adapters.tsukuba_library import (
     at_library,
     library_programs,
     with_library_program,
+    with_library_sessions,
 )
 from tsukuba_pipeline.event_status import status_in_title, without_status
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
@@ -51,6 +52,7 @@ _DAYS = re.compile(rf"(?P<month>\d{{1,2}})/(?P<days>\d{{1,2}}{_UNTIL}(?:\s*[,、
 _SPAN = re.compile(rf"(?P<day>\d{{1,2}})(?:\s*{_DASH}\s*(?:(?P<end_month>\d{{1,2}})/)?(?P<end_day>\d{{1,2}}))?")
 _WEEKDAYS = re.compile(r"\([月火水木金土日祝休・]+\)|\d{4}/(?=\d{1,2}/\d)")
 _NOISE = re.compile(rf"\(\d+\)|{_WEEKDAYS.pattern}")
+_NUMBER = re.compile(r"\((\d+)\)")
 _CIRCLED = re.compile(r"[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf]")
 _AS_OF = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日現在")
 _REIWA_YEAR = re.compile(r"令和(\d+)年")
@@ -113,23 +115,58 @@ def _may_be_one_range(text: str, first: re.Match[str], second: re.Match[str]) ->
     return not text[first.end() : second.start()].strip() and None in (first[3], second[3])
 
 
-def _slots(cell: str, spans: list[tuple[date, date]]) -> list[Slot]:
+def _times(cell: str) -> list[Slot]:
     plain = _DOORS.sub(" ", _plain(cell))
     times = list(_TIME.finditer(plain))
     if not times or _NOT_THE_START.search(plain) or any(_only_an_end(plain, found) for found in times):
         return []
     if any(_may_be_one_range(plain, first, second) for first, second in pairwise(times)):
         return []
-    slots = [
+    return [
         (_clock(h, m), _clock(end_h, end_m) if end_h else None) for h, m, end_h, end_m in (t.groups() for t in times)
     ]
+
+
+def _only_sessions(cell: str) -> bool:
+    words = _DAYS.sub(" ", _WEEKDAYS.sub(" ", _TIME.sub(" ", _DOORS.sub(" ", _plain(cell)))))
+    return not _CIRCLED.search(cell) and bool(_SESSION_WORDS.fullmatch(words))
+
+
+def _slots(cell: str, spans: list[tuple[date, date]]) -> list[Slot]:
+    slots = _times(cell)
     if len(slots) == 1:
         return slots if slots[0][0] else []
     one_day = len(spans) == 1 and spans[0][0] == spans[0][1]
-    words = _DAYS.sub(" ", _WEEKDAYS.sub(" ", _TIME.sub(" ", plain)))
-    if not one_day or _CIRCLED.search(cell) or not _SESSION_WORDS.fullmatch(words):
+    return separate_slots(slots) if one_day and _only_sessions(cell) else []
+
+
+def _times_below_all_days(cell: object) -> list[Slot]:
+    text = str(cell)
+    times = _TIME.split(_plain(cell), maxsplit=1)
+    below = times[-1] if len(times) > 1 else ""
+    if _DAYS.search(_WEEKDAYS.sub(" ", _TIME.sub(" ", below))) or not _only_sessions(text):
         return []
-    return separate_slots(slots)
+    return separate_slots(_times(text))
+
+
+def _numbered(text: str) -> dict[int, str]:
+    before, *parts = _NUMBER.split(text)
+    numbers = [int(number) for number in parts[::2]]
+    in_order = not before.strip() and numbers == list(range(1, len(numbers) + 1))
+    return dict(zip(numbers, parts[1::2], strict=True)) if in_order else {}
+
+
+def _venue_ahead(cell: object, venue: str | None, as_of: date, today: date) -> str | None:
+    places = {number: name.strip() for number, name in _numbered(venue or "").items()}
+    days = _numbered(_plain(cell))
+    if len(places) < 2 or places.keys() != days.keys() or not all(places.values()):
+        return venue
+    spans = {number: event_days(text, as_of)[0] for number, text in days.items()}
+    named = {number: _DAYS.split(text, maxsplit=1)[0].strip(" \n:") for number, text in days.items()}
+    if not all(spans.values()) or any(name not in ("", places[number]) for number, name in named.items()):
+        return venue
+    ahead = [number for number, found in spans.items() if any(end >= today for _, end in found)]
+    return places[ahead[0]] if len(ahead) == 1 else venue
 
 
 def event_days(cell: object, as_of: date) -> tuple[list[tuple[date, date]], list[Slot]]:
@@ -184,7 +221,7 @@ def _page_url(value: object) -> str | None:
     return text if text.startswith(("http://", "https://")) else None
 
 
-def parse_tsukuba_monthly(body: bytes, today: date) -> list[EventRecord]:
+def parse_tsukuba_monthly(body: bytes, today: date, programs: Sequence[Program] | None = None) -> list[EventRecord]:
     sheet = openpyxl.load_workbook(io.BytesIO(body), read_only=True, data_only=True).worksheets[0]
     rows = list(sheet.iter_rows(values_only=True))
     header = next((i for i, row in enumerate(rows) if row and COLUMNS["name"] in [_one_line(c) for c in row]), None)
@@ -215,19 +252,19 @@ def parse_tsukuba_monthly(body: bytes, today: date) -> list[EventRecord]:
         if key in keys:
             key = hashlib.sha1(f"{identity}|{venue}".encode()).hexdigest()[:16]
         keys.add(key)
-        records.append(
-            EventRecord(
-                external_key=key,
-                source_url=page or INDEX_URL,
-                name=name,
-                event_status=status_in_title(name) or "unknown",
-                city_slug="tsukuba",
-                occurrences=future,
-                venue_name=venue,
-                organizer_name=_one_line(cell.get("organizer")),
-                official_url=page,
-            )
+        record = EventRecord(
+            external_key=key,
+            source_url=page or INDEX_URL,
+            name=name,
+            event_status=status_in_title(name) or "unknown",
+            city_slug="tsukuba",
+            occurrences=future,
+            venue_name=_venue_ahead(cell.get("days"), venue, as_of, today),
+            organizer_name=_one_line(cell.get("organizer")),
+            official_url=page,
         )
+        listed = [] if slots or page else _times_below_all_days(cell.get("days"))
+        records.append(with_library_sessions(record, listed, programs))
     return records
 
 
@@ -314,7 +351,7 @@ class TsukubaMonthlyAdapter:
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
         content = json.loads(document.body)
-        records = parse_tsukuba_monthly(base64.b64decode(content["sheet"]), context.today)
+        records = parse_tsukuba_monthly(base64.b64decode(content["sheet"]), context.today, content["library"])
         return [_with_official_facts(record, content) for record in records]
 
 
@@ -330,6 +367,6 @@ TSUKUBA_MONTHLY = TsukubaMonthlyAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=1),
         open_data=True,
-        notes="定例記者会見のページに毎月載るExcelの、名称、実施日、場所、問い合わせ先、ページのURLを使う。電話番号は使わない。市の公式ページと図書館のイベント情報からは、対象と料金だけを使う",
+        notes="定例記者会見のページに毎月載るExcelの、名称、実施日、場所、問い合わせ先、ページのURLを使う。電話番号は使わない。市の公式ページと図書館のイベント情報からは、対象と料金、定期の催しの時間だけを使う",
     )
 )

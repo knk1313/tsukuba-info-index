@@ -192,17 +192,31 @@ def _shows_what_the_page_said(record: Record, current: Mapping[str, Any], origin
     return any(current.get(name) not in (None, []) for name in (PAGE_FIELDS | not_stated) - named_only)
 
 
+def _without_the_hours_of(record: Record, current: Mapping[str, Any]) -> bool:
+    def days(sessions: Sequence[Mapping[str, Any]]) -> set[tuple[Any, Any]]:
+        return {(session["starts_on"], session["ends_on"]) for session in sessions}
+
+    ours, theirs = current.get("occurrences") or [], snapshot(record).get("occurrences") or []
+    lost = any(session["start_time"] for session in ours) and not any(session["start_time"] for session in theirs)
+    return PAGE_UNREAD in record.flags and lost and days(ours) == days(theirs)
+
+
 def compare(record: Record, current: Mapping[str, Any], origins: Mapping[str, Any]) -> Comparison:
     plan = plan_update(current, stated(record), origins)
     for change in withdrawn(record, current, origins):
         plan.updates[change.field] = change.after
         plan.changes.append(change)
+    hours_unread = _without_the_hours_of(record, current)
+    if hours_unread:
+        withhold(plan, {"occurrences"})
     incoming = snapshot(record)
     return Comparison(
         plan=plan,
         rejected=withhold_rejected_summary(plan, record.flags),
         unverified=withhold_unverified_facts(plan, record.flags),
-        unread=bool(mismatched_fields(record.flags) - NOT_SHOWN) or _shows_what_the_page_said(record, current, origins),
+        unread=hours_unread
+        or bool(mismatched_fields(record.flags) - NOT_SHOWN)
+        or _shows_what_the_page_said(record, current, origins),
         outlived=[
             name
             for name in ("summary", "category_slug", "audiences")

@@ -193,6 +193,12 @@ def test_moriya_several_times_that_overlap_or_cannot_all_be_read_stay_empty(time
         ("各日午後6時　試合開始", time(18, 0), None),
         ("開場：午後1時30分\n開演：午後2時", time(14, 0), None),
         ("開演：午後1時30分（注記）開場は30分前", time(13, 30), None),
+        ("（受付時間）10時00分～（開始時間）10時15分～", time(10, 15), None),
+        ("（受付時間）午後1時～（開始時間）午後1時30分～", time(13, 30), None),
+        ("10時15分から11時45分まで", time(10, 15), time(11, 45)),
+        ("9時から正午まで", time(9, 0), time(12, 0)),
+        ("10時から午後3時まで", time(10, 0), time(15, 0)),
+        ("13時30分～15時", time(13, 30), time(15, 0)),
     ],
 )
 def test_moriya_a_time_written_as_free_text_is_used_when_it_can_be_read_in_one_way(text, start, end):
@@ -211,7 +217,14 @@ def test_moriya_numbered_times_in_free_text_are_sessions_only_when_there_is_one_
 @pytest.mark.parametrize(
     "text",
     [
-        "（受付時間）10時00分～（開始時間）10時15分～",
+        "（受付時間）10時00分～",
+        "（受付時間）10時00分～（開始時間）2時15分～",
+        "（受付時間）2時00分～（開始時間）14時15分～",
+        "（受付時間）10時30分～（開始時間）10時15分～",
+        "（開始時間）10時15分～（受付時間）10時00分～",
+        "（受付時間）10時00分～（申込締切）10時15分～",
+        "受付：（開始時間）10時00分～（終了時間）10時15分～",
+        "（受付時間）10時00分～（開始時間）10時15分～（注記）2回目は13時から",
         "受付：午前9時から午前9時30分　競技説明：午前9時40分から",
         "受付開始　午前10時15分から",
         "午前10時受付開始",
@@ -223,10 +236,58 @@ def test_moriya_numbered_times_in_free_text_are_sessions_only_when_there_is_one_
         "各店舗の営業時間に準じます。",
         "午前11時から2時まで",
         "2時から4時まで",
+        "8時から10時まで",
+        "10時から4時まで",
+        "10時から8時30分まで",
+        "10時まで",
+        "受付10時から12時まで",
     ],
 )
 def test_moriya_a_free_text_that_gives_a_reception_time_or_has_more_than_one_reading_leaves_the_time_empty(text):
     assert moriya_sessions("2026/12/20", time_texts=text) == [(20, None, None)]
+
+
+CLUBS = "尺八クラブ：午前9時30分から午前10時30分お筝クラブ：午前10時40分から午前11時40分"
+BOTH = "（注記）両方の体験も可"
+CLUB_SESSIONS = [(time(9, 30), time(10, 30)), (time(10, 40), time(11, 40))]
+
+
+def test_moriya_each_part_that_the_title_joins_is_a_session_of_every_day_when_the_city_says_both_can_be_joined():
+    days = ("2026/12/19", "2027/01/30")
+    assert moriya_sessions(*days, eventtitle="尺八クラブ＆お筝クラブ", time_texts=CLUBS + BOTH) == [
+        (day, start, end) for day in (19, 30) for start, end in CLUB_SESSIONS
+    ]
+
+
+def test_moriya_parts_without_that_note_are_sessions_only_when_there_is_one_day_because_each_may_have_its_own_day():
+    title = "尺八クラブ＆お筝クラブ"
+    assert moriya_sessions("2026/12/20", eventtitle=title, time_texts=CLUBS) == [
+        (20, start, end) for start, end in CLUB_SESSIONS
+    ]
+    assert moriya_sessions("2026/12/20", "2026/12/21", eventtitle=title, time_texts=CLUBS) == [
+        (20, None, None),
+        (21, None, None),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("title", "text"),
+    [
+        ("邦楽の体験", CLUBS + BOTH),
+        ("尺八クラブ", CLUBS + BOTH),
+        ("お筝クラブ＆尺八クラブ", CLUBS + BOTH),
+        ("尺八クラブ＆お筝クラブ＆太鼓クラブ", CLUBS + BOTH),
+        ("尺八クラブ＆お筝クラブ", CLUBS + "（注記）2月は尺八クラブのみ"),
+        ("尺八クラブ＆お筝クラブ", CLUBS + BOTH + "（注記）受付は15分前"),
+        ("受付＆体験", "受付：午前9時から午前9時30分　体験：午前9時40分から午前10時30分" + BOTH),
+        ("尺八クラブ＆お筝クラブ", CLUBS.replace("10時40分", "10時20分") + BOTH),
+        ("尺八クラブ", "尺八クラブ：午前9時30分から午前10時30分"),
+    ],
+)
+def test_moriya_named_times_stay_empty_unless_the_names_are_exactly_the_title_and_the_times_follow_each_other(
+    title, text
+):
+    assert moriya_sessions("2026/12/20", eventtitle=title, time_texts=text) == [(20, None, None)]
 
 
 RECEPTION = "受付：午前11時から12時15分まで"

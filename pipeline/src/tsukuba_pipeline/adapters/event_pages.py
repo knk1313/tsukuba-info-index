@@ -3,6 +3,7 @@ import re
 import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 from copy import copy
+from datetime import date
 from typing import NamedTuple, TypedDict
 from urllib.parse import urlsplit
 
@@ -20,6 +21,12 @@ AUDIENCE_LABEL = re.compile("(主な)?対象者?|参加資格|.*参加対象者"
 FEE_LABEL = re.compile("参加費|参加料|費用|料金|受講料|入場料|観覧料|鑑賞料")
 EXTRA_CHARGE_LABEL = re.compile("(材料|教材|テキスト|資料|保険|入館|入園|食事|昼食|体験)(費|料|代)")
 VENUE_LABEL = re.compile("開催場所")
+HELD_ON_LABEL = re.compile("開催日")
+HOURS_LABEL = re.compile("開催時間")
+HELD_ON = re.compile(
+    r"(?:(?P<year>\d{4})|令和(?P<reiwa>\d+))年(?P<month>\d+)月(?P<day>\d+)日(?:\((?P<weekday>[月火水木金土日])(?:曜日?)?\))?"
+)
+WEEKDAYS = "月火水木金土日"
 VENUE_ELSEWHERE = re.compile("[上下]記|以下|次の|別紙|参照|こちら|ご覧|外部サイト|未定|調整中")
 HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6", "dt")
 BLOCKS = ("p", "li", "div", "dd", "tr")
@@ -203,12 +210,33 @@ def page_facts(html: bytes, name: str = "") -> PageFacts:
     )
 
 
+def _only_section(html: bytes, labels: re.Pattern[str]) -> tuple[str, ...]:
+    found = [section for same in _sections(readable(html).find_all(HEADINGS), labels).values() for section in same]
+    return found[0].lines if len(found) == 1 and not found[0].split else ()
+
+
 def page_venue(html: bytes) -> str | None:
-    found = [section for same in _sections(readable(html).find_all(HEADINGS), VENUE_LABEL).values() for section in same]
-    if len(found) != 1 or found[0].split or len(found[0].lines) != 1:
+    lines = _only_section(html, VENUE_LABEL)
+    if len(lines) != 1 or len(lines[0]) > MAX_VENUE_CHARS or VENUE_ELSEWHERE.search(lines[0]):
         return None
-    [venue] = found[0].lines
-    return None if len(venue) > MAX_VENUE_CHARS or VENUE_ELSEWHERE.search(venue) else venue
+    return lines[0]
+
+
+def _held_on(text: str) -> date | None:
+    match = HELD_ON.fullmatch(re.sub(r"\s", "", unicodedata.normalize("NFKC", text)))
+    if not match:
+        return None
+    try:
+        day = date(int(match["year"] or 2018 + int(match["reiwa"])), int(match["month"]), int(match["day"]))
+    except ValueError:
+        return None
+    return day if match["weekday"] in (None, WEEKDAYS[day.weekday()]) else None
+
+
+def page_hours(html: bytes) -> tuple[date, str] | None:
+    held_on = _held_on(" ".join(_only_section(html, HELD_ON_LABEL)))
+    hours = " ".join(_only_section(html, HOURS_LABEL))
+    return (held_on, hours) if held_on and hours else None
 
 
 def _facts_of(_url: str, html: bytes) -> PageFacts:
@@ -243,10 +271,6 @@ def fee_is_free(fee: str | None) -> bool | None:
     if AMOUNT.search(text):
         return False
     return True if FREE.fullmatch(text) else None
-
-
-def with_page_facts(record: EventRecord, pages: Mapping[str, PageFacts | None]) -> EventRecord:
-    return with_facts(record, pages.get(record.source_url))
 
 
 def with_facts(record: EventRecord, facts: PageFacts | None) -> EventRecord:

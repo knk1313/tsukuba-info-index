@@ -10,10 +10,12 @@ from urllib.parse import urljoin
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.adapters.event_pages import (
     PageFacts,
+    name_key,
     page_facts,
+    page_hours,
     page_venue,
     read_pages,
-    with_page_facts,
+    with_facts,
 )
 from tsukuba_pipeline.event_status import status_in_title
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
@@ -27,13 +29,22 @@ _TIME_RANGE = re.compile(rf"(?P<start>{_TIME_PART})から(?P<end>{_TIME_PART})�
 _STATED = r"(?:(?:午前|午後)\d{1,2}時(?:\d{1,2}分|半)?|正午)"
 _STATED_END = r"(?:(?:午前|午後)?\d{1,2}時(?:\d{1,2}分|半)?|正午)"
 _STATED_RANGE = rf"(?P<start>{_STATED})(?:から|[~〜])(?P<end>{_STATED_END})(?:まで)?"
+_CLOCK_TIME = _STATED_END
+_CLOCK_RANGE = rf"(?P<start>{_CLOCK_TIME})(?:から|[~〜])(?P<end>{_CLOCK_TIME})(?:まで)?"
+_SURE_WITHOUT_MERIDIEM = range(9, 24)
 _EACH = "(?:各[回日]:?)?"
-_ONE_RANGE = re.compile(_EACH + _STATED_RANGE)
+_ONE_RANGE = re.compile(_EACH + _CLOCK_RANGE)
+_RECEPTION_THEN_START = re.compile(
+    rf"\(受付時間\)(?P<reception>{_CLOCK_TIME})(?:から|[~〜])\(開始時間\)(?P<start>{_CLOCK_TIME})(?:から|[~〜])"
+)
 _ONE_START = re.compile(
     rf"{_EACH}(?:開場:?{_STATED})?(?:(?:開演|開始):?(?P<after>{_STATED})|(?P<before>{_STATED})(?:開演|(?:試合)?開始))"
     r"(?:(?:\(注記\))?開場は\d+分前)?"
 )
-_NUMBERED_RANGE = re.compile(rf"第\d+回:?{_STATED_RANGE}")
+_NUMBERED_RANGE = re.compile(rf"第\d+[回部]:?{_CLOCK_RANGE}")
+_NAMED_RANGE = re.compile(rf"(?P<name>[^\d:()]+):{_CLOCK_RANGE}")
+_NOT_A_PART = re.compile("受付|受け付け|開場|集合|締切|締め切り|申込")
+_BOTH_CAN_BE_JOINED = "(注記)両方の体験も可"
 _CEREMONY = "式典"
 _PROGRAM_LABEL = re.compile(rf"({_CEREMONY}|オープニング|受付|開場):")
 _PROGRAM_TIME = re.compile(rf"{_STATED_RANGE}|(?P<only>{_STATED})(?:から)?")
@@ -90,6 +101,19 @@ def separate_slots(slots: Sequence[Slot]) -> list[Slot]:
     return [*ordered] if len(ordered) == len(slots) and forward and apart else []
 
 
+def _clock_time(text: str) -> time | None:
+    clock = parse_japanese_time(text)
+    sure = text.startswith(("午前", "午後", "正午")) or (clock and clock.hour in _SURE_WITHOUT_MERIDIEM)
+    return clock if sure else None
+
+
+def _clock_range(match: re.Match[str]) -> Slot:
+    if match["start"].startswith(("午前", "午後", "正午")):
+        return _stated_range(match)
+    start, end = _clock_time(match["start"]), _clock_time(match["end"])
+    return (start, end) if start and end else (None, None)
+
+
 def _stated_range(match: re.Match[str]) -> Slot:
     start, end = match["start"], match["end"]
     if not end.startswith(("午前", "午後", "正午")):
@@ -114,23 +138,43 @@ def _ceremony_slot(plain: str) -> Slot | None:
     return start, None if any(_PROVISIONAL_END.search(note) for note in notes) else end
 
 
+def _unspaced(text: str) -> str:
+    return re.sub(r"\s", "", unicodedata.normalize("NFKC", text))
+
+
 def stated_slots(text: str, one_day: bool) -> list[Slot]:
-    plain = re.sub(r"\s", "", unicodedata.normalize("NFKC", text))
+    plain = _unspaced(text)
     if match := _ONE_RANGE.fullmatch(plain):
-        return separate_slots([_stated_range(match)])
+        return separate_slots([_clock_range(match)])
+    if match := _RECEPTION_THEN_START.fullmatch(plain):
+        reception, start = _clock_time(match["reception"]), _clock_time(match["start"])
+        return [(start, None)] if reception and start and reception <= start else []
     if match := _ONE_START.fullmatch(plain):
         return separate_slots([(parse_japanese_time(match["after"] or match["before"]), None)])
     if one_day and (slot := _ceremony_slot(plain)):
         return separate_slots([slot])
     if one_day and not _NUMBERED_RANGE.sub("", plain):
-        return separate_slots([_stated_range(match) for match in _NUMBERED_RANGE.finditer(plain)])
+        return separate_slots([_clock_range(match) for match in _NUMBERED_RANGE.finditer(plain)])
     return []
+
+
+def _slots_of_parts_in_the_title(text: str, title: str, one_day: bool) -> list[Slot]:
+    plain = _unspaced(text)
+    listed = plain.removesuffix(_BOTH_CAN_BE_JOINED)
+    parts = list(_NAMED_RANGE.finditer(listed))
+    names = [part["name"] for part in parts]
+    if len(parts) < 2 or _NAMED_RANGE.sub("", listed) or any(_NOT_A_PART.search(name) for name in names):
+        return []
+    if name_key("".join(names)) != name_key(title) or (listed == plain and not one_day):
+        return []
+    return separate_slots([_clock_range(part) for part in parts])
 
 
 def _moriya_slots(item: dict, one_day: bool) -> list[Slot]:
     times = item.get("times") or []
     if not times:
-        return stated_slots(item.get("time_texts") or "", one_day)
+        text = item.get("time_texts") or ""
+        return stated_slots(text, one_day) or _slots_of_parts_in_the_title(text, item["eventtitle"], one_day)
     if len(times) == 1:
         return [parse_time_range(times[0])]
     return separate_slots([parse_time_range(text) for text in times]) if one_day else []
@@ -262,10 +306,40 @@ def japan_today() -> date:
 
 class CalendarPageFacts(PageFacts):
     venue: str | None
+    held_on: str | None
+    hours: str | None
 
 
 def _calendar_page_facts(_url: str, html: bytes) -> CalendarPageFacts:
-    return CalendarPageFacts(**page_facts(html), venue=page_venue(html))
+    held_on, hours = page_hours(html) or (None, None)
+    return CalendarPageFacts(
+        **page_facts(html),
+        venue=page_venue(html),
+        held_on=held_on.isoformat() if held_on else None,
+        hours=hours,
+    )
+
+
+def _with_page_hours(record: EventRecord, facts: CalendarPageFacts) -> EventRecord:
+    days = {(o.starts_on, o.ends_on) for o in record.occurrences}
+    held_on, hours = facts["held_on"], facts["hours"]
+    if any(o.start_time for o in record.occurrences) or not held_on or not hours:
+        return record
+    day = date.fromisoformat(held_on)
+    slots = stated_slots(hours, one_day=True)
+    if days != {(day, day)} or not slots:
+        return record
+    return record.model_copy(
+        update={
+            "occurrences": sessions([(day, day)], slots),
+            "evidence": {**record.evidence, "occurrences": hours},
+        }
+    )
+
+
+def _with_calendar_page(record: EventRecord, facts: CalendarPageFacts | None) -> EventRecord:
+    read = with_facts(record, facts)
+    return _with_page_venue(_with_page_hours(read, facts), facts["venue"]) if facts else read
 
 
 def _with_page_venue(record: EventRecord, venue: str | None) -> EventRecord:
@@ -298,9 +372,7 @@ def _records_with_pages(
 ) -> list[EventRecord]:
     content = json.loads(document.body)
     return [
-        _with_page_venue(
-            with_page_facts(record, content["pages"]), (content["pages"].get(record.source_url) or {}).get("venue")
-        )
+        _with_calendar_page(record, content["pages"].get(record.source_url))
         for record in parse(content["calendar"].encode(), today)
     ]
 
@@ -355,7 +427,7 @@ MORIYA_EVENTS = MoriyaEventsAdapter(
         "守谷市 イベントカレンダー",
         "https://www.city.moriya.ibaraki.jp/event_calendar.html",
         "守谷市ホームページ「イベントカレンダー」",
-        "event.jsの名称、開催日、時刻、会場、URLと、各ページの対象、料金、開催場所、イベントカテゴリだけを使う。説明文は使わない",
+        "event.jsの名称、開催日、時刻、会場、URLと、各ページの対象、料金、開催場所、開催日、開催時間、イベントカテゴリだけを使う。説明文は使わない",
     )
 )
 
@@ -365,6 +437,6 @@ TSUKUBA_CALENDAR = TsukubaCalendarAdapter(
         "つくば市 イベントカレンダー",
         "https://www.city.tsukuba.lg.jp/calendar.html",
         "つくば市ホームページ「イベントカレンダー」",
-        "calendar.jsonのページ名、期間、URLと、各ページの対象、料金、開催場所だけを使う。イベントでないお知らせも含むため、全件を確認待ちに入れる",
+        "calendar.jsonのページ名、期間、URLと、各ページの対象、料金、開催場所、開催日、開催時間だけを使う。イベントでないお知らせも含むため、全件を確認待ちに入れる",
     )
 )

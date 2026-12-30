@@ -168,6 +168,27 @@ def test_a_day_the_page_was_not_read_counts_as_checked_only_when_nothing_shown_c
     assert compare(record, shown | {"category_slug": "kids"}, {"category_slug": {"by": "rule"}}).checked
 
 
+def sessions_of(*sessions: tuple[str, str | None], flags: list[str]) -> EventRecord:
+    occurrences = [{"starts_on": day, "ends_on": day, "start_time": start} for day, start in sessions]
+    return EventRecord(external_key="e", source_url="u", name="講座", occurrences=occurrences, flags=flags)
+
+
+def test_a_day_the_page_was_not_read_keeps_the_hours_the_page_gave_and_does_not_count_as_checked():
+    timed = snapshot(sessions_of(("2099-01-24", "10:00"), ("2099-01-24", "13:00"), flags=[]))
+    found = compare(sessions_of(("2099-01-24", None), flags=["page_unread"]), timed, {})
+    assert ("occurrences" in found.plan.updates, found.checked) == (False, False)
+
+
+def test_hours_are_replaced_when_the_page_was_read_or_the_days_moved_or_the_calendar_itself_gives_the_hours():
+    timed = snapshot(sessions_of(("2099-01-24", "10:00"), flags=[]))
+    for incoming in (
+        sessions_of(("2099-01-24", None), flags=["page_read"]),
+        sessions_of(("2099-01-25", None), flags=["page_unread"]),
+        sessions_of(("2099-01-24", "11:00"), flags=["page_unread"]),
+    ):
+        assert "occurrences" in compare(incoming, timed, {}).plan.updates
+
+
 def test_a_page_that_was_read_and_names_no_venue_any_more_takes_the_venue_away():
     read = stated(EventRecord(external_key="e", source_url="u", name="祭り", city_slug="moriya", flags=["page_read"]))
     assert read["venue_name"] is None
