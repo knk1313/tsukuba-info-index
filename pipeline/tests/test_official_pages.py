@@ -61,7 +61,8 @@ def moriya(url: str, header: list, *names: str) -> dict[str, PlaceRecord]:
 def test_a_park_of_tsukuba_links_to_the_page_of_the_city_about_that_park():
     records = tsukuba("さくら交通公園", "中央公園")
     assert records["さくら交通公園"].official_url == PARK_PAGE
-    assert records["さくら交通公園"].evidence == {"official_url": "さくら交通公園"}
+    assert records["さくら交通公園"].evidence["official_url"] == "さくら交通公園"
+    assert records["中央公園"].evidence == {"official_url": "中央公園"}
     assert records["中央公園"].official_url.endswith("/1002823.html")
 
 

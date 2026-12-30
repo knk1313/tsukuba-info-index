@@ -79,8 +79,18 @@ def test_every_checked_place_says_whether_it_is_open_on_mondays_because_that_is_
         "武道館",
         "神立地区コミュニティセンター",
     }
+    open_from_monday_to_saturday = {
+        "ポプラ児童館",
+        "都和児童館",
+        "新治児童館",
+        "子育て交流サロン「のぞみ」",
+        "子育て交流サロン「わらべ」",
+    }
     for name, facts in sports_hours("tsuchiura").items():
-        assert ("月曜日" in facts.closed_days_text) != (name in open_on_mondays), name
+        closed_on_mondays = name not in open_on_mondays | open_from_monday_to_saturday
+        assert ("月曜日" in facts.closed_days_text) == closed_on_mondays, name
+        if name in open_from_monday_to_saturday:
+            assert re.match("月曜日(?:から|～)土曜日", facts.evidence["hours_text"]), name
         if name in open_on_mondays:
             assert re.search("12/28.*開.*1/4.*開|12月28日と1月4日が開館", facts.evidence["closed_days_text"]), name
 

@@ -601,13 +601,13 @@
   },
   {
     "key": "ryugasaki-tatsunoko-library",
-    "checked_at": "2026-10-23T18:39:00+09:00",
+    "checked_at": "2026-12-30T11:20:00+09:00",
     "name": "たつのこ図書館（龍ケ崎市立図書館 北竜台分館）",
     "city_slug": "ryugasaki",
     "category_slug": "library",
     "address": "茨城県龍ケ崎市小柴5丁目1番2 サプラスクエア サプラ2階",
     "summary": "ショッピングセンターのサプラの中にある市の図書館の分館。抽選・3交代で使うテレワークスペースがある。",
-    "hours_text": "10:00〜20:00",
+    "hours_text": "10:00〜20:00（1月1日・2日は19:00まで）",
     "access_text": "龍ケ崎市駅東口から車で5分",
     "amenities": {
       "wifi": "yes",
@@ -617,7 +617,7 @@
     "evidence": {
       "address": "茨城県龍ケ崎市小柴5丁目1番2 サプラスクエア サプラ2階",
       "summary": "抽選席・３交代入替制（①10：00～13：00 ②13：15～16：00 ③16：15～19：45）",
-      "hours_text": "10：00～20：00",
+      "hours_text": "10：00～20：00／https://tosyo.city.ryugasaki.ibaraki.jp/info/info261201_02.html ※北竜台分館は、1月1日（金）～2日（土）午後7時に閉館",
       "access_text": "JR龍ケ崎市駅東口 車で5分",
       "wifi": "電源・フリーWi-Fiが利用できます。",
       "power": "電源・フリーWi-Fiが利用できます。"

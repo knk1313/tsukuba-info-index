@@ -363,8 +363,9 @@ class TsukubaFacilitiesAdapter:
         if dataset is None:
             raise PermanentExtractError(f"つくば市の施設の表ではない: {document.url}")
         if dataset.key == "jidokan":
-            return parse_jidokan(document.body)
-        records = parse_tsukuba_facilities(document.body, dataset.key)
+            records = parse_jidokan(document.body)
+        else:
+            records = parse_tsukuba_facilities(document.body, dataset.key)
         return with_checked_hours(records, sports_hours("tsukuba", f"{dataset.key}:"))
 
 

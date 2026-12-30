@@ -1,15 +1,18 @@
 import io
+import logging
+from datetime import UTC, date, datetime
 
 import openpyxl
 import pytest
 
-from tsukuba_pipeline.adapters.base import PermanentExtractError
-from tsukuba_pipeline.adapters.parks import parse_moriya_parks, parse_tsukuba_parks
+from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError
+from tsukuba_pipeline.adapters.parks import TSUKUBA_PARKS, parse_moriya_parks, parse_tsukuba_parks
 from tsukuba_pipeline.adapters.standard_facilities import (
     StandardFacilityOptions,
     classify_spot,
     parse_standard_facilities,
 )
+from tsukuba_pipeline.http import FetchResult
 
 TSUKUBA_HEADER = [
     "公園種別",
@@ -192,3 +195,34 @@ def test_a_moriya_park_has_play_equipment_or_a_sandbox_only_when_the_city_lists_
     )
     [record] = parse_moriya_parks(body)
     assert (record.amenities, record.summary) == (amenities, note)
+
+
+def imported(*names):
+    rows = [["近隣", number, name, "", None, 1, "桜", "吾妻四丁目", "3"] for number, name in enumerate(names, 1)]
+    sheet = workbook(TSUKUBA_HEADER, *rows)
+    document = FetchResult(url=TSUKUBA_PARKS.url, status=200, content_type="x", body=sheet)
+    records = TSUKUBA_PARKS.extract(document, ExtractContext(today=date(2026, 12, 30)))
+    return {record.name: record for record in records}
+
+
+def test_a_park_with_gates_shows_when_they_are_open_and_the_days_of_the_new_year_they_stay_shut():
+    park = imported("洞峰公園", "さくら交通公園")["さくら交通公園"]
+    assert (park.external_key, park.hours_text) == ("近隣:2", "9:00〜17:00")
+    assert park.closed_days_text == "年末年始（12月28日〜1月4日）"
+    assert "木曜日" in park.conditions_text and "月曜日" in park.conditions_text
+    assert park.verified_at > datetime(2026, 12, 30, tzinfo=UTC)
+    assert park.official_url.endswith("/1002817.html")
+
+
+def test_a_park_nobody_checked_has_no_hours_since_most_parks_have_no_gate():
+    park = imported("洞峰公園", "さくら交通公園")["洞峰公園"]
+    assert (park.hours_text, park.closed_days_text, park.verified_at) == (None, None, None)
+
+
+@pytest.mark.parametrize("names", [("洞峰公園",), ("さくら交通公園", "さくら交通公園", "洞峰公園")])
+def test_a_checked_park_gone_or_listed_twice_gives_a_warning_so_the_other_parks_are_still_updated(names, caplog):
+    with caplog.at_level(logging.WARNING):
+        parks = imported(*names)
+    assert "洞峰公園" in parks
+    assert all(park.hours_text is None for park in parks.values())
+    assert "sports_hours.json" in caplog.text and "さくら交通公園" in caplog.text

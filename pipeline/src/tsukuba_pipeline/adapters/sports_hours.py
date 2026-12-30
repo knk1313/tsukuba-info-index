@@ -1,7 +1,8 @@
 import json
+import logging
 import re
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -9,6 +10,8 @@ from pathlib import Path
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from tsukuba_pipeline.records import PlaceRecord
+
+log = logging.getLogger(__name__)
 
 DATA_FILE = Path(__file__).with_name("sports_hours.json")
 READ_FROM_PAGE = ("summary", "hours_text", "closed_days_text", "fee_text", "reservation_text", "conditions_text")
@@ -128,6 +131,15 @@ def with_hours_checked_by_name(
     return with_checked_hours(
         [_without_listed_closing_days(record, by_key.get(record.external_key)) for record in records], by_key
     )
+
+
+def with_hours_where_listed(records: Sequence[PlaceRecord], checked: Mapping[str, CheckedHours]) -> list[PlaceRecord]:
+    listed = Counter(_plain(record.name) for record in records)
+    found = {name: facts for name, facts in checked.items() if listed[_plain(name)] == 1}
+    unmatched = sorted(set(checked) - set(found))
+    if unmatched:
+        log.warning("sports_hours.jsonの場所が一覧に1つだけ見つからず、時間を付けない: %s", "、".join(unmatched))
+    return with_hours_checked_by_name(records, found)
 
 
 def sports_hours(city_slug: str, kind: str = "") -> dict[str, CheckedHours]:

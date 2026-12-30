@@ -217,7 +217,7 @@ def test_hours_written_with_an_obvious_slip_on_the_official_page_say_what_was_re
 
 def test_takes_the_closed_days_the_page_of_the_city_leaves_blank_from_the_site_of_the_foundation_that_runs_the_hall():
     capio = {record.external_key: record for record in published()}["tsukuba-capio"]
-    assert capio.closed_days_text == "年末年始（12月29日〜1月3日）、臨時休館日"
+    assert capio.closed_days_text == "年末年始（12月29日〜1月3日）、1月18日、臨時休館日"
     assert "https://www.tcf.or.jp/" in capio.evidence["closed_days_text"]
 
 
@@ -225,3 +225,17 @@ def test_dates_the_new_year_closing_of_the_health_center_and_says_in_the_hours_t
     center = {record.external_key: record for record in published()}["moriya-health-center"]
     assert center.closed_days_text == "土曜日、日曜日、祝日、年末年始（12月29日〜1月3日）"
     assert center.hours_text == "9:00〜16:00（貸館は土・日曜日も含めて9:00〜21:00）"
+
+
+def test_a_library_that_opens_a_day_later_than_its_rules_say_this_new_year_gives_the_dates_of_its_calendar_first():
+    library = venue("shimotsuma-library")
+    assert library.closed_days_text.startswith("2026年12月27日〜2027年1月5日は年末年始のため休館。月曜日")
+    assert "https://www.ik.licsre-saas.jp/shimotsuma/" in library.evidence["closed_days_text"]
+
+
+def test_a_branch_library_that_opens_on_the_first_days_of_the_year_says_it_closes_an_hour_earlier():
+    assert venue("ryugasaki-tatsunoko-library").hours_text == "10:00〜20:00（1月1日・2日は19:00まで）"
+
+
+def test_a_building_without_power_for_a_day_counts_that_day_as_closed():
+    assert venue("ushiku-hitachino-refre-plaza").closed_days_text.startswith("年末年始（12月29日〜1月3日）、2月11日。")

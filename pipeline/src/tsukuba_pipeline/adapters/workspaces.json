@@ -130,13 +130,13 @@
   },
   {
     "key": "tsukuba-capio-study-space",
-    "checked_at": "2026-12-29T16:25:00+09:00",
+    "checked_at": "2026-12-30T11:20:00+09:00",
     "name": "つくばカピオ 学習スペース",
     "city_slug": "tsukuba",
     "category_slug": "study-room",
     "address": "茨城県つくば市竹園1-10-1",
     "hours_text": "土日祝日と学校の長期休暇期間 10:00〜20:00",
-    "closed_days_text": "年末年始（12月29日〜1月3日）。ほかに、つくばカピオの臨時休館日、催しで使う日",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、1月10日、1月18日。ほかに、つくばカピオの臨時休館日、催しで使う日",
     "is_free": true,
     "reservation_text": "予約はできない（先着順、10名程度）。初回に利用者登録が必要",
     "conditions_text": "つくば市内に住むか通学する小学6年生〜高校生",
@@ -145,7 +145,7 @@
       "hours_text": "午前10時から午後8時まで",
       "is_free": "料金 無料",
       "conditions_text": "市内在住・在学の小学6年生～高校生",
-      "closed_days_text": "https://www.tcf.or.jp/capio/facility/about/ 年末年始（12/29～1/3）、点検等のための臨時休館日"
+      "closed_days_text": "https://www.tcf.or.jp/capio/facility/about/ 年末年始（12/29～1/3）、点検等のための臨時休館日／https://www.tcf.or.jp/capio/closing-day/ 2027年1月18日（月） 設備保守点検／学習スペース 2027年1月10日（日） イベントのため"
     }
   },
   {
@@ -238,12 +238,12 @@
   },
   {
     "key": "ryugasaki-library-study-room",
-    "checked_at": "2026-12-23T11:04:00+09:00",
+    "checked_at": "2026-12-30T11:20:00+09:00",
     "name": "龍ケ崎市立中央図書館 学習室・学習スペース",
     "city_slug": "ryugasaki",
     "category_slug": "study-room",
     "address": "茨城県龍ケ崎市馴馬町2630番地",
-    "hours_text": "1階 9:30〜13:00、13:30〜19:30。2階 9:30〜13:00、13:30〜17:00（入れ替え制）",
+    "hours_text": "1階 9:30〜13:00、13:30〜19:30。2階 9:30〜13:00、13:30〜17:00（入れ替え制。12月31日は17:00まで）",
     "closed_days_text": "第2月曜日（祝日のときは翌日）、1月1日〜3日、特別館内整理期間",
     "reservation_text": "1階カウンターで座席札を受け取る",
     "conditions_text": "だれでも使える。1階34席、2階10席。パソコンは2階の学習席と1階の指定の席で使える。館内のWi-Fiは不具合で使えない（2026年12月15日のお知らせ。工事は年明け以降の見込み）",
@@ -254,7 +254,7 @@
     },
     "official_url": "https://tosyo.city.ryugasaki.ibaraki.jp/gakushu.html",
     "evidence": {
-      "hours_text": "1階学習スペース 午後の部 13：30～19：30",
+      "hours_text": "1階学習スペース 午後の部 13：30～19：30／https://tosyo.city.ryugasaki.ibaraki.jp/info/info261201_02.html ※中央図書館は12月31日（木）は午後5時閉館となります",
       "closed_days_text": "https://tosyo.city.ryugasaki.ibaraki.jp/annai.html 毎月第2月曜日",
       "power": "2階学習室 電源・Wi-Fiを利用できます",
       "wifi": "https://tosyo.city.ryugasaki.ibaraki.jp/info/info20271028.html フリーWi-Fiの不具合のため"
@@ -262,12 +262,12 @@
   },
   {
     "key": "tatsunoko-library-telework-space",
-    "checked_at": "2026-12-23T11:04:00+09:00",
+    "checked_at": "2026-12-30T11:20:00+09:00",
     "name": "たつのこ図書館（北竜台分館） テレワークスペース",
     "city_slug": "ryugasaki",
     "category_slug": "study-room",
     "address": "茨城県龍ケ崎市小柴5丁目1番2 サプラスクエア サプラ2階",
-    "hours_text": "10:05〜13:00、13:15〜16:00、16:15〜19:45（入れ替え制）",
+    "hours_text": "10:05〜13:00、13:15〜16:00、16:15〜19:45（入れ替え制。1月1日・2日は19:00まで）",
     "reservation_text": "くじの番号順に席を選ぶ。満席のときは、空いた席から順に使える",
     "access_text": "龍ケ崎市駅東口から車で5分",
     "amenities": {
@@ -276,7 +276,7 @@
     },
     "official_url": "https://tosyo.city.ryugasaki.ibaraki.jp/bunkan/bunkan.html",
     "evidence": {
-      "hours_text": "①10：05～13：00 ②13：15～16：00 ③16：15～19：45",
+      "hours_text": "①10：05～13：00 ②13：15～16：00 ③16：15～19：45／https://tosyo.city.ryugasaki.ibaraki.jp/info/info261201_02.html ※北竜台分館は、1月1日（金）～2日（土）午後7時に閉館",
       "reservation_text": "https://tosyo.city.ryugasaki.ibaraki.jp/info/info260915.html 番号順に希望の席を選択",
       "wifi": "館内はフリーWi-Fi完備",
       "power": "電源もフリー"
@@ -308,13 +308,13 @@
   },
   {
     "key": "hitachino-refre-free-space",
-    "checked_at": "2026-12-23T11:04:00+09:00",
+    "checked_at": "2026-12-30T11:20:00+09:00",
     "name": "ひたち野リフレプラザ フリースペース",
     "city_slug": "ushiku",
     "category_slug": "study-room",
     "address": "茨城県牛久市ひたち野東1丁目33番地6 ひたち野リフレビル2階",
     "hours_text": "8:30〜21:00",
-    "closed_days_text": "12月29日〜1月3日",
+    "closed_days_text": "12月29日〜1月3日、2月11日",
     "is_free": true,
     "conditions_text": "机と椅子があり、仕事や自習に使える",
     "access_text": "ひたち野うしく駅東口からすぐ",
@@ -326,7 +326,8 @@
       "hours_text": "8:30～21:00",
       "is_free": "利用料金 無料",
       "conditions_text": "ワークスペース・自習スペースなどにもご利用いただけます",
-      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html リフレプラザ"
+      "wifi": "https://www.city.ushiku.lg.jp/kurashi-tetsuduki/seikatsu/shinai-kokyoshisetsu/page005498.html リフレプラザ",
+      "closed_days_text": "年末年始（12月29日～1月3日） 利用休止／令和9年2月11日 法定電気設備点検に伴う全館停電のため、終日休庁"
     }
   },
   {
@@ -380,13 +381,13 @@
   },
   {
     "key": "shimotsuma-library-reading-room",
-    "checked_at": "2026-12-28T19:50:00+09:00",
+    "checked_at": "2026-12-30T11:20:00+09:00",
     "name": "下妻市立図書館 読書室",
     "city_slug": "shimotsuma",
     "category_slug": "study-room",
     "address": "茨城県下妻市砂沼新田35-1",
     "hours_text": "平日 9:00〜21:00、土日祝日 9:00〜17:00",
-    "closed_days_text": "月曜日（祝日の場合は開館）、12月28日〜1月4日、特別整理期間。ほかに、毎月最終水曜日",
+    "closed_days_text": "2026年12月27日〜2027年1月5日は年末年始のため休館。月曜日（祝日の場合は開館）、12月28日〜1月4日、特別整理期間。ほかに、毎月最終水曜日",
     "conditions_text": "だれでも使える。2階の64席で、1人掛けと4人掛けの机がある。飲食は1階のラウンジだけ。館内のWi-Fiは一部で使えない",
     "access_text": "下妻駅から徒歩約20分",
     "amenities": {
@@ -406,7 +407,7 @@
       "power": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002079.html 電源コンセントの提供や資料のプリントサービスは行っておりません",
       "food_allowed": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002079.html 飲食は1階ラウンジのみ可能",
       "parking": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002071.html 駐車場（111台）",
-      "closed_days_text": "https://www.city.shimotsuma.lg.jp/data/doc/1761008732_doc_354_0.pdf 毎週月曜日（月曜日が祝日の場合は開館）、毎月最終水曜日（館内整理日）、年末年始（12月28日～1月4日）、特別整理期間（年1回）"
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/data/doc/1761008732_doc_354_0.pdf 毎週月曜日（月曜日が祝日の場合は開館）、毎月最終水曜日（館内整理日）、年末年始（12月28日～1月4日）、特別整理期間（年1回）／https://www.ik.licsre-saas.jp/shimotsuma/webopac/library.do カレンダー 休館日 12月27日〜1月5日"
     }
   },
   {
@@ -461,13 +462,13 @@
   },
   {
     "key": "tsukubamirai-library-study-room",
-    "checked_at": "2026-12-28T20:27:00+09:00",
+    "checked_at": "2026-12-30T11:20:00+09:00",
     "name": "つくばみらい市立図書館 本館 学習室",
     "city_slug": "tsukubamirai",
     "category_slug": "study-room",
     "address": "茨城県つくばみらい市福田623番地",
     "hours_text": "9:00〜18:45",
-    "closed_days_text": "月曜日（祝日を除く）、祝日の次の平日、第3金曜日（8月は第4金曜日）、12月29日〜1月4日、特別整理期間",
+    "closed_days_text": "月曜日（祝日を除く）、祝日の次の平日、第3金曜日（8月は第4金曜日）、12月29日〜1月4日、1月18日〜22日、特別整理期間",
     "conditions_text": "2階の会議室と特別研究室を、会議などに使わない日に開けている。使えない日は図書館のサイトで確かめる。ノートパソコンは特別研究室だけで、グループ学習はできない。飲食は休憩室だけ",
     "amenities": {
       "food_allowed": "no",
@@ -478,7 +479,7 @@
       "category_slug": "https://lib.city.tsukubamirai.lg.jp/facility-usage-2/ 市立図書館（本館）の会議室と特別研究室を学習室として開放しております",
       "address": "https://lib.city.tsukubamirai.lg.jp/access/ つくばみらい市福田623番地",
       "hours_text": "https://lib.city.tsukubamirai.lg.jp/facility-usage-2/ 午前9時から午後6時45分",
-      "closed_days_text": "https://lib.city.tsukubamirai.lg.jp/guidance/usage-guide/ 月曜日（祝日を除く）、祝日の翌平日、館内資料整理日（毎月第3金曜日、8月は第4金曜日）、年末年始（12月29日から翌年1月4日まで）、特別整理期間",
+      "closed_days_text": "https://lib.city.tsukubamirai.lg.jp/guidance/usage-guide/ 月曜日（祝日を除く）、祝日の翌平日、館内資料整理日（毎月第3金曜日、8月は第4金曜日）、年末年始（12月29日から翌年1月4日まで）、特別整理期間／https://lib.city.tsukubamirai.lg.jp/facility-usage-2/ 1月18日（月曜日）から1月22日（金曜日） 休館日",
       "conditions_text": "https://lib.city.tsukubamirai.lg.jp/guidance/usage-guide/ 会議などで使われる場合を除いて、会議室、特別研究室は自習のための学習室として開放しています。グループ学習はご遠慮ください。ノートパソコン（タブレット端末を含む）は特別研究室で持ち込みが可能です",
       "parking": "https://lib.city.tsukubamirai.lg.jp/access/ 駐車台数：36台",
       "food_allowed": "https://lib.city.tsukubamirai.lg.jp/guidance/usage-guide/ 館内（休憩室を除く）での飲食は禁止です"
