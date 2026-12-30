@@ -1,0 +1,116 @@
+{
+  "tsukuba-parks": [
+    {
+      "name": "さくら運動公園",
+      "latitude": 36.09302,
+      "longitude": 140.12777,
+      "checked_at": "2026-12-30T12:15:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/material/files/group/131/4959_3.pdf",
+      "official_words": "パンフレットの地図で、桜庁舎の南と西にある",
+      "map_url": "https://maps.gsi.go.jp/#17/36.093020/140.127770/&base=ort&ls=ort&disp=1",
+      "map_match": "庁舎と体育館の南に野球場、道の北西にテニスコートがある。中心は野球場"
+    },
+    {
+      "name": "せせらぎ公園",
+      "latitude": 36.1023,
+      "longitude": 140.0506,
+      "checked_at": "2026-12-30T12:15:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/material/files/group/131/4959_3.pdf",
+      "official_words": "パンフレットの地図で、高野の東にあり、北西へ腕がのびた形",
+      "map_url": "https://maps.gsi.go.jp/#18/36.102300/140.050600/&base=ort&ls=ort&disp=1",
+      "map_match": "豊里の杜一丁目に、北西の緑地と南東の池を流れでつないだ、同じ形の公園がある"
+    },
+    {
+      "name": "みどりの中央公園",
+      "latitude": 36.02453,
+      "longitude": 140.0565,
+      "checked_at": "2026-12-30T12:15:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1006908.html",
+      "official_words": "TXみどりの駅の南、総面積2.0ヘクタール、芝生の広場、園路、駐車場12台",
+      "map_url": "https://maps.gsi.go.jp/#18/36.024530/140.056500/&base=ort&ls=ort&disp=1",
+      "map_match": "みどりの中央の学校の南に、広場、園路、駐車場のある約2ヘクタールの公園がある"
+    },
+    {
+      "name": "研究学園駅前公園",
+      "latitude": 36.080797,
+      "longitude": 140.081442,
+      "checked_at": "2026-12-30T12:15:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002811.html",
+      "official_words": "TX研究学園駅の南、7.3ヘクタール、芝生の広場、せせらぎ、古民家",
+      "map_url": "https://maps.gsi.go.jp/#18/36.080797/140.081442/&base=ort&ls=ort&disp=1",
+      "map_match": "駅の南の1区画に、芝生、流れ、古民家、駐車場がある。中心は公園の林"
+    },
+    {
+      "name": "香取台吉祥公園",
+      "latitude": 36.064977,
+      "longitude": 140.056193,
+      "checked_at": "2026-12-30T12:15:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1013179.html",
+      "official_words": "公園の案内図で、L字の敷地のまん中に噴水、南に駐車場がある",
+      "map_url": "https://maps.gsi.go.jp/#18/36.064977/140.056193/&base=ort&ls=ort&disp=1",
+      "map_match": "香取台の寺の北と西に、案内図と同じ形の敷地、噴水、駐車場がある"
+    },
+    {
+      "name": "桜ニュータウン中央公園",
+      "latitude": 36.06505,
+      "longitude": 140.16684,
+      "checked_at": "2026-12-30T12:15:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/material/files/group/131/4959_4.pdf",
+      "official_words": "パンフレットの地図で、桜ニュータウンの3つの公園のうち、まん中の大きい公園",
+      "map_url": "https://maps.gsi.go.jp/#18/36.065050/140.166840/&base=ort&ls=ort&disp=1",
+      "map_match": "下広岡の住宅地に、園路のある公園が1つだけ描かれている"
+    },
+    {
+      "name": "赤塚公園（県営）",
+      "latitude": 36.0514,
+      "longitude": 140.1306,
+      "checked_at": "2026-12-30T12:15:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002803.html",
+      "official_words": "つくば市稲荷前11、アカマツの林、水辺の森",
+      "map_url": "https://maps.gsi.go.jp/#17/36.051400/140.130600/&base=std&ls=std&disp=1",
+      "map_match": "地図に「赤塚公園」とあり、稲荷前の東で、中に池がある"
+    },
+    {
+      "name": "川口公園",
+      "latitude": 36.10411,
+      "longitude": 140.00929,
+      "checked_at": "2026-12-30T12:15:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/shisetsu/kouensports/kouen/1002812.html",
+      "official_words": "上郷3190、約5ヘクタール、大中小3つの池、小貝川の水辺",
+      "map_url": "https://maps.gsi.go.jp/#17/36.104110/140.009290/&base=std&ls=std&disp=1",
+      "map_match": "上郷の小貝川の東に、大きさの違う池と園路のある公園がある"
+    },
+    {
+      "name": "八坂公園",
+      "latitude": 36.10655,
+      "longitude": 140.0088,
+      "checked_at": "2026-12-30T12:15:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/material/files/group/131/4959_3.pdf",
+      "official_words": "パンフレットの地図で、川口公園のすぐ北にある東西に細長い公園",
+      "map_url": "https://maps.gsi.go.jp/#18/36.106550/140.008800/&base=ort&ls=ort&disp=1",
+      "map_match": "川口公園の北の神社の西に、広場、園路、流れのある東西に細長い公園がある"
+    }
+  ],
+  "moriya-parks": [
+    {
+      "name": "守谷城址公園",
+      "latitude": 35.9492,
+      "longitude": 140.0051,
+      "checked_at": "2026-12-30T12:15:00+09:00",
+      "official_url": "https://www.city.moriya.ibaraki.jp/_res/projects/default_project/_page_/001/006/036/moriyasiguidemap2026.pdf",
+      "official_words": "ガイドマップで、北園森林公園の南東から南へのびる公園",
+      "map_url": "https://maps.gsi.go.jp/#18/35.949200/140.005100/&base=std&ls=std&disp=1",
+      "map_match": "守谷沼の南西の、地図に「城山」とある台地に、園路が巡っている"
+    },
+    {
+      "name": "北園森林公園",
+      "latitude": 35.9528,
+      "longitude": 140.0029,
+      "checked_at": "2026-12-30T12:15:00+09:00",
+      "official_url": "https://www.city.moriya.ibaraki.jp/_res/projects/default_project/_page_/001/006/036/moriyasiguidemap2026.pdf",
+      "official_words": "ガイドマップで、つくばエクスプレスの東、守谷城址公園の北西にある",
+      "map_url": "https://maps.gsi.go.jp/#18/35.952800/140.002900/&base=ort&ls=ort&disp=1",
+      "map_match": "守谷沼の北西の森の中に、遊具と広場がある。中心は遊具のある広場"
+    }
+  ]
+}

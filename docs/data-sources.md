@@ -33,7 +33,7 @@ MVPで使う情報源と、使わない情報源を決める。2026-12-09に各�
 | 牛久市 `www.city.ushiku.lg.jp/opendata.php` | 公共施設一覧、観光施設一覧、公衆無線LAN | xlsx | CC BY 4.0 | 2022年6月から更新なし | 使わない（[venues.md](venues.md)） |
 | つくば市 `kankobunka/sports/shisetsu/24207.html`、`kosodate/kosodate/jidoukan/1001127.html`、`kosodate/kosodate/shien/1001133.html` | スポーツ施設（体育館、テニスコート、グラウンド、プール）、児童館、地域子育て支援拠点（81件。出張子育て広場は取り込まない）。児童館の利用時間と休館日は、児童館のページの文章から読む | xlsx | CC BY 4.0（各ページに表示） | 2026年4〜6月 | 済み（2026-12-22） |
 | つくば市 `kankobunka/kouen/1001694.html` | 都市公園一覧（総合、運動、地区、近隣の50件だけ取り込む。駐車場の台数と備考の花などの特徴も使う） | xlsx | CC BY 4.0（オープンデータ一覧に掲載） | 2026年7月 | 済み |
-| 国土交通省 `nlftp.mlit.go.jp/isj` | 街区レベル位置参照情報（番地ごとの緯度経度）。座標のない場所に、住所からおおよその位置を付ける | CSV | 利用約款（出典を書けば無償で使える） | 2025年 | 済み（[operations.md](operations.md)） |
+| 国土交通省 `nlftp.mlit.go.jp/isj` | 街区レベル位置参照情報（番地ごとの緯度経度）。座標のない場所のおおよその位置に使う。番地がない公園は地図から手で読む | CSV | 利用約款（出典を書けば無償） | 2025年 | 済み（[operations.md](operations.md)） |
 | 国土交通省 国土数値情報 鉄道データ（N02） | 公園マップの駅の位置（`web/src/lib/parks/stations.ts`） | GeoJSON | 出典を書く | 2023年 | GitHubにある写しから |
 | OpenStreetMap | 公園の位置と名前（つくば・土浦・牛久・守谷で名前つき435件） | Geofabrikの抽出ファイル | ODbL | 随時 | まだ |
 
