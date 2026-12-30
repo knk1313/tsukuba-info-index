@@ -164,6 +164,11 @@ describe("the source text of an event shown under 有料", () => {
     expect(feeDetail("有料", "中学生以下無料、一般500円")).toBe("中学生以下無料、一般500円");
     expect(feeDetail("有料", "無料（中学生以下）、500円（一般）")).toBe("無料（中学生以下）、500円（一般）");
   });
+
+  it("drops the repeated 有料 before an upper price too, since 有料 is no end of a range as 無料 is", () => {
+    expect(feeDetail("有料", "有料 ～1,000円")).toBe("～1,000円");
+    expect(feeDetail("有料", "有料（～1,000円）")).toBe("～1,000円");
+  });
 });
 
 describe("the fee on an event card", () => {

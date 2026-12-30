@@ -32,7 +32,7 @@ function withoutLabel(label: string, text: string): string {
   const [opening, named, enclosed] = repeated(label).exec(text) ?? [];
   if (opening === undefined) return text;
   const rest = text.slice(opening.length).replace(SEPARATORS, "");
-  if (RANGE.test(rest) || ((named || enclosed) && OTHER_CHARGE.test(rest))) return text;
+  if ((label === "無料" && RANGE.test(rest)) || ((named || enclosed) && OTHER_CHARGE.test(rest))) return text;
   return withoutPriceBrackets(rest).trim();
 }
 
