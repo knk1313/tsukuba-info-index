@@ -283,9 +283,9 @@ describe("detail titles", () => {
     }
   });
 
-  it("does not name 予約 when the page says that no booking is needed or possible, since the title would send people to look for one", () => {
+  it("does not name 予約 when the page says that a usual visit needs no booking or takes none, since the title would send people to look for one", () => {
     const free = { ...place, name: "あしび野多目的広場", hours: null, fee: "無料", categorySlug: "sports" };
-    for (const reservation of ["予約なしで使える", "予約不要", "席の予約は不要。一時利用もビジター会員の登録が必要", "予約はできない（先着順、10名程度）"]) {
+    for (const reservation of ["予約なしで使える", "予約不要", "席の予約は不要。一時利用もビジター会員の登録が必要", "予約はできない（先着順、10名程度）", "予約はいらない。受付で名前などを書く", "イベントのときだけ予約が必要", "イベントのときだけ、1週間前から当日までに電話で予約"]) {
       expect(placeHeading({ ...free, reservation })).toBe("あしび野多目的広場（つくば市）の料金");
       expect(placeDescription({ ...free, category: null, address: null, reservation })).toContain("予約：");
     }

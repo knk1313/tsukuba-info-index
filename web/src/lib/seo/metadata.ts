@@ -215,7 +215,7 @@ export interface PlaceFacts {
 
 const HEADING_FACTS = 3;
 const BOOKED_CATEGORY = "sports";
-const NO_BOOKING = /^(?:席の)?予約(?:なし|は?不要|はできない)/;
+const NO_BOOKING = /^(?:(?:席の)?予約(?:なし|は?(?:不要|いらない)|はできない)|イベントのときだけ)/;
 
 export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "categorySlug" | "hours" | "closed" | "fee" | "reservation" | "parking">): string {
   const fee = facts.fee?.trim() ? "料金" : null;
