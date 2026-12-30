@@ -1,11 +1,15 @@
 import json
-from datetime import UTC, date, datetime
+import re
+from datetime import UTC, date, datetime, time, timedelta
 from urllib.parse import urlsplit
 
 import pytest
 
 from tsukuba_pipeline.adapters.base import ExtractContext
 from tsukuba_pipeline.adapters.event_picks import EVENT_PICKS, parse_picks
+from tsukuba_pipeline.adapters.venues import VENUES
+from tsukuba_pipeline.adapters.workspaces import WORKSPACES
+from tsukuba_pipeline.dedupe import match_venue, normalize_address
 from tsukuba_pipeline.event_categories import RULES
 from tsukuba_pipeline.municipalities import CITIES
 from tsukuba_pipeline.registry import RULE_ADAPTERS
@@ -166,3 +170,167 @@ def test_is_free_only_when_no_price_is_written():
     for record in published():
         if record.is_free:
             assert "円" not in (record.fee_text or ""), record.external_key
+
+
+def picked(key: str):
+    [record] = [record for record in published() if record.external_key == key]
+    return record
+
+
+def open_days(record) -> set[date]:
+    return {
+        occurrence.starts_on + timedelta(days=passed)
+        for occurrence in record.occurrences
+        for passed in range((occurrence.ends_on - occurrence.starts_on).days + 1)
+    }
+
+
+@pytest.mark.parametrize(
+    ("key", "first", "last", "closed"),
+    [
+        ("tsukuba-meguruten-2027", date(2027, 1, 7), date(2027, 1, 17), {date(2027, 1, 12)}),
+        ("tsukuba-bunka-geijutsuten-2027", date(2027, 1, 19), date(2027, 1, 24), set()),
+        ("ushiku-yacho-photo-2027", date(2027, 1, 9), date(2027, 1, 24), {date(2027, 1, 12), date(2027, 1, 18)}),
+        ("tsuchiura-te-wo-tsunagu-2027", date(2027, 1, 22), date(2027, 1, 27), {date(2027, 1, 25)}),
+        (
+            "tsuchiura-patlabor-exhibition-2027",
+            date(2027, 1, 22),
+            date(2027, 2, 21),
+            {date(2027, 1, 25), date(2027, 2, 1), date(2027, 2, 8), date(2027, 2, 15)},
+        ),
+        ("tsukuba-art-master-exhibition-2027", date(2027, 1, 26), date(2027, 2, 7), {date(2027, 2, 1)}),
+        ("tsukuba-art-undergrad-exhibition-2027", date(2027, 2, 9), date(2027, 2, 21), {date(2027, 2, 15)}),
+        (
+            "shimotsuma-hina-2027",
+            date(2027, 2, 2),
+            date(2027, 3, 7),
+            {date(2027, 2, day) for day in (8, 12, 15, 22, 24)} | {date(2027, 3, 1)},
+        ),
+    ],
+)
+def test_a_short_exhibition_is_split_so_that_no_session_covers_a_day_the_place_is_closed(key, first, last, closed):
+    days = {first + timedelta(days=passed) for passed in range((last - first).days + 1)}
+    assert open_days(picked(key)) == days - closed
+
+
+def test_an_exhibition_that_names_its_closed_days_is_split_only_when_it_lasts_up_to_five_weeks():
+    wrong = {}
+    for record in published():
+        if not re.search("休館|休み", record.summary):
+            continue
+        lasts = (record.occurrences[-1].ends_on - record.occurrences[0].starts_on).days + 1
+        if (len(record.occurrences) > 1) != (lasts <= 35):
+            wrong[record.external_key] = (lasts, len(record.occurrences))
+    assert wrong == {}
+
+
+@pytest.mark.parametrize(
+    ("key", "last", "closes"),
+    [
+        ("tsukuba-meguruten-2027", date(2027, 1, 17), time(12, 0)),
+        ("tsukuba-bunka-geijutsuten-2027", date(2027, 1, 24), time(13, 0)),
+        ("ushiku-yacho-photo-2027", date(2027, 1, 24), time(14, 0)),
+        ("tsuchiura-te-wo-tsunagu-2027", date(2027, 1, 27), time(12, 0)),
+    ],
+)
+def test_a_last_day_that_closes_early_is_a_session_of_its_own(key, last, closes):
+    [occurrence] = [o for o in picked(key).occurrences if o.ends_on == last]
+    assert (occurrence.starts_on, occurrence.end_time) == (last, closes)
+
+
+@pytest.mark.parametrize("key", ["tsukuba-art-master-exhibition-2027", "tsukuba-art-undergrad-exhibition-2027"])
+def test_a_last_day_whose_closing_time_is_not_announced_has_only_the_opening_time(key):
+    *earlier, final = picked(key).occurrences
+    assert {(o.start_time, o.end_time) for o in earlier} == {(time(9, 30), time(17, 0))}
+    assert (final.starts_on, final.start_time, final.end_time) == (final.ends_on, time(9, 30), None)
+
+
+@pytest.mark.parametrize(
+    ("key", "deadline"),
+    [
+        ("toride-shinshun-mahjong-2027", "1月9日"),
+        ("joso-ai-mirai-2027", "1月15日"),
+        ("toride-emp-indotetsugaku-2027", "1月15日"),
+        ("moriya-jinseikaigi-rakugo-2027", "1月20日"),
+        ("joso-rekishi-series36-bus-2027", "1月22日"),
+        ("kasumigaura-marathon-2027", "1月25日"),
+        ("kasumigaura-marathon-2027", "2月28日"),
+        ("toride-emp-heiwa-2027", "1月26日"),
+        ("kise-yacho-2027", "2月7日"),
+        ("naro-science-cafe-50-2027", "2月15日"),
+        ("tsuchiura-komonjo-2027", "2月19日"),
+        ("ryugasaki-relay-marathon-2027", "2月19日"),
+    ],
+)
+def test_a_deadline_on_the_official_page_is_in_the_summary(key, deadline):
+    assert f"{deadline}まで" in picked(key).summary
+
+
+def test_an_entry_held_at_a_place_on_the_site_gives_the_same_address_as_that_place():
+    places = [
+        record for document in VENUES.fetch(None) for record in VENUES.extract(document, ExtractContext(FIRST_DAY))
+    ]
+    wrong = {}
+    for record in published():
+        nearby = {place.external_key: place for place in places if place.city_slug == record.city_slug}
+        found = match_venue(record.venue_name, [(key, place.name) for key, place in nearby.items()])
+        if not found:
+            continue
+        ours, theirs = (normalize_address(address or "") for address in (record.address, nearby[found].address))
+        if not ours or not (ours.startswith(theirs) or theirs.startswith(ours)):
+            wrong[record.external_key] = (record.address, nearby[found].address)
+    assert wrong == {}
+
+
+def test_two_entries_in_the_same_building_give_the_same_address():
+    buildings: dict[tuple[str, str], set[str | None]] = {}
+    for record in published():
+        building = re.split(r"[ （]", record.venue_name or "")[0]
+        address = normalize_address(record.address) if record.address else None
+        buildings.setdefault((record.city_slug, building), set()).add(address)
+    assert {building: found for building, found in buildings.items() if len(found) > 1} == {}
+
+
+def test_an_entry_in_a_building_that_has_a_workspace_gives_the_same_address_as_the_workspace():
+    rooms = [
+        record
+        for document in WORKSPACES.fetch(None)
+        for record in WORKSPACES.extract(document, ExtractContext(FIRST_DAY))
+        if record.address and "アルカス土浦" in record.name + record.address
+    ]
+    [street] = {normalize_address(room.address.split(" ")[0]) for room in rooms}
+    gallery = [
+        record
+        for record in published()
+        if record.city_slug == "tsuchiura" and (record.venue_name or "").startswith("土浦市民ギャラリー")
+    ]
+    assert gallery
+    assert {record.external_key: normalize_address(record.address or "") for record in gallery} == {
+        record.external_key: street for record in gallery
+    }
+
+
+@pytest.mark.parametrize(
+    ("key", "venue_name", "address"),
+    [
+        (
+            "ryugasaki-dezomeshiki-2027",
+            "龍ケ崎商店街大通り（消防車両パレード）、大昭ホール龍ケ崎（はしご乗り・式典）",
+            "茨城県龍ケ崎市馴馬町2612番地",
+        ),
+        ("toride-dezomeshiki-2027", "取手市民会館（式典）、取手緑地運動公園（消防演技）", "取手市東一丁目1番5号"),
+        (
+            "tsuchiura-dezomeshiki-2027",
+            "クラフトシビックホール土浦（式典）、川口運動公園周辺（梯子乗り・分列行進・一斉放水）",
+            "茨城県土浦市東真鍋町2-6",
+        ),
+    ],
+)
+def test_an_entry_held_at_several_places_says_what_happens_at_each_and_gives_the_address_of_the_ceremony(
+    key, venue_name, address
+):
+    assert (picked(key).venue_name, picked(key).address) == (venue_name, address)
+
+
+def test_an_entry_that_starts_away_from_its_address_says_where_it_starts_in_the_summary():
+    assert "9時から龍ケ崎商店街大通り" in picked("ryugasaki-dezomeshiki-2027").summary
