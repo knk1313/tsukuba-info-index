@@ -2205,6 +2205,30 @@ def test_a_page_of_the_hall_without_a_fee_shows_the_fee_of_the_list_but_a_hand_c
     assert fee(repo, entity(repo, "event-picks", "picked")["id"]) == (None, None)
 
 
+def test_a_fee_the_list_repeats_becomes_its_own_so_the_hall_no_longer_changes_it(repo):
+    r = runner(repo)
+    listed = parade(**SHOW_IN_THE_LIST, fee_text=None)
+    price = {"fee_text": "3,500円", "is_free": False}
+    r.run(FakeAdapter(FROM_A_LIST, [listed]))
+    shown = entity(repo, "t-from-a-list", "listed")["id"]
+    r.run(FakeAdapter(HALLS, [parade(**SHOW, **price)]))
+    r.run(FakeAdapter(FROM_A_LIST, [listed.model_copy(update=price)], body=b"v2"))
+    assert "filled_from" not in row(repo, FEE_AND_ORIGINS, shown)["text_origin"]
+    r.run(FakeAdapter(HALLS, [parade(**SHOW, fee_text="4,000円", is_free=False)], body=b"v2"))
+    assert fee(repo, shown) == ("3,500円", False)
+
+
+def test_two_pages_of_the_hall_for_one_event_of_the_list_do_not_change_its_fee_by_turns(repo):
+    r = runner(repo)
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED, occurrences=[day(9, None)])]))
+    shown = entity(repo, "t-from-a-list", "listed")["id"]
+    morning = parade(fee_text="500円")
+    evening = parade(external_key="evening", fee_text="1,000円", occurrences=[day(9, time(18, 0))])
+    results = [r.run(FakeAdapter(HALLS, [morning, evening], body=body)) for body in (b"v1", b"v2")]
+    assert [(result.created, result.updated, result.errors) for result in results] == [(0, 1, 0), (0, 0, 0)]
+    assert fee(repo, shown)[0] == "500円"
+
+
 def test_two_events_of_the_hall_are_never_put_together(repo):
     records = [parade(**SHOW), parade(**SHOW | {"external_key": "second"})]
     assert runner(repo).run(FakeAdapter(HALLS, records)).created == 2

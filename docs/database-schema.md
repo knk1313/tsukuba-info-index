@@ -43,7 +43,7 @@ PostgreSQL（Supabase）に、公開するデータと、収集の記録を分�
 | `city_id`、`category_id` | 市町村とカテゴリ |
 | `first_seen_at`、`last_fetched_at`、`last_verified_at` | 初回取得、最終取得、最終確認の日時 |
 | `published_at` | 公開した日時 |
-| `field_origins` | 項目ごとの出どころ。`by`は`ai`、`rule`、`human`、`open_data`のどれか。例：`{"fee": {"by": "ai", "extraction_id": "..."}, "hours": {"by": "open_data", "extraction_id": "..."}}`。ほかの情報源から補った料金には、`filled_from`にその情報源のIDも持つ |
+| `field_origins` | 項目ごとの出どころ。`by`は`ai`、`rule`、`human`、`open_data`のどれか。例：`{"fee": {"by": "ai", "extraction_id": "..."}, "hours": {"by": "open_data", "extraction_id": "..."}}`。ほかの情報源から補った料金には、`filled_from`にその情報源のID、`filled_key`にその情報源での番号も持つ |
 | `search_text` | 名称、概要、住所などをつないだ検索用の文。PGroongaの索引を張る |
 
 `events`はイベントだけの列を持つ。

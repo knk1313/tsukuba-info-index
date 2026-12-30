@@ -96,8 +96,19 @@ FEE_FIELDS = ("fee_text", "is_free")
 
 
 def filled_fee_fields(origins: Mapping[str, Any]) -> frozenset[str]:
-    filled = all((origins.get(name) or {}).get("filled_from") for name in FEE_FIELDS)
-    return frozenset(FEE_FIELDS) if filled else frozenset()
+    holders = {name: origins.get(name) or {} for name in FEE_FIELDS}
+    if not all(holder.get("filled_from") or holder.get("by") == "human" for holder in holders.values()):
+        return frozenset()
+    return frozenset(name for name, holder in holders.items() if holder.get("filled_from"))
+
+
+def takes_over_filled_fee(record: Record, origins: Mapping[str, Any]) -> bool:
+    said = stated(record)
+    return (
+        filled_fee_fields(origins) == frozenset(FEE_FIELDS)
+        and any(said.get(name) is not None for name in FEE_FIELDS)
+        and not mismatched_fields(record.flags).intersection(FEE_FIELDS)
+    )
 
 
 def plan_update(current: Mapping[str, Any], incoming: Mapping[str, Any], origins: Mapping[str, Any]) -> Plan:
@@ -173,23 +184,27 @@ def fee_to_fill(
     fee = {name: said[name] for name in FEE_FIELDS if name in said}
     shown = {name: current.get(name) for name in FEE_FIELDS}
     holders = [origins.get(name) or {} for name in FEE_FIELDS]
-    ahead = {
-        (session["starts_on"], session["ends_on"])
-        for session in current.get("occurrences") or ()
-        if session["ends_on"] >= today.isoformat()
-    }
-    days = {(session.starts_on.isoformat(), session.ends_on.isoformat()) for session in record.occurrences}
+    ahead = [session for session in current.get("occurrences") or () if session["ends_on"] >= today.isoformat()]
+    sessions = snapshot(record)["occurrences"]
     if (
         not fee
         or fee == shown
         or mismatched_fields(record.flags).intersection(FEE_FIELDS)
         or any(holder.get("by") == "human" for holder in holders)
-        or not ahead <= days
+        or not all(any(_same_session(shown_one, session) for session in sessions) for shown_one in ahead)
     ):
         return {}
     empty = all(value is None for value in shown.values())
-    ours = all(holder.get("filled_from") == source_id for holder in holders)
+    ours = all(
+        (holder.get("filled_from"), holder.get("filled_key")) == (source_id, record.external_key) for holder in holders
+    )
     return fee if empty or ours else {}
+
+
+def _same_session(shown: Mapping[str, Any], session: Mapping[str, Any]) -> bool:
+    same_days = (shown["starts_on"], shown["ends_on"]) == (session["starts_on"], session["ends_on"])
+    times = (shown["start_time"], session["start_time"])
+    return same_days and (None in times or times[0] == times[1])
 
 
 def withhold_unverified_facts(plan: Plan, flags: Sequence[str]) -> list[str]:

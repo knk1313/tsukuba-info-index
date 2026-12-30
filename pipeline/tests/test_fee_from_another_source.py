@@ -15,7 +15,7 @@ TODAY = date(2026, 12, 30)
 FEE = {"fee_text": "一般 3,500円", "is_free": False}
 NO_FEE = {"fee_text": None, "is_free": None}
 READ = {"by": "rule", "extraction_id": "x1"}
-FILLED = {"by": "rule", "extraction_id": "x2", "filled_from": "hall"}
+FILLED = {"by": "rule", "extraction_id": "x2", "filled_from": "hall", "filled_key": "e"}
 
 
 def day(number: int, start: time | None = time(14, 0)) -> Occurrence:
@@ -73,6 +73,18 @@ def test_a_fee_of_one_day_is_not_given_to_an_event_that_has_other_days_ahead_too
     assert filled(event(**FEE, occurrences=[day(13), day(20)]), event(occurrences=[day(13, None), day(20)])) == FEE
 
 
+def test_a_fee_of_one_showing_is_not_given_to_an_event_that_has_other_showings_the_same_day():
+    matinee, evening = day(13, time(10, 0)), day(13, time(14, 0))
+    assert filled(event(**FEE, occurrences=[evening]), event(occurrences=[matinee, evening])) == {}
+    assert filled(event(**FEE, occurrences=[matinee, evening]), event(occurrences=[matinee, evening])) == FEE
+
+
+def test_two_pages_of_the_other_source_for_one_event_do_not_take_turns_so_the_first_fee_stays():
+    origins = {"fee_text": FILLED, "is_free": FILLED}
+    for second in ({"fee_text": "一般 1,000円", "is_free": False}, NO_FEE):
+        assert filled(event(**second, external_key="second"), event(**FEE), **origins) == {}
+
+
 def test_a_fee_that_came_from_the_other_source_follows_its_changes_and_its_removal():
     origins = {"fee_text": FILLED, "is_free": FILLED}
     raised = {"fee_text": "一般 4,000円", "is_free": False}
@@ -105,6 +117,13 @@ def test_the_source_that_owns_the_page_does_not_erase_a_filled_fee_by_saying_not
 def test_the_source_that_owns_the_page_still_takes_away_a_fee_of_its_own():
     for origins in ({"fee_text": READ, "is_free": READ}, {"fee_text": READ, "is_free": FILLED}):
         assert plan_update(snapshot(event(**FEE)), stated(event()), origins).updates == NO_FEE
+
+
+def test_a_free_or_paid_mark_that_was_filled_stays_when_a_human_corrected_only_the_text():
+    origins = {"fee_text": {"by": "human"}, "is_free": FILLED}
+    plan = plan_update(snapshot(event(**FEE)), stated(event()), origins)
+    assert plan.updates == {}
+    assert [change.field for change in plan.human_conflicts] == ["fee_text"]
 
 
 def run(
@@ -143,7 +162,7 @@ LISTED = event(name="All that Music!(2)(ゲスト:トリオ)", venue_name="つ�
 
 def test_the_fee_of_a_hall_reaches_the_page_the_list_brought_first_without_the_hall_taking_the_page_over():
     repo, summary = run(event(**FEE), LISTED, rank=1, sources=["a-list"])
-    repo.fill_fee.assert_called_once_with("e1", FEE, "rule", "x9", "hall")
+    repo.fill_fee.assert_called_once_with("e1", FEE, "rule", "x9", "hall", "e")
     assert (summary.created, summary.updated, summary.unchanged) == (0, 1, 0)
     repo.add_entity_source.assert_not_called()
     repo.update_entity.assert_not_called()
@@ -171,7 +190,7 @@ def test_the_fee_of_a_list_reaches_the_page_of_the_hall_when_the_hall_gives_none
     repo, summary = run(
         replace_fee(LISTED, "500円"), event(), rank=0, sources=["tsukuba-cultural-foundation"], linked=True
     )
-    repo.fill_fee.assert_called_once_with("e1", {"fee_text": "500円", "is_free": False}, "rule", "x9", "hall")
+    repo.fill_fee.assert_called_once_with("e1", {"fee_text": "500円", "is_free": False}, "rule", "x9", "hall", "listed")
     assert (summary.updated, summary.unchanged) == (1, 0)
 
 
@@ -188,3 +207,25 @@ def test_a_page_with_a_filled_fee_still_counts_as_checked_when_its_own_source_ag
         repo, _ = run(event(flags=flags), event(**FEE), rank=0, sources=["a-list"], linked=True, origins=origins)
         repo.update_entity.assert_not_called()
         assert repo.touch_fetched.call_args.kwargs["verified"] is True, flags
+
+
+def test_a_filled_fee_becomes_the_own_fee_of_the_page_once_its_own_source_says_any_fee_even_the_same_one():
+    origins = {"fee_text": FILLED, "is_free": FILLED}
+    for own in (FEE, {"fee_text": FEE["fee_text"], "is_free": None}):
+        repo, _ = run(event(**own), event(**FEE), rank=0, sources=["a-list"], linked=True, origins=origins)
+        repo.own_fee.assert_called_once_with("e1", "rule", "x9")
+
+
+@pytest.mark.parametrize(
+    ("record", "origins"),
+    [
+        (event(), {"fee_text": FILLED, "is_free": FILLED}),
+        (event(**FEE, flags=["evidence_mismatch:fee_text"]), {"fee_text": FILLED, "is_free": FILLED}),
+        (event(**FEE), {"fee_text": READ, "is_free": READ}),
+        (event(**FEE), {"fee_text": {"by": "human"}, "is_free": FILLED}),
+    ],
+    ids=["says nothing", "could not be trusted", "already its own", "corrected by a human"],
+)
+def test_a_fee_is_not_taken_over_when_its_own_source_gives_no_ground_for_it(record, origins):
+    repo, _ = run(record, event(**FEE), rank=0, sources=["a-list"], linked=True, origins=origins)
+    repo.own_fee.assert_not_called()

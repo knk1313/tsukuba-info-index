@@ -39,6 +39,7 @@ from tsukuba_pipeline.reconcile import (
     rejected_summary_reasons,
     review_reasons_for_new,
     snapshot,
+    takes_over_filled_fee,
     venue_unread,
     withhold,
 )
@@ -263,7 +264,7 @@ class Runner:
                 current = self.repo.load_snapshot(same, "event")
                 fee = fee_to_fill(record, source_id, current, self.repo.field_origins(same), self.today())
                 if fee:
-                    self._fill_fee(same, fee, current, origin, extracted(), source_id)
+                    self._fill_fee(same, fee, current, origin, extracted(), source_id, record.external_key)
                     summary.updated += 1
                 else:
                     summary.unchanged += 1
@@ -306,7 +307,9 @@ class Runner:
                 if EVENT_PICKS_SLUG not in slugs:
                     fee = fee_to_fill(record, source_id, existing.snapshot, existing.field_origins, self.today())
                 if fee:
-                    self._fill_fee(existing.id, fee, existing.snapshot, origin, extraction_id, source_id)
+                    self._fill_fee(
+                        existing.id, fee, existing.snapshot, origin, extraction_id, source_id, record.external_key
+                    )
                 self._follow_status(existing, record, origin, extraction_id, summary, filled=bool(fee))
                 self.repo.mark_seen(source_id, record.external_key, document_id, now)
                 return existing.id
@@ -334,6 +337,8 @@ class Runner:
             plan.human_conflicts += moved.human_conflicts
         if record.category_slug and record.category_slug == existing.snapshot["category_slug"]:
             existing.field_origins.update(self.repo.confirm_category(existing.id, origin, extraction_id))
+        if takes_over_filled_fee(record, existing.field_origins):
+            existing.field_origins.update(self.repo.own_fee(existing.id, origin, extraction_id))
         public = existing.status in ON_THE_SITE
         verified = public and found.checked and not called_off_elsewhere
         if plan.unchanged:
@@ -401,8 +406,9 @@ class Runner:
         origin: str,
         extraction_id: str,
         source_id: str,
+        external_key: str,
     ) -> None:
-        self.repo.fill_fee(entity_id, fee, origin, extraction_id, source_id)
+        self.repo.fill_fee(entity_id, fee, origin, extraction_id, source_id, external_key)
         changes = [_change(name, current[name], value) for name, value in fee.items() if value != current[name]]
         self.repo.add_revision(entity_id, origin, "source changed", changes, extraction_id)
         self.repo.open_review(

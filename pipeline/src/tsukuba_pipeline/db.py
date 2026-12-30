@@ -9,7 +9,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from tsukuba_pipeline.adapters.base import KEEPS_ITS_OWN_FACTS, SourceSpec
-from tsukuba_pipeline.reconcile import AUTO_APPROVED_REASONS, Change
+from tsukuba_pipeline.reconcile import AUTO_APPROVED_REASONS, FEE_FIELDS, Change
 from tsukuba_pipeline.records import BloomRecord, EventRecord, Occurrence, PlaceRecord, Record
 
 JST = ZoneInfo("Asia/Tokyo")
@@ -395,7 +395,9 @@ class Repository:
         snapshots: dict[str, dict[str, Any]] = {}
         for kind in {row["kind"] for row in rows}:
             snapshots |= self.load_snapshots([str(row["id"]) for row in rows if row["kind"] == kind], kind)
-        return [LastRead(_existing(row, snapshots[str(row["id"])]), row["source_slugs"], row["output"]) for row in rows]
+        return [
+            LastRead(_existing(row, snapshots[str(row["id"])]), row["source_slugs"], row["output"]) for row in rows
+        ]
 
     def public_events_on_the_same_day(self, record: EventRecord) -> list[dict[str, Any]]:
         return self._all(
@@ -456,16 +458,37 @@ class Repository:
         row = self._one("select field_origins from public.entities where id = %s", (entity_id,))
         return dict(row["field_origins"] or {}) if row else {}
 
-    def fill_fee(self, entity_id: str, fee: Mapping[str, Any], origin: str, extraction_id: str, source_id: str) -> None:
+    def fill_fee(
+        self,
+        entity_id: str,
+        fee: Mapping[str, Any],
+        origin: str,
+        extraction_id: str,
+        source_id: str,
+        external_key: str,
+    ) -> None:
         self._exec(
             "update public.events set fee_text = %s, is_free = %s where entity_id = %s",
             (fee["fee_text"], fee["is_free"], entity_id),
         )
-        filled = {"by": origin, "extraction_id": extraction_id, "filled_from": source_id}
+        filled = {
+            "by": origin,
+            "extraction_id": extraction_id,
+            "filled_from": source_id,
+            "filled_key": external_key,
+        }
         self._exec(
             "update public.entities set field_origins = field_origins || %s where id = %s",
             (Jsonb(dict.fromkeys(fee, filled)), entity_id),
         )
+
+    def own_fee(self, entity_id: str, origin: str, extraction_id: str) -> dict[str, Any]:
+        owned = dict.fromkeys(FEE_FIELDS, {"by": origin, "extraction_id": extraction_id})
+        self._exec(
+            "update public.entities set field_origins = field_origins || %s where id = %s",
+            (Jsonb(owned), entity_id),
+        )
+        return owned
 
     def add_entity_source(
         self, entity_id: str, source_id: str, external_key: str, source_url: str, document_id: str, now: datetime
