@@ -160,11 +160,17 @@ def test_a_sports_facility_whose_corrected_address_is_not_in_the_address_points_
     assert "https://maps.gsi.go.jp/" in record.evidence["latitude"]
 
 
-@pytest.mark.parametrize(("kind", "header"), [("tennis", TENNIS), ("ground", GROUND)])
-def test_the_other_sports_facilities_stay_without_a_position_so_that_they_are_located_by_their_address(kind, header):
+@pytest.mark.parametrize(
+    ("kind", "header", "parks"),
+    [("tennis", TENNIS, {"さくら運動公園", "小貝川スポーツ公園"}), ("ground", GROUND, {"さくら運動公園", "大池公園"})],
+)
+def test_the_other_sports_facilities_stay_without_a_position_so_that_they_are_located_by_their_address(
+    kind, header, parks
+):
     records = sports_facilities(kind, header)
     assert f"{kind}:あたらしい広場" in records
-    assert [key for key, record in records.items() if record.latitude is not None] == [f"{kind}:さくら運動公園"]
+    placed = {key for key, record in records.items() if record.latitude is not None}
+    assert placed == {f"{kind}:{park}" for park in parks}
 
 
 def test_sports_facilities_are_matched_by_key_since_a_park_and_its_courts_share_a_name():

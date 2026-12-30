@@ -25,6 +25,8 @@ PAGES = (
 )
 GROUND_WORDS = ("野球場", "ソフトボール場", "サッカー場", "多目的広場", "スタジアム", "グラウンド")
 SHORT_CONTENTS = 20
+CONTENTS_ON_THE_PAGE = {"大池公園": "野球場"}
+THE_PLACE_ITSELF = "同"
 
 Row = dict[str, object]
 
@@ -86,6 +88,8 @@ def _sports(key: str, row: Row, name: str, summary: str | None, hours_text: str 
     rest = (remark[2:].lstrip("、 ") or None) if free and remark else remark
     about_booking = rest if rest and "予約" in rest else None
     applicant = _joined(row.get("利用申込先"))
+    if applicant == THE_PLACE_ITSELF:
+        applicant = _joined(row["施設名"])
     return PlaceRecord(
         kind="facility",
         external_key=f"{key}:{_text(row['施設名'])}",
@@ -115,7 +119,7 @@ def _tennis(row: Row) -> PlaceRecord | None:
 
 def _ground(row: Row) -> PlaceRecord | None:
     name = _text(row["施設名"]) or ""
-    contents = _slashed(row.get("施設の内容"))
+    contents = _slashed(row.get("施設の内容")) or CONTENTS_ON_THE_PAGE.get(name)
     if contents is None:
         return None
     named = any(word in name for word in GROUND_WORDS) or "、" in contents or len(contents) > SHORT_CONTENTS
