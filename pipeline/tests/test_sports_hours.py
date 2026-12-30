@@ -391,7 +391,7 @@ def test_every_entry_points_to_its_city_or_its_known_operator_and_names_a_place_
         "tennis:洞峰公園": "www.doho-park.com",
     }
     prefixes = {
-        "tsukuba": r"(gymnasium|tennis|ground|pool|childcare|jidokan|park):\S+",
+        "tsukuba": r"(gymnasium|tennis|ground|pool|childcare|jidokan):\S+",
         "moriya": r"(sports|facility):\S+",
     }
     for city in hosts:

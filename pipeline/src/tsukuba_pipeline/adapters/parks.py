@@ -10,7 +10,6 @@ import openpyxl
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.adapters.facilities import PORTAL, StandardFacilityAdapter
 from tsukuba_pipeline.adapters.official_pages import official_pages, with_official_pages
-from tsukuba_pipeline.adapters.sports_hours import sports_hours, with_hours_where_listed
 from tsukuba_pipeline.adapters.standard_facilities import StandardFacilityOptions, classify_spot
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import AmenityValue, PlaceRecord, Record
@@ -141,9 +140,7 @@ class WorkbookParkAdapter:
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
         parse = parse_tsukuba_parks if self.city == "tsukuba" else parse_moriya_parks
-        hours = {key.removeprefix("park:"): facts for key, facts in sports_hours(self.city, "park:").items()}
-        records = with_hours_where_listed(parse(document.body), hours)
-        return with_official_pages(records, official_pages(self.spec.slug))
+        return with_official_pages(parse(document.body), official_pages(self.spec.slug))
 
 
 def _spec(slug: str, name: str, url: str, attribution: str, fetch_method: str, notes: str) -> SourceSpec:
@@ -169,8 +166,7 @@ TSUKUBA_PARKS = WorkbookParkAdapter(
         TSUKUBA_PARKS_PAGE,
         "つくば市「公園・緑地一覧」（CC BY 4.0）を加工して作成",
         "xlsx",
-        "総合、運動、地区、近隣の公園だけを取り込む。街区公園と都市緑地は情報が名前と住所だけで、ページが薄くなるため除く。"
-        "門のある公園の時間と休みは、市のページで確かめてsports_hours.jsonに手で入れる",
+        "総合、運動、地区、近隣の公園だけを取り込む。街区公園と都市緑地は情報が名前と住所だけで、ページが薄くなるため除く",
     ),
     url=TSUKUBA_PARKS_URL,
     city="tsukuba",
