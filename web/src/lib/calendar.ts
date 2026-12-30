@@ -2,7 +2,7 @@ import { heldDaysUnknown } from "@/components/EventCard";
 import { holidayName } from "./holidays";
 import { LONG_RUN_DAYS } from "./home";
 import { addDays, endDay, endOfMonth, tokyoToday, type DateRange } from "./search/dates";
-import { eventPath, eventSchedule, eventStatus, isOver, type OccurrenceTimes } from "./search/mappers";
+import { eventPath, eventSchedule, eventStatus, isOver, widened, type OccurrenceTimes } from "./search/mappers";
 
 export const CALENDAR_PATH = "/calendar";
 export const STRIP_DAYS = 14;
@@ -118,6 +118,7 @@ function entriesOn(date: string, events: readonly CalendarEvent[], now: Date): C
       event,
       sessions: event.occurrences
         .filter((o) => o.starts_on <= date && o.ends_on >= date && !runsLong(o) && !isOver([o], now))
+        .map((o) => (o.starts_on === o.ends_on ? o : widened(o, event.occurrences)))
         .sort((a, b) => sortKey(a).localeCompare(sortKey(b))),
     }))
     .filter(({ sessions }) => sessions.length > 0)
@@ -158,6 +159,7 @@ export function longRuns(events: readonly CalendarEvent[], now: Date): CalendarE
     .flatMap((event) => {
       const run = event.occurrences
         .filter((o) => runsLong(o) && o.starts_on <= to && o.ends_on >= from && !heldDaysUnknown(eventSchedule(o.starts_on, o.ends_on, null, null)))
+        .map((o) => widened(o, event.occurrences))
         .sort((a, b) => a.starts_on.localeCompare(b.starts_on))[0];
       return run ? [{ event, run }] : [];
     })

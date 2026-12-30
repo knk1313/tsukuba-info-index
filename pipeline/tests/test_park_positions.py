@@ -4,11 +4,14 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from tests.test_parks import TSUKUBA_HEADER, workbook
+from tests.test_tsukuba_facilities import GROUND, TENNIS
 from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError
 from tsukuba_pipeline.adapters.park_facilities import DATA_FILE as FACILITIES_FILE
 from tsukuba_pipeline.adapters.park_facilities import parse_park_facilities
 from tsukuba_pipeline.adapters.park_positions import park_positions, parse_park_positions, with_positions
 from tsukuba_pipeline.adapters.parks import MORIYA_PARKS, TSUKUBA_PARKS
+from tsukuba_pipeline.adapters.sports_hours import sports_hours
+from tsukuba_pipeline.adapters.tsukuba_facilities import TSUKUBA_FACILITIES
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import PlaceRecord
 
@@ -134,6 +137,44 @@ def test_refuses_the_same_park_twice_and_a_source_that_does_not_use_this_file():
         checked(entry(), entry())
     with pytest.raises(ValueError, match="ami-spots"):
         checked(entry(), source="ami-spots")
+
+
+def sports_facilities(kind: str, header: list) -> dict[str, PlaceRecord]:
+    names = [key.removeprefix(f"{kind}:") for key in sports_hours("tsukuba", f"{kind}:")]
+    rows = [[None, name, "つくば市金田1603", "野球場", "2面"] for name in [*names, "あたらしい広場"]]
+    url = f"https://www.city.tsukuba.lg.jp/material/files/group/41/{kind}.xlsx"
+    document = FetchResult(url=url, status=200, content_type="x", body=workbook(header, *rows))
+    return {record.external_key: record for record in TSUKUBA_FACILITIES.extract(document, CONTEXT)}
+
+
+@pytest.mark.parametrize(
+    ("kind", "header", "latitude", "longitude"),
+    [("tennis", TENNIS, 36.0947, 140.12673), ("ground", GROUND, 36.09302, 140.12777)],
+)
+def test_a_sports_facility_whose_corrected_address_is_not_in_the_address_points_gets_its_own_position(
+    kind, header, latitude, longitude
+):
+    record = sports_facilities(kind, header)[f"{kind}:さくら運動公園"]
+    assert record.address == "茨城県つくば市流星台63"
+    assert (record.latitude, record.longitude) == (latitude, longitude)
+    assert "https://maps.gsi.go.jp/" in record.evidence["latitude"]
+
+
+@pytest.mark.parametrize(("kind", "header"), [("tennis", TENNIS), ("ground", GROUND)])
+def test_the_other_sports_facilities_stay_without_a_position_so_that_they_are_located_by_their_address(kind, header):
+    records = sports_facilities(kind, header)
+    assert f"{kind}:あたらしい広場" in records
+    assert [key for key, record in records.items() if record.latitude is not None] == [f"{kind}:さくら運動公園"]
+
+
+def test_sports_facilities_are_matched_by_key_since_a_park_and_its_courts_share_a_name():
+    court = park(external_key="tennis:テスト公園", name="テスト公園 テニスコート")
+    ground = park(external_key="ground:テスト公園", name="テスト公園 野球場")
+    [facts] = checked(entry(name="tennis:テスト公園"), source="tsukuba-facilities")
+    records = with_positions([court, ground], [facts], by="external_key")
+    assert [record.latitude for record in records] == [36.1, None]
+    with pytest.raises(LookupError, match="tennis:テスト公園"):
+        with_positions([ground], [facts], by="external_key")
 
 
 def test_the_parks_whose_place_could_not_be_settled_with_two_pieces_of_evidence_are_left_out():

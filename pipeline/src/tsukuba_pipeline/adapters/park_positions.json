@@ -91,6 +91,28 @@
       "map_match": "川口公園の北の神社の西に、広場、園路、流れのある東西に細長い公園がある"
     }
   ],
+  "tsukuba-facilities": [
+    {
+      "name": "tennis:さくら運動公園",
+      "latitude": 36.0947,
+      "longitude": 140.12673,
+      "checked_at": "2026-12-30T15:32:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/material/files/group/131/4959_3.pdf",
+      "official_words": "パンフレットの地図で、桜庁舎の南と西にある",
+      "map_url": "https://maps.gsi.go.jp/#18/36.094700/140.126730/&base=ort&ls=ort&disp=1",
+      "map_match": "庁舎の西、道の北西にテニスコートがある。中心は青いコート"
+    },
+    {
+      "name": "ground:さくら運動公園",
+      "latitude": 36.09302,
+      "longitude": 140.12777,
+      "checked_at": "2026-12-30T15:32:00+09:00",
+      "official_url": "https://www.city.tsukuba.lg.jp/material/files/group/131/4959_3.pdf",
+      "official_words": "パンフレットの地図で、桜庁舎の南と西にある",
+      "map_url": "https://maps.gsi.go.jp/#17/36.093020/140.127770/&base=ort&ls=ort&disp=1",
+      "map_match": "庁舎と体育館の南に野球場がある。中心は野球場"
+    }
+  ],
   "moriya-parks": [
     {
       "name": "北園森林公園",

@@ -2,7 +2,7 @@ import { EVENT_STATUS_BADGES } from "@/components/EventCard";
 import { amenityLabel, type PlaceAmenityKey } from "@/components/amenities";
 import { formatEventSchedule } from "@/components/format";
 import { holidayName } from "../holidays";
-import { eventSchedule, eventStatus, isOver, placeAmenities, shownOccurrences, type OccurrenceTimes } from "../search/mappers";
+import { eventSchedule, eventStatus, isOver, placeAmenities, shownOccurrences, wholeRun, type OccurrenceTimes } from "../search/mappers";
 import type { EntityDetail } from "../search/repository";
 
 export const MORE_DAYS = "ほかの日もあり";
@@ -63,10 +63,11 @@ function yearsLabel(startsOn: string, endsOn: string): string {
 }
 
 function datesLeaf(occurrences: readonly OccurrenceTimes[], now: Date): { leaf: Leaf; main: OccurrenceTimes } | null {
-  const { shown, extra, main } = shownOccurrences(occurrences, now);
+  const { shown, extra } = shownOccurrences(occurrences, now);
+  const main = wholeRun(occurrences, now);
   if (!main) return null;
   const ended = isOver(occurrences, now);
-  const otherDays = extra > 0 || shown.some((o) => o.starts_on !== main.starts_on || o.ends_on !== main.ends_on);
+  const otherDays = extra > 0 || shown.some((o) => o.starts_on < main.starts_on || o.ends_on > main.ends_on);
   const leaf: Leaf = {
     kind: "dates",
     years: yearsLabel(main.starts_on, main.ends_on),

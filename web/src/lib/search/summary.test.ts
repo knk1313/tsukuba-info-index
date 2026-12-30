@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { headingDate, isListed, isOver, shownOccurrences, toPlaceSummary } from "./mappers";
+import { headingDate, isListed, isOver, shownOccurrences, toPlaceSummary, wholeRun } from "./mappers";
 
 const day = (date: string) => ({ starts_on: date, ends_on: date, start_time: null, end_time: null });
 const NOW = new Date("2026-12-27T12:00:00+09:00");
@@ -16,6 +16,56 @@ describe("the date in an event title", () => {
   it("is left out when the event has no date, or is cancelled or moved, so a title never states a date that does not hold", () => {
     expect(headingDate([], "scheduled", NOW)).toBeNull();
     for (const status of ["cancelled", "postponed"]) expect(headingDate([day("2027-01-10")], status, NOW), status).toBeNull();
+  });
+});
+
+describe("an exhibition whose dates are split by the days it is closed", () => {
+  const run = (starts_on: string, ends_on = starts_on) => ({ ...day(starts_on), ends_on, start_time: "09:30:00", end_time: "17:00:00" });
+  const exhibition = [run("2027-01-07", "2027-01-11"), run("2027-01-13", "2027-01-16"), { ...run("2027-01-17"), end_time: "12:00:00" }];
+  const whole = { startsOn: "2027-01-07", endsOn: "2027-01-17", ended: false };
+
+  it("has its first and last day in the title and the description, so a search result does not say that it ends at the first closing day", () => {
+    expect(headingDate(exhibition, "scheduled", NOW)).toEqual(whole);
+    expect(wholeRun(exhibition, NOW)).toMatchObject({ starts_on: "2027-01-07", ends_on: "2027-01-17" });
+  });
+
+  it("keeps the same dates while it runs, and after it is over", () => {
+    for (const today of ["2027-01-12", "2027-01-14", "2027-01-17"]) {
+      expect(headingDate(exhibition, "scheduled", new Date(`${today}T08:00:00+09:00`)), today).toEqual(whole);
+    }
+    expect(headingDate(exhibition, "scheduled", new Date("2027-01-18T08:00:00+09:00"))).toEqual({ ...whole, ended: true });
+  });
+
+  it("is joined over one closed day, whatever the order of the dates, and not over two, since a course may be held again after two", () => {
+    const first = run("2027-02-01", "2027-02-05");
+    const joined = { starts_on: "2027-02-01", ends_on: "2027-02-20" };
+    expect(wholeRun([first, run("2027-02-07", "2027-02-20")], NOW)).toMatchObject(joined);
+    expect(wholeRun([run("2027-02-07", "2027-02-20"), first], NOW)).toMatchObject(joined);
+    expect(wholeRun([first, run("2027-02-08", "2027-02-20")], NOW)).toEqual(first);
+  });
+
+  it("takes in the days that stand alone before or after a longer part, as when the day before the last one closes later", () => {
+    const parts = [run("2027-01-20"), run("2027-01-21"), run("2027-01-22", "2027-01-24"), run("2027-01-26"), run("2027-01-27")];
+    expect(wholeRun(parts, NOW)).toMatchObject({ starts_on: "2027-01-20", ends_on: "2027-01-27" });
+  });
+
+  it("is told apart from classes held on single days, whose title keeps the next one with its hours, even on two days in a row", () => {
+    const classes = [run("2027-01-15"), run("2027-01-16"), run("2027-01-18")];
+    expect(wholeRun(classes, NOW)).toEqual(classes[0]);
+    expect(headingDate(classes, "scheduled", NOW)).toEqual({ startsOn: "2027-01-15", endsOn: "2027-01-15", ended: false });
+  });
+
+  it("is told apart from a weekend event held again the next week, also when a holiday makes the weekend longer", () => {
+    expect(wholeRun([run("2027-01-08", "2027-01-11"), run("2027-01-15", "2027-01-17")], NOW)).toMatchObject({ ends_on: "2027-01-11" });
+    expect(wholeRun([run("2027-01-09", "2027-01-10"), run("2027-01-16", "2027-01-17")], NOW)).toMatchObject({ starts_on: "2027-01-09", ends_on: "2027-01-10" });
+  });
+
+  it("does not take in a talk on a day of the run as its end", () => {
+    expect(wholeRun([run("2027-01-07", "2027-01-20"), run("2027-01-10"), run("2027-01-22", "2027-01-24")], NOW)).toMatchObject({ ends_on: "2027-01-24" });
+  });
+
+  it("is nothing when there is no date", () => {
+    expect(wholeRun([], NOW)).toBeNull();
   });
 });
 
