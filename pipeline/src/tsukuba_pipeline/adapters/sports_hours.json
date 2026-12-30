@@ -296,6 +296,15 @@
         "words": "10月1日（木曜日）から1月4日（月曜日）まで",
         "checked_at": "2026-12-28T01:05:00+09:00"
       },
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "アリーナ1時間 全面830円、半面410円。当日受付ならバドミントン1面1時間150円、卓球1台1時間100円、柔剣道場1人1時間50円。トレーニングルーム1人1時間50円。アマチュアのスポーツで入場料を取らない場合の額",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間当たりの使用料金 アリーナ 全面830円、半面410円／トレーニングルーム 1人につき1時間50円／アリーナの一部分をバドミントンに使用する場合の使用料は、1時間1面150円※／卓球場を専用しないで使用する場合の使用料は、1時間1台100円※／柔剣道場を専用しないで使用する場合の使用料は、1人1時間50円※／※使用当日のみ受付（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18629.html ）／アマチュアスポーツを目的として使用する場合であって入場料を徴収しないとき（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「谷田部総合体育館」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後10時まで",
         "closed_days_text": "毎月第1・3月曜日（祝日の場合はその翌日）、年末年始（12月28日から1月4日）"
@@ -314,6 +323,15 @@
         "official_page": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/18308.html",
         "words": "LED照明化工事を行うため／アリーナ 1月7日（木曜日）から1月30日（土曜日）まで／柔剣道場・卓球場 1月7日（木曜日）から1月20日（水曜日）まで／会議室 1月5日（火曜日）から1月30日（土曜日）まで／トレーニングルーム 1月12日から1月18日まで",
         "checked_at": "2026-12-28T01:20:00+09:00"
+      },
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "アリーナ1時間 全面830円、半面410円。当日受付ならバドミントン1面1時間150円、卓球1台1時間100円、柔剣道場1人1時間50円。トレーニングルーム1人1時間50円。アマチュアのスポーツで入場料を取らない場合の額",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間当たりの使用料金 アリーナ 全面830円、半面410円／トレーニングルーム 1人につき1時間50円／アリーナの一部分をバドミントンに使用する場合の使用料は、1時間1面150円※／卓球場を専用しないで使用する場合の使用料は、1時間1台100円※／柔剣道場を専用しないで使用する場合の使用料は、1人1時間50円※／※使用当日のみ受付（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18627.html ）／アマチュアスポーツを目的として使用する場合であって入場料を徴収しないとき（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「桜総合体育館」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
       },
       "evidence": {
         "hours_text": "午前9時から午後10時まで",
@@ -334,6 +352,15 @@
         "words": "1月1日（金曜日）から3月31日（水曜日）まで",
         "checked_at": "2026-12-28T01:05:00+09:00"
       },
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "アリーナ1時間 全面830円、半面410円。当日受付ならバドミントン1面1時間150円、卓球1台1時間100円、柔剣道場1人1時間50円。アマチュアのスポーツで入場料を取らない場合の額",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "アリーナ 全面830円、半面410円／アリーナの一部分をバドミントンに使用する場合の使用料は、1時間1面150円※／アリーナの一部分を卓球に使用する場合の使用料は、1時間1台100円※／柔剣道場を専用しないで使用する場合の使用料は、1人1時間50円※／※使用当日のみ受付（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18663.html ）／アマチュアスポーツを目的として使用する場合であって入場料を徴収しないとき（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「筑波総合体育館」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後10時まで",
         "closed_days_text": "毎月第1・3月曜日（祝日の場合はその翌日）、年末年始（12月28日から1月4日）"
@@ -345,6 +372,15 @@
       "hours_text": "9:00〜22:00",
       "closed_days_text": "第1・第3月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18623.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "アリーナ1時間410円、エアコンは1時間930円。当日受付ならバドミントン1面1時間150円、卓球1台1時間100円。アマチュアのスポーツで入場料を取らない場合の額",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "アリーナ 410円／令和8年（2026年）4月1日（水曜日）より、アリーナのエアコンが使用可能となります。料金は1時間あたり930円です／アリーナの一部分をバドミントンに使用する場合の使用料は、1時間1面150円※／アリーナの一部分を卓球に使用する場合の使用料は、1時間1台100円※／※使用当日のみ受付（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18623.html ）／アマチュアスポーツを目的として使用する場合であって入場料を徴収しないとき（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「大穂体育館」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後10時まで",
         "closed_days_text": "毎月第1・3月曜日（祝日の場合はその翌日）、年末年始（12月28日から1月4日）"
@@ -356,6 +392,15 @@
       "hours_text": "9:00〜22:00",
       "closed_days_text": "第1・第3月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18622.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "アリーナ1時間410円。当日受付ならバドミントン1面1時間150円。アマチュアのスポーツで入場料を取らない場合の額",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "アリーナ 410円／アリーナの一部分をバドミントンに使用する場合の使用料は、1時間1面150円※／※使用当日のみ受付（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18622.html ）／アマチュアスポーツを目的として使用する場合であって入場料を徴収しないとき（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「豊里体育館」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後10時まで",
         "closed_days_text": "毎月第1・3月曜日（祝日の場合はその翌日）、年末年始（12月28日から1月4日）"
@@ -367,6 +412,15 @@
       "hours_text": "9:00〜22:00",
       "closed_days_text": "第1・第3月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18626.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "アリーナ1時間410円。当日受付ならバドミントン1面1時間150円、卓球1台1時間100円。アマチュアのスポーツで入場料を取らない場合の額",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "アリーナ 410円／アリーナの一部分をバドミントンに使用する場合の使用料は、1時間1面150円※／アリーナの一部分を卓球に使用する場合の使用料は、1時間1台100円※／※使用当日のみ受付（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18626.html ）／アマチュアスポーツを目的として使用する場合であって入場料を徴収しないとき（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「東光台体育館」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後10時まで",
         "closed_days_text": "毎月第1・3月曜日（祝日の場合はその翌日）、年末年始（12月28日から1月4日）"
@@ -378,6 +432,15 @@
       "hours_text": "9:00〜22:00",
       "closed_days_text": "第1・第3月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/15405.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "アリーナ1時間410円。当日受付ならバドミントン1面1時間150円、卓球1台1時間100円。アマチュアのスポーツで入場料を取らない場合の額",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "アリーナ 410円／アリーナの一部分をバドミントンに使用する場合の使用料は、1時間1面150円※／アリーナの一部分を卓球に使用する場合の使用料は、1時間1台100円※／※使用当日のみ受付（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/15405.html ）／アマチュアスポーツを目的として使用する場合であって入場料を徴収しないとき（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「吉沼体育館」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後10時まで",
         "closed_days_text": "毎月第1・3月曜日（祝日の場合はその翌日）、年末年始（12月28日から1月4日）"
@@ -389,6 +452,15 @@
       "hours_text": "9:00〜22:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18625.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "全面1時間310円。当日受付なら1人1時間50円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "柔剣道場 310円／柔剣道場を専用しないで使用する場合の使用料は、1人1時間50円※／※使用当日のみ受付（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/18625.html ）／柔剣道場 全面 310円、50円/人 使用当日のみ受付（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「豊里柔剣道場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後10時まで",
         "closed_days_text": "年末年始（12月28日から1月4日）"
@@ -451,6 +523,13 @@
       "hours_text": "平日 10:00〜22:00、土日祝 9:00〜22:00（つくばウェルネスパーク全体の時間）",
       "closed_days_text": "第1・第3木曜日、12月31日、1月1日、6月の定期点検の期間（日程は公式サイトで確認）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1003184.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1回 中学生以上730円、3歳〜小学生と65歳以上410円。温浴施設とトレーニングルームの利用を含む",
+        "evidence": {
+          "fee_text": "ヘルスプラザ（温浴施設・プール・トレーニングルーム等）利用料金（1回につき） 大人（中学生以上） 730円、小人（満3歳以上） 410円、満65歳以上 410円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1003184.html ）／同じ額（ https://tsukuba-wp.com/price/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "平日 10:00～22:00 土日祝 9:00～22:00",
         "closed_days_text": "毎月第1木曜日及び第3木曜日、12月31日、1月1日／毎年6月はサステナスクエアの定期点検により蒸気の供給が停止するため、ヘルスプラザの定期点検も併せて実施しております。このため、定期点検期間は休館とさせていただきます"
@@ -462,6 +541,13 @@
       "hours_text": "9:00〜21:00（5〜12月の学校がある平日は、授業で使うため13:00から）",
       "closed_days_text": "第2・第4月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/24000.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1回 市民（在学・在勤を含む） 大人550円、子供と高齢者270円、市民以外 大人820円、子供と高齢者400円",
+        "evidence": {
+          "fee_text": "1回利用 市民 550円 270円 270円 160円、市民以外 820円 400円 400円 240円（大人、子供、高齢者、障害者の順）（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/24000.html ）／つくば市民（在住・在学・在勤）、同じ額（ https://www.midorino-pool.com/general/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後9時まで。5月から12月の午前9時から午後0時30分（土日、祝日、学校休業期間は除く）までは学校授業で利用するため、午後1時から、一般利用が可能です",
         "closed_days_text": "第2・4月曜日（祝日の場合はその翌日）、年末年始（12月28日から1月4日）"
@@ -472,6 +558,13 @@
       "checked_at": "2026-12-27T17:35:00+09:00",
       "hours_text": "7月1日〜8月31日 9:30〜11:30、13:00〜15:00、15:30〜17:30",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002829.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "2時間 一般220円、中学生以下110円",
+        "evidence": {
+          "fee_text": "1時間帯（2時間） 一般220円、中学生以下110円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002829.html ）／屋外プール 中学生以下 110円、一般 220円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）"
+        }
+      },
       "evidence": {
         "hours_text": "7月1日から8月31日まで／午前9時30分から11時30分、午後1時00分から3時00分、午後3時30分から午後5時30分"
       }
@@ -481,6 +574,13 @@
       "checked_at": "2026-12-27T17:35:00+09:00",
       "hours_text": "7月1日〜8月31日 9:30〜11:30、13:00〜15:00、15:30〜17:30",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html",
+      "booking": {
+        "checked_at": "2026-12-30T11:00:00+09:00",
+        "fee_text": "2時間 一般220円、中学生以下110円",
+        "evidence": {
+          "fee_text": "利用区分 一般 中学生以下／1時間帯（2時間） 220円 110円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html ）／屋外プール 中学生以下 110円、一般 220円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）"
+        }
+      },
       "evidence": {
         "hours_text": "7月1日から8月31日まで／午前9時30分から11時30分、午後1時00分から3時00分、午後3時30分から5時30分"
       }
@@ -491,6 +591,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002810.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002810.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「かつらぎ公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -502,6 +611,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002816.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002816.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「さくら公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -513,6 +631,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002832.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002832.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「ファミリースポーツ公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -524,6 +651,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002829.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002829.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「二の宮公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -535,6 +671,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002822.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002822.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「台山公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -546,6 +691,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002806.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002806.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「大池公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -557,6 +711,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002825.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002825.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「手代木公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -568,6 +731,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002805.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002805.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「桜南スポーツ公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -579,6 +751,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002809.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002809.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「科学万博記念公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -590,6 +771,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002821.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002821.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「竹園東公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -601,6 +791,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002831.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002831.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「羽成公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -612,6 +811,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで、夜間照明付きのコートは21:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002815.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円、ハードコートの照明30分220円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円／点灯時間30分＝220円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002815.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「さくら運動公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時（5月から8月は午後7時）まで (注意)夜間照明付きは午後9時まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -623,6 +831,15 @@
       "hours_text": "9:00〜21:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002826.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円、照明30分220円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円／点灯時間30分＝220円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002826.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「東光台運動公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後9時まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -634,6 +851,15 @@
       "hours_text": "9:00〜21:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002824.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円、照明30分220円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円／点灯時間30分＝220円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002824.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「筑波北部公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後9時まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -645,6 +871,15 @@
       "hours_text": "9:00〜21:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002813.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円、照明30分220円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円／点灯時間30分＝220円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002813.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「茎崎運動公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後9時まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -656,6 +891,15 @@
       "hours_text": "9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002814.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002814.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「小貝川スポーツ公園」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時(5月から8月は午後7時）まで",
         "closed_days_text": "テニスコート、野球場：12月28日から1月4日まで"
@@ -667,6 +911,15 @@
       "hours_text": "照明のあるコート 9:00〜21:00、照明のないコート 9:00〜17:00（夏期は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002851.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円、照明30分210円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円／夜間照明料金 30分 210円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002851.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「谷田部テニスコート」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後9時まで（照明のないコートは午後5時まで）※夏期は、午前9時から午後7時まで（照明のあるコートは午後9時まで）",
         "closed_days_text": "年末年始（12月28日から1月4日）"
@@ -678,6 +931,15 @@
       "hours_text": "9:00〜17:00（夏期は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002846.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1面2時間530円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)＝530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002846.html ）／テニスコート 1面につき 午前9時から午前11時まで 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「豊里テニスコート」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時まで ※夏期は午前9時から午後7時まで",
         "closed_days_text": "年末年始（12月28日から1月4日）"
@@ -689,6 +951,15 @@
       "hours_text": "8:30〜21:00",
       "closed_days_text": "12月1日〜2月末日",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002815.html",
+      "booking": {
+        "checked_at": "2026-12-28T21:44:00+09:00",
+        "fee_text": "2時間30分2,670円、照明30分2,670円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間30分)＝2,670円／夜間照明： 点灯時間30分＝2,670円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002815.html ）／野球場 午前8時30分から午前11時まで 2,670円、夜間照明点灯時間30分ごと 2,670円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの空き状況に「さくら運動公園 / 野球場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前8時30分から午後9時まで",
         "closed_days_text": "野球場、野球場設備：12月1日から2月末日まで"
@@ -700,6 +971,15 @@
       "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002807.html",
+      "booking": {
+        "checked_at": "2026-12-28T21:44:00+09:00",
+        "fee_text": "2時間30分1,060円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間30分)=1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002807.html ）／野球場 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの空き状況に「大崎公園 / 野球場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前8時30分から午後5時まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -711,6 +991,15 @@
       "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002814.html",
+      "booking": {
+        "checked_at": "2026-12-28T21:44:00+09:00",
+        "fee_text": "2時間30分1,060円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間30分)=1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002814.html ）／野球場 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの空き状況に「小貝川スポーツ公園 / 野球場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前8時30分から午後5時まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -722,6 +1011,15 @@
       "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002825.html",
+      "booking": {
+        "checked_at": "2026-12-28T21:44:00+09:00",
+        "fee_text": "2時間30分1,060円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間30分)=1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002825.html ）／野球場 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの空き状況に「手代木公園 / 野球場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前8時30分から午後5時まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -733,6 +1031,15 @@
       "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002805.html",
+      "booking": {
+        "checked_at": "2026-12-28T21:44:00+09:00",
+        "fee_text": "2時間30分1,060円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間30分)=1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002805.html ）／野球場 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの空き状況に「桜南スポーツ公園 / 野球場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前8時30分から午後5時まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -744,6 +1051,15 @@
       "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002831.html",
+      "booking": {
+        "checked_at": "2026-12-28T21:44:00+09:00",
+        "fee_text": "2時間30分1,060円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間30分)=1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002831.html ）／野球場 午前8時30分から午前11時まで 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの空き状況に「羽成公園 / 野球場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前8時30分から午後5時まで",
         "closed_days_text": "12月28日から1月4日まで"
@@ -755,6 +1071,13 @@
       "hours_text": "9:00〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）、芝生の養生の日",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002826.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "2時間 全面1,060円、半面530円",
+        "evidence": {
+          "fee_text": "1時間帯(2時間)=全面1,060円、半面530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002826.html ）／多目的広場 全面 1,060円、半面 530円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時まで",
         "closed_days_text": "多目的広場、テニスコート：12月28日から1月4日まで。芝生の養生のため利用できない日があります"
@@ -766,6 +1089,15 @@
       "hours_text": "野球場 8:30〜21:00、多目的広場 9:00〜17:00（5〜8月は19:00まで）",
       "closed_days_text": "野球場 12月1日〜2月末日、多目的広場 年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002813.html",
+      "booking": {
+        "checked_at": "2026-12-28T21:44:00+09:00",
+        "fee_text": "野球場 2時間30分2,670円、照明30分2,670円。多目的広場 2時間 全面3,140円、半面1,570円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯(2時間30分)＝2,670円／点灯時間30分=2,670円／1時間帯(2時間)＝全面3,140円・半面1,570円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002813.html ）／茎崎運動公園 野球場 2,670円、多目的広場 全面 3,140円、半面 1,570円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの空き状況に「茎崎運動公園 / 野球場」、「茎崎運動公園 / 多目的広場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前8時30分から午後9時まで／午前9時から午後5時（5月から8月は午後7時）まで",
         "closed_days_text": "テニスコート、多目的広場：12月28日から1月4日まで／野球場：12月1日から2月末日まで"
@@ -777,6 +1109,15 @@
       "hours_text": "9:00〜22:00",
       "closed_days_text": "12月31日、1月1日（ほかの休みは、つくばウェルネスパークの受付に確認）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002839.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1時間 全面3,140円、半面2,090円、4分の1面1,040円。夜間照明は同じ額を加える",
+        "evidence": {
+          "fee_text": "使用料金（1時間あたり）全面3,140円、半面2,090円、4分の1面［フットサルコート］1,040円／夜間照明料（1時間あたり）全面3,140円、半面2,090円、4分の1面1,040円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002839.html ）",
+          "reservation_text": "各スポーツ施設の管理事務所窓口またはインターネットのどちらかの方法で予約（利用申込）（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「セキショウ・チャレンジスタジアム」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        },
+        "reservation_rule": "窓口かつくば市体育施設web予約サービス（要登録）で予約"
+      },
       "evidence": {
         "hours_text": "午前9時から午後10時まで",
         "closed_days_text": "令和8年12月31日（木曜日）及び令和9年1月1日（金曜日）は全施設休館となります（つくばウェルネスパークのページ 1003184.html）"
@@ -788,6 +1129,15 @@
       "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002848.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "2時間30分1,060円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯（2時間30分） 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002848.html ）／吉沼野球場 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「吉沼野球場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前8時半から午後5時まで",
         "closed_days_text": "年末年始（12月28日から1月4日）"
@@ -807,6 +1157,15 @@
         "words": "令和8年12月1日（火曜日）から令和9年3月31日（水曜日）まで",
         "checked_at": "2026-12-28T01:05:00+09:00"
       },
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "2時間30分1,600円、照明30分1,060円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯（2時間30分） 1,600円／夜間照明使用料 1,060円（30分）（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002849.html ）／谷田部野球場 1,600円、夜間照明点灯時間30分ごと 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「谷田部野球場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前8時半から午後9時まで",
         "closed_days_text": "年末年始（12月28日から1月4日）"
@@ -818,6 +1177,15 @@
       "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002845.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "1回1,060円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯（2時間30分） 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002845.html ）／豊里多目的広場 午前9時から午前11時まで 1,060円。1回の長さは2つのページで違う（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「豊里多目的広場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前8時半から午後5時まで",
         "closed_days_text": "年末年始（12月28日から1月4日）"
@@ -829,6 +1197,15 @@
       "hours_text": "8:30〜17:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002853.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "2時間30分1,060円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯（2時間30分） 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002853.html ）／高見原ソフトボール場 1,060円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「高見原ソフトボール場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前8時半から午後5時まで",
         "closed_days_text": "年末年始（12月28日から1月4日）"
@@ -840,6 +1217,15 @@
       "hours_text": "9:00〜17:00（夏期は19:00まで）",
       "closed_days_text": "年末年始（12月28日〜1月4日）、2月",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002852.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "fee_text": "2時間1,570円",
+        "reservation_rule": "28日前から窓口、27日前からつくば市体育施設web予約サービス（要登録）で予約",
+        "evidence": {
+          "fee_text": "1時間帯（2時間） 1,570円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1002852.html ）／高崎サッカー場 午前9時から午前11時まで 1,570円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）",
+          "reservation_text": "窓口予約は利用日の28日前、インターネット予約は、利用日の27日前（0時更新）から予約開始となります／『つくば市体育施設web予約サービス』の利用者登録後、『つくば市体育施設web予約サービス』から予約をすることができます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html ）／予約サービスの施設の一覧に「高崎サッカー場」（ https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "午前9時から午後5時まで ※夏期は午前9時から午後7時まで",
         "closed_days_text": "年末年始（12月28日から1月4日）及び2月（芝生養生のため）"
@@ -848,17 +1234,44 @@
     {
       "key": "ground:あしび野多目的広場",
       "checked_at": "2026-12-27T17:35:00+09:00",
-      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/22316.html"
+      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/22316.html",
+      "booking": {
+        "checked_at": "2026-10-19T10:19:00+09:00",
+        "is_free": true,
+        "reservation_text": "予約なしで使える",
+        "evidence": {
+          "is_free": "無料開放施設のため、御予約無しで御利用いただけます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/22316.html ）",
+          "reservation_text": "無料開放施設のため、御予約無しで御利用いただけます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/22316.html ）"
+        }
+      }
     },
     {
       "key": "ground:谷田部多目的広場",
       "checked_at": "2026-12-27T17:35:00+09:00",
-      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/24007.html"
+      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/24007.html",
+      "booking": {
+        "checked_at": "2026-12-28T19:59:00+09:00",
+        "is_free": true,
+        "reservation_text": "予約なしで使える",
+        "evidence": {
+          "is_free": "無料開放施設のため、御予約無しで御利用いただけます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/24007.html ）",
+          "reservation_text": "無料開放施設のため、御予約無しで御利用いただけます（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/24007.html ）"
+        }
+      }
     },
     {
       "key": "ground:花畑近隣公園",
       "checked_at": "2026-12-27T17:35:00+09:00",
-      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html"
+      "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html",
+      "booking": {
+        "checked_at": "2026-12-30T11:00:00+09:00",
+        "is_free": true,
+        "reservation_rule": "10日前までに公園使用申請書を提出",
+        "evidence": {
+          "is_free": "花畑近隣公園のソフトボール場（使用料は無料）（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html ）／料金: 無料（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html ）",
+          "reservation_text": "ソフトボールグランドを使用しようとするときは、使用予定日の10日前までに公園使用申請書を公園・施設課に提出ください。（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002830.html ）"
+        }
+      }
     },
     {
       "key": "ground:つくばウェルネスパーク",
@@ -866,6 +1279,15 @@
       "hours_text": "平日 10:00〜22:00、土日祝 9:00〜22:00、多目的広場は9:00〜17:00",
       "closed_days_text": "第1・第3木曜日、12月31日、1月1日。プールや温浴施設は6月の定期点検の期間、多目的広場は芝生の養生日も休み（日程は施設に確認）",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1003184.html",
+      "booking": {
+        "checked_at": "2026-12-30T11:00:00+09:00",
+        "fee_text": "スポーツフィールド 1時間2,090円",
+        "reservation_rule": "スポーツフィールドは事前に予約",
+        "evidence": {
+          "fee_text": "多目的広場「スポーツフィールド」利用料金：1時間につき2,090円（ https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/4/1/1003184.html ）／2,090円（ https://tsukuba-wp.com/price/ ）",
+          "reservation_text": "スポーツフィールド（多目的広場）利用料金 ご利用には事前予約が必要です。（ https://tsukuba-wp.com/price/ ）"
+        }
+      },
       "evidence": {
         "hours_text": "平日 10:00～22:00 土日祝 9:00～22:00／多目的広場「スポーツフィールド」利用時間：午前9時から午後5時",
         "closed_days_text": "毎月第1木曜日及び第3木曜日、12月31日、1月1日／毎年6月はサステナスクエアの定期点検により蒸気の供給が停止するため、ヘルスプラザの定期点検も併せて実施しております。このため、定期点検期間は休館とさせていただきます／天然芝のため、養生日を設けております"
@@ -876,11 +1298,9 @@
       "checked_at": "2026-12-27T18:53:00+09:00",
       "hours_text": "9:00〜17:00（7・8月は19:00まで）",
       "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
-      "fee_text": "1面2時間550円",
       "evidence": {
         "hours_text": "午前9時から午後5時(夏期は午後7時)まで／「夏期」とは、7月及び8月をいう（つくば市豊里ゆかりの森条例施行規則 https://www1.g-reiki.net/tsukuba/reiki_honbun/e019RG00000383.html ）",
-        "closed_days_text": "1月5日から12月27日まで。ただし、月曜日(休日に当たるときは、その翌日)を除く（同施行規則）",
-        "fee_text": "1面につき 午前9時から午前11時まで、午前11時から午後1時まで、午後1時から午後3時まで、午後3時から午後5時まで、午後5時から午後7時まで 550円（つくば市豊里ゆかりの森条例 別表の6 https://www1.g-reiki.net/tsukuba/reiki_honbun/e019RG00000382.html ）"
+        "closed_days_text": "1月5日から12月27日まで。ただし、月曜日(休日に当たるときは、その翌日)を除く（同施行規則）"
       }
     },
     {

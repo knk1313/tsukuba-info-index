@@ -1,10 +1,18 @@
+from unittest.mock import create_autospec
+
 import pytest
 
 from tsukuba_pipeline.adapters.standard_facilities import (
     StandardFacilityOptions,
     classify_facility,
+    full_width_kana,
     parse_standard_facilities,
 )
+from tsukuba_pipeline.db import ExistingEntity, Repository
+from tsukuba_pipeline.http import PoliteFetcher
+from tsukuba_pipeline.reconcile import snapshot
+from tsukuba_pipeline.runner import Runner, RunSummary
+from tsukuba_pipeline.storage import RawStore
 
 OPTIONS = StandardFacilityOptions(
     city_slug="tsuchiura",
@@ -94,3 +102,95 @@ def test_uses_the_dataset_url_when_a_row_has_no_page():
     records = parse_standard_facilities(csv_bytes("A1,中央公民館,茨城県土浦市1,,,,,,,,,"), OPTIONS)
     assert records[0].source_url == "https://example.com/opendata"
     assert records[0].official_url is None
+
+
+@pytest.mark.parametrize(
+    ("written", "shown"),
+    [
+        ("吉野ｻﾝ・ﾋﾞﾚｯｼﾞ テニスコート", "吉野サン・ビレッジ テニスコート"),
+        ("ﾋﾞ", "ビ"),
+        ("ﾊﾟ", "パ"),
+        ("ｯ", "ッ"),
+        ("ｰ", "ー"),
+        ("･", "・"),
+        ("ｳﾞｨﾗ", "ヴィラ"),
+        ("ｽﾎﾟｰﾂ･ﾌﾟﾗｻﾞ", "スポーツ・プラザ"),
+        ("ｶﾞｷﾞｸﾞｹﾞｺﾞｻﾞｼﾞｽﾞｾﾞｿﾞﾀﾞﾁﾞﾂﾞﾃﾞﾄﾞ", "ガギグゲゴザジズゼゾダヂヅデド"),
+        ("ﾊﾞﾋﾞﾌﾞﾍﾞﾎﾞﾊﾟﾋﾟﾌﾟﾍﾟﾎﾟ", "バビブベボパピプペポ"),
+        ("ｦｧｨｩｪｫｬｭｮﾔﾕﾖﾜﾝ", "ヲァィゥェォャュョヤユヨワン"),
+    ],
+)
+def test_half_width_kana_becomes_full_width_with_its_voiced_mark_joined(written, shown):
+    assert full_width_kana(written) == shown
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "サン・ビレッジ",
+        "第①体育館（500㎡）",
+        "Ｂ＆Ｇ海洋センター",
+        "Ｎｏ．１　２番館 No.1",
+        "㈱つくば〜龍ヶ崎－館",
+        "\ufa19社",
+        "｢わらべ｣",
+        "",
+    ],
+)
+def test_everything_else_stays_as_the_city_wrote_it_since_a_blanket_nfkc_would_rewrite_official_names(name):
+    assert full_width_kana(name) == name
+
+
+def test_a_voiced_mark_that_joins_no_letter_is_left_alone_instead_of_becoming_a_combining_mark():
+    assert full_width_kana("ｱﾞﾝﾟ") == "アﾞンﾟ"
+
+
+HALF_WIDTH = "吉野ｻﾝ・ﾋﾞﾚｯｼﾞ テニスコート"
+FULL_WIDTH = "吉野サン・ビレッジ テニスコート"
+
+
+def test_a_facility_is_named_in_full_width_kana_but_keeps_the_key_it_was_stored_under():
+    with_id, without_id = parse_standard_facilities(
+        csv_bytes(f"A1,{HALF_WIDTH},茨城県土浦市1,,,,,,,,,", f",{HALF_WIDTH},茨城県土浦市1,,,,,,,,,"), OPTIONS
+    )
+    assert (with_id.name, without_id.name) == (FULL_WIDTH, FULL_WIDTH)
+    assert (with_id.external_key, without_id.external_key) == ("A1", f"name:{HALF_WIDTH}")
+
+
+def test_only_the_name_is_rewritten_and_which_rows_are_kept_is_still_decided_by_the_name_as_written():
+    records = parse_standard_facilities(
+        csv_bytes("A1,中央公民館,茨城県土浦市1,,,,,,ﾌﾟｰﾙは夏だけ,ﾌﾟｰﾙあり,,", "A2,ﾌﾟｰﾙ,茨城県土浦市2,,,,,,,,,"), OPTIONS
+    )
+    assert [(r.name, r.hours_text, r.summary) for r in records] == [("中央公民館", "ﾌﾟｰﾙは夏だけ", "ﾌﾟｰﾙあり")]
+
+
+def reread(origins: dict) -> tuple[Repository, RunSummary]:
+    record = parse_standard_facilities(csv_bytes(f"A1,{HALF_WIDTH},茨城県土浦市1,,,,,,,,,"), OPTIONS)[0]
+    repo = create_autospec(Repository, instance=True)
+    repo.find_by_source.return_value = ExistingEntity(
+        id="p1",
+        kind="facility",
+        status="published",
+        field_origins=origins,
+        snapshot=snapshot(record) | {"name": HALF_WIDTH},
+    )
+    summary = RunSummary(source="joso-facilities")
+    runner = Runner(repo=repo, fetcher=create_autospec(PoliteFetcher), store=create_autospec(RawStore))
+    runner.apply_record(record, "s1", "d1", "j1", True, "rule", summary)
+    return repo, summary
+
+
+def test_reading_the_file_again_renames_the_stored_facility_in_place_without_a_second_page_or_a_review():
+    repo, summary = reread({"name": {"by": "open_data"}})
+    repo.find_by_source.assert_called_once_with("s1", "A1")
+    assert repo.update_entity.call_args.args[2] == {"name": FULL_WIDTH}
+    assert (summary.created, summary.updated) == (0, 1)
+    repo.create_entity.assert_not_called()
+    repo.add_duplicate_candidate.assert_not_called()
+    repo.open_review.assert_not_called()
+
+
+def test_a_name_an_admin_already_corrected_is_not_overwritten_and_is_reported_as_a_conflict():
+    repo, _ = reread({"name": {"by": "human"}})
+    repo.update_entity.assert_not_called()
+    assert repo.open_review.call_args.args[3]["human_conflicts"] == ["name"]

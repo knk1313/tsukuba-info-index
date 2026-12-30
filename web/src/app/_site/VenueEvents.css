@@ -1,0 +1,60 @@
+.app__venues {
+  margin-bottom: 32px;
+}
+.app__venue-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 0 32px;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app__venue-list > li {
+  min-width: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.app__venue-list summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  list-style: none;
+  cursor: pointer;
+}
+.app__venue-list summary::-webkit-details-marker {
+  display: none;
+}
+.app__venue-list summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 6px 4px auto;
+  border: solid var(--color-text-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.app__venue-list details[open] > summary::after {
+  margin-bottom: -4px;
+  transform: rotate(225deg);
+}
+.app__venue-list summary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+.app__venue-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app__venue-list summary > :last-child {
+  flex: none;
+}
+.app__venue-list details > .app__links {
+  margin: 12px 0 16px;
+}

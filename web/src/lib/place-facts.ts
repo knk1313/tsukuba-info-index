@@ -18,7 +18,7 @@ export interface PlaceFact {
   value: string | null;
 }
 
-const COURT_TERMS = ["コート", "面数", "照明"];
+const LISTED_TERMS = ["コート", "面数", "照明", "施設"];
 const PARKING_LABEL = "駐車場";
 
 function sentences(text: string): string[] {
@@ -57,11 +57,32 @@ export function splitHours(hours: string | null, closedDays: string | null): { h
 }
 
 export function parkingSpaces(access: string | null | undefined): string | null {
-  return /^駐車場(\d+台(?:（有料）)?)$/.exec(access ?? "")?.[1] ?? null;
+  return /^駐車場(\d+台(?:（[有無]料）)?)$/.exec(access ?? "")?.[1] ?? null;
 }
 
-export function applicationDesk(reservation: string | null): string | null {
-  return /^申込先：([^。、：]+)$/.exec(reservation?.trim() ?? "")?.[1] ?? null;
+export function listedFacilities(summary: string | null): string | null {
+  return /^施設：([^。]+)/.exec(summary ?? "")?.[1] ?? null;
+}
+
+export function facilitiesWithoutNotes(facilities: string): string {
+  return facilities.replace(/（[^（）]*）/g, "");
+}
+
+export function facilityNames(facilities: string | null | undefined): string[] {
+  return facilitiesWithoutNotes(facilities ?? "")
+    .split("、")
+    .map((facility) => facility.trim().replace(/\d+面$/, ""))
+    .filter(Boolean);
+}
+
+export interface ApplicationDesk {
+  name: string;
+  rest: string;
+}
+
+export function applicationDesk(reservation: string | null): ApplicationDesk | null {
+  const [, name, rest] = /^申込先：([^。、：]+)(。[\s\S]*)?$/.exec(reservation?.trim() ?? "") ?? [];
+  return name ? { name, rest: rest ?? "" } : null;
 }
 
 function courtFacts(summary: string | null): { summary: string | null; rows: PlaceFact[] } {
@@ -71,7 +92,7 @@ function courtFacts(summary: string | null): { summary: string | null; rows: Pla
     const colon = part.indexOf("：");
     const term = part.slice(0, Math.max(colon, 0));
     const value = part.slice(colon + 1);
-    if (value && COURT_TERMS.includes(term)) rows.push({ term, value });
+    if (value && LISTED_TERMS.includes(term)) rows.push({ term, value });
     else rest.push(part);
   }
   return rows.length ? { summary: rest.join("。") || null, rows } : { summary, rows };
