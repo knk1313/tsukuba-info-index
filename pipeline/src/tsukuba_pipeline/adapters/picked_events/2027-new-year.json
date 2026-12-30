@@ -391,15 +391,15 @@
   },
   {
     "key": "ryugasaki-dezomeshiki-2027",
-    "checked_at": "2026-12-28T09:27:00+09:00",
+    "checked_at": "2026-12-30T11:51:00+09:00",
     "name": "令和9年龍ケ崎市消防出初式",
     "city_slug": "ryugasaki",
     "category_slug": "community",
-    "summary": "消防団34台と消防署9台の車両が、龍ケ崎商店街大通りをパレードします。9時40分からは大昭ホール龍ケ崎の玄関前で、龍ケ崎鳶職組合のはしご乗りと式典があります。荒天の場合は中止です。",
+    "summary": "9時から龍ケ崎商店街大通りを、消防団34台と消防署9台の車両がパレードします。9時40分からは大昭ホール龍ケ崎の玄関前で、龍ケ崎鳶職組合のはしご乗りと式典があります。荒天の場合は中止です。",
     "occurrences": [
       { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "09:00" }
     ],
-    "venue_name": "龍ケ崎商店街大通り、大昭ホール龍ケ崎",
+    "venue_name": "龍ケ崎商店街大通り（消防車両パレード）、大昭ホール龍ケ崎（はしご乗り・式典）",
     "address": "茨城県龍ケ崎市馴馬町2612番地",
     "organizer_name": "龍ケ崎市、龍ケ崎市消防団",
     "official_url": "https://www.city.ryugasaki.ibaraki.jp/anzen/bousai/syoubou/oshirase/dezome-chuushi.html",
@@ -1035,7 +1035,7 @@
   },
   {
     "key": "tsuchiura-dezomeshiki-2027",
-    "checked_at": "2026-12-28T09:17:00+09:00",
+    "checked_at": "2026-12-30T11:45:00+09:00",
     "name": "令和9年土浦市消防出初式",
     "city_slug": "tsuchiura",
     "category_slug": "community",
@@ -1043,13 +1043,15 @@
     "occurrences": [
       { "starts_on": "2027-01-09", "ends_on": "2027-01-09", "start_time": "08:10" }
     ],
-    "venue_name": "クラフトシビックホール土浦、川口運動公園周辺",
+    "venue_name": "クラフトシビックホール土浦（式典）、川口運動公園周辺（梯子乗り・分列行進・一斉放水）",
+    "address": "茨城県土浦市東真鍋町2-6",
     "official_url": "https://www.city.tsuchiura.lg.jp/tsuchiurashishobohonbu/news/page016792.html",
     "evidence": {
       "name": "令和9年土浦市消防出初式開催について",
       "occurrences": "令和9年1月9日(土曜日) / 式典 午前8時10分ころ",
       "year": "令和9年1月9日(土曜日)",
       "venue_name": "クラフトシビックホール土浦大ホール / 三帆ひろば脇プロムナード / 川口運動公園周回道路 / 川口二丁目／港町二丁目　土浦港",
+      "address": "〒300-0052 茨城県土浦市東真鍋町2-6（https://www.city.tsuchiura.lg.jp/craft-civic-hall-tsuchiura/news/page023775.html）",
       "summary": "木遣り歌、梯子乗り 午前10時20分ころ / 分列行進 午前10時50分ころ / 一斉放水 午前11時35分ころ / ※雨天時は式典のみの開催となります"
     }
   },
@@ -1107,51 +1109,57 @@
   },
   {
     "key": "tsuchiura-patlabor-exhibition-2027",
-    "checked_at": "2026-12-28T09:15:00+09:00",
+    "checked_at": "2026-12-29T11:28:00+09:00",
     "name": "機動警察パトレイバー＆EZY in 土浦市〔近未来レイバー展〕",
     "city_slug": "tsuchiura",
     "category_slug": "exhibition-workshop",
-    "summary": "「機動警察パトレイバー」に出てくるレイバーを主題にした展覧会です。作中のレイバー産業を紹介し、現代社会でのレイバーを考える展示と、全国のモデラーが作った立体作品が並びます。",
+    "summary": "「機動警察パトレイバー」に出てくるレイバーを主題にした展覧会です。作中のレイバー産業を紹介し、現代社会でのレイバーを考える展示と、全国のモデラーが作った立体作品が並びます。月曜は休館です。",
     "occurrences": [
-      { "starts_on": "2027-01-22", "ends_on": "2027-02-21", "start_time": "10:00", "end_time": "17:45" }
+      { "starts_on": "2027-01-22", "ends_on": "2027-01-24", "start_time": "10:00", "end_time": "17:45" },
+      { "starts_on": "2027-01-26", "ends_on": "2027-01-31", "start_time": "10:00", "end_time": "17:45" },
+      { "starts_on": "2027-02-02", "ends_on": "2027-02-07", "start_time": "10:00", "end_time": "17:45" },
+      { "starts_on": "2027-02-09", "ends_on": "2027-02-14", "start_time": "10:00", "end_time": "17:45" },
+      { "starts_on": "2027-02-16", "ends_on": "2027-02-21", "start_time": "10:00", "end_time": "17:45" }
     ],
     "venue_name": "土浦市民ギャラリー（アルカス土浦1階）",
-    "address": "土浦市大和町3-1",
+    "address": "茨城県土浦市大和町1番1号",
     "is_free": false,
     "fee_text": "一般1,400円、小中高700円、未就学児無料",
     "organizer_name": "土浦市",
     "official_url": "https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/patlabor/page023798.html",
     "evidence": {
       "name": "機動警察パトレイバー＆EZY in 土浦市〔近未来レイバー展〕",
-      "occurrences": "令和9年1月22日（金）から令和9年2月21日（日）まで / 10時00分から17時45分まで　※最終入場は17時30分まで",
+      "occurrences": "令和9年1月22日（金）から令和9年2月21日（日）まで / 10時00分から17時45分まで　※最終入場は17時30分まで / 休館日 月曜日（会場のページ https://www.city.tsuchiura.lg.jp/tsuchiurashimingallery/tanosimu/page010356.html。月曜日が国民の祝日にあたる場合は開館。展覧会のページに休みの記載はない）",
       "year": "令和9年1月22日（金）",
       "venue_name": "土浦市民ギャラリー　（アルカス土浦1階：土浦市大和町3-1）",
+      "address": "〒300-0036 茨城県土浦市大和町1番1号 アルカス土浦1階（https://www.city.tsuchiura.lg.jp/tsuchiurashimingallery/tanosimu/page010356.html。展覧会のページは大和町3-1）",
       "fee_text": "一般1,400円　/　小中高　700円 / 未就学児は無料です。",
       "summary": "作中におけるレイバー産業、現代社会におけるレイバーとは？などレイバーにフォーカスを当てた展示、 / さらには全国の凄腕モデラーによる立体造形物の展示を行います。"
     }
   },
   {
     "key": "tsuchiura-te-wo-tsunagu-2027",
-    "checked_at": "2026-12-28T09:14:00+09:00",
+    "checked_at": "2026-12-30T11:45:00+09:00",
     "name": "第57回 土浦市手をつなぐ子らの作品展",
     "city_slug": "tsuchiura",
     "category_slug": "exhibition-workshop",
-    "summary": "土浦市民ギャラリーのオープンギャラリー1・2・3を使う、子どもたちの作品展です。最終日は正午に終わります。",
+    "summary": "土浦市民ギャラリーのオープンギャラリー1・2・3を使う、子どもたちの作品展です。月曜は休館で、最終日は正午に終わります。",
     "occurrences": [
-      { "starts_on": "2027-01-22", "ends_on": "2027-01-26", "start_time": "10:00", "end_time": "18:00" },
+      { "starts_on": "2027-01-22", "ends_on": "2027-01-24", "start_time": "10:00", "end_time": "18:00" },
+      { "starts_on": "2027-01-26", "ends_on": "2027-01-26", "start_time": "10:00", "end_time": "18:00" },
       { "starts_on": "2027-01-27", "ends_on": "2027-01-27", "start_time": "10:00", "end_time": "12:00" }
     ],
     "venue_name": "土浦市民ギャラリー",
-    "address": "土浦市大和町3-1",
+    "address": "茨城県土浦市大和町1番1号",
     "is_free": true,
     "fee_text": "無料",
     "official_url": "https://www.city.tsuchiura.lg.jp/citizen_gallery.php?mode=detail&code=601",
     "evidence": {
       "name": "第57回　土浦市手をつなぐ子らの作品展",
-      "occurrences": "令和9年1月22日（金）～1月27日（水） / 午前10時～午後6時（最終日は正午まで）",
+      "occurrences": "令和9年1月22日（金）～1月27日（水） / 午前10時～午後6時（最終日は正午まで） / 休館日 月曜日（※祝日の場合は開館）",
       "year": "令和9年1月22日（金）",
       "venue_name": "土浦市民ギャラリー　オープンギャラリー1・2・3",
-      "address": "アルカス土浦1階：土浦市大和町3-1（パトレイバー展の会場の記載）",
+      "address": "〒300-0036 茨城県土浦市大和町1番1号 アルカス土浦1階（https://www.city.tsuchiura.lg.jp/tsuchiurashimingallery/tanosimu/page010356.html）",
       "fee_text": "入場無料",
       "summary": "第57回　土浦市手をつなぐ子らの作品展 / 土浦市民ギャラリー　オープンギャラリー1・2・3 / （最終日は正午まで）"
     }
