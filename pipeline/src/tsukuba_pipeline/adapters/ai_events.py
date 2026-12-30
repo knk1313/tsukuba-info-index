@@ -2,7 +2,7 @@ import logging
 import re
 import warnings
 import xml.etree.ElementTree as ElementTree
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import timedelta
 from typing import Literal
@@ -18,6 +18,7 @@ from tsukuba_pipeline.adapters.base import (
     PermanentExtractError,
     SourceSpec,
 )
+from tsukuba_pipeline.adapters.event_checks import CheckedEvent, event_checks, marked, with_check
 from tsukuba_pipeline.extract_ai import (
     PROMPT_VERSION,
     AIBudget,
@@ -108,6 +109,7 @@ class AIEventAdapter:
     summary_model: SummaryModel | None = None
     method: str = "ai"
     prompt_version: str = PROMPT_VERSION
+    checks: Mapping[str, CheckedEvent] | None = None
 
     def bind(self, model: PageModel, budget: AIBudget, summary_model: SummaryModel | None = None) -> "AIEventAdapter":
         prompt_version = self.prompt_version if summary_model is None else f"{PROMPT_VERSION}+{SUMMARY_PROMPT_VERSION}"
@@ -115,6 +117,10 @@ class AIEventAdapter:
 
     def with_known_pages(self, urls: Sequence[str]) -> "AIEventAdapter":
         return replace(self, known_pages=tuple(urls))
+
+    @property
+    def corrections(self) -> Mapping[str, CheckedEvent]:
+        return event_checks() if self.checks is None else self.checks
 
     @property
     def model_name(self) -> str | None:
@@ -125,13 +131,14 @@ class AIEventAdapter:
         links = rss_links(listing.body) if self.listing_kind == "rss" else html_links(listing.body, self.listing_url)
         host = urlsplit(self.listing_url).netloc
         documents = FetchedDocuments([listing])
+        corrections = self.corrections
         listed = select_links(links, host, self.include, self.exclude, self.max_pages)
         known = select_links(self.known_pages, host, None, None, len(self.known_pages))
         for url in dict.fromkeys(listed + known):
             try:
                 document = fetcher.get(url)
                 if url in listed or not led_elsewhere(document):
-                    documents.append(document)
+                    documents.append(marked(document, corrections))
             except Exception as error:
                 log.warning("skip %s: %r", url, error)
                 if url in listed and not page_gone(error):
@@ -152,7 +159,8 @@ class AIEventAdapter:
         if verified.record is None:
             log.info("skip %s: %s", document.url, verified.skipped_reason)
             return []
-        return [attach_summary(verified.record, text, self.summary_model)]
+        record = attach_summary(verified.record, text, self.summary_model)
+        return [with_check(record, text, self.corrections.get(document.url))]
 
 
 def _spec(slug: str, name: str, url: str, attribution: str, method: Literal["rss", "html"], notes: str) -> SourceSpec:
