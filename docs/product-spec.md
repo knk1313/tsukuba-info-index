@@ -127,7 +127,7 @@ discovered → extracted → pending_review → published ⇄ stale
 | `/spots/map` | 公園だけの地図と一覧。一覧は市町村ごとか、駅から近い順（直線距離）。遊具などで絞れない博物館などは出さない | Should |
 | `/workspaces`、`/workspaces/[id]` | 作業場所の一覧と詳細 | Should |
 | `/areas` | 地域の一覧。市町村は実際の位置関係に並べたマスで、これからの催しと全体の件数を出す。トップも同じ図にする | Should |
-| `/areas/[slug]`、`/areas/[slug]/[kind]`、`/areas/[slug]/[kind]/[category]` | 市町村またはエリアのまとめと、種類別、カテゴリ別の一覧。`[slug]`は市町村とエリアで重ならないように決める | Should |
+| `/areas/[slug]`、`/areas/[slug]/[kind]`、`/areas/[slug]/[kind]/[category]` | 市町村またはエリアのまとめと、種類別、カテゴリ別の一覧。まとめには、1件もない種類の枠を出さない（イベントを除く）。`[slug]`は市町村とエリアで重ならないように決める | Should |
 | `/seasons`、`/seasons/ume`、`/seasons/sakura` | 季節のページ。これから開かれる季節の催しと、花の名所と祭りの日程（[season-pages.md](season-pages.md)） | Should |
 | `/admin/...` | 管理画面 | Must |
 

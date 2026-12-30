@@ -9,11 +9,14 @@ import { FACILITY_INDEX_LABEL, FACILITY_INDEX_PATH } from "@/lib/facilities";
 import { featuredFirst, inRegion } from "@/lib/featured";
 import { PARK_MAP_LABEL, parkMapHref } from "@/lib/parks/parks";
 import {
+  placeWords,
   regionKind,
   regionListLabel,
   regionPath,
+  regionTopics,
   regionTotal,
   scopeFor,
+  shownKinds,
   summarize,
   withRecords,
   type RegionKind,
@@ -113,12 +116,14 @@ export async function regionSummaryMetadata(params: Promise<{ slug: string }>): 
   const { slug } = await params;
   const region = await findRegion(slug);
   if (!region) return { title: title("地域が見つかりません"), robots: { index: false } };
-  const total = regionTotal(summarize(await regionCounts(slug)));
+  const summaries = summarize(await regionCounts(slug));
+  const places = placeWords(summaries);
+  const subject = [`${region.name}で開かれるイベント`, ...(places.length > 0 ? [`${region.name}の${places.join("、")}`] : [])].join("と、");
   return regionMetadata(
     regionPath(slug),
-    `${regionPrefix(region)}のイベント・公共施設・公園`,
-    `${region.name}で開かれるイベントと、${region.name}の公共施設、公園、スポットを、出典と最終確認日時つきでまとめています。`,
-    meetsThreshold(total, INDEX_THRESHOLDS.areaSummary),
+    `${regionPrefix(region)}の${regionTopics(summaries)}`,
+    `${subject}を、出典と最終確認日時つきでまとめています。`,
+    meetsThreshold(regionTotal(summaries), INDEX_THRESHOLDS.areaSummary),
   );
 }
 
@@ -160,17 +165,17 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
   const placesOf = (kind: "facility" | "spot", usual: PlaceCardRow[]) => featuredFirst(featured[kind].filter(inRegion(region)), usual, SECTION_SIZE);
   const items = crumbs(region);
   const seasons = regionSeasonLinks(slug);
-  const sections = [
+  const sections = shownKinds([
     { summary: summaries[0], cards: events.items.map((row) => <EventDateRow key={row.public_id} row={row} now={now} />) },
     { summary: summaries[1], cards: placesOf("facility", facilities.items).map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "facility")} layout="compact" />) },
     { summary: summaries[2], cards: placesOf("spot", spots.items).map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "spot")} layout="compact" />) },
     { summary: summaries[3], cards: workspaces.items.map((row) => <PlaceCard key={row.public_id} place={toPlaceSummary(row, "workspace")} layout="compact" />) },
-  ];
+  ]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, regionPath(slug))) }} />
       <Breadcrumb items={items} />
-      <h1 className="app__page-title">{regionPrefix(region)}のイベント・公共施設・公園</h1>
+      <h1 className="app__page-title">{regionPrefix(region)}の{regionTopics(summaries)}</h1>
       {region.description && <p className="app__notice">範囲：{region.description}</p>}
       {sections.map(({ summary, cards }) => (
         <section key={summary.kind.segment} className="app__section">
