@@ -1,10 +1,18 @@
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from typing import Any
 
 from pydantic import ValidationError
 
-from tsukuba_pipeline.adapters.base import Adapter, BloomReports, ExtractContext, PermanentExtractError, standing
+from tsukuba_pipeline.adapters.base import (
+    EVENT_PICKS_SLUG,
+    Adapter,
+    BloomReports,
+    ExtractContext,
+    PermanentExtractError,
+    standing,
+)
 from tsukuba_pipeline.adapters.events import japan_today
 from tsukuba_pipeline.address_points import AddressPoints
 from tsukuba_pipeline.db import ExistingEntity, LastRead, MissingCategoryError, Repository, utcnow
@@ -24,12 +32,14 @@ from tsukuba_pipeline.municipalities import held_in
 from tsukuba_pipeline.reconcile import (
     Change,
     compare,
+    fee_to_fill,
     needs_human,
     origin_label,
     plan_update,
     rejected_summary_reasons,
     review_reasons_for_new,
     snapshot,
+    takes_over_filled_fee,
     venue_unread,
     withhold,
 )
@@ -231,28 +241,38 @@ class Runner:
     ) -> str:
         now = self.now()
         checked_at = record.verified_at
+        origin = origin_label(method, open_data)
+
+        def extracted() -> str:
+            return self.repo.insert_extraction(
+                document_id,
+                job_id,
+                method,
+                record,
+                record.model_dump(mode="json"),
+                record.external_key,
+                True,
+                [],
+                model=model,
+                prompt_version=prompt_version,
+            )
+
         existing = self.repo.find_by_source(source_id, record.external_key)
         if existing is None and isinstance(record, EventRecord):
             same, their_rank = self._same_event(record, rank)
             if same and rank > their_rank and record.event_status not in CALLED_OFF:
-                summary.unchanged += 1
+                current = self.repo.load_snapshot(same, "event")
+                fee = fee_to_fill(record, source_id, current, self.repo.field_origins(same), self.today())
+                if fee:
+                    self._fill_fee(same, fee, current, origin, extracted(), source_id, record.external_key)
+                    summary.updated += 1
+                else:
+                    summary.unchanged += 1
                 return same
             if same:
                 self.repo.add_entity_source(same, source_id, record.external_key, record.source_url, document_id, now)
                 existing = self.repo.find_by_source(source_id, record.external_key)
-        extraction_id = self.repo.insert_extraction(
-            document_id,
-            job_id,
-            method,
-            record,
-            record.model_dump(mode="json"),
-            record.external_key,
-            True,
-            [],
-            model=model,
-            prompt_version=prompt_version,
-        )
-        origin = origin_label(method, open_data)
+        extraction_id = extracted()
         if existing is None:
             reasons = review_reasons_for_new(record, open_data or False)
             if method == "ai" and "new" not in reasons:
@@ -281,8 +301,16 @@ class Runner:
             return entity_id
         called_off_elsewhere = False
         if isinstance(record, EventRecord):
-            if rank < standing(self.repo.entity_source_slugs(existing.id)):
-                self._follow_status(existing, record, origin, extraction_id, summary)
+            slugs = self.repo.entity_source_slugs(existing.id)
+            if rank < standing(slugs):
+                fee = {}
+                if EVENT_PICKS_SLUG not in slugs:
+                    fee = fee_to_fill(record, source_id, existing.snapshot, existing.field_origins, self.today())
+                if fee:
+                    self._fill_fee(
+                        existing.id, fee, existing.snapshot, origin, extraction_id, source_id, record.external_key
+                    )
+                self._follow_status(existing, record, origin, extraction_id, summary, filled=bool(fee))
                 self.repo.mark_seen(source_id, record.external_key, document_id, now)
                 return existing.id
             called_off_elsewhere = (
@@ -309,6 +337,8 @@ class Runner:
             plan.human_conflicts += moved.human_conflicts
         if record.category_slug and record.category_slug == existing.snapshot["category_slug"]:
             existing.field_origins.update(self.repo.confirm_category(existing.id, origin, extraction_id))
+        if takes_over_filled_fee(record, existing.field_origins):
+            existing.field_origins.update(self.repo.own_fee(existing.id, origin, extraction_id))
         public = existing.status in ON_THE_SITE
         verified = public and found.checked and not called_off_elsewhere
         if plan.unchanged:
@@ -368,14 +398,38 @@ class Runner:
                 return str(other["id"]), their_rank
         return None, 0
 
+    def _fill_fee(
+        self,
+        entity_id: str,
+        fee: Mapping[str, Any],
+        current: Mapping[str, Any],
+        origin: str,
+        extraction_id: str,
+        source_id: str,
+        external_key: str,
+    ) -> None:
+        self.repo.fill_fee(entity_id, fee, origin, extraction_id, source_id, external_key)
+        changes = [_change(name, current[name], value) for name, value in fee.items() if value != current[name]]
+        self.repo.add_revision(entity_id, origin, "source changed", changes, extraction_id)
+        self.repo.open_review(
+            entity_id, "important_change", extraction_id, {"fields": [change.field for change in changes]}
+        )
+
     def _follow_status(
-        self, existing: ExistingEntity, record: EventRecord, origin: str, extraction_id: str, summary: RunSummary
+        self,
+        existing: ExistingEntity,
+        record: EventRecord,
+        origin: str,
+        extraction_id: str,
+        summary: RunSummary,
+        filled: bool = False,
     ) -> None:
         before = existing.snapshot["event_status"]
         by_human = (existing.field_origins.get("event_status") or {}).get("by") == "human"
         if record.event_status not in CALLED_OFF or record.event_status == before or by_human:
             self.repo.touch_fetched(existing.id, verified=False, now=self.now())
-            summary.unchanged += 1
+            summary.updated += filled
+            summary.unchanged += not filled
             return
         self.repo.set_event_status(existing.id, record.event_status, origin, extraction_id)
         change = Change("event_status", before, record.event_status)
