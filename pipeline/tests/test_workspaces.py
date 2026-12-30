@@ -261,6 +261,7 @@ def test_the_source_is_a_hand_checked_list_and_not_open_data():
     ("key", "days"),
     [
         ("shimotsuma-library-reading-room", "2026年12月27日〜2027年1月5日は年末年始のため休館。"),
+        ("shimotsuma-library-reading-room", "、1月12日、"),
         ("tsukuba-capio-study-space", "年末年始（12月29日〜1月3日）、1月10日、1月18日。"),
         ("tsukubamirai-library-study-room", "12月29日〜1月4日、1月18日〜22日、"),
         ("hitachino-refre-free-space", "12月29日〜1月3日、2月11日"),
@@ -273,7 +274,7 @@ def test_a_study_place_names_the_days_this_winter_when_its_calendar_says_it_is_c
 
 def test_the_study_rooms_of_the_two_libraries_of_ryugasaki_say_which_days_of_the_new_year_they_close_early():
     by_key = {record.external_key: record for record in published()}
-    assert by_key["ryugasaki-library-study-room"].hours_text.endswith("（入れ替え制。12月31日は17:00まで）")
+    assert "1階 9:30〜13:00、13:30〜19:30（12月31日は17:00まで）。" in by_key["ryugasaki-library-study-room"].hours_text
     assert by_key["tatsunoko-library-telework-space"].hours_text.endswith("（入れ替え制。1月1日・2日は19:00まで）")
 
 

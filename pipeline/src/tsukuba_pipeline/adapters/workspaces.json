@@ -243,7 +243,7 @@
     "city_slug": "ryugasaki",
     "category_slug": "study-room",
     "address": "茨城県龍ケ崎市馴馬町2630番地",
-    "hours_text": "1階 9:30〜13:00、13:30〜19:30。2階 9:30〜13:00、13:30〜17:00（入れ替え制。12月31日は17:00まで）",
+    "hours_text": "1階 9:30〜13:00、13:30〜19:30（12月31日は17:00まで）。2階 9:30〜13:00、13:30〜17:00（入れ替え制）",
     "closed_days_text": "第2月曜日（祝日のときは翌日）、1月1日〜3日、特別館内整理期間",
     "reservation_text": "1階カウンターで座席札を受け取る",
     "conditions_text": "だれでも使える。1階34席、2階10席。パソコンは2階の学習席と1階の指定の席で使える。館内のWi-Fiは不具合で使えない（2026年12月15日のお知らせ。工事は年明け以降の見込み）",
@@ -387,7 +387,7 @@
     "category_slug": "study-room",
     "address": "茨城県下妻市砂沼新田35-1",
     "hours_text": "平日 9:00〜21:00、土日祝日 9:00〜17:00",
-    "closed_days_text": "2026年12月27日〜2027年1月5日は年末年始のため休館。月曜日（祝日の場合は開館）、12月28日〜1月4日、特別整理期間。ほかに、毎月最終水曜日",
+    "closed_days_text": "2026年12月27日〜2027年1月5日は年末年始のため休館。月曜日（祝日の場合は開館）、12月28日〜1月4日、1月12日、特別整理期間。ほかに、毎月最終水曜日",
     "conditions_text": "だれでも使える。2階の64席で、1人掛けと4人掛けの机がある。飲食は1階のラウンジだけ。館内のWi-Fiは一部で使えない",
     "access_text": "下妻駅から徒歩約20分",
     "amenities": {
@@ -407,7 +407,7 @@
       "power": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002079.html 電源コンセントの提供や資料のプリントサービスは行っておりません",
       "food_allowed": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002079.html 飲食は1階ラウンジのみ可能",
       "parking": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002071.html 駐車場（111台）",
-      "closed_days_text": "https://www.city.shimotsuma.lg.jp/data/doc/1761008732_doc_354_0.pdf 毎週月曜日（月曜日が祝日の場合は開館）、毎月最終水曜日（館内整理日）、年末年始（12月28日～1月4日）、特別整理期間（年1回）／https://www.ik.licsre-saas.jp/shimotsuma/webopac/library.do カレンダー 休館日 12月27日〜1月5日"
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/data/doc/1761008732_doc_354_0.pdf 毎週月曜日（月曜日が祝日の場合は開館）、毎月最終水曜日（館内整理日）、年末年始（12月28日～1月4日）、特別整理期間（年1回）／https://www.ik.licsre-saas.jp/shimotsuma/webopac/library.do カレンダー 休館日 12月27日〜1月5日、1月12日"
     }
   },
   {

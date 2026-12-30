@@ -329,7 +329,7 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
                   ) : (
                     row.value
                   )}
-                  {row.term === "利用時間" && week && <OpenWeek week={week} now={new Date(now)} />}
+                  {row.term === "利用時間" && week && <OpenWeek week={week} now={new Date(now)} closedDays={place.closed_days_text} />}
                   {row.term === "住所" && <MapLink name={entity.name} address={place.address} city={entity.city?.name ?? null} />}
                 </dd>
               </div>

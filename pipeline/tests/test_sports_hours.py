@@ -431,9 +431,7 @@ def test_a_childcare_support_base_gets_the_closing_days_its_own_page_gives_and_t
     assert bases["すぎのこクラブ"].closed_days_text == (
         "2026年12月26日〜2027年1月3日は年末年始のため休館。土曜日、日曜日"
     )
-    assert bases["かつらぎクラブ"].closed_days_text == (
-        "2026年12月29日〜2027年1月4日は年末年始のため休館。土曜日、日曜日"
-    )
+    assert bases["かつらぎクラブ"].closed_days_text == "土曜日、日曜日、年末年始（12月29日〜1月4日）"
     assert bases["ままとーんつどいの広場"].closed_days_text == "祝日"
     assert bases["こどもの森広場"].closed_days_text == "土曜日、日曜日、祝日、園が指定した日"
     assert bases["こどもの森広場"].hours_text == "月曜日〜金曜日 9:30〜12:00、13:30〜16:00"

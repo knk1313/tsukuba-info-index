@@ -108,6 +108,24 @@ describe("closing days that are not every week", () => {
   });
 });
 
+describe("dates that happen once", () => {
+  it("keep the ordinary week, since a closing on one day or a few days within a month says nothing about the other weeks", () => {
+    for (const closed of ["年末年始（12月29日〜1月3日）、1月18日、臨時休館日", "12月29日〜1月3日、2月11日", "年末年始（12月29日〜1月4日）、1月18日〜22日"]) {
+      expect(brief("9:00〜21:00", closed), closed).toBe(everyDay("9-21"));
+    }
+  });
+
+  it("keep the band when a note says the place shuts early on some days around New Year, alone or after another known note", () => {
+    for (const note of ["1月1日・2日は19:00まで", "12月31日は17:00まで", "入れ替え制。1月1日・2日は19:00まで"]) {
+      expect(hoursBands(`10:00〜20:00（${note}）`), note).toEqual(hoursBands("10:00〜20:00"));
+    }
+  });
+
+  it("take the band away when the early closing is at another time of the year or stands beside words nobody knows, since today could then be marked wrongly", () => {
+    for (const note of ["7月1日は19:00まで", "入れ替え制。予約が要る日は19:00まで"]) expect(hoursBands(`10:00〜20:00（${note}）`), note).toBeNull();
+  });
+});
+
 describe("texts whose ordinary week is not certain give no picture", () => {
   it("gives null when the hours differ by membership, floor, room, building use, season or school holidays", () => {
     for (const hours of [
