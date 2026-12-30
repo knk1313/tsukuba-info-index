@@ -45,8 +45,8 @@ const cardRules = (s: string) =>
   `${s} th.is-static{display:none}` +
   `${s} tbody{display:flex;flex-direction:column;gap:12px}` +
   `${s} tbody tr{padding:12px 14px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}` +
-  `${s} td,${s} td.is-end{display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px;padding:4px 0;border:0;text-align:start;justify-items:start;align-items:baseline;overflow-wrap:anywhere}` +
-  `${s} td::before{content:attr(data-label);color:var(--color-text-muted);font-size:var(--text-xs);font-weight:var(--font-weight-bold)}` +
+  `${s} td,${s} td.is-end{display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px;padding:4px 0;border:0;text-align:start;justify-items:start;align-items:start;overflow-wrap:anywhere}` +
+  `${s} td::before{content:attr(data-label);display:flex;align-items:center;min-height:calc(var(--text-sm) * var(--leading-normal));color:var(--color-text-muted);font-size:var(--text-xs);font-weight:var(--font-weight-bold)}` +
   `${s} td.bu-table__empty{display:block}` +
   `${s} td.bu-table__empty::before{content:none}` +
   `${s} tbody tr:hover td{background:transparent}`;

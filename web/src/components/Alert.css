@@ -60,7 +60,6 @@
 }
 .bu-alert__kind {
   margin-right: 8px;
-  font-size: var(--text-xs);
 }
 .bu-alert__body {
   overflow-wrap: anywhere;

@@ -66,6 +66,9 @@ a.bu-profile__name:focus-visible {
   padding: 0;
   list-style: none;
 }
+.bu-profile__links li {
+  display: flex;
+}
 .bu-profile__links a {
   display: inline-flex;
   align-items: center;

@@ -80,7 +80,7 @@
 }
 .app__nearby-list .app__nearby-number {
   align-self: start;
-  margin-top: 34px;
+  margin-top: calc(18px + var(--text-xs) * var(--leading-normal) + (var(--text-base) * var(--leading-normal) - 1.86em) / 2);
 }
 .app__nearby-list .bu-place {
   grid-column: 2;

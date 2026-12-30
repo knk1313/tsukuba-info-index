@@ -35,7 +35,7 @@
   padding: 20px 20px 12px 24px;
 }
 .bu-dialog__title {
-  margin: 4px 0 0;
+  margin: calc((32px - 1em * var(--leading-normal)) / 2) 0 0;
   font-size: var(--text-lg);
   font-weight: var(--font-weight-bold);
   line-height: var(--leading-normal);

@@ -8,6 +8,7 @@
   font-size: var(--text-xs);
   font-weight: var(--font-weight-bold);
   line-height: var(--leading-none);
+  vertical-align: calc(var(--glyph-middle) * (var(--text-base) - 1em));
   white-space: nowrap;
 }
 .bu-status--neutral {
