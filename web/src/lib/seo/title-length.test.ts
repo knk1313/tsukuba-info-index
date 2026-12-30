@@ -82,9 +82,9 @@ describe("titles too long for a search result", () => {
     expect(place(name, city)).toBe(expected);
   });
 
-  it("of a place keep the first fact even when the name alone fills the space, and add none that is not known", () => {
+  it("of a place keep two facts when the name alone fills the space, since the title is cut either way and a search still reads the rest, and add none that is not known", () => {
     const name = "セキショウ・チャレンジスタジアム(フットボールスタジアムつくば)";
-    expect(place(name, "つくば市")).toBe(`${name}（つくば市）の利用時間`);
+    expect(place(name, "つくば市")).toBe(`${name}（つくば市）の利用時間・休み`);
     expect(place(name, "つくば市", { parking: "yes" })).toBe(`${name}（つくば市）の駐車場`);
     expect(place(name, "つくば市", {})).toBe(`${name}（つくば市）`);
   });
@@ -97,6 +97,13 @@ describe("titles too long for a search result", () => {
     expect(place(name, "つくば市", { hours, closed, parking })).toBe(`${name}（つくば市）の利用時間・駐車場`);
     expect(place(`${name}（南側）`, "つくば市", { closed, reservation, parking })).toBe(`${name}（南側）（つくば市）の予約`);
     expect(place(`${name}（南側入口）`, "つくば市", { closed, fee })).toBe(`${name}（南側入口）（つくば市）の休み`);
+  });
+
+  it("of a place do not end with 駐車場 as the only fact, since a museum would then read like a car park", () => {
+    const center = "ホーミックふれあい公園 ネイチャーセンター";
+    const { closed, fee, reservation, parking } = ALL;
+    expect(place(center, "下妻市", { closed, fee, parking })).toBe(`${center}（下妻市）の休み`);
+    expect(place(`${center}A`, "下妻市", { reservation, parking })).toBe(`${center}A（下妻市）の予約`);
   });
 
   it("of an event drop the city that its name already says, and leave the date where it is when that is enough", () => {

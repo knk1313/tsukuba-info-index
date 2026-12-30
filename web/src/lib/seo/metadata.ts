@@ -256,8 +256,9 @@ export function placeHeading(facts: Pick<PlaceFacts, "name" | "city" | "hours" |
   const shortCity = cityUnlessNamed(facts.name, facts.city);
   const three = known.slice(0, HEADING_FACTS);
   const two = three.length > 1 ? withoutLeastNeeded(three) : three;
-  const one = two.length > 1 ? withoutLeastNeeded(two) : two;
-  return firstFitting([heading(facts.city ?? "つくば周辺", three), ...[three, two, one].map((shown) => heading(shortCity, shown))]);
+  const besidesParking = two.filter((fact) => fact !== "駐車場");
+  const one = besidesParking.length === 1 ? besidesParking : two.length > 1 ? withoutLeastNeeded(two) : two;
+  return firstFitting([heading(facts.city ?? "つくば周辺", three), ...[three, two, one, two].map((shown) => heading(shortCity, shown))]);
 }
 
 function parkingText(parking: string | null | undefined, access: string | null | undefined): string | null {
