@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Literal
@@ -395,9 +395,7 @@ class Repository:
         snapshots: dict[str, dict[str, Any]] = {}
         for kind in {row["kind"] for row in rows}:
             snapshots |= self.load_snapshots([str(row["id"]) for row in rows if row["kind"] == kind], kind)
-        return [
-            LastRead(_existing(row, snapshots[str(row["id"])]), row["source_slugs"], row["output"]) for row in rows
-        ]
+        return [LastRead(_existing(row, snapshots[str(row["id"])]), row["source_slugs"], row["output"]) for row in rows]
 
     def public_events_on_the_same_day(self, record: EventRecord) -> list[dict[str, Any]]:
         return self._all(
@@ -452,6 +450,21 @@ class Repository:
         self._exec(
             "update public.entities set field_origins = field_origins || %s where id = %s",
             (Jsonb({"event_status": {"by": origin, "extraction_id": extraction_id}}), entity_id),
+        )
+
+    def field_origins(self, entity_id: str) -> dict[str, Any]:
+        row = self._one("select field_origins from public.entities where id = %s", (entity_id,))
+        return dict(row["field_origins"] or {}) if row else {}
+
+    def fill_fee(self, entity_id: str, fee: Mapping[str, Any], origin: str, extraction_id: str, source_id: str) -> None:
+        self._exec(
+            "update public.events set fee_text = %s, is_free = %s where entity_id = %s",
+            (fee["fee_text"], fee["is_free"], entity_id),
+        )
+        filled = {"by": origin, "extraction_id": extraction_id, "filled_from": source_id}
+        self._exec(
+            "update public.entities set field_origins = field_origins || %s where id = %s",
+            (Jsonb(dict.fromkeys(fee, filled)), entity_id),
         )
 
     def add_entity_source(

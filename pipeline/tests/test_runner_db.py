@@ -1994,7 +1994,7 @@ def facts(repo: Repository, entity_id) -> dict:
 
 def test_a_picked_event_is_not_added_when_another_source_already_shows_it(repo):
     r = runner(repo)
-    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED)]))
+    r.run(FakeAdapter(FROM_A_LIST, [parade(**LISTED | {"fee_text": "無料"})]))
     result = r.run(FakeAdapter(PICKS, [parade()]))
     assert (result.created, result.updated, result.errors) == (0, 0, 0)
     assert entity(repo, "event-picks", "parade") is None
@@ -2143,6 +2143,66 @@ def test_the_hall_adds_no_page_and_no_fact_to_a_hand_checked_event(repo):
     assert r.run(FakeAdapter(HALLS, [parade(fee_text="500円", summary=None)])).created == 0
     r.run(FakeAdapter(HALLS, [parade(fee_text="700円", summary=None)], body=b"v2"))
     assert facts(repo, picked["id"]) == before
+
+
+FEE_AND_ORIGINS = """
+    select ev.fee_text, ev.is_free,
+      e.field_origins -> 'fee_text' as text_origin, e.field_origins -> 'is_free' as mark_origin
+    from public.entities e join public.events ev on ev.entity_id = e.id where e.id = %s
+"""
+
+
+def fee(repo: Repository, entity_id) -> tuple[str | None, bool | None]:
+    found = row(repo, FEE_AND_ORIGINS, entity_id)
+    return found["fee_text"], found["is_free"]
+
+
+def test_a_page_the_list_brought_without_a_fee_shows_the_fee_of_the_hall_and_stays_the_page_of_the_list(repo):
+    r = runner(repo)
+    listed = parade(**SHOW_IN_THE_LIST, fee_text=None)
+    r.run(FakeAdapter(FROM_A_LIST, [listed]))
+    shown = entity(repo, "t-from-a-list", "listed")
+    before = facts(repo, shown["id"])
+    result = r.run(FakeAdapter(HALLS, [parade(**SHOW, fee_text="3,500円", is_free=False)]))
+    assert (result.created, result.updated, result.errors) == (0, 1, 0)
+    assert facts(repo, shown["id"]) == before | {"fee_text": "3,500円"}
+    assert fee(repo, shown["id"]) == ("3,500円", False)
+    found = row(repo, FEE_AND_ORIGINS, shown["id"])
+    assert found["text_origin"] == found["mark_origin"]
+    assert (found["text_origin"]["by"], bool(found["text_origin"]["filled_from"])) == ("rule", True)
+    assert "important_change" in auto_approved(repo, shown["id"])
+    assert entity(repo, HALLS.slug, "parade") is None
+
+
+def test_a_filled_fee_outlives_later_reads_of_the_list_until_the_list_or_the_hall_says_something_else(repo):
+    r = runner(repo)
+    listed = parade(**SHOW_IN_THE_LIST, fee_text=None)
+    r.run(FakeAdapter(FROM_A_LIST, [listed]))
+    shown = entity(repo, "t-from-a-list", "listed")["id"]
+    r.run(FakeAdapter(HALLS, [parade(**SHOW, fee_text="3,500円", is_free=False)]))
+    checked = entity(repo, "t-from-a-list", "listed")["last_verified_at"]
+    assert r.run(FakeAdapter(FROM_A_LIST, [listed])).errors == 0
+    assert entity(repo, "t-from-a-list", "listed")["last_verified_at"] > checked
+    r.run(FakeAdapter(FROM_A_LIST, [listed.model_copy(update={"summary": "新しい概要"})], body=b"v2"))
+    assert fee(repo, shown) == ("3,500円", False)
+    r.run(FakeAdapter(HALLS, [parade(**SHOW, fee_text="4,000円", is_free=False)], body=b"v2"))
+    assert fee(repo, shown) == ("4,000円", False)
+    r.run(FakeAdapter(FROM_A_LIST, [listed.model_copy(update={"fee_text": "無料", "is_free": True})], body=b"v3"))
+    r.run(FakeAdapter(HALLS, [parade(**SHOW, fee_text="5,000円", is_free=False)], body=b"v3"))
+    assert fee(repo, shown) == ("無料", True)
+
+
+def test_a_page_of_the_hall_without_a_fee_shows_the_fee_of_the_list_but_a_hand_checked_event_does_not(repo):
+    r = runner(repo)
+    listed = parade(**SHOW_IN_THE_LIST, fee_text="500円", is_free=False)
+    r.run(FakeAdapter(HALLS, [parade(**SHOW, fee_text=None)]))
+    r.run(FakeAdapter(FROM_A_LIST, [listed]))
+    assert fee(repo, entity(repo, HALLS.slug, "parade")["id"]) == ("500円", False)
+    r.run(FakeAdapter(HALLS, [parade(**SHOW, fee_text=None, summary="新しい概要")], body=b"v2"))
+    assert fee(repo, entity(repo, HALLS.slug, "parade")["id"]) == ("500円", False)
+    r.run(FakeAdapter(PICKS, [parade(external_key="picked", occurrences=[day(20)], fee_text=None)]))
+    r.run(FakeAdapter(HALLS, [parade(external_key="other", occurrences=[day(20)], fee_text="700円")], body=b"v3"))
+    assert fee(repo, entity(repo, "event-picks", "picked")["id"]) == (None, None)
 
 
 def test_two_events_of_the_hall_are_never_put_together(repo):

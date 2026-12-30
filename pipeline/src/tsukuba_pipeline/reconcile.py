@@ -1,5 +1,6 @@
 from collections.abc import Mapping, Sequence, Set
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 from tsukuba_pipeline.records import EventRecord, PlaceRecord, Record
@@ -91,11 +92,23 @@ class Plan:
         return any(change.field in IMPORTANT_FIELDS for change in self.changes) or bool(self.human_conflicts)
 
 
+FEE_FIELDS = ("fee_text", "is_free")
+
+
+def filled_fee_fields(origins: Mapping[str, Any]) -> frozenset[str]:
+    filled = all((origins.get(name) or {}).get("filled_from") for name in FEE_FIELDS)
+    return frozenset(FEE_FIELDS) if filled else frozenset()
+
+
 def plan_update(current: Mapping[str, Any], incoming: Mapping[str, Any], origins: Mapping[str, Any]) -> Plan:
     plan = Plan()
+    says_no_fee = all(incoming.get(name) is None for name in FEE_FIELDS)
+    keeps_filled = filled_fee_fields(origins) if says_no_fee else frozenset()
     for name, after in incoming.items():
         before = current.get(name)
         if before == after or (name in NO_OPINION_WHEN_NONE and after is None) or (name == "audiences" and after == []):
+            continue
+        if name in keeps_filled:
             continue
         change = Change(field=name, before=before, after=after)
         if (origins.get(name) or {}).get("by") == "human":
@@ -153,6 +166,32 @@ def mismatched_fields(flags: Sequence[str]) -> set[str]:
     }
 
 
+def fee_to_fill(
+    record: EventRecord, source_id: str, current: Mapping[str, Any], origins: Mapping[str, Any], today: date
+) -> dict[str, Any]:
+    said = stated(record)
+    fee = {name: said[name] for name in FEE_FIELDS if name in said}
+    shown = {name: current.get(name) for name in FEE_FIELDS}
+    holders = [origins.get(name) or {} for name in FEE_FIELDS]
+    ahead = {
+        (session["starts_on"], session["ends_on"])
+        for session in current.get("occurrences") or ()
+        if session["ends_on"] >= today.isoformat()
+    }
+    days = {(session.starts_on.isoformat(), session.ends_on.isoformat()) for session in record.occurrences}
+    if (
+        not fee
+        or fee == shown
+        or mismatched_fields(record.flags).intersection(FEE_FIELDS)
+        or any(holder.get("by") == "human" for holder in holders)
+        or not ahead <= days
+    ):
+        return {}
+    empty = all(value is None for value in shown.values())
+    ours = all(holder.get("filled_from") == source_id for holder in holders)
+    return fee if empty or ours else {}
+
+
 def withhold_unverified_facts(plan: Plan, flags: Sequence[str]) -> list[str]:
     rejected = mismatched_fields(flags)
     changed = {change.field: change.after for change in plan.changes + plan.human_conflicts}
@@ -189,7 +228,8 @@ def _shows_what_the_page_said(record: Record, current: Mapping[str, Any], origin
     incoming = snapshot(record)
     not_stated = {name for name in ("official_url", "venue_name") if incoming.get(name) is None}
     named_only = {"category_slug"} if not (origins.get("category_slug") or {}).get("extraction_id") else set()
-    return any(current.get(name) not in (None, []) for name in (PAGE_FIELDS | not_stated) - named_only)
+    from_elsewhere = named_only | filled_fee_fields(origins)
+    return any(current.get(name) not in (None, []) for name in (PAGE_FIELDS | not_stated) - from_elsewhere)
 
 
 def compare(record: Record, current: Mapping[str, Any], origins: Mapping[str, Any]) -> Comparison:
