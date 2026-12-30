@@ -12,6 +12,7 @@ from tsukuba_pipeline.adapters.sports_hours import (
     DATA_FILE,
     parse_sports_hours,
     with_checked_hours,
+    with_hours_checked_by_name,
 )
 from tsukuba_pipeline.adapters.tsukuba_facilities import TSUKUBA_FACILITIES
 from tsukuba_pipeline.http import FetchResult
@@ -233,7 +234,7 @@ def test_refuses_an_entry_that_cannot_be_traced(missing):
 
 @pytest.mark.parametrize(
     "field",
-    ["address", "hours_text", "closed_days_text", "summary", "reservation_text", "fee_text", "conditions_text"],
+    ["name", "address", "hours_text", "closed_days_text", "summary", "reservation_text", "fee_text", "conditions_text"],
 )
 def test_refuses_a_fact_without_the_words_of_the_official_page(field):
     with pytest.raises(ValueError):
@@ -292,6 +293,8 @@ def test_a_community_center_of_moriya_closes_two_days_less_over_the_new_year_tha
         assert centers[name].closed_days_text == "第2水曜日、年末年始（12月29日〜1月3日）、臨時休館日"
         assert centers[name].hours_text == "9:00〜17:00"
         assert centers[name].conditions_text.endswith("図書室は、ほかに第1月曜日と12月28日、1月4日も休み")
+        assert centers[name].name == f"もりりん{name.removesuffix('公民館')}（{name}）"
+        assert centers[name].external_key == f"facility:{name}"
 
 
 @pytest.mark.parametrize(
@@ -513,6 +516,34 @@ def test_a_link_the_spreadsheet_misspells_is_replaced_by_the_one_the_city_lists(
 def test_the_tennis_court_of_tatsuzawa_park_shows_the_same_fee_as_matsugaoka_and_not_the_old_note():
     court = checked("moriya", "sports:立沢公園テニスコート")
     assert court.fee_text == "1時間 市内の人320円、市外の人540円"
+
+
+@pytest.mark.parametrize(
+    ("city", "key", "name"),
+    [
+        ("tsuchiura", "川口運動公園（野球場）", "J:COMスタジアム土浦（川口運動公園野球場）"),
+        ("tsuchiura", "川口運動公園（陸上競技場）", "J:COMフィールド土浦（川口運動公園陸上競技場）"),
+        ("tsuchiura", "神立公園野球場", "田中冷設神立野球場（神立公園野球場）"),
+        ("tsuchiura", "新治運動公園（野球場）", "雅電設ファミリー球場新治（新治運動公園野球場）"),
+        (
+            "tsuchiura",
+            "新治運動公園（多目的グラウンド）",
+            "つくば電気通信新治グラウンド（新治運動公園多目的グラウンド）",
+        ),
+        ("tsuchiura", "水郷プール", "H-NACヒューナックアクアパーク水郷（水郷プール）"),
+        ("tsuchiura", "市民会館", "クラフトシビックホール土浦（土浦市民会館）"),
+        ("joso", "石下総合体育館", "LIXIL石下総合体育館"),
+        ("joso", "図書館", "常総市立図書館"),
+        ("joso", "地域交流センター", "地域交流センター（豊田城）"),
+        ("ami", "あみ子育て支援センター", "まつうらわくわくパークあみ（あみ子育て支援センター）"),
+    ],
+)
+def test_a_place_shows_the_name_on_its_sign_with_the_old_one_and_keeps_its_key_so_its_page_stays_where_it_is(
+    city, key, name
+):
+    facts = parse_sports_hours(DATA_FILE.read_bytes())[city][key]
+    [record] = with_hours_checked_by_name([place(external_key="0001", name=key)], {key: facts})
+    assert (record.name, record.external_key) == (name, "0001")
 
 
 def test_the_exchange_center_of_joso_says_that_its_fee_is_waived_until_the_end_of_march():

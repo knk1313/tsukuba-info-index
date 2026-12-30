@@ -497,7 +497,7 @@
   {
     "key": "ami-health-welfare-center",
     "checked_at": "2026-12-27T15:59:00+09:00",
-    "name": "総合保健福祉会館",
+    "name": "総合保健福祉会館（さわやかセンター）",
     "city_slug": "ami",
     "category_slug": "other",
     "address": "茨城県稲敷郡阿見町阿見4671-1",
@@ -506,6 +506,7 @@
     "closed_days_text": "土曜日、日曜日、祝日、年末年始（12月29日〜1月3日）",
     "official_url": "https://www.town.ami.lg.jp/0000001583.html",
     "evidence": {
+      "name": "総合保健福祉会館（さわやかセンター）",
       "address": "阿見町阿見4671－1",
       "hours_text": "午前8時30分～午後5時15分",
       "closed_days_text": "年末年始（12月29日～1月3日）"

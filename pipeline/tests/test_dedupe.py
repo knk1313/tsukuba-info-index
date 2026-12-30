@@ -183,6 +183,46 @@ def test_the_nicknames_of_the_community_centers_in_moriya_are_known():
 
 
 @pytest.mark.parametrize(
+    ("name", "venues"),
+    [
+        ("もりりん中央（中央公民館）", ["もりりん中央 ホール", "中央公民館", "もりりん中央（守谷市百合ケ丘二丁目）"]),
+        ("もりりん高野（高野公民館）", ["もりりん高野", "高野公民館 和室"]),
+        (
+            "クラフトシビックホール土浦（土浦市民会館）",
+            ["クラフトシビックホール土浦 大ホール", "土浦市民会館", "市民会館"],
+        ),
+        ("H-NACヒューナックアクアパーク水郷（水郷プール）", ["水郷プール"]),
+        ("田中冷設神立野球場（神立公園野球場）", ["神立公園野球場"]),
+        ("LIXIL石下総合体育館", ["石下総合体育館", "LIXIL石下総合体育館"]),
+        ("地域交流センター（豊田城）", ["地域交流センター ホール"]),
+        (
+            "まつうらわくわくパークあみ（あみ子育て支援センター）",
+            ["あみ子育て支援センター", "まつうらわくわくパークあみ"],
+        ),
+        ("総合保健福祉会館（さわやかセンター）", ["総合保健福祉会館"]),
+    ],
+)
+def test_an_event_finds_a_renamed_place_by_its_old_name_and_by_its_new_one(name, venues):
+    for venue in venues:
+        assert match_venue(venue, [("1", name), ("2", "別の施設")]) == "1", venue
+
+
+def test_an_event_in_a_sports_park_is_not_linked_to_the_only_court_left_with_the_old_kind_of_name():
+    parks = [
+        ("1", "J:COMスタジアム土浦（川口運動公園野球場）"),
+        ("2", "J:COMフィールド土浦（川口運動公園陸上競技場）"),
+        ("3", "川口運動公園（テニスコート）"),
+        ("4", "雅電設ファミリー球場新治（新治運動公園野球場）"),
+        ("5", "つくば電気通信新治グラウンド（新治運動公園多目的グラウンド）"),
+        ("6", "新治運動公園（テニスコート）"),
+    ]
+    assert match_venue("川口運動公園", parks) is None
+    assert match_venue("新治運動公園", parks) is None
+    assert match_venue("J:COMフィールド土浦（川口運動公園陸上競技場）", parks) == "2"
+    assert match_venue("J:COMスタジアム土浦", parks) == "1"
+
+
+@pytest.mark.parametrize(
     ("venue", "name"),
     [
         ("筑波大学 中央図書館", "つくば市立中央図書館"),
