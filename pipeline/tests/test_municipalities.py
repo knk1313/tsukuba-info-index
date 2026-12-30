@@ -6,9 +6,10 @@ from pathlib import Path
 import pytest
 
 from tsukuba_pipeline.adapters.events import parse_moriya_events
-from tsukuba_pipeline.municipalities import CITIES, held_in
+from tsukuba_pipeline.municipalities import CHECKED_VENUES, CITIES, held_in
 
 SEED = Path(__file__).parents[2] / "supabase" / "seed.sql"
+CHECKED_ADDRESSES = {"霞ケ浦文化体育会館": "茨城県土浦市大岩田1051"}
 
 
 def test_the_covered_municipalities_are_the_rows_the_database_starts_with():
@@ -66,6 +67,22 @@ def test_a_place_name_without_the_word_for_city_or_town_proves_nothing_so_the_ci
 )
 def test_a_venue_whose_address_was_checked_puts_the_event_in_its_city_though_its_name_carries_no_city(written):
     assert held_in("ami", None, written) == ("tsuchiura", [])
+
+
+def test_every_checked_venue_has_its_official_address_written_here_and_nothing_else_is_listed():
+    assert CHECKED_ADDRESSES.keys() == CHECKED_VENUES.keys()
+
+
+@pytest.mark.parametrize("venue", CHECKED_VENUES)
+def test_the_city_in_the_table_is_the_one_its_address_gives_whichever_city_the_source_is_in(venue):
+    for source in CITIES:
+        assert held_in(source, CHECKED_ADDRESSES[venue], None) == (CHECKED_VENUES[venue], [])
+        assert held_in(source, None, venue) == (CHECKED_VENUES[venue], [])
+        assert held_in(source, CHECKED_ADDRESSES[venue], venue) == (CHECKED_VENUES[venue], [])
+
+
+def test_the_address_and_the_name_of_the_hall_the_ami_leaflet_gives_agree_on_tsuchiura():
+    assert held_in("ami", "茨城県土浦市大岩田1051", "霞ヶ浦文化体育会館") == ("tsuchiura", [])
 
 
 def test_a_checked_venue_that_stands_beside_another_municipality_does_not_decide_between_the_two():
