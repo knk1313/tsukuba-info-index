@@ -36,12 +36,11 @@
     "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html",
     "evidence": {
       "address": "本城町三丁目36番地1",
-      "hours_text": "9時00分から22時00分まで／https://www.city.shimotsuma.lg.jp/data/doc/1785377670_doc_482_0.pdf 屋根改修工事に伴い休館しておりましたLIXIL下妻総合体育館の利用を段階的に再開します。",
+      "hours_text": "9時00分から22時00分まで／https://www.city.shimotsuma.lg.jp/data/doc/1785377670_doc_482_0.pdf ９月１日~（全面再開）　火~日曜日　午前９時~午後10時",
       "closed_days_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 休館日：毎週月曜時（月曜日が国民の祝日にあたる時は翌日）、年末年始（12月28日～1月4日）",
       "reservation_text": "使用3日前までに、それぞれの申請場所へ利用許可申請をして、許可を受けて、使用料を前納してください。",
       "summary": "主競技場・卓球場・格技場"
-    },
-    "conditions_text": "屋根の改修のあと、段階的に再開している。使える部屋は体育館に確認"
+    }
   },
   {
     "key": "shimotsuma-chiyokawa-sports-park",

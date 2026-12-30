@@ -435,7 +435,7 @@
     "summary": "サロン棟にサロン（約50人）とラウンジ・キッチン（約20人）、コミュニティ棟に教室2つ（約20人・約10人）がある。",
     "hours_text": "9:00〜17:00（コミュニティ棟は22:00まで）",
     "closed_days_text": "水曜日、年末年始（12月29日〜1月3日）",
-    "reservation_text": "2か月前から窓口で申請する。1か月前からは市の公式LINEでも予約できる",
+    "reservation_text": "初めに団体登録をして、市の公式LINEで1か月前から予約する。自治組織と、多くの市民に向けた催しをする団体は、2か月前から窓口で申請できる",
     "access_text": "バス停「藤ケ丘5丁目」から徒歩約5分。駐車場は36台",
     "amenities": {
       "parking": "yes",
@@ -448,7 +448,7 @@
       "hours_text": "午前9時から午後5時まで／午後10時まで利用可（コミュニティ棟）",
       "closed_days_text": "水曜日、年末年始（12月29日から翌年1月3日まで）",
       "conditions_text": "市内在住・在勤・在学の方のグループ、団体等",
-      "reservation_text": "【1ヶ月以内：LINE予約、2ヶ月以内：窓口申請】",
+      "reservation_text": "【1ヶ月以内：LINE予約、2ヶ月以内：窓口申請】／団体登録を行う。／申請受付は、1ヶ月前から可能です。／住民自治組織、多数の市民を対象としたイベントを実施する団体は2ヶ月前から申請が可能です。",
       "parking": "駐車台数：36台",
       "access_text": "バス停「藤ケ丘5丁目」で下車・徒歩約5分",
       "wifi": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/sonota/2013091903998.html 龍ケ崎市市民交流プラザ"
@@ -464,7 +464,7 @@
     "address": "茨城県龍ケ崎市馴馬町2445番地",
     "summary": "市民活動を支える拠点。大小の会議室、多目的室、和室、工作室、PC教室がある。会議室・PC教室・和室は、予約すれば19:00〜22:00も使える。",
     "hours_text": "火〜土曜日 9:00〜19:00、日曜日・祝日 9:00〜17:00",
-    "closed_days_text": "月曜日、年末年始",
+    "closed_days_text": "月曜日、年末年始（12月28日〜1月4日）",
     "fee_text": "部屋の使用は無料",
     "reservation_text": "2か月前から、窓口にある申請書で申し込む（受付は9:00〜17:00）。電話では予約できない。夜間は1週間前までに予約",
     "amenities": {
@@ -476,7 +476,7 @@
       "address": "https://www.city.ryugasaki.ibaraki.jp/shisei/zaisei/shiteikannrisya/R7hyouka.files/R7_shimin_katsudo.pdf 龍ケ崎市馴馬町 2445 番地",
       "summary": "https://www.city.ryugasaki.ibaraki.jp/shisei/zaisei/shiteikannrisya/R7hyouka.files/R7_shimin_katsudo.pdf ＰＣ教室、工作室、小会議室、多目的室、大会議室、和室",
       "hours_text": "午前9時から午後7時まで（日曜日・祝日は午後5時まで）／午後7時から午後10時まで 各会議室・コンピュータ室・和室のみ（要予約）",
-      "closed_days_text": "毎週月曜日・年末年始",
+      "closed_days_text": "毎週月曜日・年末年始／https://www.city.ryugasaki.ibaraki.jp/shisei/koho/oshirase/2026-2027.html 市民活動センター 12月27日（日曜日）まで、1月5日（火曜日）から",
       "fee_text": "部屋使用は無料",
       "reservation_text": "電話での予約はできません／申請受付期間は、2か月前から受付いたします。／夜間利用は1週間前までに予約が必要",
       "wifi": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/sonota/2013091903998.html 龍ケ崎市市民活動センター",
@@ -632,7 +632,7 @@
     "address": "茨城県龍ケ崎市中里3丁目2番1",
     "summary": "総合運動公園にある市の総合体育館。メインとサブのアリーナ、柔道場、剣道場、トレーニング室、25mの屋内プール、ボルダリングの壁がある。プールは3月と9月に1週間ほど休む。",
     "hours_text": "9:00〜22:00（最終入場は21:45）",
-    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
     "reservation_text": "団体は電話か窓口で予約。市内在住・在勤・在学の人は3か月前の月の初日から。プールとトレーニング室の個人利用は予約がいらず、券売機で利用券を買う",
     "access_text": "龍ケ崎市駅東口から総合運動公園行きのバスで「総合運動公園」下車。駐車場は一般用69台",
     "amenities": {
@@ -644,7 +644,7 @@
       "address": "茨城県龍ケ崎市中里3丁目2番1",
       "summary": "37m×47m／32m×20m／128畳＝8間×8間／16m×15m／25m×17m／8コース／最大水深1.30m／ボルダリング、https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/sougoukouen/undokoen_access.html プール清掃と施設点検のためプールのみ3月と9月に1週間程度休館します。",
       "hours_text": "9:00〜22:00(最終利用時間21:45)",
-      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日",
+      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日／https://www.city.ryugasaki.ibaraki.jp/shisei/koho/oshirase/2026-2027.html ニューライフアリーナ 12月27日（日曜日）まで、1月5日（火曜日）から",
       "reservation_text": "電話や窓口での予約受付となります。インターネット予約は行っておりません。／屋内・屋外プール、トレーニング室などを個人で利用される場合、予約の必要はありません。／備え付けの券売機で利用券を購入し、ご入場ください。、https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/shisetsu-yoyaku.html 龍ケ崎市民（通勤・通学含む）又は市内の団体：3ケ月前の初日から",
       "parking": "一般用69台／身障者用5台",
       "access_text": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/sougoukouen/undokoen_access.html 龍ケ崎市駅東口のりば4「総合運動公園行」→総合運動公園（下車）",
@@ -660,7 +660,7 @@
     "address": "茨城県龍ケ崎市松ケ丘2丁目16番地1",
     "summary": "両翼100m、センター123mの市の野球場。約1,400席のスタンド、芝生席、ナイター照明がある。",
     "hours_text": "4〜10月 6:00〜21:00、3月と11月1日〜12月27日 6:00〜17:00",
-    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
     "reservation_text": "電話か窓口（ニューライフアリーナ龍ケ崎）で予約。市内在住・在勤・在学の人は3か月前の月の初日から",
     "access_text": "駐車場は普通車230台、大型車4台",
     "amenities": {
@@ -671,7 +671,7 @@
       "address": "茨城県龍ケ崎市松ケ丘2丁目16番地1",
       "summary": "https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/sougoukouen/stadium/gaiyo-stadium.html 両翼100m、センター123m／ベンチシート約1400席／30灯×6基、高さ29.1m",
       "hours_text": "4月1日から10月31日：6:00∼21:00／11月1日から12月27日：6:00∼17:00、https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/sougoukouen/stadium/gaiyo-stadium.html 3月1日から3月31日まで：午前6時から午後5時まで",
-      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日",
+      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日／https://www.city.ryugasaki.ibaraki.jp/shisei/koho/oshirase/2026-2027.html TOKIWAスタジアム 12月27日（日曜日）まで、1月5日（火曜日）から",
       "reservation_text": "電話や窓口での予約受付となります。インターネット予約は行っておりません。、https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/shisetsu-yoyaku.html 龍ケ崎市民（通勤・通学含む）又は市内の団体：3ケ月前の初日から",
       "parking": "普通車230台／大型車4台"
     }
@@ -685,7 +685,7 @@
     "address": "茨城県龍ケ崎市7053番地1",
     "summary": "高砂運動公園広場にある体育館。バスケットボール1面、バドミントン3面、卓球10台分の広さがある。",
     "hours_text": "9:00〜22:00",
-    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
     "reservation_text": "市内在住・在勤・在学の人は利用日の3か月前から。ネット予約（ID登録が必要）か、たつのこアリーナへ電話か窓口で申し込む",
     "access_text": "駐車場は15台",
     "amenities": {
@@ -696,7 +696,7 @@
       "address": "茨城県龍ケ崎市7053番地1",
       "summary": "バスケットボールで1面、バドミントンで3面、卓球で10台分の面積となっております。",
       "hours_text": "【体育館】9:00〜22:00",
-      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日",
+      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日／https://www.city.ryugasaki.ibaraki.jp/shisei/koho/oshirase/2026-2027.html 高砂体育館 12月27日（日曜日）まで、1月5日（火曜日）から",
       "reservation_text": "施設の予約（電話可）・利用許可申請は「たつのこアリーナ」までお願いします。／在住者・在勤者・在学者は利用日の3ヶ月前〜利用日時。、https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/shisetsu-yoyaku.html インターネットでの予約は、上の表の予約受付開始日の午前9時から受け付けます。／市内在住・在勤・在学の方でID及びパスワードを登録している方が利用できます。",
       "parking": "15台"
     }
@@ -710,7 +710,7 @@
     "address": "茨城県龍ケ崎市7053番地1",
     "summary": "高砂運動公園広場にある少年用の野球場。",
     "hours_text": "6:00〜19:00",
-    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月29日〜1月3日）",
     "reservation_text": "市内在住・在勤・在学の人は利用日の2か月前から。ネット予約（ID登録が必要）か、たつのこアリーナへ電話か窓口で申し込む",
     "access_text": "駐車場は15台",
     "amenities": {
@@ -721,7 +721,7 @@
       "address": "茨城県龍ケ崎市7053番地1",
       "summary": "龍ケ崎市高砂運動公園広場(高砂体育館・高砂野球場)／野球場（少年用） 5,862m²",
       "hours_text": "【野球場】6:00〜19:00",
-      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日",
+      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日／https://www.city.ryugasaki.ibaraki.jp/shisei/koho/oshirase/2026-2027.html 市の運動広場 12月28日（月曜日）まで、1月4日（月曜日）から",
       "reservation_text": "施設の予約（電話可）・利用許可申請は「たつのこアリーナ」までお願いします。／在住者・在勤者・在学者は利用日の2ヶ月前〜利用日時。、https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/shisetsu-yoyaku.html インターネットでの予約は、上の表の予約受付開始日の午前9時から受け付けます。／市内在住・在勤・在学の方でID及びパスワードを登録している方が利用できます。",
       "parking": "15台",
       "fee_text": "野球場（少年用） 1時間あたり利用料 無"
@@ -738,7 +738,7 @@
     "address": "茨城県龍ケ崎市長沖町1490番地2",
     "summary": "北文間運動広場にある体育館。ミニバスケットボール1面、6人制バレーボール1面、バドミントン3面、フットサル1面、卓球台6台分の広さがある。",
     "hours_text": "9:00〜22:00",
-    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
     "reservation_text": "市内在住・在勤・在学の人は利用日の3か月前から。ネット予約（ID登録が必要）か、たつのこアリーナへ電話か窓口で申し込む",
     "access_text": "駐車場は42台",
     "amenities": {
@@ -749,7 +749,7 @@
       "address": "茨城県龍ケ崎市長沖町1490番地2",
       "summary": "ミニバスケットボール1面/6人制バレーボール1面/バドミントン3面/卓球台6台/フットサル1面",
       "hours_text": "【体育館】9:00〜22:00",
-      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日",
+      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日／https://www.city.ryugasaki.ibaraki.jp/shisei/koho/oshirase/2026-2027.html 北文間体育館 12月27日（日曜日）まで、1月5日（火曜日）から",
       "reservation_text": "施設の予約（電話可）・利用許可申請は「たつのこアリーナ」までお願いします。／在住者・在勤者・在学者は利用日の3ヶ月前〜利用日時。、https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/shisetsu-yoyaku.html インターネットでの予約は、上の表の予約受付開始日の午前9時から受け付けます。／市内在住・在勤・在学の方でID及びパスワードを登録している方が利用できます。",
       "parking": "42台"
     }
@@ -788,7 +788,7 @@
     "address": "茨城県龍ケ崎市長沖町1490番地2",
     "summary": "北文間運動広場にある屋外の広場。",
     "hours_text": "6:00〜19:00",
-    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月29日〜1月3日）",
     "reservation_text": "市内在住・在勤・在学の人は利用日の2か月前から。ネット予約（ID登録が必要）か、たつのこアリーナへ電話か窓口で申し込む",
     "access_text": "駐車場は42台",
     "amenities": {
@@ -799,7 +799,7 @@
       "address": "茨城県龍ケ崎市長沖町1490番地2",
       "summary": "北文間運動広場(北文間体育館・スポーツサロン北文間館・北文間多目的広場)",
       "hours_text": "【多目的広場】6:00〜19:00",
-      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日",
+      "closed_days_text": "毎週月曜日及び年末年始　※月曜祝日の場合、その翌日／https://www.city.ryugasaki.ibaraki.jp/shisei/koho/oshirase/2026-2027.html 市の運動広場 12月28日（月曜日）まで、1月4日（月曜日）から",
       "reservation_text": "施設の予約（電話可）・利用許可申請は「たつのこアリーナ」までお願いします。／在住者・在勤者・在学者は利用日の2ヶ月前〜利用日時。、https://www.city.ryugasaki.ibaraki.jp/kurashi/shisetsu/bunka_sports/shisetsu-yoyaku.html インターネットでの予約は、上の表の予約受付開始日の午前9時から受け付けます。／市内在住・在勤・在学の方でID及びパスワードを登録している方が利用できます。",
       "parking": "42台",
       "fee_text": "多目的広場 1時間あたり利用料 無"
