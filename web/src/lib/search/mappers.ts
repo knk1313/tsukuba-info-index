@@ -9,7 +9,7 @@ import type {
 } from "@/components";
 import { feeDetail } from "@/lib/fee";
 import type { PlaceKind } from "@/lib/places";
-import { endDay, tokyoToday } from "./dates";
+import { addDays, endDay, tokyoToday } from "./dates";
 
 export interface EventRow {
   public_id: string;
@@ -131,6 +131,28 @@ export function shownOccurrences<T extends OccurrenceTimes>(occurrences: readonl
   return { shown, extra: Math.max(0, current.length - SHOWN_OCCURRENCES), main: shown[0] ?? null };
 }
 
+const CLOSED_DAYS_WITHIN_A_RUN = 3;
+
+function runsOf<T extends OccurrenceTimes>(occurrences: readonly T[]): T[][] {
+  const overDays = (o: T) => o.starts_on !== o.ends_on;
+  const lastDay = (run: readonly T[]) => run.map((o) => o.ends_on).sort().at(-1) ?? "";
+  const runs: T[][] = [];
+  for (const next of [...occurrences].sort((a, b) => a.starts_on.localeCompare(b.starts_on))) {
+    const run = runs.at(-1);
+    const near = run && next.starts_on <= addDays(lastDay(run), CLOSED_DAYS_WITHIN_A_RUN + 1);
+    if (near && [...run.slice(-1), next].some(overDays)) run.push(next);
+    else runs.push([next]);
+  }
+  return runs;
+}
+
+export function wholeRun<T extends OccurrenceTimes>(occurrences: readonly T[], now: Date): T | null {
+  const { main } = shownOccurrences(occurrences, now);
+  const run = main && runsOf(occurrences).find((days) => days.includes(main));
+  if (!run || run.length === 1) return main;
+  return { ...main, starts_on: run[0].starts_on, ends_on: run.map((o) => o.ends_on).sort().at(-1) ?? main.ends_on };
+}
+
 export interface HeadingDate {
   startsOn: string;
   endsOn: string;
@@ -138,9 +160,9 @@ export interface HeadingDate {
 }
 
 export function headingDate(occurrences: readonly OccurrenceTimes[], status: string, now: Date): HeadingDate | null {
-  const { main } = shownOccurrences(occurrences, now);
-  if (eventStatus(status) !== "scheduled" || !main) return null;
-  return { startsOn: main.starts_on, endsOn: main.ends_on, ended: isOver(occurrences, now) };
+  const run = wholeRun(occurrences, now);
+  if (eventStatus(status) !== "scheduled" || !run) return null;
+  return { startsOn: run.starts_on, endsOn: run.ends_on, ended: isOver(occurrences, now) };
 }
 
 export interface ListedEntity {

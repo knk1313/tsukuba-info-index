@@ -5,7 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { EntityHeader, EventCard, SourceAttribution, eventBadge, formatEventFee, getEventStatus } from "@/components";
 import { formatEventSchedule } from "@/components/format";
-import { eventFee, eventPath, eventSchedule, eventStatus, headingDate, isOver, placePath, shownOccurrences, toEventSummary, toSources, type OccurrenceTimes } from "@/lib/search/mappers";
+import { eventFee, eventPath, eventSchedule, eventStatus, headingDate, isOver, placePath, shownOccurrences, toEventSummary, toSources, wholeRun, type OccurrenceTimes } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, eventHeading, title } from "@/lib/seo/metadata";
@@ -41,8 +41,8 @@ async function cachedEventMetadata(id: string): Promise<Metadata> {
   if (!entity || entity.kind !== "event" || !entity.event) {
     return { title: title("イベントが見つかりません"), robots: { index: false } };
   }
-  const { main } = shownOccurrences(entity.event.occurrences, new Date());
-  const dateText = main ? occurrenceText(main) : null;
+  const run = wholeRun(entity.event.occurrences, new Date());
+  const dateText = run ? occurrenceText(run) : null;
   const dated = headingDate(entity.event.occurrences, entity.event.event_status, new Date());
   return detailMetadata(
     eventPath(entity.public_id),
@@ -86,6 +86,7 @@ async function CachedEventDetail({ id }: { id: string }) {
   const parks = await nearbyPlaces(entity.public_id, "park");
   const event = entity.event;
   const { shown, extra, main } = shownOccurrences(event.occurrences, new Date(now));
+  const run = wholeRun(event.occurrences, new Date(now));
   const ended = isOver(event.occurrences, new Date(now));
   const schedules = shown.map(occurrenceText).filter((text): text is string => Boolean(text));
   const summary = {
@@ -116,7 +117,7 @@ async function CachedEventDetail({ id }: { id: string }) {
     name: nameForSearch(entity.name),
     city: entity.city?.name ?? null,
     venue: event.venue_name,
-    dateText: main ? occurrenceText(main) : null,
+    dateText: run ? occurrenceText(run) : null,
     feeText: event.fee_text ?? (event.is_free ? "無料" : null),
   });
   const structured = [
