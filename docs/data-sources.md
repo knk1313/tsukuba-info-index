@@ -105,7 +105,7 @@ RSSと一覧の日付は掲載日であり、開催日ではない。開催日�
 - 市の一覧から`key`の施設が消えると、その表の取り込みは毎回エラーになり、公開中の内容は残る。`key`を直すか、その項目を消す
 - 愛称は`name`に「愛称（元の名前）」と書き、`key`は変えない。イベントの会場と結び付くように、`dedupe.py`の`VENUE_NICKNAMES`にも足す
 - 時間や休みがページになければ書かない。市のページどうしで食い違う月は「市に確認」とする（守谷市のテニスコートの10月）
-- 工事などの長い休館は`closure`に、始まりと終わりの日、理由、お知らせのURLと語句、見た日時を書く。「休み」の先頭に「2025年8月25日〜2027年1月31日は大規模改修工事のため休館」と出る。一覧のカードには、期間の間だけ「1月31日まで休館」と出る（`web/src/lib/search/closures.ts`）。`note`は「〜のため」と「休館」か「使用停止」で書く。部屋ごとに違うときは、部屋の名前と日を`note`に書く。期間が変わったら直し、終わったら消す。つくば市のお知らせは[スポーツ施設の工事・休館等](https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/18308.html)に出る
+- 長い休館は`closure`に、始まりと終わりの日、理由、お知らせのURLと語句、見た日時を書く。「休み」の先頭に「2025年8月25日〜2027年1月31日は大規模改修工事のため休館」と出る。一覧には、期間の間だけ「1月31日まで休館」と出る（`web/src/lib/search/closures.ts`）。`note`は「〜のため」と「休館」か「使用停止」で書く。部屋ごとに違うときは、部屋の名前と日を`note`に書く。期間が変わったら直し、終わったら消す。つくば市のお知らせは[スポーツ施設の工事・休館等](https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/18308.html)、テニスは予約サービスに出る
 - 年末年始は日付を書く。日付があるときだけ、一覧に「1月3日まで休み」と出る。毎年12月に市町のお知らせで確かめ直す（つくば市の児童館は`tsukuba_facilities.py`の`NEW_YEAR_DAYS`、大曽根児童館は`sports_hours.json`も）。「1月18日」のような1度だけの休みは、毎年の休みとして読まれるので、過ぎたら消す
 - 日付が見つからず書いていないもの：土浦市の神立公園野球場、常総市の武道館、三坂児童館、つくば市の保健センターと民間の子育て支援拠点
 - つくば市の料金と予約は`booking`に、見た日時と語句を分けて書く。使用料は[使用料のページ](https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24204.html)、予約は[予約のページ](https://www.city.tsukuba.lg.jp/soshikikarasagasu/shimimbusportsshisetsuka/gyomuannai/3/1/24206.html)が元。`reservation_rule`は一覧の「申込先」の後に足す。年度が替わったら読み直す。使用料のページは更新が遅れる（2026年12月に公園のページから消えた野球場の早朝の枠が残る）ので、施設のページと違うものは載せない

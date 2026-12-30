@@ -328,6 +328,47 @@ def test_rooms_that_close_on_different_days_are_each_named_with_their_own_days()
     }
 
 
+def tsukuba_place(key: str) -> PlaceRecord:
+    facts = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"][key]
+    [record] = with_checked_hours([place(external_key=key)], {key: facts})
+    return record
+
+
+def test_tennis_courts_that_all_close_for_two_days_name_them_as_closing_days_so_the_week_of_hours_stays_on_the_page():
+    courts = tsukuba_place("tennis:東光台運動公園")
+    assert courts.closed_days_text == "年末年始（12月28日〜1月4日）、1月18日〜19日"
+    assert courts.hours_text == "9:00〜21:00"
+    assert "東光台運動公園（全面）：令和９年１月18日～19日" in courts.evidence["closed_days_text"]
+
+
+@pytest.mark.parametrize(
+    ("park", "expected"),
+    [
+        (
+            "筑波北部公園",
+            "B1〜B4は、2027年1月25日〜29日と2月1日〜5日に補修工事のため使えない。"
+            "A3とC4は、照明の故障のため17時から使えない",
+        ),
+        (
+            "茎崎運動公園",
+            "オムニ3は、2027年1月5日からコート不良のため使えない。"
+            "2027年5月1日〜7月30日は、照明のLED化工事のため全面使えない",
+        ),
+    ],
+)
+def test_tennis_courts_that_close_only_in_part_or_months_from_now_say_so_apart_from_the_closing_days(park, expected):
+    courts = tsukuba_place(f"tennis:{park}")
+    assert courts.conditions_text == expected
+    assert courts.closed_days_text == "年末年始（12月28日〜1月4日）"
+    assert park in courts.evidence["conditions_text"]
+    assert "https://v2.spm-cloud.com/user/tsukubashi-2/" in courts.evidence["conditions_text"]
+
+
+def test_a_repair_that_ends_with_the_new_year_break_is_left_out_since_the_break_already_says_it():
+    assert tsukuba_place("tennis:大池公園").conditions_text is None
+    assert "オムニ5" not in tsukuba_place("tennis:茎崎運動公園").conditions_text
+
+
 def test_a_closure_is_worded_with_its_two_dates_and_not_with_now_or_planned_so_it_stays_true_after_it_ends():
     closures = [
         facts.closure

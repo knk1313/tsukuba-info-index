@@ -926,7 +926,7 @@
       "key": "tennis:東光台運動公園",
       "checked_at": "2026-12-27T17:35:00+09:00",
       "hours_text": "9:00〜21:00",
-      "closed_days_text": "年末年始（12月28日〜1月4日）",
+      "closed_days_text": "年末年始（12月28日〜1月4日）、1月18日〜19日",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002826.html",
       "booking": {
         "checked_at": "2026-12-28T19:59:00+09:00",
@@ -939,7 +939,7 @@
       },
       "evidence": {
         "hours_text": "午前9時から午後9時まで",
-        "closed_days_text": "12月28日から1月4日まで"
+        "closed_days_text": "12月28日から1月4日まで／東光台運動公園（全面）：令和９年１月18日～19日（コート補修工事のため）（予約サービスのお知らせ、2026.12.22 https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
       }
     },
     {
@@ -947,6 +947,7 @@
       "checked_at": "2026-12-27T17:35:00+09:00",
       "hours_text": "9:00〜21:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
+      "conditions_text": "B1〜B4は、2027年1月25日〜29日と2月1日〜5日に補修工事のため使えない。A3とC4は、照明の故障のため17時から使えない",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002824.html",
       "booking": {
         "checked_at": "2026-12-28T19:59:00+09:00",
@@ -959,7 +960,8 @@
       },
       "evidence": {
         "hours_text": "午前9時から午後9時まで",
-        "closed_days_text": "12月28日から1月4日まで"
+        "closed_days_text": "12月28日から1月4日まで",
+        "conditions_text": "筑波北部公園（B１～４）：令和９年１月25日～令和９年１月29日（コート補修工事のため）／筑波北部公園（B１～４）：令和９年２月１日～令和９年２月５日（コート補修工事のため）／筑波北部公園（A３・C４）：照明器具の故障のため、17時からの利用を休止しています。（修繕工事調整中）（予約サービスのお知らせ、2026.12.22 https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
       }
     },
     {
@@ -967,6 +969,7 @@
       "checked_at": "2026-12-27T17:35:00+09:00",
       "hours_text": "9:00〜21:00",
       "closed_days_text": "年末年始（12月28日〜1月4日）",
+      "conditions_text": "オムニ3は、2027年1月5日からコート不良のため使えない。2027年5月1日〜7月30日は、照明のLED化工事のため全面使えない",
       "official_url": "https://www.city.tsukuba.lg.jp/soshikikarasagasu/kensetsubukoen_shisetsuka/gyomuannai/6/1/1002813.html",
       "booking": {
         "checked_at": "2026-12-28T19:59:00+09:00",
@@ -979,7 +982,8 @@
       },
       "evidence": {
         "hours_text": "午前9時から午後9時まで",
-        "closed_days_text": "12月28日から1月4日まで"
+        "closed_days_text": "12月28日から1月4日まで",
+        "conditions_text": "茎崎運動公園（オムニ３）：令和９年１月５日～時期未定（コート不良のため※修繕工事調整中）／茎崎運動公園（全面）：令和９年５月１日～令和９年７月30日（LED化工事のため）（予約サービスのお知らせ、2026.12.22 https://v2.spm-cloud.com/user/tsukubashi-2/ ）"
       }
     },
     {
