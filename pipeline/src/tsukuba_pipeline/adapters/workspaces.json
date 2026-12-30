@@ -226,14 +226,17 @@
     "address": "茨城県取手市取手1-12-16",
     "hours_text": "9:30〜18:00",
     "closed_days_text": "月曜日（祝日を除く）、祝日の翌日、月末整理休館日、12月29日〜1月4日、特別整理期間",
-    "conditions_text": "3階。利用者用のエレベーターはない",
+    "reservation_text": "1階カウンターで利用カードを見せる",
+    "conditions_text": "3階。利用者用のエレベーターはない。利用カードを作れるのは、取手市に住むか通勤・通学する人と我孫子市民。ノートパソコンを使えるのは17席",
     "amenities": {
       "wifi": "yes"
     },
     "official_url": "https://www.city.toride.ibaraki.jp/toshokan/shisetsu/001.html",
     "evidence": {
       "hours_text": "午前9時30分から午後6時",
-      "wifi": "館内のWi-Fi（ワイファイ）を使う際"
+      "wifi": "館内のWi-Fi（ワイファイ）を使う際",
+      "reservation_text": "学習室を利用する際は、１階カウンターで利用カードを提示してください。（ https://www.toride-toshokan.jp/toshow/html/faq.html ）",
+      "conditions_text": "取手市に在住、在勤、在学しているかた、我孫子市に在住しているかたは発行することができます。／ノートパソコン持込み可能席 3階学習室に17席（ https://www.toride-toshokan.jp/toshow/html/faq.html ）"
     }
   },
   {

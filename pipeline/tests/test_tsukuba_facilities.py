@@ -347,6 +347,8 @@ def test_a_childcare_support_base_gets_its_days_and_hours_and_where_inside_anoth
     assert record.hours_text == "月曜日〜金曜日 9:15〜12:00/13:00〜15:15"
     assert record.address == "茨城県つくば市西大橋457-2"
     assert record.external_key == "childcare:かつらぎクラブ"
+    assert record.conditions_text == "つくば市に住む0歳〜就学前の子と保護者、妊娠中の人"
+    assert "https://www.city.tsukuba.lg.jp/kosodate/kosodate/shien/1001133.html" in record.evidence["conditions_text"]
 
 
 def test_only_the_first_line_of_the_days_and_hours_is_used_so_long_notes_do_not_crowd_the_hours():
@@ -514,12 +516,17 @@ def test_the_source_is_registered_as_open_data_under_cc_by():
 
 def test_a_childrens_center_that_shuts_for_a_weekend_says_so_first_and_keeps_the_hours_and_days_its_page_gives():
     url = "https://www.city.tsukuba.lg.jp/material/files/group/65/jidokan.xlsx"
-    body = jidokan_document(JIDOKAN_PAGE, workbook(JIDOKAN, *JIDOKAN_ROWS))
+    linked = "吾妻西児童館"
+    rows = [*JIDOKAN_ROWS, [linked, "吾妻2-16", None, "https://www.city.tsukuba.lg.jp/jidoukan/adumanishi/index.html"]]
+    body = jidokan_document(JIDOKAN_PAGE, workbook(JIDOKAN, *rows))
     document = FetchResult(url=url, status=200, content_type="application/json", body=body)
     context = ExtractContext(today=date(2026, 12, 30))
-    before, after = jidokan(), {r.name: r for r in TSUKUBA_FACILITIES.extract(document, context)}
+    before, after = jidokan(rows=rows), {r.name: r for r in TSUKUBA_FACILITIES.extract(document, context)}
     name = "大曽根児童館(なかよし館)"
     waxing = "2027年1月30日〜2027年1月31日はワックス清掃のため休館。"
     assert after[name].closed_days_text == waxing + before[name].closed_days_text
     assert after[name].hours_text == before[name].hours_text
-    assert {k: r for k, r in after.items() if k != name} == {k: r for k, r in before.items() if k != name}
+    assert after[linked].official_url == "https://www.city.tsukuba.lg.jp/jidoukan/azumanishi/index.html"
+    assert after[linked].closed_days_text == before[linked].closed_days_text
+    checked = {name, linked}
+    assert {k: r for k, r in after.items() if k not in checked} == {k: r for k, r in before.items() if k not in checked}

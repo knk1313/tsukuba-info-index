@@ -161,6 +161,8 @@ NEW_YEAR_DAYS = "年末年始（12月29日〜1月3日）。ほかの休みは各
 NEW_YEAR_NOTICE = (
     "児童館 12月29日（火曜日）から1月3日（日曜日）まで休み（https://www.city.tsukuba.lg.jp/information/26979.html）"
 )
+CHILDCARE_USERS = "つくば市に住む0歳〜就学前の子と保護者、妊娠中の人"
+CHILDCARE_USERS_NOTICE = f"つくば市に在住の0歳から就学前のお子さんとその保護者、妊娠中の方（{PAGES[2]}）"
 CLOSED_DAY = r"(?:第\d)?[月火水木金土日]曜日(?:\(第\d[月火水木金土日]曜日を除く\))?|祝日|年末年始等?"
 CLOCK = r"(?:正午|午[前後]\d{1,2}時(?:\d{1,2}分)?)"
 
@@ -278,6 +280,8 @@ def _childcare(row: Row) -> PlaceRecord | None:
         category_slug="childcare",
         summary=_sentences(kind, _joined(row.get("方書"))),
         hours_text=hours or None,
+        conditions_text=CHILDCARE_USERS,
+        evidence={"conditions_text": CHILDCARE_USERS_NOTICE},
         address=_address(row.get("住所")),
         latitude=latitude,
         longitude=longitude,

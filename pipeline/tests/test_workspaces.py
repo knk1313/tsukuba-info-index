@@ -278,6 +278,13 @@ def test_the_study_rooms_of_the_two_libraries_of_ryugasaki_say_which_days_of_the
     assert by_key["tatsunoko-library-telework-space"].hours_text.endswith("（入れ替え制。1月1日・2日は19:00まで）")
 
 
+def test_the_study_room_of_toride_is_only_for_people_who_can_show_a_library_card():
+    room = {record.external_key: record for record in published()}["toride-library-study-room"]
+    assert room.reservation_text == "1階カウンターで利用カードを見せる"
+    assert "取手市に住むか通勤・通学する人と我孫子市民" in room.conditions_text
+    assert "ノートパソコンを使えるのは17席" in room.conditions_text
+
+
 def test_a_library_and_the_study_room_inside_it_close_on_the_same_days_this_winter():
     libraries = {r.external_key: r for document in VENUES.fetch(None) for r in VENUES.extract(document, CONTEXT)}
     [room] = [record for record in published() if record.external_key == "shimotsuma-library-reading-room"]
