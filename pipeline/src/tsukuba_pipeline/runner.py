@@ -289,7 +289,7 @@ class Runner:
                 rank > 0
                 and record.event_status not in CALLED_OFF
                 and existing.snapshot["event_status"] in CALLED_OFF
-                and self.repo.stated_by_another_source(existing.field_origins.get("event_status") or {}, source_id)
+                and self.repo.called_off_by_another_source(existing.id, source_id)
             )
             if called_off_elsewhere:
                 record = record.model_copy(update={"event_status": existing.snapshot["event_status"]})

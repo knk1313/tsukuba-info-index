@@ -183,6 +183,15 @@ class Comparison:
         return not (self.plan.human_conflicts or self.rejected or self.unverified or self.unread or self.outlived)
 
 
+def _shows_what_the_page_said(record: Record, current: Mapping[str, Any], origins: Mapping[str, Any]) -> bool:
+    if PAGE_UNREAD not in record.flags:
+        return False
+    incoming = snapshot(record)
+    not_stated = {name for name in ("official_url", "venue_name") if incoming.get(name) is None}
+    named_only = {"category_slug"} if not (origins.get("category_slug") or {}).get("extraction_id") else set()
+    return any(current.get(name) not in (None, []) for name in (PAGE_FIELDS | not_stated) - named_only)
+
+
 def compare(record: Record, current: Mapping[str, Any], origins: Mapping[str, Any]) -> Comparison:
     plan = plan_update(current, stated(record), origins)
     for change in withdrawn(record, current, origins):
@@ -193,7 +202,7 @@ def compare(record: Record, current: Mapping[str, Any], origins: Mapping[str, An
         plan=plan,
         rejected=withhold_rejected_summary(plan, record.flags),
         unverified=withhold_unverified_facts(plan, record.flags),
-        unread=PAGE_UNREAD in record.flags or bool(mismatched_fields(record.flags) - NOT_SHOWN),
+        unread=bool(mismatched_fields(record.flags) - NOT_SHOWN) or _shows_what_the_page_said(record, current, origins),
         outlived=[
             name
             for name in ("summary", "category_slug", "audiences")

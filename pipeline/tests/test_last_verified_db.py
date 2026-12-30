@@ -277,6 +277,47 @@ def test_a_hall_that_takes_back_its_own_cancellation_puts_the_event_back_on(days
     assert (e["last_verified_at"] > morning, row(days.repo, STATUS, e["id"])["s"]) == (True, "unknown")
 
 
+FIRST_AND_THEN = {
+    "the list, then the hall": (FROM_A_LIST, HALLS),
+    "the hall, then the list": (HALLS, FROM_A_LIST),
+}
+
+
+@pytest.mark.parametrize("order", FIRST_AND_THEN.values(), ids=FIRST_AND_THEN)
+def test_an_event_two_sources_called_off_is_back_on_only_when_both_have_taken_it_back(days, order):
+    def says(source, status: str, body: bytes) -> None:
+        days.pass_one()
+        shown = SHOW if source is HALLS else SHOW_IN_THE_LIST
+        days.run(source, [parade(**shown, event_status=status)], body=body)
+
+    def state() -> tuple[str, datetime]:
+        e = entity(days.repo, HALLS.slug, "parade")
+        return row(days.repo, STATUS, e["id"])["s"], e["last_verified_at"]
+
+    for source in (HALLS, FROM_A_LIST):
+        says(source, "unknown", b"v1")
+    for source in order:
+        says(source, "cancelled", b"v2")
+    before = state()[1]
+    for body in (b"v3", b"v3", b"v4"):
+        says(HALLS, "unknown", body)
+        assert state() == ("cancelled", before)
+    says(FROM_A_LIST, "unknown", b"v3")
+    says(HALLS, "unknown", b"v5")
+    status, verified = state()
+    assert (status, verified > before) == ("unknown", True)
+
+
+def test_an_event_whose_page_cannot_be_read_is_checked_when_nothing_shown_came_from_that_page(days):
+    source, key = spec("t-elsewhere", True), "https://example.com/e/1.html"
+    listed = upcoming_event(flags=["page_unread"], venue_name="公民館")
+    days.run(source, [listed])
+    for body in (b"v2", b"v2"):
+        morning = days.pass_one()
+        days.run(source, [listed], body=body)
+        assert dates(days.repo, "t-elsewhere", key)[1] > morning
+
+
 def test_a_summary_its_source_no_longer_gives_stays_but_is_not_shown_as_checked(days):
     source = spec("t-outlived", True)
     days.run(source, [library(summary="市の表にあった説明")])

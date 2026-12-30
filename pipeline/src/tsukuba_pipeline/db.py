@@ -427,16 +427,25 @@ class Repository:
         )
         return [row["slug"] for row in rows]
 
-    def stated_by_another_source(self, origin: dict[str, Any], source_id: str) -> bool:
+    def called_off_by_another_source(self, entity_id: str, source_id: str) -> bool:
         row = self._one(
             """
-            select d.source_id <> %s as another
-            from public.extractions x join public.source_documents d on d.id = x.document_id
-            where x.id = %s
+            select exists (
+              select 1 from public.entity_sources s
+              join public.source_documents seen on seen.id = s.last_document_id
+              join lateral (
+                select x.output ->> 'event_status' as status
+                from public.source_documents d join public.extractions x on x.document_id = d.id
+                where d.source_id = s.source_id and d.url = seen.url and x.external_key = s.external_key and x.valid
+                order by d.fetched_at desc, x.created_at desc limit 1
+              ) latest on true
+              where s.entity_id = %s and s.source_id <> %s and s.missed_count = 0
+                and latest.status in ('cancelled', 'postponed')
+            ) as called_off
             """,
-            (source_id, origin.get("extraction_id")),
+            (entity_id, source_id),
         )
-        return bool(row and row["another"])
+        return bool(row and row["called_off"])
 
     def set_event_status(self, entity_id: str, status: str, origin: str, extraction_id: str) -> None:
         self._exec("update public.events set event_status = %s where entity_id = %s", (status, entity_id))
