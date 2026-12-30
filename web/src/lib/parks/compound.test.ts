@@ -19,7 +19,10 @@ describe("the name of the park a place belongs to", () => {
     ["乙戸ファミリースポーツ公園テニス場", "乙戸ファミリースポーツ公園"],
     ["つくばウェルネスパーク プール", "つくばウェルネスパーク"],
     ["さくら運動公園", "さくら運動公園"],
-  ])("is what stands before the kind of court or field: %s", (name, expected) => {
+    ["J:COMスタジアム土浦（川口運動公園野球場）", "川口運動公園"],
+    ["つくば電気通信新治グラウンド（新治運動公園多目的グラウンド）", "新治運動公園"],
+    ["田中冷設神立野球場（神立公園野球場）", "神立公園"],
+  ])("is what stands before the kind of court or field, in the brackets too when the sign of a sponsor comes first: %s", (name, expected) => {
     expect(parkNameOf(name)).toBe(expected);
   });
 

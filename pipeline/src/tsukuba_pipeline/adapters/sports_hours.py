@@ -12,6 +12,7 @@ from tsukuba_pipeline.records import AmenityValue, PlaceRecord
 
 DATA_FILE = Path(__file__).with_name("sports_hours.json")
 READ_FROM_PAGE = (
+    "name",
     "address",
     "summary",
     "hours_text",
@@ -95,6 +96,7 @@ class CheckedHours(BaseModel):
 
     key: str = Field(min_length=1)
     checked_at: AwareDatetime
+    name: str | None = None
     address: str | None = None
     summary: str | None = None
     hours_text: str | None = None
