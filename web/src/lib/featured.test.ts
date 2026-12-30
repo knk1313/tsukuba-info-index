@@ -58,6 +58,20 @@ describe("the list of places to feature", () => {
     }
   });
 
+  it("fills the facility section of every city that has facilities, so that no city page falls back to the order of names", () => {
+    const perCity = Object.groupBy(FEATURED_PLACES.facility, ({ name }) => name.split(" ")[0]);
+    expect(Object.fromEntries(Object.entries(perCity).map(([city, places]) => [city, places?.length]))).toEqual(
+      Object.fromEntries(["つくば市", "土浦市", "牛久市", "守谷市", "常総市", "下妻市", "阿見町", "取手市", "龍ケ崎市"].map((city) => [city, 6])),
+    );
+  });
+
+  it("puts the cities chosen by the kind of place, before search numbers exist, after all others, so that they do not take the home page", () => {
+    const chosenByKind = ["牛久市", "龍ケ崎市", "取手市", "下妻市"];
+    const order = FEATURED_PLACES.facility.map(({ name }) => chosenByKind.includes(name.split(" ")[0]));
+    expect(order.indexOf(true)).toBeGreaterThanOrEqual(HOME_SECTION_SIZE);
+    expect(order.slice(order.indexOf(true))).not.toContain(false);
+  });
+
   it("carries a name only so that people can read the list, while the page always shows the name in the database", () => {
     expect(toFeaturedPlaces([row(firstFacility.id, { name: "新しい名称" })]).facility[0].name).toBe("新しい名称");
   });
