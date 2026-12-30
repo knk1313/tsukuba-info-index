@@ -10,23 +10,28 @@ NOT_AN_EVENT = re.compile(
 ABOUT_CHILDREN = (
     "赤ちゃん|親子|子ども|こども|子供|乳児|幼児|園児|キッズ|児童館|おはなし|絵本|人形劇|離乳食|パパママ|おもちゃ|子育て"
 )
-WITH_CHILDREN = "親子|キッズ|(?:子ども|こども|子供)(?:向け|のための)"
+WITH_CHILDREN = (
+    "赤ちゃん|親子|キッズ|(?:子ども|こども|子供)"
+    "(?:向け|のための|と(?:いっしょ|一緒|楽し|たのし|作る|つくる|遊ぶ|あそぶ|学ぶ|まなぶ|聞く|聴く|きく))"
+)
+FESTIVE = "(?<![葬司])祭(?!礼)|まつり|フェス|マルシェ|イルミネーション|花火|縁日|盆踊|もったいない市(?![民内])"
+MORE_THAN_A_TALK = f"{FESTIVE}|おはなし会|人形劇|工作|ひろば|コンサート"
 SPORTS = (
-    "(?<!e)スポーツ|マラソン|ランニング|ウォーキング|体操|ヨガ|ピラティス|サッカー(?!クラブ経営)|野球|テニス|卓球|"
-    "バスケットボール|バレーボール|水泳|モルック|相撲(?!甚句)"
+    "(?:(?<!e)スポーツ|マラソン|ランニング|ウォーキング|体操|ヨガ|ピラティス|サッカー|野球|テニス|卓球|"
+    "バスケットボール|バレーボール|水泳|モルック|相撲(?!甚句))(?!クラブ経営)"
 )
 
 RULES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     (slug, re.compile(pattern, re.IGNORECASE))
     for slug, pattern in (
-        ("kids", f"^(?!.*講演).*(?:{ABOUT_CHILDREN})|{WITH_CHILDREN}"),
+        ("kids", f"^(?:(?!.*講演)|(?=.*(?:{MORE_THAN_A_TALK}))).*(?:{ABOUT_CHILDREN})|{WITH_CHILDREN}"),
         (
             "it-business",
             "生成AI|プログラミング|パソコン|スマホ|スマートフォン|就職|起業|創業|ビジネス|スタートアップ|startup",
         ),
         ("music-culture", "公演[「『][^」』]*祭[」』]"),
-        ("sports", f"(?:{SPORTS})(?:フェス|祭(?!礼)|まつり)"),
-        ("festival", "(?<![葬司])祭(?!礼)|まつり|フェス|マルシェ|イルミネーション|花火|縁日|盆踊"),
+        ("sports", f"{SPORTS}(?:フェス|祭(?!礼)|まつり)"),
+        ("festival", FESTIVE),
         ("sports", SPORTS),
         (
             "music-culture",
@@ -50,7 +55,7 @@ def category_from_city(labels: Sequence[str], name: str, audiences: Sequence[str
     if "子ども・子育て" not in labels or NOT_AN_EVENT.search(unicodedata.normalize("NFKC", name)):
         return None
     if "お祭り・催し" in labels:
-        return classify_event(name, audiences) or "festival"
+        return classify_event(name, audiences) or "kids"
     return "kids"
 
 

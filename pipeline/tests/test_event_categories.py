@@ -201,9 +201,22 @@ def test_a_smartphone_is_the_same_topic_whether_its_name_is_shortened_or_not():
     assert classify_event("スマートフォン申告についての相談会") == classify_event("スマホ申告研修会") == "it-business"
 
 
-def test_a_talk_about_running_a_club_is_a_talk_and_not_a_match():
-    assert classify_event("コンサルからサッカークラブ経営へ。「自分らしく生きる、働く。」") == "exhibition-workshop"
-    assert classify_event("少年サッカークラブ体験会") == "sports"
+@pytest.mark.parametrize(
+    "name",
+    [
+        "コンサルからサッカークラブ経営へ。「自分らしく生きる、働く。」",
+        "野球クラブ経営講座",
+        "スポーツクラブ経営講演会",
+        "テニスクラブ経営",
+    ],
+)
+def test_a_talk_about_running_a_club_of_any_sport_is_a_talk_and_not_a_match(name):
+    assert classify_event(name) == "exhibition-workshop"
+
+
+@pytest.mark.parametrize("name", ["少年サッカークラブ体験会", "野球クラブ体験会", "スポーツクラブ見学会"])
+def test_a_club_that_people_come_to_play_in_is_still_sports(name):
+    assert classify_event(name) == "sports"
 
 
 @pytest.mark.parametrize(
@@ -223,6 +236,28 @@ def test_a_lecture_about_children_is_a_lecture_because_its_listeners_are_adults(
     ["親子で聞く宇宙の講演会", "子ども向け講演会", "こどものための科学講演会", "キッズ講演会"],
 )
 def test_a_lecture_that_says_children_come_to_it_is_still_for_children(name):
+    assert classify_event(name) == "kids"
+
+
+@pytest.mark.parametrize(
+    "name", ["子どもと楽しむ講演会", "こどもと一緒に聞く講演会", "子供とつくる講演会", "赤ちゃん講演会"]
+)
+def test_a_lecture_people_bring_their_children_or_babies_to_is_still_for_children(name):
+    assert classify_event(name) == "kids"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "こどもまつり 講演・工作",
+        "子育てフェスタ（講演あり）",
+        "絵本作家講演会&おはなし会",
+        "絵本作家講演会＆おはなし会",
+        "こども工作と講演の日",
+        "子育てひろば 講演会",
+    ],
+)
+def test_a_childrens_event_that_has_a_lecture_among_other_things_is_still_for_children(name):
     assert classify_event(name) == "kids"
 
 
@@ -253,12 +288,29 @@ def test_an_event_the_city_files_under_children_alone_is_for_children():
     assert category_from_city(["子ども・子育て", "文化・芸術"], "尺八クラブ") == "kids"
 
 
+def test_the_childrens_label_of_the_city_wins_over_a_name_that_alone_would_be_a_lecture_for_adults():
+    assert classify_event("子育て講演会") == "exhibition-workshop"
+    assert category_from_city(["子ども・子育て"], "子育て講演会") == "kids"
+
+
 def test_an_event_the_city_also_files_under_festivals_is_for_everyone_so_the_name_and_the_audience_come_first():
     labels = ["お祭り・催し", "子ども・子育て", "文化・芸術", "自然・環境"]
     assert category_from_city(labels, "令和8年度第4回SDGsもったいない市deお宝さがし") == "festival"
     assert category_from_city(labels, "親子夏まつり") == "kids"
-    assert category_from_city(labels, "冬の催し", ["小学生とその保護者"]) == "kids"
     assert category_from_city(labels, "駅前コンサート") == "music-culture"
+    assert category_from_city(labels, "駅前コンサート", ["小学生とその保護者"]) == "kids"
+
+
+def test_an_event_under_both_labels_stays_for_children_when_neither_its_name_nor_its_audience_says_what_it_is():
+    labels = ["お祭り・催し", "子ども・子育て"]
+    assert category_from_city(labels, "冬の催し") == "kids"
+    assert category_from_city(labels, "お宝さがし", ["どなたでも"]) == "kids"
+
+
+def test_a_market_for_things_too_good_to_waste_is_a_festival_but_the_word_before_citizens_is_not_a_market():
+    assert classify_event("SDGsもったいない市deお宝さがし") == "festival"
+    assert classify_event("もったいない市民運動") is None
+    assert classify_event("図書館でお宝さがし") is None
 
 
 def test_festivals_without_the_childrens_label_and_notices_still_get_nothing_from_the_labels_of_the_city():
