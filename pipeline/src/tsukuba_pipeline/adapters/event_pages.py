@@ -243,13 +243,17 @@ def _facts_of(_url: str, html: bytes) -> PageFacts:
     return page_facts(html)
 
 
+def on_the_same_site(url: str, site: str) -> bool:
+    return urlsplit(url).netloc == urlsplit(site).netloc
+
+
 def read_pages[T](
     fetcher: PoliteFetcher, urls: Sequence[str], site: str, read: Callable[[str, bytes], T] = _facts_of
 ) -> dict[str, T | None]:
     pages: dict[str, T | None] = dict.fromkeys(urls)
     failures = 0
     for url in pages:
-        if urlsplit(url).netloc != urlsplit(site).netloc:
+        if not on_the_same_site(url, site):
             continue
         try:
             document = fetcher.get(url)

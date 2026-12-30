@@ -5,6 +5,7 @@ from tsukuba_pipeline.db import ExistingEntity, Repository
 from tsukuba_pipeline.extract_ai import AIEventPage, AIEventStatus, AIOccurrence, EvidencedBool, EvidencedText, verify
 from tsukuba_pipeline.http import PoliteFetcher
 from tsukuba_pipeline.reconcile import snapshot
+from tsukuba_pipeline.records import Occurrence
 from tsukuba_pipeline.runner import Runner, RunSummary
 from tsukuba_pipeline.storage import RawStore
 
@@ -105,6 +106,17 @@ def test_a_read_that_changes_nothing_because_a_part_was_refused_or_unread_is_not
     assert apply(page()).touch_fetched.call_args.kwargs["verified"] is True
     for flag in ("summary_rejected:style", "page_unread"):
         assert apply(page(), flags=[flag]).touch_fetched.call_args.kwargs["verified"] is False, flag
+
+
+def test_hours_of_the_days_ahead_stay_and_are_not_a_check_when_their_page_was_not_read_after_a_day_has_passed():
+    def held_on(day: str) -> dict:
+        return {"starts_on": day, "ends_on": day, "start_time": "10:00:00", "end_time": None}
+
+    unread = {"occurrences": [Occurrence(starts_on=date(2099, 1, 10), ends_on=date(2099, 1, 10))]}
+    shown = {"occurrences": [held_on("2020-01-10"), held_on("2099-01-10")]}
+    repo = apply(page(), published=shown, flags=["page_unread", "hours_unread"], **unread)
+    assert (updated(repo), repo.touch_fetched.call_args.kwargs["verified"]) == ({}, False)
+    assert "occurrences" in updated(apply(page(), published=shown, flags=["page_unread"], **unread))
 
 
 def test_a_summary_or_an_audience_kept_from_an_older_read_is_not_a_check_but_one_added_by_hand_does_not_matter():

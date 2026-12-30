@@ -1,5 +1,6 @@
 from collections.abc import Mapping, Sequence, Set
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 from tsukuba_pipeline.records import EventRecord, PlaceRecord, Record
@@ -46,6 +47,7 @@ def comparable_fields(record: Record) -> tuple[str, ...]:
 
 PAGE_READ = "page_read"
 PAGE_UNREAD = "page_unread"
+HOURS_UNREAD = "hours_unread"
 PAGE_FIELDS = frozenset({"fee_text", "is_free", "audiences", "category_slug"})
 
 
@@ -192,21 +194,24 @@ def _shows_what_the_page_said(record: Record, current: Mapping[str, Any], origin
     return any(current.get(name) not in (None, []) for name in (PAGE_FIELDS | not_stated) - named_only)
 
 
-def _without_the_hours_of(record: Record, current: Mapping[str, Any]) -> bool:
+def _without_the_hours_of(record: Record, current: Mapping[str, Any], today: date) -> bool:
+    def ahead(sessions: Sequence[Mapping[str, Any]] | None) -> list[Mapping[str, Any]]:
+        return [session for session in sessions or () if session["ends_on"] >= today.isoformat()]
+
     def days(sessions: Sequence[Mapping[str, Any]]) -> set[tuple[Any, Any]]:
         return {(session["starts_on"], session["ends_on"]) for session in sessions}
 
-    ours, theirs = current.get("occurrences") or [], snapshot(record).get("occurrences") or []
+    ours, theirs = ahead(current.get("occurrences")), ahead(snapshot(record).get("occurrences"))
     lost = any(session["start_time"] for session in ours) and not any(session["start_time"] for session in theirs)
-    return PAGE_UNREAD in record.flags and lost and days(ours) == days(theirs)
+    return HOURS_UNREAD in record.flags and lost and days(ours) == days(theirs)
 
 
-def compare(record: Record, current: Mapping[str, Any], origins: Mapping[str, Any]) -> Comparison:
+def compare(record: Record, current: Mapping[str, Any], origins: Mapping[str, Any], today: date) -> Comparison:
     plan = plan_update(current, stated(record), origins)
     for change in withdrawn(record, current, origins):
         plan.updates[change.field] = change.after
         plan.changes.append(change)
-    hours_unread = _without_the_hours_of(record, current)
+    hours_unread = _without_the_hours_of(record, current, today)
     if hours_unread:
         withhold(plan, {"occurrences"})
     incoming = snapshot(record)

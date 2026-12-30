@@ -10,6 +10,7 @@ from tsukuba_pipeline.adapters.event_pages import page_facts
 from tsukuba_pipeline.adapters.tsukuba_library import LIBRARY_EVENTS_URL, library_programs
 from tsukuba_pipeline.adapters.tsukuba_monthly import INDEX_URL, TSUKUBA_MONTHLY
 from tsukuba_pipeline.http import FetchResult
+from tsukuba_pipeline.reconcile import compare, snapshot
 
 TODAY = date(2099, 1, 5)
 CITY = "https://www.city.tsukuba.lg.jp/"
@@ -126,6 +127,37 @@ def test_two_times_of_several_days_stay_empty_when_the_library_does_not_confirm_
 def test_the_parts_of_a_one_time_program_are_not_given_to_a_list_of_days():
     when = "令和81年1月16日、22日"
     assert baby_times(TWICE_LISTED, ("時間", TWICE), when=when) == [(16, None, None), (22, None, None)]
+
+
+UNREAD_LIBRARY = [OSError("reset"), "<p>準備中</p>"]
+
+
+@pytest.mark.parametrize("library", UNREAD_LIBRARY)
+def test_the_sessions_the_library_confirmed_are_kept_on_a_day_its_page_is_not_read_until_the_list_drops_them(library):
+    def baby(days: str, library: str | Exception):
+        [record] = events([listed("おはなしぶんぶん", days)], library=library)
+        return record
+
+    title = "おはなしぶんぶん（乳幼児向けおはなし会）"
+    read = baby(TWICE_LISTED, REGULAR + program("2", title, ("開催日", "原則毎月第三金曜日"), ("時間", TWICE)))
+    unread, dropped = baby(TWICE_LISTED, library), baby("1/16,22", library)
+    assert (set(unread.flags), dropped.flags) == ({"page_unread", "hours_unread"}, ["page_unread"])
+    assert "occurrences" not in compare(unread, snapshot(read), {}, TODAY).plan.updates
+    assert "occurrences" in compare(dropped, snapshot(read), {}, TODAY).plan.updates
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        listed("おはなしぶんぶん", "1/16-22\n10:30-10:50,\n11:00-11:20"),
+        listed("おはなしぶんぶん", "1/16,22\n10:30-10:50"),
+        listed("講座", TWICE_LISTED, venue="市役所", organizer="広聴室"),
+        listed("講座", TWICE_LISTED, page="https://example.org/b.html"),
+    ],
+)
+def test_an_event_whose_sessions_the_library_page_would_not_confirm_anyway_is_not_waiting_for_hours(row):
+    [record] = events([row], library=OSError("reset"))
+    assert "hours_unread" not in record.flags
 
 
 def test_the_time_in_the_list_is_kept_when_it_is_the_only_one_even_if_the_library_page_differs():

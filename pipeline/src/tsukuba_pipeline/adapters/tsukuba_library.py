@@ -18,8 +18,9 @@ from tsukuba_pipeline.adapters.event_pages import (
     text_lines,
     with_facts,
 )
-from tsukuba_pipeline.adapters.events import Slot, sessions, stated_slots
+from tsukuba_pipeline.adapters.events import Slot, numbered_slots, sessions
 from tsukuba_pipeline.event_status import without_status
+from tsukuba_pipeline.reconcile import HOURS_UNREAD
 from tsukuba_pipeline.records import EventRecord
 
 LIBRARY_EVENTS_URL = "https://www.city.tsukuba.lg.jp/library/information/event/index.html"
@@ -142,11 +143,15 @@ def _same_event(record: EventRecord, program: Program) -> bool:
 def with_library_sessions(
     record: EventRecord, listed: Sequence[Slot], programs: Sequence[Program] | None
 ) -> EventRecord:
-    found = [program for program in programs or () if _same_event(record, program)] if at_library(record) else []
-    if len(listed) < 2 or len(found) != 1 or not found[0]["regular"]:
-        return record
     days = [(o.starts_on, o.ends_on) for o in record.occurrences]
-    if any(first != last for first, last in days) or stated_slots(found[0]["hours"], one_day=True) != list(listed):
+    if len(listed) < 2 or not at_library(record) or any(first != last for first, last in days):
+        return record
+    if not programs:
+        return record.model_copy(update={"flags": [*record.flags, HOURS_UNREAD]})
+    found = [program for program in programs if _same_event(record, program)]
+    if len(found) != 1 or not found[0]["regular"]:
+        return record
+    if list(listed) not in (numbered_slots(found[0]["hours"], "回"), numbered_slots(found[0]["hours"], "部")):
         return record
     return record.model_copy(update={"occurrences": sessions(days, listed)})
 

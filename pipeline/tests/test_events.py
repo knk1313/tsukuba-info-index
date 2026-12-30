@@ -8,6 +8,7 @@ from tsukuba_pipeline.adapters.events import (
     parse_moriya_events,
     parse_time_range,
     parse_tsukuba_calendar,
+    stated_slots,
 )
 
 TODAY = date(2026, 12, 9)
@@ -212,6 +213,19 @@ def test_moriya_numbered_times_in_free_text_are_sessions_only_when_there_is_one_
         (20, time(14, 0), time(15, 0)),
     ]
     assert moriya_sessions("2026/12/20", "2026/12/21", time_texts=text) == [(20, None, None), (21, None, None)]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "第1部：午前10時から正午まで\n第2部：午後1時から午後3時まで",
+        "第1部　10時30分～11時30分　第2部　13時30分～15時",
+        "第1部：午前10時から正午まで",
+    ],
+)
+def test_numbered_parts_in_a_citys_own_words_are_not_sessions_because_a_talk_and_a_social_may_be_one_event(text):
+    assert moriya_sessions("2026/12/20", time_texts=text) == [(20, None, None)]
+    assert stated_slots(text, one_day=True) == []
 
 
 @pytest.mark.parametrize(

@@ -1,16 +1,18 @@
 import json
 import re
 import unicodedata
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence, Set
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta, timezone
 from itertools import pairwise
+from typing import Literal
 from urllib.parse import urljoin
 
 from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
 from tsukuba_pipeline.adapters.event_pages import (
     PageFacts,
     name_key,
+    on_the_same_site,
     page_facts,
     page_hours,
     page_venue,
@@ -20,6 +22,7 @@ from tsukuba_pipeline.adapters.event_pages import (
 from tsukuba_pipeline.event_status import status_in_title
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.municipalities import NOT_THE_VENUE, held_in
+from tsukuba_pipeline.reconcile import HOURS_UNREAD
 from tsukuba_pipeline.records import EventRecord, Occurrence, Record
 
 SITE_FACTS_LICENSE = "公式サイト（事実とリンクだけを使う）"
@@ -41,7 +44,7 @@ _ONE_START = re.compile(
     rf"{_EACH}(?:開場:?{_STATED})?(?:(?:開演|開始):?(?P<after>{_STATED})|(?P<before>{_STATED})(?:開演|(?:試合)?開始))"
     r"(?:(?:\(注記\))?開場は\d+分前)?"
 )
-_NUMBERED_RANGE = re.compile(rf"第\d+[回部]:?{_CLOCK_RANGE}")
+_NUMBERED_RANGES = {unit: re.compile(rf"第\d+{unit}:?{_CLOCK_RANGE}") for unit in ("回", "部")}
 _NAMED_RANGE = re.compile(rf"(?P<name>[^\d:()]+):{_CLOCK_RANGE}")
 _NOT_A_PART = re.compile("受付|受け付け|開場|集合|締切|締め切り|申込")
 _BOTH_CAN_BE_JOINED = "(注記)両方の体験も可"
@@ -153,9 +156,14 @@ def stated_slots(text: str, one_day: bool) -> list[Slot]:
         return separate_slots([(parse_japanese_time(match["after"] or match["before"]), None)])
     if one_day and (slot := _ceremony_slot(plain)):
         return separate_slots([slot])
-    if one_day and not _NUMBERED_RANGE.sub("", plain):
-        return separate_slots([_clock_range(match) for match in _NUMBERED_RANGE.finditer(plain)])
-    return []
+    return numbered_slots(text, "回") if one_day else []
+
+
+def numbered_slots(text: str, unit: Literal["回", "部"]) -> list[Slot]:
+    plain, numbered = _unspaced(text), _NUMBERED_RANGES[unit]
+    if numbered.sub("", plain):
+        return []
+    return separate_slots([_clock_range(match) for match in numbered.finditer(plain)])
 
 
 def _slots_of_parts_in_the_title(text: str, title: str, one_day: bool) -> list[Slot]:
@@ -224,12 +232,16 @@ def _venue_and_address(text: str) -> tuple[str | None, str | None]:
     return text or None, None
 
 
-def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRecord]:
+def _moriya_items(body: bytes) -> list[dict]:
     text = body.decode("utf-8")
     start = text.index("events:") + len("events:")
     items, _ = json.JSONDecoder().raw_decode(text[start:].lstrip())
+    return items
+
+
+def parse_moriya_events(body: bytes, base_url: str, today: date) -> list[EventRecord]:
     records: list[EventRecord] = []
-    for item in items:
+    for item in _moriya_items(body):
         title = (item.get("eventtitle") or "").strip()
         path = item.get("url")
         if not title or not path:
@@ -320,14 +332,15 @@ def _calendar_page_facts(_url: str, html: bytes) -> CalendarPageFacts:
     )
 
 
+def _only_day_without_hours(record: EventRecord) -> date | None:
+    days = {day for o in record.occurrences for day in (o.starts_on, o.ends_on)}
+    return days.pop() if len(days) == 1 and not any(o.start_time for o in record.occurrences) else None
+
+
 def _with_page_hours(record: EventRecord, facts: CalendarPageFacts) -> EventRecord:
-    days = {(o.starts_on, o.ends_on) for o in record.occurrences}
-    held_on, hours = facts["held_on"], facts["hours"]
-    if any(o.start_time for o in record.occurrences) or not held_on or not hours:
-        return record
-    day = date.fromisoformat(held_on)
-    slots = stated_slots(hours, one_day=True)
-    if days != {(day, day)} or not slots:
+    day, hours = _only_day_without_hours(record), facts["hours"]
+    slots = stated_slots(hours, one_day=True) if hours else []
+    if day is None or facts["held_on"] != day.isoformat() or not slots:
         return record
     return record.model_copy(
         update={
@@ -337,9 +350,13 @@ def _with_page_hours(record: EventRecord, facts: CalendarPageFacts) -> EventReco
     )
 
 
-def _with_calendar_page(record: EventRecord, facts: CalendarPageFacts | None) -> EventRecord:
+def _with_calendar_page(record: EventRecord, facts: CalendarPageFacts | None, hours_on_page: bool) -> EventRecord:
     read = with_facts(record, facts)
-    return _with_page_venue(_with_page_hours(read, facts), facts["venue"]) if facts else read
+    if facts:
+        return _with_page_venue(_with_page_hours(read, facts), facts["venue"])
+    if hours_on_page and _only_day_without_hours(record):
+        return read.model_copy(update={"flags": [*read.flags, HOURS_UNREAD]})
+    return read
 
 
 def _with_page_venue(record: EventRecord, venue: str | None) -> EventRecord:
@@ -368,13 +385,30 @@ def _with_pages(
 
 
 def _records_with_pages(
-    document: FetchResult, today: date, parse: Callable[[bytes, date], list[EventRecord]]
+    document: FetchResult,
+    today: date,
+    parse: Callable[[bytes, date], list[EventRecord]],
+    keys_with_listed_hours: Callable[[bytes], Set[str]],
 ) -> list[EventRecord]:
     content = json.loads(document.body)
+    calendar = content["calendar"].encode()
+    listed = keys_with_listed_hours(calendar)
     return [
-        _with_calendar_page(record, content["pages"].get(record.source_url))
-        for record in parse(content["calendar"].encode(), today)
+        _with_calendar_page(
+            record,
+            content["pages"].get(record.source_url),
+            hours_on_page=record.external_key not in listed and on_the_same_site(record.source_url, document.url),
+        )
+        for record in parse(calendar, today)
     ]
+
+
+def _moriya_keys_with_listed_hours(body: bytes) -> Set[str]:
+    return {
+        item["url"]
+        for item in _moriya_items(body)
+        if item.get("url") and "".join([*(item.get("times") or []), item.get("time_texts") or ""]).strip()
+    }
 
 
 @dataclass(frozen=True)
@@ -390,7 +424,7 @@ class MoriyaEventsAdapter:
         return [_with_pages(fetcher, fetcher.get(self.data_url), self._parse)]
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
-        return _records_with_pages(document, context.today, self._parse)
+        return _records_with_pages(document, context.today, self._parse, _moriya_keys_with_listed_hours)
 
 
 @dataclass(frozen=True)
@@ -402,7 +436,7 @@ class TsukubaCalendarAdapter:
         return [_with_pages(fetcher, fetcher.get(self.data_url), parse_tsukuba_calendar)]
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
-        return _records_with_pages(document, context.today, parse_tsukuba_calendar)
+        return _records_with_pages(document, context.today, parse_tsukuba_calendar, lambda _: frozenset())
 
 
 def _site_spec(slug: str, name: str, url: str, attribution: str, notes: str) -> SourceSpec:
