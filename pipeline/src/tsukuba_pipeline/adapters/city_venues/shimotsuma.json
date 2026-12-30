@@ -1,0 +1,547 @@
+[
+  {
+    "key": "shimotsuma-library",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "下妻市立図書館",
+    "city_slug": "shimotsuma",
+    "category_slug": "library",
+    "address": "茨城県下妻市砂沼新田35-1",
+    "summary": "2階建ての市の図書館。133席の映像ホール、64席の読書室、会議室、集会室がある。",
+    "hours_text": "平日 1階10:00〜19:00、2階9:00〜21:00／土日祝日 9:00〜17:00",
+    "closed_days_text": "月曜日（祝日の場合は開館）、年末年始（12月28日〜1月4日）、特別整理期間。ほかに、毎月最終水曜日",
+    "access_text": "駐車場は111台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/riyoannai/page002098.html",
+    "evidence": {
+      "address": "〒304-0055 茨城県下妻市砂沼新田35-1",
+      "hours_text": "平日 1階（一般開架閲覧室等）午前10時～午後7時／2階（読書室・映像ホール・会議室等）午前9時～午後9時／土曜・日曜・祝日 午前9時～午後5時",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/data/doc/1761008732_doc_354_0.pdf 毎週月曜日（月曜日が祝日の場合は開館）、毎月最終水曜日（館内整理日）、年末年始（12月28日～1月4日）、特別整理期間（年1回）",
+      "access_text": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002071.html 駐車場（111台）",
+      "summary": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002071.html 映像ホール（133席）、集会室（30席）、会議室（20席）／読書室（64席）"
+    }
+  },
+  {
+    "key": "shimotsuma-general-gymnasium",
+    "checked_at": "2026-11-12T10:02:00+09:00",
+    "name": "LIXIL下妻総合体育館",
+    "city_slug": "shimotsuma",
+    "category_slug": "sports",
+    "address": "茨城県下妻市本城町3丁目36番地1",
+    "summary": "市の総合体育館。主競技場、卓球場、格技場がある。",
+    "hours_text": "9:00〜22:00",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
+    "reservation_text": "利用日の3日前までに、LIXIL下妻総合体育館の窓口で申請し、使用料を先に払う",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html",
+    "evidence": {
+      "address": "本城町三丁目36番地1",
+      "hours_text": "9時00分から22時00分まで／https://www.city.shimotsuma.lg.jp/data/doc/1785377670_doc_482_0.pdf 屋根改修工事に伴い休館しておりましたLIXIL下妻総合体育館の利用を段階的に再開します。",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 休館日：毎週月曜時（月曜日が国民の祝日にあたる時は翌日）、年末年始（12月28日～1月4日）",
+      "reservation_text": "使用3日前までに、それぞれの申請場所へ利用許可申請をして、許可を受けて、使用料を前納してください。",
+      "summary": "主競技場・卓球場・格技場"
+    }
+  },
+  {
+    "key": "shimotsuma-chiyokawa-sports-park",
+    "checked_at": "2026-11-12T10:02:00+09:00",
+    "name": "千代川運動公園",
+    "city_slug": "shimotsuma",
+    "category_slug": "sports",
+    "address": "茨城県下妻市鬼怒257番地",
+    "summary": "野球場と多目的広場のある運動公園。ふれあいハウスには和室、多目的室、厨房があり、宿泊もできる。",
+    "hours_text": "野球場・多目的広場 6:00〜22:00、ふれあいハウス 9:00〜22:00",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）。野球場は2月末まで休み",
+    "reservation_text": "利用日の3日前までに、千代川運動公園の窓口で申請し、使用料を先に払う",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html",
+    "evidence": {
+      "address": "鬼怒257番地",
+      "hours_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 利用時間：（ふれあいハウス）午前9時～午後10時、（野球場・多目的広場）午前6時～午後10時",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 休館日：毎週月曜時（月曜日が国民の祝日にあたる時は翌日）、年末年始（12月28日～1月4日） / https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html ※野球場は1月5日から2月末日も休場となります。",
+      "reservation_text": "使用3日前までに、それぞれの申請場所へ利用許可申請をして、許可を受けて、使用料を前納してください。",
+      "summary": "https://www.city.shimotsuma.lg.jp/data/doc/1750752787_doc_354_0.pdf 和室・多目的室・テラス・厨房・シャワー室・浴室／ふれあいハウス　宿泊使用料"
+    }
+  },
+  {
+    "key": "shimotsuma-chiyokawa-gymnasium",
+    "checked_at": "2026-11-12T10:02:00+09:00",
+    "name": "千代川体育館",
+    "city_slug": "shimotsuma",
+    "category_slug": "sports",
+    "address": "茨城県下妻市唐崎944番地",
+    "summary": "主競技場、サブ競技場、柔道場、剣道場、テニスコートのある体育館。",
+    "hours_text": "体育館 9:00〜22:00、テニスコート 6:00〜22:00",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
+    "reservation_text": "利用日の3日前までに、千代川運動公園の窓口で申請し、使用料を先に払う",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html",
+    "evidence": {
+      "address": "唐崎944番地",
+      "hours_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 利用時間：（体育館）午前9時から午後10時、（テニスコート）午前6時～午後10時",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 休館日：毎週月曜時（月曜日が国民の祝日にあたる時は翌日）、年末年始（12月28日～1月4日）",
+      "reservation_text": "使用3日前までに、それぞれの申請場所へ利用許可申請をして、許可を受けて、使用料を前納してください。",
+      "summary": "https://www.city.shimotsuma.lg.jp/data/doc/1750752837_doc_354_0.pdf 主競技場／サブ競技場／柔道場／剣道場／テニスコート"
+    }
+  },
+  {
+    "key": "shimotsuma-yanagihara-ballpark",
+    "checked_at": "2026-11-12T10:02:00+09:00",
+    "name": "柳原球場",
+    "city_slug": "shimotsuma",
+    "category_slug": "sports",
+    "address": "茨城県下妻市柳原791番地1",
+    "summary": "野球場とテニスコートがある。申し込みはLIXIL下妻総合体育館で受け付ける。",
+    "hours_text": "6:00〜18:00",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）。野球場は2月末まで休み",
+    "reservation_text": "利用日の3日前までに、LIXIL下妻総合体育館の窓口で申請し、使用料を先に払う",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html",
+    "evidence": {
+      "address": "柳原791番地1",
+      "hours_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 利用時間：午前6時～午後6時",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 休館日：毎週月曜時（月曜日が国民の祝日にあたる時は翌日）、年末年始（12月28日～1月4日） / https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html ※野球場は1月5日から2月末日も休場となります。",
+      "reservation_text": "使用3日前までに、それぞれの申請場所へ利用許可申請をして、許可を受けて、使用料を前納してください。",
+      "summary": "野球場・テニスコート"
+    }
+  },
+  {
+    "key": "shimotsuma-sanuma-ballpark",
+    "checked_at": "2026-11-12T10:02:00+09:00",
+    "name": "砂沼球場",
+    "city_slug": "shimotsuma",
+    "category_slug": "sports",
+    "address": "茨城県下妻市半谷724番地1",
+    "summary": "照明とスコアボードのある野球場。月曜日も使える。",
+    "hours_text": "6:00〜22:00",
+    "closed_days_text": "12月28日〜2月末日",
+    "reservation_text": "利用日の3日前までに、LIXIL下妻総合体育館の窓口で申請し、使用料を先に払う",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html",
+    "evidence": {
+      "address": "半谷724番地1",
+      "hours_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 利用時間：午前6時～午後10時",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/data/doc/1750753015_doc_354_0.pdf １２月２８日～２月末日 / https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html 毎週月曜日（月曜日が国民の祝日にあたるときはその翌日) ※砂沼球場は除く",
+      "reservation_text": "使用3日前までに、それぞれの申請場所へ利用許可申請をして、許可を受けて、使用料を前納してください。",
+      "summary": "https://www.city.shimotsuma.lg.jp/data/doc/1750753015_doc_354_0.pdf 照明料／放送設備・スコアボード及びスコアボード操作室"
+    }
+  },
+  {
+    "key": "shimotsuma-homic-fureai-park-sports-zone",
+    "checked_at": "2026-11-12T10:02:00+09:00",
+    "name": "ホーミックふれあい公園 スポーツゾーン",
+    "city_slug": "shimotsuma",
+    "category_slug": "sports",
+    "address": "茨城県下妻市堀篭1650番地1",
+    "summary": "ソフトボール場4面とサッカー場のある公園の一画。",
+    "hours_text": "6:00〜18:00",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月28日〜1月4日）",
+    "fee_text": "無料",
+    "reservation_text": "利用日の3日前までに、LIXIL下妻総合体育館（受付8:30〜17:00）で申請",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/park/kokaigawafureai/page000197.html",
+    "evidence": {
+      "address": "所在地：下妻市堀篭1650－1",
+      "hours_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 利用時間：午前6時～午後6時",
+      "closed_days_text": "休館日:毎週月曜日（国民の祝日の場合は翌日）年末年始(12月28日～1月4日)",
+      "fee_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008210.html 使用料：無料（ソフトボール球場A・B・C・D、サッカー場）",
+      "reservation_text": "ソフトボール場・サッカー場 申込み先／LIXIL下妻総合体育館／受付 8:30～17:00／https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/sports/shisetsu/page000612.html 使用3日前までに、それぞれの申請場所へ利用許可申請をして、許可を受けて",
+      "summary": "敷地内には、ソフトボール場4面とサッカー場があります。"
+    },
+    "is_free": true
+  },
+  {
+    "key": "shimotsuma-hotland-kinu",
+    "checked_at": "2026-12-30T09:19:00+09:00",
+    "name": "ほっとランド・きぬ",
+    "city_slug": "shimotsuma",
+    "category_slug": "sports",
+    "address": "茨城県下妻市中居指1126",
+    "summary": "25mの温水プール、11種類の風呂、トレーニングジムのある施設。多目的グラウンドとグラウンドゴルフ場もある。",
+    "hours_text": "ほっとランド・きぬ 10:00〜21:00、フィットネスパーク・きぬ 8:00〜21:30（利用は閉館30分前まで）、多目的グラウンド 9:00〜21:00",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始、9月と2月に臨時休館",
+    "access_text": "常磐自動車道の谷和原ICから車で40分",
+    "official_url": "https://hotlandkinu.com/facility.php",
+    "evidence": {
+      "address": "〒304-0054　茨城県下妻市中居指１１２６",
+      "hours_text": "フィットネスパーク・きぬ 8:00～21:30／ほっとランド・きぬ 10:00～21:00／多目的グランド（サッカー等） 9:00～21:00／※施設利用は閉館30分前までとなります。",
+      "closed_days_text": "毎週月曜日（※月曜日が祝日の場合、原則、翌日火曜日が休館日）／年末年始（別途お知らせ）／臨時休館（9月・2月）",
+      "summary": "25m温水プール／トレーニングジム・スタジオ／グラウンドゴルフ場／https://hotlandkinu.com/ 11種類のお風呂",
+      "access_text": "https://hotlandkinu.com/traffic.php 常磐自動車道谷和原ICから４０分"
+    }
+  },
+  {
+    "key": "shimotsuma-shimotsuma-kominkan",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "下妻公民館",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市本城町3丁目36番地1",
+    "summary": "会議や学習に使う部屋を貸す公民館。和室、学習室、研修室、大小の会議室がある。",
+    "hours_text": "9:00〜21:00",
+    "closed_days_text": "月曜日、祝日、年末年始（12月28日〜1月4日）",
+    "reservation_text": "利用日の3か月前の月の1日から3日前までに、利用許可申請書を出す（受付8:30〜17:00）",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-sports/sisetsu/kominkan/page000320.html",
+    "evidence": {
+      "address": "下妻市本城町3丁目36番地1",
+      "hours_text": "午前9時～午後9時",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-sports/sisetsu/page006911.html 毎週月曜日、祝祭日、年末年始(12月28日から1月4日)",
+      "reservation_text": "利用日の3か月前の月の1日(1日が休館日の場合は、その翌日)から利用日の3日前までに、「公民館利用許可申請書」を提出して許可を受けてください。／午前8時30分～午後5時",
+      "summary": "和室・学習室・研修室・大会議室・小会議室"
+    }
+  },
+  {
+    "key": "shimotsuma-daiho-kominkan",
+    "checked_at": "2026-10-12T21:09:00+09:00",
+    "name": "大宝公民館",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市大串733番地",
+    "summary": "部屋を貸す公民館。大会議室、和室、調理実習室、図書室、体育室を兼ねた講堂がある。",
+    "hours_text": "9:00〜21:00",
+    "reservation_text": "利用日の3か月前の月の1日から3日前までに、利用許可申請書を出す（受付8:30〜17:00）",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-sports/sisetsu/kominkan/page000323.html",
+    "evidence": {
+      "address": "下妻市大串733番地",
+      "hours_text": "午前9時～午後9時",
+      "reservation_text": "利用日の3か月前の月の1日(1日が休館日の場合は、その翌日)から利用日の3日前までに、「公民館利用許可申請書」を提出して許可を受けてください。／午前8時30分～午後5時",
+      "summary": "一階 大会議室・図書室・和室・調理実習室・講堂(兼体育室)"
+    }
+  },
+  {
+    "key": "shimotsuma-chiyokawa-kominkan",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "千代川公民館",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市鬼怒230番地",
+    "summary": "ホールのある公民館。和室、調理実習室、視聴覚室、創作室、会議室も貸す。",
+    "hours_text": "9:00〜21:00",
+    "closed_days_text": "月曜日、祝日、年末年始（12月28日〜1月4日）",
+    "reservation_text": "利用日の3か月前の月の1日から3日前までに、利用許可申請書を出す（受付8:30〜17:00）",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-sports/sisetsu/kominkan/page000322.html",
+    "evidence": {
+      "address": "下妻市鬼怒230番地",
+      "hours_text": "午前9時～午後9時",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-sports/sisetsu/page006911.html 毎週月曜日、祝祭日、年末年始(12月28日から1月4日)",
+      "reservation_text": "利用日の3か月前の月の1日(1日が休館日の場合は、その翌日)から利用日の3日前までに、「公民館利用許可申請書」を提出して許可を受けてください。／午前8時30分～午後5時",
+      "summary": "ホール・研修室(和室1)・研修室(和室2)・調理実習室・小会議室・レストハウス／視聴覚室・研修室・創作室"
+    }
+  },
+  {
+    "key": "shimotsuma-tobanoe-center",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "騰波ノ江市民センター",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市若柳甲284番地",
+    "summary": "多目的ホール、小会議室、2つの和室、調理室を貸す地区の施設。",
+    "hours_text": "9:00〜21:00",
+    "reservation_text": "電話か窓口で申し込む（受付は火・木・土曜日の8:30〜17:00）",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-sports/sisetsu/shimincenter/page000328.html",
+    "evidence": {
+      "address": "https://www.city.shimotsuma.lg.jp/sisetsu/page008211.html 下妻市若柳甲284番地",
+      "hours_text": "午前9時～午後9時",
+      "reservation_text": "電話、または来館により利用の申出をし、利用の許可を受けてください。／火･木･土曜日の、午前8時30分～午後5時",
+      "summary": "多目的ホール・小会議室・和室1・和室2・調理室"
+    }
+  },
+  {
+    "key": "shimotsuma-kamitsuma-center",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "上妻市民センター",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市柴29番地",
+    "summary": "多目的ホール、小会議室、2つの和室、調理室を貸す地区の施設。",
+    "hours_text": "9:00〜21:00",
+    "reservation_text": "電話か窓口で申し込む（受付は火・木・土曜日の8:30〜17:00）",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-sports/sisetsu/shimincenter/page000325.html",
+    "evidence": {
+      "address": "https://www.city.shimotsuma.lg.jp/sisetsu/page008211.html 下妻市柴29番地",
+      "hours_text": "午前9時～午後9時",
+      "reservation_text": "電話、または来館により利用の申出をし、利用の許可を受けてください。／火･木･土曜日の、午前8時30分～午後5時",
+      "summary": "多目的ホール・小会議室・和室1・和室2・調理室"
+    }
+  },
+  {
+    "key": "shimotsuma-toyokami-center",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "豊加美市民センター",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市加養98番地",
+    "summary": "多目的ホール、小会議室、2つの和室、調理室を貸す地区の施設。",
+    "hours_text": "9:00〜21:00",
+    "reservation_text": "電話か窓口で申し込む（受付は火・木・土曜日の8:30〜17:00）",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-sports/sisetsu/shimincenter/page000327.html",
+    "evidence": {
+      "address": "https://www.city.shimotsuma.lg.jp/sisetsu/page008211.html 下妻市加養98番地",
+      "hours_text": "午前9時～午後9時",
+      "reservation_text": "電話、または来館により利用の申出をし、利用の許可を受けてください。／火･木･土曜日の、午前8時30分～午後5時",
+      "summary": "多目的ホール・小会議室・和室1・和室2・調理室"
+    }
+  },
+  {
+    "key": "shimotsuma-takasai-center",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "高道祖市民センター",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市高道祖1002番地",
+    "summary": "大ホール、中会議室、小会議室、談話室、2つの和室、共同調理室を貸す地区の施設。",
+    "hours_text": "9:00〜21:00",
+    "reservation_text": "電話か窓口で申し込む（受付は火・木・土曜日の8:30〜17:00）",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-sports/sisetsu/shimincenter/page000329.html",
+    "evidence": {
+      "address": "https://www.city.shimotsuma.lg.jp/sisetsu/page008211.html 下妻市高道祖1002番地",
+      "hours_text": "午前9時～午後9時",
+      "reservation_text": "電話、または来館により利用の申出をし、利用の許可を受けてください。／火･木･土曜日の、午前8時30分～午後5時",
+      "summary": "大ホール・中会議室・談話室・小会議室・和室1・和室2・共同調理室"
+    }
+  },
+  {
+    "key": "shimotsuma-refre-kokai",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "ふれあい交流館リフレこかい",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市大園木251番地1",
+    "summary": "やすらぎの里しもつまの中の交流施設。体験工房、調理室、多目的ホール、和室、プレールームがある。",
+    "hours_text": "9:00〜21:00（4月〜10月は22:00まで）",
+    "closed_days_text": "水曜日（祝日の場合はその翌日）、年末年始（12月29日〜1月3日）",
+    "access_text": "駐車場はやすらぎの里しもつま全体で普通車156台",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.shimotsuma.lg.jp/sisetsu/page008208.html",
+    "evidence": {
+      "address": "〒304-0801 下妻市大園木251番地1 やすらぎの里しもつま内",
+      "hours_text": "午前9時～午後9時（4月～10月は午前9時～午後10時）",
+      "closed_days_text": "毎週水曜日（水曜日が祝日の場合は翌日）、年末年始（12月29日～1月3日）",
+      "summary": "https://www.city.shimotsuma.lg.jp/data/doc/1734917629_doc_626_0.pdf 体験工房・調理実習室・多目的ﾎｰﾙ・和室・プレールーム",
+      "access_text": "https://www.city.shimotsuma.lg.jp/data/doc/1734917629_doc_626_0.pdf 西駐車場 105 台／計 156 台",
+      "parking": "https://www.city.shimotsuma.lg.jp/data/doc/1734917629_doc_626_0.pdf 計 156 台"
+    }
+  },
+  {
+    "key": "shimotsuma-working-youth-home",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "下妻市勤労青少年ホーム",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市砂沼新田15番地",
+    "summary": "働く若者のための市の施設。体育室がある。",
+    "hours_text": "平日 9:00〜21:00、土日 9:00〜17:00（夜の利用がない日は17:00で閉館）",
+    "closed_days_text": "月曜日、祝日の翌日、年末年始（12月28日〜1月4日）",
+    "fee_text": "無料（体育室の照明は1時間100円）",
+    "reservation_text": "市公式LINE（利用日の90日前〜3日前）、窓口、電話",
+    "conditions_text": "市内に住むか勤める15歳以上25歳未満の働く人が対象。その利用に支障がないと市が認めれば、ほかの人も使える",
+    "official_url": "https://www.city.shimotsuma.lg.jp/sisetsu/page008208.html",
+    "evidence": {
+      "address": "〒304-0067 下妻市砂沼新田15番地",
+      "hours_text": "平日 午前9時～午後9時、土日 午前9時～午後5時 ※夜間利用がない場合、午後5時で閉館",
+      "closed_days_text": "毎週月曜日、国民の祝日の翌日 、年末年始（12月28日～1月4日）",
+      "reservation_text": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-bunka-sports-news/page007618.html 使用日の90日前から3日前まで／窓口での申請や電話での問合せも、今までと同様に受け付けます。",
+      "fee_text": "https://www.city.shimotsuma.lg.jp/reiki_int/reiki_honbun/e010RG00000474.html ホームの使用料は、無料とする。／https://www.city.shimotsuma.lg.jp/data/doc/1750749026_doc_354_0.pdf １００（電気料）／○照明を利用する場合",
+      "conditions_text": "https://www.city.shimotsuma.lg.jp/reiki_int/reiki_honbun/e010RG00000474.html ホームを利用できる者は、市内に居住又は勤務する15歳以上25歳未満の勤労青少年とする。／市長が勤労青少年の利用に支障がないと認めた場合に限り、勤労青少年以外の者であっても利用できるものとする。",
+      "summary": "https://www.city.shimotsuma.lg.jp/data/doc/1750749026_doc_354_0.pdf 体育室 ２４０㎡"
+    }
+  },
+  {
+    "key": "shimotsuma-working-womens-home",
+    "checked_at": "2026-12-30T09:20:00+09:00",
+    "name": "下妻市働く婦人の家",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市今泉240番地",
+    "summary": "軽運動室、集会室、3つの和室、料理実習室、図書室のある市の施設。",
+    "hours_text": "平日 9:00〜21:00、土日 9:00〜17:00（夜の利用がない日は17:00で閉館）",
+    "closed_days_text": "月曜日、祝日の翌日、年末年始（12月28日〜1月4日）",
+    "fee_text": "無料（体育室の照明は1時間100円）",
+    "reservation_text": "利用日の3日前までに申請。市公式LINE（90日前から）、窓口、電話で受け付ける",
+    "conditions_text": "市内に住むか勤める女性と、勤労者家庭の主婦が対象。運営に支障がなければ、市内に住むか勤めるほかの人も使える",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-sports/hataraku/page006854.html",
+    "evidence": {
+      "address": "〒304-0007 茨城県下妻市今泉240／https://www.city.shimotsuma.lg.jp/sisetsu/page008208.html 下妻市今泉240番地",
+      "hours_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008208.html 平日 午前9時～午後9時、土日 午前9時～午後5時 ※夜間利用がない場合、午後5時で閉館",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008208.html 毎週月曜日、国民の祝日の翌日 、年末年始（12月28日～1月4日）",
+      "fee_text": "無料／体育室照明使用時のみ1時間100円",
+      "reservation_text": "利用日の3日前までに申請後、利用許可証の交付を受けます。／https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/shogaigakushu-bunka-sports-news/page007618.html 使用日の90日前から3日前まで／窓口での申請や電話での問合せも、今までと同様に受け付けます。",
+      "conditions_text": "原則として、市内に居住または勤務する婦人及び勤労者家庭の主婦。／また、運営に支障のないかぎり、一般の方（市内に居住または勤務する方）も利用できます。",
+      "summary": "軽運動室、集会室、和室A・B・C、料理実習室、図書室、談話コーナー、芝生広場"
+    }
+  },
+  {
+    "key": "shimotsuma-sanumaan",
+    "checked_at": "2026-12-30T09:18:00+09:00",
+    "name": "多目的研修施設「砂沼庵」",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市下妻丙175番地",
+    "summary": "観桜苑の中にある施設。8畳2間の研修室、4畳半の茶室、立礼席を貸す。",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月29日〜1月3日）",
+    "fee_text": "半日は研修室5,000円、茶室2,500円、立礼席3,000円。1日はそれぞれ2倍。個人で使うときは1人1回1,000円",
+    "reservation_text": "窓口か電話で、利用日の2日前までに申請し、使用料を払う",
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/park/sanumakoikikoen/page000552.html",
+    "evidence": {
+      "address": "https://www.city.shimotsuma.lg.jp/sisetsu/page008208.html 〒304-0061 下妻市下妻丙175番地 観桜苑内",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008208.html 毎週月曜日（月曜日が祝日、振替休日の場合は翌日）、年末年始（12月29日～1月3日）",
+      "fee_text": "研修室 半日　5,000円  1日  10,000円／茶室 半日　2,500円  1日    5,000円／立礼席 半日　3,000円  1日 　 6,000円／いずれの部屋も個人で使用する場合は1回1人当たり1,000円",
+      "reservation_text": "砂沼庵窓口及び電話により受付、ただし使用される日の2日前までに、使用の申請および使用料金をお支払いください。"
+    }
+  },
+  {
+    "key": "shimotsuma-konakuri-dome",
+    "checked_at": "2026-11-02T13:30:00+09:00",
+    "name": "下妻市にぎわい広場 粉クリ・ドームしもつま",
+    "city_slug": "shimotsuma",
+    "category_slug": "community-center",
+    "address": "茨城県下妻市下妻丁91番地",
+    "summary": "屋根付きの多目的広場、地域交流センター「わいわいハウス」、スケートボードパークのある広場。",
+    "hours_text": "粉クリ・ドーム 6:00〜21:00（貸切は9:00から）、わいわいハウスとスケートボードパーク 9:00〜21:00",
+    "closed_days_text": "火曜日（祝日の場合はその翌日）、年末年始。有料施設以外のふだんの利用は無休",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/park/waiwai/page001839.html",
+    "evidence": {
+      "address": "住所：下妻市下妻丁91番地",
+      "hours_text": "粉クリ・ドーム 午前6時～午後9時 ※専用利用は、午前9時～午後9時／わいわいハウス 午前9時～午後9時／スケートボードパーク 午前9時～午後9時",
+      "closed_days_text": "毎週火曜日(祝祭日の際は翌日)及び年末年始は休館日となります。／※駐車場・有料施設以外の日常利用は無休",
+      "summary": "屋根付き多目的広場「粉クリ・ドーム」 地域交流センター「わいわいハウス」 エクストリーム広場「スケートボードパーク」",
+      "parking": "https://www.city.shimotsuma.lg.jp/kosodate-kyoiku/kosodate/shienshisetsu/page000302.html 粉クリ・ドームしもつま内／駐車場"
+    }
+  },
+  {
+    "key": "shimotsuma-furusato-museum",
+    "checked_at": "2026-12-28T17:15:00+09:00",
+    "name": "下妻市ふるさと博物館",
+    "city_slug": "shimotsuma",
+    "category_slug": "culture",
+    "address": "茨城県下妻市長塚乙77番地",
+    "summary": "下妻の歴史、水とのたたかい、農家のくらしを紹介する市の博物館。詩人の横瀬夜雨の記念室がある。",
+    "hours_text": "9:00〜16:30",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、祝日の翌日（土・日曜日に当たる場合は開館）、年末年始（12月28日〜1月4日）",
+    "fee_text": "一般200円、児童・生徒100円。未就学児、65歳以上、障害者手帳のある人は無料",
+    "access_text": "駐車場は普通車36台、大型2台（無料）",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/bunka/furusatomuseum/page000318.html",
+    "evidence": {
+      "address": "https://www.city.shimotsuma.lg.jp/sisetsu/page008204.html 〒304-0056 下妻市長塚乙77番地",
+      "hours_text": "午前9時から午後4時30分まで",
+      "closed_days_text": "月曜日（祝日の場合はその翌日） 国民の祝日の翌日（土曜日・日曜日は除く） 年末年始（12月28日から1月4日まで）",
+      "fee_text": "https://www.city.shimotsuma.lg.jp/sisetsu/page008204.html ＜個人＞ 一般：200円 児童・生徒：100円 / 未就学児、満65歳以上の方（※）、障害者手帳をお持ちの方（※）は無料で入館できます。",
+      "access_text": "普通車36台、大型2台 駐車料は無料です。",
+      "summary": "「歴史」「水とのたたかい」「農家のくらし」「くらしの道具」「ゆかりの人々」等のコーナー 横瀬夜雨記念室"
+    }
+  },
+  {
+    "key": "shimotsuma-nature-center",
+    "checked_at": "2026-12-29T14:54:00+09:00",
+    "name": "ホーミックふれあい公園 ネイチャーセンター",
+    "city_slug": "shimotsuma",
+    "category_slug": "culture",
+    "address": "茨城県下妻市堀篭1650番地1",
+    "summary": "展示スペース、展望デッキ、休憩所のある公園の施設。オオムラサキの観察小屋があり、自転車も借りられる。",
+    "closed_days_text": "月曜日（祝日の場合はその翌日）、年末年始（12月29日〜1月3日）",
+    "fee_text": "無料",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/park/kokaigawafureai/page000196.html",
+    "evidence": {
+      "address": "下妻市堀篭1650-1",
+      "closed_days_text": "毎週月曜日（祝日の場合は翌日）及び12月29日～1月3日",
+      "fee_text": "※入館料は無料",
+      "summary": "ギャラリーなどの展示鑑賞スペースの他、休憩所、トイレなどが完備されています。／飛び回るオオムラサキを間近で観察できます。／1台100円",
+      "parking": "ネイチャーセンター駐車場北側"
+    },
+    "is_free": true
+  },
+  {
+    "key": "shimotsuma-owl-club",
+    "checked_at": "2026-10-28T08:13:00+09:00",
+    "name": "子育て支援センター あうるくらぶ",
+    "city_slug": "shimotsuma",
+    "category_slug": "childcare",
+    "address": "茨城県下妻市高道祖5610",
+    "summary": "小さな子と保護者が過ごせる子育て支援センター。西原保育園の敷地にある。",
+    "hours_text": "月〜金曜日 9:00〜12:00、13:00〜15:00",
+    "fee_text": "無料（内容により材料費がかかる）",
+    "reservation_text": "催しは予約が要る日がある。祝日と年末年始に開くかは、予定表かセンターで確かめる",
+    "conditions_text": "市内に住むおおむね3歳未満の子と保護者",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.shimotsuma.lg.jp/kosodate-kyoiku/kosodate/shienshisetsu/page000302.html",
+    "evidence": {
+      "address": "下妻市高道祖5610（西原保育園敷地内）",
+      "hours_text": "月曜日〜金曜日／午前9時〜正午／午後1時〜午後3時",
+      "fee_text": "無料 ※実施内容により材料費をご負担いただく場合があります。",
+      "conditions_text": "下妻市内にお住まいの、おおむね3歳未満の児童とその保護者",
+      "reservation_text": "イベント等は定員がある場合があり、予約が必要な日もあります。／祝日や年末年始の開設状況は、予定表または各センターにご確認ください。",
+      "parking": "駐車場"
+    }
+  },
+  {
+    "key": "shimotsuma-mominoki-fureai-hiroba",
+    "checked_at": "2026-10-28T08:13:00+09:00",
+    "name": "子育て支援センター もみの木ふれあい広場",
+    "city_slug": "shimotsuma",
+    "category_slug": "childcare",
+    "address": "茨城県下妻市半谷484-2",
+    "summary": "小さな子と保護者が過ごせる子育て支援センター。もみの木保育園の敷地にある。",
+    "hours_text": "月〜金曜日 9:00〜12:00、13:00〜15:00",
+    "fee_text": "無料（内容により材料費がかかる）",
+    "reservation_text": "催しは予約が要る日がある。祝日と年末年始に開くかは、予定表かセンターで確かめる",
+    "conditions_text": "市内に住むおおむね3歳未満の子と保護者",
+    "amenities": {
+      "parking": "yes"
+    },
+    "official_url": "https://www.city.shimotsuma.lg.jp/kosodate-kyoiku/kosodate/shienshisetsu/page000302.html",
+    "evidence": {
+      "address": "下妻市半谷484-2（もみの木保育園敷地内）",
+      "hours_text": "月曜日〜金曜日／午前9時〜正午／午後1時〜午後3時",
+      "fee_text": "無料 ※実施内容により材料費をご負担いただく場合があります。",
+      "conditions_text": "下妻市内にお住まいの、おおむね3歳未満の児童とその保護者",
+      "reservation_text": "イベント等は定員がある場合があり、予約が必要な日もあります。／祝日や年末年始の開設状況は、予定表または各センターにご確認ください。",
+      "parking": "駐車場"
+    }
+  },
+  {
+    "key": "shimotsuma-sanumaso",
+    "checked_at": "2026-11-25T11:37:00+09:00",
+    "name": "下妻市福祉センター「砂沼荘」",
+    "city_slug": "shimotsuma",
+    "category_slug": "other",
+    "address": "茨城県下妻市下木戸493番地6",
+    "summary": "親子連れから高齢者まで使える福祉センター。カラオケ、軽い運動の器具、卓球台、子ども用の屋外遊具がある。",
+    "hours_text": "9:00〜16:00",
+    "closed_days_text": "月曜日、年末年始",
+    "fee_text": "1日あたり市内の人100円、市外の人200円、中学生以下は無料",
+    "official_url": "https://www.city.shimotsuma.lg.jp/kenko-fukushi/korefukushi/support/page007217.html",
+    "evidence": {
+      "address": "下妻市下木戸493番地6",
+      "hours_text": "午前9時から午後4時まで",
+      "closed_days_text": "休館日：月曜日、年末年始",
+      "fee_text": "市内居住者 中学生以下 無料 一般 100円／市外居住者 中学生以下 無料 一般 200円",
+      "summary": "親子連れから高齢者まで、趣味やクラブ活動等、いろいろな場面でご利用ください。／通信カラオケ、軽運動器具、卓球台、マッサージ機、会議机・イス、子ども用屋外遊具"
+    }
+  },
+  {
+    "key": "shimotsuma-silpia",
+    "checked_at": "2026-12-30T09:19:00+09:00",
+    "name": "福祉センター「シルピア」",
+    "city_slug": "shimotsuma",
+    "category_slug": "other",
+    "address": "茨城県下妻市別府545番地",
+    "summary": "ふれあいホールと、介護実習に使う会議室のある福祉センター。",
+    "hours_text": "8:30〜17:15",
+    "closed_days_text": "土曜日、日曜日、祝日、年末年始（12月28日〜1月4日）",
+    "official_url": "https://www.city.shimotsuma.lg.jp/sisetsu/page008205.html",
+    "evidence": {
+      "address": "〒304-0821 下妻市別府545番地",
+      "hours_text": "https://www.city.shimotsuma.lg.jp/data/doc/1761013274_doc_354_0.pdf ふれあいホール 8:30-17:15",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/data/doc/1761013274_doc_354_0.pdf 土曜日、日曜日、祝日、年末年始（１２月２８日～１月４日）",
+      "summary": "https://www.city.shimotsuma.lg.jp/data/doc/1761013274_doc_354_0.pdf ふれあいホール 289㎡ 会議室（介護実習室） 30㎡"
+    }
+  }
+]

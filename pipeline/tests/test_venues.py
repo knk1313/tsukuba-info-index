@@ -10,12 +10,33 @@ from tsukuba_pipeline.dedupe import match_venue
 from tsukuba_pipeline.registry import RULE_ADAPTERS
 
 CONTEXT = ExtractContext(today=date(2026, 12, 27))
-OFFICIAL_HOSTS = {"www.city.tsukuba.lg.jp", "www.city.moriya.ibaraki.jp", "www.town.ami.lg.jp"}
+OFFICIAL_HOSTS = {
+    "tsukuba": {"www.city.tsukuba.lg.jp"},
+    "moriya": {"www.city.moriya.ibaraki.jp"},
+    "ami": {"www.town.ami.lg.jp"},
+    "ushiku": {"www.city.ushiku.lg.jp", "library.city.ushiku.ibaraki.jp"},
+    "ryugasaki": {
+        "www.city.ryugasaki.ibaraki.jp",
+        "tosyo.city.ryugasaki.ibaraki.jp",
+        "information.konamisportsclub.jp",
+        "www.ryugasaki-rink.jp",
+        "www.ryubun.org",
+        "www.ryureki.org",
+        "www.ryu-shakyo.jp",
+    },
+    "toride": {"www.city.toride.ibaraki.jp"},
+    "shimotsuma": {"www.city.shimotsuma.lg.jp", "hotlandkinu.com"},
+}
+WHOLE_CITIES = ("ryugasaki", "shimotsuma", "toride", "ushiku")
 
 
 def published():
-    [document] = VENUES.fetch(None)
-    return VENUES.extract(document, CONTEXT)
+    return [record for document in VENUES.fetch(None) for record in VENUES.extract(document, CONTEXT)]
+
+
+def venue(key: str):
+    [record] = [record for record in published() if record.external_key == key]
+    return record
 
 
 def venues_in(city_slug: str) -> list[tuple[str, str]]:
@@ -28,12 +49,38 @@ def test_is_registered_as_a_hand_checked_source_that_needs_no_ai():
     assert (spec.fetch_method, spec.open_data, spec.commercial_use) == ("manual", False, "allowed")
 
 
-def test_every_venue_is_a_facility_that_can_be_published_and_is_backed_by_the_page_of_its_municipality():
+def test_every_venue_is_a_facility_that_can_be_published_and_is_backed_by_the_site_of_its_municipality_or_operator():
     for record in published():
         assert record.kind == "facility"
         assert record.missing_required() == []
-        assert urlsplit(record.official_url).hostname in OFFICIAL_HOSTS, record.name
+        assert urlsplit(record.official_url).hostname in OFFICIAL_HOSTS[record.city_slug], record.name
         assert record.verified_at <= datetime.now(UTC)
+
+
+def test_each_whole_city_is_a_document_of_its_own_so_that_editing_one_city_does_not_read_the_others_again():
+    documents = {document.url: VENUES.extract(document, CONTEXT) for document in VENUES.fetch(None)}
+    page = "https://tsukuba-about.com/facilities"
+    assert list(documents) == [page, *(f"{page}#{city}" for city in WHOLE_CITIES)]
+    for city in WHOLE_CITIES:
+        assert {record.city_slug for record in documents[f"{page}#{city}"]} == {city}
+    assert {record.city_slug for record in documents[page]}.isdisjoint(WHOLE_CITIES)
+
+
+def test_a_key_is_used_once_across_the_documents_since_they_share_one_source():
+    keys = [record.external_key for record in published()]
+    assert len(keys) == len(set(keys))
+
+
+def test_a_name_is_used_once_in_a_city_since_an_event_could_not_tell_two_of_them_apart():
+    names = [(record.city_slug, record.name) for record in published()]
+    assert len(names) == len(set(names))
+
+
+def test_an_address_begins_with_the_prefecture_and_the_municipality_so_that_it_can_be_placed_on_the_map():
+    prefixes = {"ryugasaki": "龍ケ崎市", "shimotsuma": "下妻市", "toride": "取手市", "ushiku": "牛久市"}
+    for record in published():
+        if record.city_slug in prefixes:
+            assert record.address.startswith(f"茨城県{prefixes[record.city_slug]}"), record.name
 
 
 def test_follows_the_same_rules_as_the_workspaces_for_entries_that_cannot_be_traced():
@@ -58,10 +105,62 @@ def test_follows_the_same_rules_as_the_workspaces_for_entries_that_cannot_be_tra
         ("moriya", "国際交流研修センター（ログハウス） 大ホール", "moriya-log-house"),
         ("moriya", "モリヤガーレ 多目的ホール", "moriya-garre"),
         ("ami", "総合保健福祉会館「さわやかセンター」", "ami-health-welfare-center"),
+        ("ushiku", "中央生涯学習センター 大講座室", "ushiku-chuo-shogai-gakushu-center"),
+        ("ushiku", "牛久市立中央図書館 2階視聴覚室", "ushiku-central-library"),
+        ("ushiku", "エスカード生涯学習センター 第1講座室", "ushiku-escard-shogai-gakushu-center"),
+        ("ushiku", "エスカードホール", "ushiku-escard-shogai-gakushu-center"),
+        ("ushiku", "牛久自然観察の森 ネイチャーセンター", "ushiku-shizen-kansatsu-no-mori"),
+        ("ryugasaki", "大昭ホール龍ケ崎 小ホール", "ryugasaki-culture-hall"),
+        ("ryugasaki", "ニューライフアリーナ龍ケ崎 メインアリーナ", "ryugasaki-newlife-arena"),
+        ("ryugasaki", "市民活動センター 2階大会議室", "ryugasaki-citizens-activity-center"),
+        ("ryugasaki", "龍ケ崎市歴史民俗資料館 2階多目的室", "ryugasaki-history-museum"),
+        ("toride", "ニチガス取手ウェルネスプラザ 多目的ホール", "toride-wellness-plaza"),
+        ("toride", "かたらいの郷", "toride-kataraino-sato"),
+        ("shimotsuma", "千代川公民館ホール", "shimotsuma-chiyokawa-kominkan"),
+        ("shimotsuma", "下妻市立図書館 2階 映像ホール", "shimotsuma-library"),
+        ("shimotsuma", "下妻市ふるさと博物館 エントランスホール", "shimotsuma-furusato-museum"),
     ],
 )
 def test_the_way_events_write_a_venue_leads_to_the_registered_facility(city, venue, key):
     assert match_venue(venue, venues_in(city)) == key
+
+
+@pytest.mark.parametrize(
+    ("city", "venue"),
+    [
+        ("ryugasaki", "AIメカテックフィールド龍ケ崎（たつのこフィールド）、龍ヶ岡公園特設コース"),
+        ("ryugasaki", "龍ヶ岡公園"),
+        ("ushiku", "茨城トヨタスポーツパークうしく（牛久運動公園）"),
+        ("toride", "取手駅市民ギャラリー（取手駅東西連絡地下通路内）"),
+    ],
+)
+def test_a_place_that_is_not_listed_or_only_a_whole_park_is_not_taken_for_one_of_its_courts(city, venue):
+    assert match_venue(venue, venues_in(city)) is None
+
+
+@pytest.mark.parametrize(
+    ("city", "ending", "count"),
+    [("ryugasaki", "コミュニティセンター", 13), ("toride", "公民館", 13), ("shimotsuma", "市民センター", 4)],
+)
+def test_covers_every_community_center_of_the_whole_cities(city, ending, count):
+    assert len([name for _, name in venues_in(city) if name.endswith(ending)]) == count
+
+
+def test_leaves_out_a_center_that_is_partly_closed_for_works_with_no_end_date():
+    assert "牛久市総合福祉センター" not in [name for _, name in venues_in("ushiku")]
+
+
+@pytest.mark.parametrize(
+    "key", ["shimotsuma-daiho-kominkan", "shimotsuma-tobanoe-center", "ryugasaki-tatsunoko-library"]
+)
+def test_leaves_the_closed_days_empty_when_no_official_page_states_them(key):
+    assert venue(key).closed_days_text is None
+
+
+def test_leaves_the_fee_of_the_tennis_courts_of_ryugasaki_empty_since_the_page_may_show_the_price_before_a_revision():
+    keys = [key for key, name in venues_in("ryugasaki") if name.endswith("テニスコート")]
+    assert len(keys) == 3
+    assert {venue(key).fee_text for key in keys} == {None}
 
 
 def test_covers_all_sixteen_community_centers_of_tsukuba():

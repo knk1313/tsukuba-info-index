@@ -11,6 +11,7 @@ from tsukuba_pipeline.records import PlaceRecord, Record
 
 LIST_PAGE = "https://tsukuba-about.com/facilities"
 DATA_FILE = Path(__file__).with_name("venues.json")
+CITY_DIR = Path(__file__).with_name("city_venues")
 
 
 def parse_venues(body: bytes, now: datetime | None = None) -> list[PlaceRecord]:
@@ -22,7 +23,13 @@ class VenuesAdapter:
     spec: SourceSpec
 
     def fetch(self, fetcher: PoliteFetcher | None) -> Sequence[FetchResult]:
-        return [FetchResult(url=LIST_PAGE, status=200, content_type="application/json", body=DATA_FILE.read_bytes())]
+        documents = {LIST_PAGE: DATA_FILE} | {
+            f"{LIST_PAGE}#{path.stem}": path for path in sorted(CITY_DIR.glob("*.json"))
+        }
+        return [
+            FetchResult(url=url, status=200, content_type="application/json", body=path.read_bytes())
+            for url, path in documents.items()
+        ]
 
     def extract(self, document: FetchResult, context: ExtractContext) -> Sequence[Record]:
         return parse_venues(document.body)
@@ -40,6 +47,6 @@ VENUES = VenuesAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=1),
         open_data=False,
-        notes="リポジトリのvenues.jsonに手で入れる。確認日時は、公式サイトを見た日時",
+        notes="リポジトリのvenues.jsonとcity_venuesに手で入れる。確認日時は、公式サイトを見た日時",
     )
 )
