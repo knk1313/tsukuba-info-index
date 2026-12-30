@@ -45,6 +45,9 @@ def read(answer: AIEventPage, text: str = TEXT):
     return record
 
 
+READ = {"by": "ai", "extraction_id": "x1"}
+
+
 def apply(
     answer: AIEventPage, text: str = TEXT, corrected: dict | None = None, published: dict | None = None, **given
 ) -> Repository:
@@ -54,7 +57,7 @@ def apply(
         id="e1",
         kind="event",
         status="published",
-        field_origins={name: {"by": "human"} for name in corrected},
+        field_origins={name: READ for name in published or {}} | {name: {"by": "human"} for name in corrected},
         snapshot=snapshot(read(page())) | (published or {}) | corrected,
     )
     repo.city_places.return_value = []
@@ -102,6 +105,27 @@ def test_a_read_that_changes_nothing_because_a_part_was_refused_or_unread_is_not
     assert apply(page()).touch_fetched.call_args.kwargs["verified"] is True
     for flag in ("summary_rejected:style", "page_unread"):
         assert apply(page(), flags=[flag]).touch_fetched.call_args.kwargs["verified"] is False, flag
+
+
+def test_a_summary_or_an_audience_kept_from_an_older_read_is_not_a_check_but_one_added_by_hand_does_not_matter():
+    for kept in ({"summary": "前の版の概要"}, {"audiences": ["親子"]}):
+        assert apply(page(), published=kept).touch_fetched.call_args.kwargs["verified"] is False, kept
+        assert apply(page(), corrected=kept).touch_fetched.call_args.kwargs["verified"] is True, kept
+
+
+def test_an_event_is_not_checked_when_a_status_or_one_of_its_days_could_not_be_found_on_the_page():
+    called_off = page(event_status=AIEventStatus(value="cancelled", evidence="中止します"))
+    second = AIOccurrence(
+        starts_on="2027-01-17", ends_on="2027-01-17", start_time="10:00", end_time=None, evidence="1月17日(日)"
+    )
+    two_days = page(occurrences=[*page().occurrences, second])
+    for answer, before in ((called_off, {"event_status": "cancelled"}), (two_days, {"fee_text": "500円"})):
+        assert apply(answer, published=before).update_entity.call_args.kwargs["verified"] is False, before
+
+
+def test_an_organizer_that_could_not_be_found_does_not_matter_since_it_is_not_shown():
+    repo = apply(page(organizer_name=fact("牛久市教育委員会")))
+    assert repo.touch_fetched.call_args.kwargs["verified"] is True
 
 
 def test_the_facts_that_were_checked_are_still_updated_when_the_date_was_not():

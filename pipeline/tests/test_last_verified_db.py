@@ -13,6 +13,7 @@ from tests.test_runner_db import (
     POINTS,
     SHOW,
     SHOW_IN_THE_LIST,
+    STATUS,
     FakeAdapter,
     KnownPagesAdapter,
     NextDayClock,
@@ -254,15 +255,45 @@ def test_a_list_does_not_check_the_facts_of_a_hall_page_it_only_follows(days):
     assert dates(days.repo, HALLS.slug, "parade")[1] > morning
 
 
-def test_a_hall_page_that_still_announces_an_event_a_list_called_off_does_not_check_it(days):
-    show = parade(**SHOW, event_status="scheduled")
+@pytest.mark.parametrize("status", ["scheduled", "unknown"])
+def test_a_hall_page_that_does_not_mention_what_a_list_called_off_neither_undoes_nor_checks_it(days, status):
+    show = parade(**SHOW, event_status=status)
     days.run(HALLS, [show])
     days.run(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST, event_status="cancelled")])
     first = dates(days.repo, HALLS.slug, "parade")[1]
     for body in (b"v1", b"v2", b"v2"):
         days.pass_one()
         days.run(HALLS, [show], body=body)
-        assert dates(days.repo, HALLS.slug, "parade")[1] == first
+        e = entity(days.repo, HALLS.slug, "parade")
+        assert (e["last_verified_at"], row(days.repo, STATUS, e["id"])["s"]) == (first, "cancelled")
+
+
+def test_a_hall_that_takes_back_its_own_cancellation_puts_the_event_back_on(days):
+    days.run(HALLS, [parade(**SHOW, event_status="cancelled")])
+    days.run(FROM_A_LIST, [parade(**SHOW_IN_THE_LIST)])
+    morning = days.pass_one()
+    days.run(HALLS, [parade(**SHOW, event_status="unknown")], body=b"v2")
+    e = entity(days.repo, HALLS.slug, "parade")
+    assert (e["last_verified_at"] > morning, row(days.repo, STATUS, e["id"])["s"]) == (True, "unknown")
+
+
+def test_a_summary_its_source_no_longer_gives_stays_but_is_not_shown_as_checked(days):
+    source = spec("t-outlived", True)
+    days.run(source, [library(summary="市の表にあった説明")])
+    first = dates(days.repo, "t-outlived")[1]
+    for _ in range(2):
+        days.pass_one()
+        days.run(source, [library()], body=b"v2")
+        e = entity(days.repo, "t-outlived", "lib-1")
+        assert (e["summary"], e["last_verified_at"]) == ("市の表にあった説明", first)
+
+
+def test_a_day_the_source_lists_twice_does_not_keep_the_event_from_being_checked(days):
+    source = spec("t-day-twice", True)
+    days.run(source, [parade(occurrences=[day(16), day(9), day(9)])])
+    morning = days.pass_one()
+    days.run(source, [])
+    assert dates(days.repo, "t-day-twice", "parade")[1] > morning
 
 
 def test_what_the_pipeline_adds_by_itself_does_not_make_the_source_disagree(days):
@@ -287,7 +318,8 @@ def test_a_saved_read_that_no_longer_fits_the_record_checks_nothing_and_does_not
     days.run(source, [library(), other])
     first = dates(days.repo, "t-old-shape")[1]
     days.repo.conn.execute(
-        """update public.extractions set output = output || '{"renamed_since": 1}'::jsonb where external_key = 'lib-1'"""
+        "update public.extractions set output = output || %s where external_key = 'lib-1'",
+        (Jsonb({"renamed_since": 1}),),
     )
     morning = days.pass_one()
     assert days.run(source, []).errors == 0

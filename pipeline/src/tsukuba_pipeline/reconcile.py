@@ -145,12 +145,16 @@ EVIDENCE_MISMATCH_PREFIX = "evidence_mismatch:"
 CHECKED_TOGETHER = (("occurrences",), ("venue_name",), ("address",), ("fee_text", "is_free"), ("application_url",))
 
 
-def withhold_unverified_facts(plan: Plan, flags: Sequence[str]) -> list[str]:
-    rejected = {
+def mismatched_fields(flags: Sequence[str]) -> set[str]:
+    return {
         flag.removeprefix(EVIDENCE_MISMATCH_PREFIX).split("[")[0]
         for flag in flags
         if flag.startswith(EVIDENCE_MISMATCH_PREFIX)
     }
+
+
+def withhold_unverified_facts(plan: Plan, flags: Sequence[str]) -> list[str]:
+    rejected = mismatched_fields(flags)
     changed = {change.field: change.after for change in plan.changes + plan.human_conflicts}
     withheld = [
         name
@@ -161,6 +165,44 @@ def withhold_unverified_facts(plan: Plan, flags: Sequence[str]) -> list[str]:
     ]
     withhold(plan, set(withheld))
     return withheld
+
+
+NOT_SHOWN = frozenset({"organizer_name"})
+
+
+@dataclass(frozen=True)
+class Comparison:
+    plan: Plan
+    rejected: list[str]
+    unverified: list[str]
+    unread: bool
+    outlived: list[str]
+
+    @property
+    def checked(self) -> bool:
+        return not (self.plan.human_conflicts or self.rejected or self.unverified or self.unread or self.outlived)
+
+
+def compare(record: Record, current: Mapping[str, Any], origins: Mapping[str, Any]) -> Comparison:
+    plan = plan_update(current, stated(record), origins)
+    for change in withdrawn(record, current, origins):
+        plan.updates[change.field] = change.after
+        plan.changes.append(change)
+    incoming = snapshot(record)
+    return Comparison(
+        plan=plan,
+        rejected=withhold_rejected_summary(plan, record.flags),
+        unverified=withhold_unverified_facts(plan, record.flags),
+        unread=PAGE_UNREAD in record.flags or bool(mismatched_fields(record.flags) - NOT_SHOWN),
+        outlived=[
+            name
+            for name in ("summary", "category_slug", "audiences")
+            if current.get(name)
+            and not incoming.get(name)
+            and name not in plan.updates
+            and (origins.get(name) or {}).get("extraction_id")
+        ],
+    )
 
 
 AUTO_APPROVED_REASONS = frozenset({"new", "stale", "evidence_mismatch", "important_change"})

@@ -51,8 +51,24 @@ class ExistingEntity:
     snapshot: dict[str, Any]
 
 
+@dataclass(frozen=True)
+class LastRead:
+    entity: ExistingEntity
+    source_slugs: list[str]
+    output: dict[str, Any] | None
+
+
 def connect(database_url: str) -> psycopg.Connection:
     return psycopg.connect(database_url, row_factory=dict_row)
+
+
+def _existing(row: dict[str, Any], snapshot: dict[str, Any]) -> ExistingEntity:
+    origins = row["field_origins"] or {}
+    if (row["kind"] == "event" and "latitude" not in origins) or origins.get("latitude") == DERIVED_LOCATION:
+        snapshot = snapshot | {"latitude": None, "longitude": None}
+    return ExistingEntity(
+        id=str(row["id"]), kind=row["kind"], status=row["status"], field_origins=origins, snapshot=snapshot
+    )
 
 
 def _time_text(value: time | None) -> str | None:
@@ -350,14 +366,38 @@ class Repository:
         )
         if row is None:
             return None
-        entity_id = str(row["id"])
-        origins = row["field_origins"] or {}
-        snapshot = self.load_snapshot(entity_id, row["kind"])
-        if (row["kind"] == "event" and "latitude" not in origins) or origins.get("latitude") == DERIVED_LOCATION:
-            snapshot |= {"latitude": None, "longitude": None}
-        return ExistingEntity(
-            id=entity_id, kind=row["kind"], status=row["status"], field_origins=origins, snapshot=snapshot
+        return _existing(row, self.load_snapshot(str(row["id"]), row["kind"]))
+
+    def last_reads(self, source_id: str, document_ids: list[str]) -> list[LastRead]:
+        rows = self._all(
+            """
+            with skipped as (
+              select s.entity_id, s.external_key, d.url
+              from public.entity_sources s join public.source_documents d on d.id = s.last_document_id
+              where s.source_id = %s and s.last_document_id = any(%s::uuid[])
+            ),
+            reads as (
+              select distinct on (d.url, x.external_key) d.url, x.external_key, x.output
+              from public.source_documents d join public.extractions x on x.document_id = d.id
+              where d.source_id = %s and d.url in (select url from skipped) and x.valid
+              order by d.url, x.external_key, d.fetched_at desc, x.created_at desc
+            )
+            select e.id, e.kind::text as kind, e.status::text as status, e.field_origins, reads.output,
+              array(
+                select src.slug from public.entity_sources s join public.sources src on src.id = s.source_id
+                where s.entity_id = e.id
+              ) as source_slugs
+            from skipped join public.entities e on e.id = skipped.entity_id
+            left join reads on reads.url = skipped.url and reads.external_key = skipped.external_key
+            """,
+            (source_id, document_ids, source_id),
         )
+        snapshots: dict[str, dict[str, Any]] = {}
+        for kind in {row["kind"] for row in rows}:
+            snapshots |= self.load_snapshots([str(row["id"]) for row in rows if row["kind"] == kind], kind)
+        return [
+            LastRead(_existing(row, snapshots[str(row["id"])]), row["source_slugs"], row["output"]) for row in rows
+        ]
 
     def public_events_on_the_same_day(self, record: EventRecord) -> list[dict[str, Any]]:
         return self._all(
@@ -387,6 +427,17 @@ class Repository:
         )
         return [row["slug"] for row in rows]
 
+    def stated_by_another_source(self, origin: dict[str, Any], source_id: str) -> bool:
+        row = self._one(
+            """
+            select d.source_id <> %s as another
+            from public.extractions x join public.source_documents d on d.id = x.document_id
+            where x.id = %s
+            """,
+            (source_id, origin.get("extraction_id")),
+        )
+        return bool(row and row["another"])
+
     def set_event_status(self, entity_id: str, status: str, origin: str, extraction_id: str) -> None:
         self._exec("update public.events set event_status = %s where entity_id = %s", (status, entity_id))
         self._exec(
@@ -407,67 +458,65 @@ class Repository:
         )
 
     def load_snapshot(self, entity_id: str, kind: str) -> dict[str, Any]:
-        base = self._one(
+        return self.load_snapshots([entity_id], kind)[entity_id]
+
+    def load_snapshots(self, entity_ids: list[str], kind: str) -> dict[str, dict[str, Any]]:
+        detail = (
             """
-            select e.name, e.summary, c.slug as city_slug, g.slug as category_slug
-            from public.entities e
+            v.event_status::text as event_status, v.venue_name, v.address,
+              extensions.st_y(v.location::extensions.geometry) as latitude,
+              extensions.st_x(v.location::extensions.geometry) as longitude,
+              v.is_free, v.fee_text, v.audiences, v.official_url, v.application_url
+            from public.entities e left join public.events v on v.entity_id = e.id
+            """
+            if kind == "event"
+            else """
+            v.address,
+              extensions.st_y(v.location::extensions.geometry) as latitude,
+              extensions.st_x(v.location::extensions.geometry) as longitude,
+              v.hours_text, v.closed_days_text, v.is_free, v.fee_text, v.reservation_text, v.conditions_text,
+              v.access_text, v.official_url
+            from public.entities e left join public.places v on v.entity_id = e.id
+            """
+        )
+        rows = self._all(
+            f"""
+            select e.id, e.name, e.summary, c.slug as city_slug, g.slug as category_slug, {detail}
             left join public.cities c on c.id = e.city_id
             left join public.categories g on g.id = e.category_id
-            where e.id = %s
+            where e.id = any(%s::uuid[])
             """,
-            (entity_id,),
+            (entity_ids,),
         )
-        assert base is not None
-        snap: dict[str, Any] = dict(base)
+        found = {str(row.pop("id")): row for row in rows}
         if kind == "event":
-            row = self._one(
+            for snap in found.values():
+                snap |= {"audiences": list(snap["audiences"] or []), "occurrences": []}
+            for o in self._all(
                 """
-                select event_status::text as event_status, venue_name, address,
-                  extensions.st_y(location::extensions.geometry) as latitude,
-                  extensions.st_x(location::extensions.geometry) as longitude,
-                  is_free, fee_text, audiences, official_url, application_url
-                from public.events where entity_id = %s
+                select event_id, starts_on, ends_on, start_time, end_time from public.event_occurrences
+                where event_id = any(%s::uuid[]) order by starts_on, ends_on, start_time
                 """,
-                (entity_id,),
-            )
-            snap.update(row or {})
-            snap["audiences"] = list(snap.get("audiences") or [])
-            snap["occurrences"] = [
-                {
-                    "starts_on": o["starts_on"].isoformat(),
-                    "ends_on": o["ends_on"].isoformat(),
-                    "start_time": _time_text(o["start_time"]),
-                    "end_time": _time_text(o["end_time"]),
-                }
-                for o in self._all(
-                    """
-                    select starts_on, ends_on, start_time, end_time from public.event_occurrences
-                    where event_id = %s order by starts_on, ends_on, start_time
-                    """,
-                    (entity_id,),
+                (entity_ids,),
+            ):
+                found[str(o["event_id"])]["occurrences"].append(
+                    {
+                        "starts_on": o["starts_on"].isoformat(),
+                        "ends_on": o["ends_on"].isoformat(),
+                        "start_time": _time_text(o["start_time"]),
+                        "end_time": _time_text(o["end_time"]),
+                    }
                 )
-            ]
         else:
-            row = self._one(
-                """
-                select address,
-                  extensions.st_y(location::extensions.geometry) as latitude,
-                  extensions.st_x(location::extensions.geometry) as longitude,
-                  hours_text, closed_days_text, is_free, fee_text, reservation_text, conditions_text,
-                  access_text, official_url
-                from public.places where entity_id = %s
-                """,
-                (entity_id,),
-            )
-            snap.update(row or {})
-            snap["amenities"] = {
-                a["amenity"]: a["value"]
-                for a in self._all(
-                    "select amenity, value::text as value from public.place_amenities where place_id = %s",
-                    (entity_id,),
-                )
-            }
-        return snap
+            for snap in found.values():
+                snap["amenities"] = {}
+            for a in self._all(
+                "select place_id, amenity, value::text as value from public.place_amenities"
+                " where place_id = any(%s::uuid[])",
+                (entity_ids,),
+            ):
+                found[str(a["place_id"])]["amenities"][a["amenity"]] = a["value"]
+        return found
 
     def create_entity(
         self,
@@ -578,6 +627,17 @@ class Repository:
             where id = %s
             """,
             (now, verified, verified_at or now, entity_id),
+        )
+
+    def touch_skipped(self, fetched: list[str], checked: list[str], now: datetime) -> None:
+        self._exec(
+            """
+            update public.entities set last_fetched_at = %s,
+              last_verified_at = case when id = any(%s::uuid[]) then greatest(last_verified_at, %s)
+                else last_verified_at end
+            where id = any(%s::uuid[])
+            """,
+            (now, checked, now, fetched),
         )
 
     def mark_seen(self, source_id: str, external_key: str, document_id: str, now: datetime) -> None:
