@@ -13,7 +13,7 @@ import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, eventSearchArgs, type EventSearchAr
 import { tokyoToday, type DateRange } from "./dates";
 import { loadPage, type Page } from "./paging";
 import { PAGE_SIZE, type EventQuery, type PlaceQuery } from "./params";
-import { isListed, type EntitySourceRow, type EventRow, type ListedEntity, type NearbyPlaceRow, type PlaceRow } from "./mappers";
+import { isListed, isSplit, withWholeRun, type EntitySourceRow, type EventRow, type ListedEntity, type NearbyPlaceRow, type OccurrenceTimes, type PlaceRow } from "./mappers";
 
 function fail(what: string, error: { message: string }): never {
   throw new Error(`${what}: ${error.message}`);
@@ -25,7 +25,48 @@ function publicCache() {
 }
 
 export async function searchEvents(query: EventQuery, now: Date, limit = PAGE_SIZE): Promise<Page<EventRow>> {
-  return loadEvents(eventSearchArgs(query, now, limit), query.page);
+  const [page, splits] = await Promise.all([loadEvents(eventSearchArgs(query, now, limit), query.page), splitEvents()]);
+  return { ...page, items: page.items.map((row) => withWholeRun(row, splits.get(row.public_id) ?? [], now)) };
+}
+
+async function splitEvents(): Promise<Map<string, OccurrenceTimes[]>> {
+  try {
+    return new Map((await splitEventsOnce()).map((event) => [event.public_id, event.occurrences]));
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(error);
+    return new Map();
+  }
+}
+
+const splitEventsOnce = cache(() => loadSplitEvents());
+
+interface SplitEventRow {
+  public_id: string;
+  events: { event_occurrences: OccurrenceTimes[] } | { event_occurrences: OccurrenceTimes[] }[];
+}
+
+async function loadSplitEvents(pageSize = 1000): Promise<{ public_id: string; occurrences: OccurrenceTimes[] }[]> {
+  "use cache: remote";
+  publicCache();
+  const all: { public_id: string; occurrences: OccurrenceTimes[] }[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await publicClient()
+      .from("entities")
+      .select("public_id, events!inner(event_occurrences(starts_on, ends_on, start_time, end_time))")
+      .in("status", ["published", "stale"])
+      .eq("kind", "event")
+      .order("public_id")
+      .range(from, from + pageSize - 1);
+    if (error) fail("entities", error);
+    const rows = (data ?? []) as unknown as SplitEventRow[];
+    all.push(
+      ...rows
+        .map(({ public_id, events }) => ({ public_id, occurrences: [events].flat().flatMap((event) => event.event_occurrences) }))
+        .filter(({ occurrences }) => isSplit(occurrences)),
+    );
+    if (rows.length < pageSize) return all;
+  }
 }
 
 async function loadEvents(args: EventSearchArgs, page: number): Promise<Page<EventRow>> {
@@ -351,7 +392,8 @@ interface CalendarRow extends Pick<CalendarEvent, "public_id" | "name"> {
 }
 
 export async function calendarEvents(now: Date): Promise<CalendarEvent[]> {
-  return loadCalendarEvents(calendarRange(now));
+  const [events, splits] = await Promise.all([loadCalendarEvents(calendarRange(now)), splitEvents()]);
+  return events.map((event) => ({ ...event, occurrences: splits.get(event.public_id) ?? event.occurrences }));
 }
 
 async function loadCalendarEvents({ from: firstDay, to: lastDay }: DateRange, pageSize = 1000): Promise<CalendarEvent[]> {

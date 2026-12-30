@@ -107,6 +107,15 @@ describe("the share image of an event", () => {
     expect(card.alt).toContain("ほかの日もあり");
   });
 
+  it("shows the first and last day of an exhibition split by its closed days, as the title does, and counts only days outside it as others", () => {
+    const parts = [day("2027-01-07", "09:30:00", "17:00:00", "2027-01-11"), day("2027-01-13", "09:30:00", "17:00:00", "2027-01-16"), day("2027-01-17", "09:30:00", "12:00:00")];
+    const card = eventShareCard(event({ occurrences: parts }), NOW);
+    expect(card.leaf).toMatchObject({ from: { date: "1/7" }, to: { date: "1/17" }, more: false });
+    expect(card.time).toBeNull();
+    expect(card.alt).toContain("2027/1/7(木)〜1/17(日)");
+    expect(eventShareCard(event({ occurrences: [...parts, day("2027-02-20", "10:00:00")] }), NOW).leaf).toMatchObject({ to: { date: "1/17" }, more: true });
+  });
+
   it("does not claim other days when the rest are past, or when they are sessions on the same day", () => {
     expect(eventShareCard(event({ occurrences: [day("2026-12-12"), day("2027-01-16")] }), NOW).leaf).toMatchObject({ more: false });
     const sessions = [day("2027-01-16", "10:00:00", "11:00:00"), day("2027-01-16", "14:00:00", "15:00:00")];

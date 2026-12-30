@@ -9,7 +9,7 @@ import type {
 } from "@/components";
 import { feeDetail } from "@/lib/fee";
 import type { PlaceKind } from "@/lib/places";
-import { endDay, tokyoToday } from "./dates";
+import { addDays, endDay, tokyoToday } from "./dates";
 
 export interface EventRow {
   public_id: string;
@@ -131,6 +131,42 @@ export function shownOccurrences<T extends OccurrenceTimes>(occurrences: readonl
   return { shown, extra: Math.max(0, current.length - SHOWN_OCCURRENCES), main: shown[0] ?? null };
 }
 
+const lastDay = (days: readonly OccurrenceTimes[]) => days.map((o) => o.ends_on).sort().at(-1) ?? "";
+
+function runsOf<T extends OccurrenceTimes>(occurrences: readonly T[]): T[][] {
+  const near: T[][] = [];
+  for (const next of [...occurrences].sort((a, b) => a.starts_on.localeCompare(b.starts_on))) {
+    const run = near.at(-1);
+    if (run && next.starts_on <= addDays(lastDay(run), 2)) run.push(next);
+    else near.push([next]);
+  }
+  return near.flatMap((days) => (days.some((o) => o.starts_on !== o.ends_on) ? [days] : days.map((o) => [o])));
+}
+
+export function widened<T extends OccurrenceTimes>(part: T, occurrences: readonly OccurrenceTimes[]): T {
+  const run = runsOf(occurrences).find((days) => days.some((o) => o.starts_on === part.starts_on && o.ends_on === part.ends_on));
+  return run && run.length > 1 ? { ...part, starts_on: run[0].starts_on, ends_on: lastDay(run) } : part;
+}
+
+export function wholeRun<T extends OccurrenceTimes>(occurrences: readonly T[], now: Date): T | null {
+  const { main } = shownOccurrences(occurrences, now);
+  return main && widened(main, occurrences);
+}
+
+export function runUntilOver<T extends OccurrenceTimes>(part: T, occurrences: readonly OccurrenceTimes[], now: Date): T {
+  return hasEnded(part, now) ? part : widened(part, occurrences);
+}
+
+export function withWholeRun(row: EventRow, occurrences: readonly OccurrenceTimes[], now: Date): EventRow {
+  const part = { starts_on: row.next_starts_on, ends_on: row.next_ends_on, start_time: row.next_start_time, end_time: row.next_end_time };
+  const run = runUntilOver(part, occurrences, now);
+  return { ...row, next_starts_on: run.starts_on, next_ends_on: run.ends_on };
+}
+
+export function isSplit(occurrences: readonly OccurrenceTimes[]): boolean {
+  return runsOf(occurrences).some((days) => days.length > 1);
+}
+
 export interface HeadingDate {
   startsOn: string;
   endsOn: string;
@@ -138,9 +174,9 @@ export interface HeadingDate {
 }
 
 export function headingDate(occurrences: readonly OccurrenceTimes[], status: string, now: Date): HeadingDate | null {
-  const { main } = shownOccurrences(occurrences, now);
-  if (eventStatus(status) !== "scheduled" || !main) return null;
-  return { startsOn: main.starts_on, endsOn: main.ends_on, ended: isOver(occurrences, now) };
+  const run = wholeRun(occurrences, now);
+  if (eventStatus(status) !== "scheduled" || !run) return null;
+  return { startsOn: run.starts_on, endsOn: run.ends_on, ended: isOver(occurrences, now) };
 }
 
 export interface ListedEntity {
