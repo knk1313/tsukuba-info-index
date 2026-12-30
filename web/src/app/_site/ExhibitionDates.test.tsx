@@ -96,6 +96,11 @@ describe("an exhibition split by its closed days, wherever its dates are shown",
     expect(longRuns([calendarEvent], now)).toEqual([]);
   });
 
+  it("shows the whole run among the long ones too, when one of its parts is long", () => {
+    const parts = [part("2027-01-05", "2027-02-14"), part("2027-02-16", "2027-02-21")];
+    expect(longRuns([{ ...calendarEvent, occurrences: parts }], at("2026-12-30T12:00")).map((entry) => entry.times)).toEqual([["2027/1/5〜2/21"]]);
+  });
+
   it("has the same badge in the lists and on its page, which is 開催中 from the first day to the last, closed days included, as for an exhibition whose closed days are not known", () => {
     for (const [time, next] of [["2027-01-12T12:00", PARTS[1]], ["2027-01-14T12:00", PARTS[1]]] as const) {
       const now = at(time);

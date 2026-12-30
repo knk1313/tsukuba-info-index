@@ -159,6 +159,7 @@ export function longRuns(events: readonly CalendarEvent[], now: Date): CalendarE
     .flatMap((event) => {
       const run = event.occurrences
         .filter((o) => runsLong(o) && o.starts_on <= to && o.ends_on >= from && !heldDaysUnknown(eventSchedule(o.starts_on, o.ends_on, null, null)))
+        .map((o) => widened(o, event.occurrences))
         .sort((a, b) => a.starts_on.localeCompare(b.starts_on))[0];
       return run ? [{ event, run }] : [];
     })

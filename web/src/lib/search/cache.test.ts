@@ -75,6 +75,7 @@ describe("public data cache", () => {
     expect(code).not.toMatch(/\.(gte|lte)\(/);
     expect(code).toContain("isSplit(occurrences)");
     expect(code).toContain("if (rows.length < pageSize) return all;");
+    expect(repository).toContain("const splitEventsOnce = cache(() => loadSplitEvents());");
     expect(body("splitEvents")).toContain("return new Map();");
   });
 

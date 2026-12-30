@@ -31,13 +31,15 @@ export async function searchEvents(query: EventQuery, now: Date, limit = PAGE_SI
 
 async function splitEvents(): Promise<Map<string, OccurrenceTimes[]>> {
   try {
-    return new Map((await loadSplitEvents()).map((event) => [event.public_id, event.occurrences]));
+    return new Map((await splitEventsOnce()).map((event) => [event.public_id, event.occurrences]));
   } catch (error) {
     unstable_rethrow(error);
     console.error(error);
     return new Map();
   }
 }
+
+const splitEventsOnce = cache(() => loadSplitEvents());
 
 interface SplitEventRow {
   public_id: string;
