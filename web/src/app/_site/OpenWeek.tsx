@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { cx } from "@/components/cx";
 import { BAND_AXIS, chartAxis, isOrdinaryDay, weekWords, type HoursBand, type OpenDay, type OpenSlot } from "@/lib/open-hours";
+import { closureNow } from "@/lib/search/closures";
 import { addDays, tokyoToday } from "@/lib/search/dates";
 import { OpenWeekDays } from "./OpenWeekDays";
 import "./OpenWeek.css";
@@ -18,18 +19,19 @@ function slotStyle({ from, to }: OpenSlot, axis: Axis): CSSProperties {
   return { "--from": place(from / 60, axis), "--to": place(to / 60, axis) } as CSSProperties;
 }
 
-export function todayMarks(now: Date): Record<string, number> {
+export function todayMarks(now: Date, closedDays: string | null = null): Record<string, number> {
   const today = tokyoToday(now);
-  return Object.fromEntries([today, addDays(today, 1)].filter(isOrdinaryDay).map((day) => [day, new Date(`${day}T00:00:00Z`).getUTCDay()]));
+  const holds = (day: string) => isOrdinaryDay(day) && !closureNow(closedDays, null, day);
+  return Object.fromEntries([today, addDays(today, 1)].filter(holds).map((day) => [day, new Date(`${day}T00:00:00Z`).getUTCDay()]));
 }
 
-export function OpenWeek({ week, now }: { week: readonly OpenDay[]; now: Date }) {
+export function OpenWeek({ week, now, closedDays = null }: { week: readonly OpenDay[]; now: Date; closedDays?: string | null }) {
   const axis = chartAxis(week);
   return (
     <div className="app__open">
       <p className="bu-entity__sr">{weekWords(week)}</p>
       <div className="app__open-chart" aria-hidden="true">
-        <OpenWeekDays marks={todayMarks(now)} />
+        <OpenWeekDays marks={todayMarks(now, closedDays)} />
         <div className="app__open-axis">
           {axis.ticks.map((hour) => (
             <span key={hour} style={{ top: place(hour, axis) }}>

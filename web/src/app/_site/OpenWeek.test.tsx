@@ -57,6 +57,13 @@ describe("marking today", () => {
     expect(todayMarks(new Date("2027-01-10T03:00:00Z"))).toEqual({ "2027-01-10": 0 });
   });
 
+  it("offers no day the closing days name by date, since the week still draws that weekday as open", () => {
+    const closed = "年末年始（12月29日〜1月3日）、1月18日、臨時休館日";
+    expect(todayMarks(new Date("2027-01-17T03:00:00Z"), closed)).toEqual({ "2027-01-17": 0 });
+    expect(todayMarks(new Date("2027-01-18T03:00:00Z"), closed)).toEqual({ "2027-01-19": 2 });
+    expect(placePages).toContain("now={new Date(now)} closedDays={place.closed_days_text} />");
+  });
+
   it("leaves the choice to the browser's clock, so the cached markup marks no day, and changes only colors so nothing moves", () => {
     expect(week("9:30〜19:00", "月曜日")).not.toContain("is-today");
     expect(today).toContain("useSyncExternalStore(subscribe, today, notYetKnown)");

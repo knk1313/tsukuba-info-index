@@ -44,14 +44,14 @@
   },
   {
     "key": "tsukuba-capio",
-    "checked_at": "2026-12-29T16:25:00+09:00",
+    "checked_at": "2026-12-30T11:20:00+09:00",
     "name": "つくばカピオ",
     "city_slug": "tsukuba",
     "category_slug": "culture",
     "address": "茨城県つくば市竹園一丁目10番地1",
     "summary": "アリーナ、劇場（384席）、リハーサル室、会議室がある複合文化施設。",
     "hours_text": "9:00〜22:00",
-    "closed_days_text": "年末年始（12月29日〜1月3日）、臨時休館日",
+    "closed_days_text": "年末年始（12月29日〜1月3日）、1月18日、臨時休館日",
     "access_text": "つくばセンターバス乗り場から徒歩10分",
     "amenities": {
       "parking": "yes"
@@ -61,7 +61,7 @@
       "address": "茨城県つくば市竹園一丁目10番地1",
       "hours_text": "午前9時～午後10時",
       "parking": "駐車場 あり",
-      "closed_days_text": "年末年始（12/29～1/3）、点検等のための臨時休館日（https://www.tcf.or.jp/capio/facility/about/）"
+      "closed_days_text": "年末年始（12/29～1/3）、点検等のための臨時休館日（https://www.tcf.or.jp/capio/facility/about/）／https://www.tcf.or.jp/capio/closing-day/ 2027年1月18日（月） 設備保守点検"
     }
   },
   {

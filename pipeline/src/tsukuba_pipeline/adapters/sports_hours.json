@@ -279,6 +279,61 @@
       "evidence": {
         "closed_days_text": "毎週月曜日及び12月29日から1月3日まで（月曜日が祝日にあたるときは、その翌平日が振替休館になります。）"
       }
+    },
+    {
+      "key": "ポプラ児童館",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "8:30〜17:00",
+      "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kosodate-kyoiku/syussan-kosodate/jidofukushi-boshifushifukushi/shisetsu/jidokan/popura/page019577.html",
+      "evidence": {
+        "hours_text": "月曜日～土曜日 午前8時30分～午後5時",
+        "closed_days_text": "日曜日、国民の祝日、年末年始（12月29日～1月3日）"
+      }
+    },
+    {
+      "key": "都和児童館",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "8:30〜17:00",
+      "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kosodate-kyoiku/syussan-kosodate/jidofukushi-boshifushifukushi/shisetsu/jidokan/tsuwa/page001471.html",
+      "evidence": {
+        "hours_text": "月曜日～土曜日 午前8時30分～午後5時",
+        "closed_days_text": "日曜日、国民の祝日、年末年始（12月29日～1月3日）"
+      }
+    },
+    {
+      "key": "新治児童館",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "8:30〜17:00",
+      "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kosodate-kyoiku/syussan-kosodate/jidofukushi-boshifushifukushi/shisetsu/jidokan/nihari/page001508.html",
+      "evidence": {
+        "hours_text": "月曜日～土曜日 午前8時30分～午後5時",
+        "closed_days_text": "日曜日、国民の祝日、年末年始（12月29日～1月3日）"
+      }
+    },
+    {
+      "key": "子育て交流サロン「のぞみ」",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜16:00",
+      "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kosodate-kyoiku/syussan-kosodate/jidofukushi-boshifushifukushi/shisetsu/kosodatekoryusalon/nozomi/page003197.html",
+      "evidence": {
+        "hours_text": "月曜日から土曜日の午前9時から午後4時まで",
+        "closed_days_text": "日曜日・祝日・年末年始（12/29～1/3）はお休みです"
+      }
+    },
+    {
+      "key": "子育て交流サロン「わらべ」",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜16:00",
+      "closed_days_text": "日曜日、祝日、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.city.tsuchiura.lg.jp/kosodate-kyoiku/syussan-kosodate/jidofukushi-boshifushifukushi/shisetsu/kosodatekoryusalon/warabe/page001529.html",
+      "evidence": {
+        "hours_text": "月曜日から土曜日の午前9時から午後4時まで",
+        "closed_days_text": "日曜日・祝日・年末年始（12/29～1/3）はお休みです"
+      }
     }
   ],
   "tsukuba": [
@@ -1330,6 +1385,51 @@
       "evidence": {
         "closed_days_text": "月～金曜日（https://www.city.tsukuba.lg.jp/kosodate/kosodate/shien/1001133.html）"
       }
+    },
+    {
+      "key": "childcare:かつらぎクラブ",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "closed_days_text": "土曜日、日曜日、年末年始（12月29日〜1月4日）",
+      "official_url": "https://katsuragi.or.jp/pages/26/",
+      "evidence": {
+        "closed_days_text": "受付は、月曜日～金曜日 9:15～16:00の間でいつでも受け付けております／12/29～1/4までお休みになります（1月のお知らせ。12月のお知らせは1/3まで）"
+      }
+    },
+    {
+      "key": "childcare:ままとーんつどいの広場",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "closed_days_text": "祝日",
+      "official_url": "https://www.mamatone.org/general-7",
+      "evidence": {
+        "closed_days_text": "月・火・木（祝日はお休みです）"
+      }
+    },
+    {
+      "key": "childcare:こどもの森広場",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "月曜日〜金曜日 9:30〜12:00、13:30〜16:00",
+      "closed_days_text": "土曜日、日曜日、祝日、園が指定した日",
+      "official_url": "https://www.t-kodomori.jp/kodomonomori_hiroba/",
+      "evidence": {
+        "hours_text": "月曜日～金曜日 9:30～16:00(12:00～13:30は利用できません｡)",
+        "closed_days_text": "日曜・祝祭日・土曜日・園が指定した日"
+      }
+    },
+    {
+      "key": "jidokan:大曽根児童館(なかよし館)",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "closed_days_text": "祝日・年末年始（12月29日〜1月3日）。ほかの休みは各館に確認",
+      "closure": {
+        "starts_on": "2027-01-30",
+        "ends_on": "2027-01-31",
+        "note": "ワックス清掃のため休館",
+        "official_page": "https://www.city.tsukuba.lg.jp/jidoukan/higashi/21327.html",
+        "words": "大曽根児童館はワックス清掃実施のため、令和9年(2027年)1月30日（土曜日）・1月31日（日曜日）は終日閉館となります。",
+        "checked_at": "2026-12-30T11:20:00+09:00"
+      },
+      "evidence": {
+        "closed_days_text": "休館日 ・祝日、年末年始（12月29日～1月3日）ほか（https://www.nakayoshikan.net/）"
+      }
     }
   ],
   "moriya": [
@@ -1493,6 +1593,27 @@
         "closed_days_text": "毎月第2水曜日、年末年始、その他臨時に休館することがあります（市のオープンデータ「公共施設一覧」から）／各公民館 12月29日（火曜）から1月3日（日曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）",
         "conditions_text": "午前9時以前及び午後5時以降9時までの利用は、事前に許可が出された場合のみ開館／公民館図書室は、第1月曜日も休館です（市のオープンデータ「公共施設一覧」から）／各公民館図書室 12月28日（月曜）から1月4日（月曜）（https://www.city.moriya.ibaraki.jp/shisetsu/1009693.html）"
       }
+    },
+    {
+      "key": "sports:大利根運動公園",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "芝生広場 4〜10月 8:00〜18:00、11〜3月 8:00〜16:00",
+      "closed_days_text": "年末年始（12月28日〜1月4日）",
+      "evidence": {
+        "hours_text": "4月から10月：午前8時から午後6時まで 11月から3月：午前8時から午後4時まで（芝生広場のページ https://www.city.moriya.ibaraki.jp/shisetsu/sports/1004312.html）",
+        "closed_days_text": "12月28日から1月4日までは年末年始休館のため使用できません（https://www.city.moriya.ibaraki.jp/shisetsu/sports/1004312.html）"
+      }
+    },
+    {
+      "key": "facility:文化会館",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜21:00（17:00以降は、2日前までに予約があるときだけ）。窓口は平日9:00〜16:00",
+      "closed_days_text": "第3月曜日、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.city.moriya.ibaraki.jp/shisetsu/jidoukan/1004251.html",
+      "evidence": {
+        "hours_text": "貸館 午前9時から午後9時 午後5時以降は、2日前までに許可済みの予約がある場合に開館します／窓口 月曜から金曜（祝日、年末年始期間を除く）午前9時から午後4時（令和8年11月2日から）",
+        "closed_days_text": "毎月第3月曜は完全休館／年末年始期間（12月29日から1月3日）"
+      }
     }
   ],
   "joso": [
@@ -1641,14 +1762,14 @@
     },
     {
       "key": "地域交流センター",
-      "checked_at": "2026-12-29T16:25:00+09:00",
+      "checked_at": "2026-12-30T11:20:00+09:00",
       "hours_text": "9:00〜16:30（最終入館は16:00）",
-      "closed_days_text": "月曜日（祝日の場合は次の平日）、年末年始（12月28日〜1月4日）",
+      "closed_days_text": "月曜日（祝日の場合は次の平日）、年末年始（12月28日〜1月4日）、1月9日",
       "official_url": "https://www.city.joso.lg.jp/",
       "conditions_text": "1階のホールは9:00〜22:00、2階の図書室は10:00〜18:00（貸出は17:40まで）",
       "evidence": {
         "hours_text": "午前9時から午後4時30分（但し、入館は午後4時まで）",
-        "closed_days_text": "毎週月曜日（祝日の場合は次の平日が休館となります）／年末年始（12月28日から翌年1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/tiikikoryu/page001373.html）",
+        "closed_days_text": "令和９年１月９日（土曜日）は「２０２７はたちのつどい」開催のため、臨時休館いたします／毎週月曜日（祝日の場合は次の平日が休館となります）／年末年始（12月28日から翌年1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/tiikikoryu/page001373.html）",
         "conditions_text": "1階 ホール 9:00～22:00、2階 図書室 10:00～18:00 貸出は17:40まで（市のオープンデータ「公共施設一覧」から）"
       }
     },
@@ -1717,6 +1838,113 @@
         "hours_text": "開始時間 09:00、終了時間 21:00（市のオープンデータ「公共施設一覧」から）",
         "closed_days_text": "年末年始（12月29日から1月3日の間）は休館日です。（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/page001112.html）"
       }
+    },
+    {
+      "key": "水海道総合体育館",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜22:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）",
+      "official_url": "https://www.city.joso.lg.jp/",
+      "evidence": {
+        "hours_text": "利用時間 9時00分～22時00分（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/mzkid_sogo.html）",
+        "closed_days_text": "月曜日（祝日に当たる場合は翌日）／年末年始期間（12月28日～1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/mzkid_sogo.html）"
+      }
+    },
+    {
+      "key": "石下総合体育館",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜22:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）",
+      "official_url": "https://www.city.joso.lg.jp/",
+      "evidence": {
+        "hours_text": "使用時間 9時00分～22時00分（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/ishige_sogo_taikukan.html）",
+        "closed_days_text": "月曜日（祝日に当たる場合は翌日）／年末年始期間（12月28日～1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/ishige_sogo_taikukan.html）"
+      }
+    },
+    {
+      "key": "石下テニスコート",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜22:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）",
+      "official_url": "https://www.city.joso.lg.jp/",
+      "evidence": {
+        "hours_text": "使用時間 9時00分～22時00分（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/ishigeteniss.html）",
+        "closed_days_text": "月曜日（祝日に当たる場合は翌日）／年末年始期間（12月28日～1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/ishigeteniss.html）"
+      }
+    },
+    {
+      "key": "吉野サン・ビレッジ テニスコート",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜22:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）",
+      "official_url": "https://www.city.joso.lg.jp/",
+      "evidence": {
+        "hours_text": "利用時間 9時00分～22時00分（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/page001584.html）",
+        "closed_days_text": "月曜日（祝日に当たる場合は翌日）／年末年始期間（12月28日～1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/page001584.html）"
+      }
+    },
+    {
+      "key": "吉野サン・ビレッジ テニス練習場",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜22:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）",
+      "official_url": "https://www.city.joso.lg.jp/",
+      "evidence": {
+        "hours_text": "利用時間 9時00分～22時00分（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/page001584.html）",
+        "closed_days_text": "月曜日（祝日に当たる場合は翌日）／年末年始期間（12月28日～1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/page001584.html）"
+      }
+    },
+    {
+      "key": "きぬテニスコート",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜22:00（コート3・4は17:00まで）",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）",
+      "official_url": "https://www.city.joso.lg.jp/",
+      "evidence": {
+        "hours_text": "テニスコート1・2（ナイター有）9時00分～22時00分／テニスコート3・4（ナイター無）9時00分～17時00分（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/kinuteniss.html）",
+        "closed_days_text": "月曜日（祝日に当たる場合は翌日）／年末年始期間（12月28日～1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/kinuteniss.html）"
+      }
+    },
+    {
+      "key": "天満運動場",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜17:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）",
+      "official_url": "https://www.city.joso.lg.jp/",
+      "evidence": {
+        "hours_text": "利用時間 9時00分～17時00分（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/tenman.html）",
+        "closed_days_text": "月曜日（祝日に当たる場合は翌日）／年末年始期間（12月28日～1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/tenman.html）"
+      }
+    },
+    {
+      "key": "きぬ温水プール",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜20:30（最終受付は20:00）",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）",
+      "official_url": "https://www.city.joso.lg.jp/",
+      "closure": {
+        "starts_on": "2026-12-28",
+        "ends_on": "2027-01-18",
+        "note": "年末年始と水抜き清掃のため休館",
+        "official_page": "https://www.city.joso.lg.jp/data/doc/1796170342_doc_24_0.pdf",
+        "words": "きぬ温水プールは水抜き清掃を行うため、１月18日（月）まで休館となります。１月19日（火）から開館となります。",
+        "checked_at": "2026-12-30T11:20:00+09:00"
+      },
+      "evidence": {
+        "hours_text": "遊泳時間 9時00分～20時30分、最終受付時間 20時00分（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/kinuonsui.html）",
+        "closed_days_text": "月曜日（祝日に当たる場合は翌日）／年末年始期間（12月28日～1月4日）（https://www.city.joso.lg.jp/kurashi_gyousei/kurashi/shisetsu_koukyou/facility/sports/kinuonsui.html）"
+      }
+    },
+    {
+      "key": "図書館",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "火・水・金曜日 9:00〜19:00（2027年1月5日は13:00から）、木曜日 13:00〜19:00、土・日曜日と祝日 9:00〜18:00",
+      "closed_days_text": "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）。ほかに、資料整理日、蔵書点検期間",
+      "official_url": "https://www.city.joso.lg.jp/",
+      "evidence": {
+        "hours_text": "火・水・金曜日 9時から19時まで、木曜日 13時から19時まで、土・日曜日・祝日 9時から18時まで／図書館は、１月５日（火）は13時から19時までの開館となります（https://www.city.joso.lg.jp/data/doc/1796170342_doc_24_0.pdf）",
+        "closed_days_text": "月曜日（祝日の場合は翌日）、資料整理日（年6日以内）、蔵書点検期間（年1回）、年末年始／市立図書館 12月28日から1月4日まで休（https://www.city.joso.lg.jp/data/doc/1796170342_doc_24_0.pdf）"
+      }
     }
   ],
   "ami": [
@@ -1764,6 +1992,25 @@
       "evidence": {
         "hours_text": "開始時間 9:00、終了時間 21:00（町のオープンデータ「公共施設一覧」から）",
         "closed_days_text": "月曜（祝日の場合は翌日も休館）・祝日・年末年始／町民体育館 12月28日から1月4日まで休（令和8年度の年末年始の業務案内 https://www.town.ami.lg.jp/cmsfiles/contents/0000017/17336/nenmatu.pdf）（https://www.town.ami.lg.jp/0000000950.html）"
+      }
+    },
+    {
+      "key": "阿見町立君原公民館",
+      "checked_at": "2026-12-30T11:20:00+09:00",
+      "hours_text": "9:00〜21:00（予約がなければ19:00まで）",
+      "closed_days_text": "月曜日（祝日の場合は翌日も）、祝日、年末年始（12月29日〜1月3日）",
+      "official_url": "https://www.town.ami.lg.jp/",
+      "closure": {
+        "starts_on": "2026-07-01",
+        "ends_on": "2027-03-31",
+        "note": "大規模改修工事のため休館",
+        "official_page": "https://www.town.ami.lg.jp/cmsfiles/contents/0000017/17336/nenmatu.pdf",
+        "words": "君原公民館は、大規模改修工事により令和９年３月31日（水）まで臨時休館となります（工事の進捗状況により、休館期間が変更となる場合があります）／7月から令和9年3月まで閉館（https://www.town.ami.lg.jp/cmsfiles/contents/0000016/16152/web260626mihiraki.pdf）",
+        "checked_at": "2026-12-30T11:20:00+09:00"
+      },
+      "evidence": {
+        "hours_text": "午前9時～午後9時（利用予約のない場合は午後7時で閉館）（https://www.town.ami.lg.jp/0000000840.html）",
+        "closed_days_text": "毎週月曜日（祝日の場合は、翌日も休館）、祝日、年末年始（12月29日～1月3日）（https://www.town.ami.lg.jp/0000000840.html）"
       }
     }
   ]

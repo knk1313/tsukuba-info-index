@@ -80,7 +80,7 @@ def moriya(row: list, without: str | None = None) -> PlaceRecord:
 def moriya_facilities(*left_out: str) -> dict[str, PlaceRecord]:
     header = ["№", "施設名", "郵便番号", "住所", "電話", "業務時間等", "備考"]
     hours = "午前9時から午後7時までです 休館日 第1月曜日"
-    rows = [[1, "文化会館", "302-0125", "守谷市1番地", "0297", "午前9時から", None]]
+    rows = [[1, "南守谷児童センター", "302-0125", "守谷市1番地", "0297", "午前9時から", None]]
     rows += [[2, n, "302-0116", "守谷市1-1", "0297", hours, "図書の貸出し"] for n in names("moriya", "facility")]
     rows = [row for row in rows if row[1] not in left_out]
     document = FetchResult(url=FACILITIES_URL, status=200, content_type="x", body=workbook(header, *rows))
@@ -271,7 +271,7 @@ def test_the_central_library_of_moriya_says_first_that_it_is_closed_for_works_an
 
 
 def test_the_public_facility_list_of_moriya_needs_only_its_own_checked_places_and_leaves_the_others_as_they_are():
-    center = moriya_facilities()["文化会館"]
+    center = moriya_facilities()["南守谷児童センター"]
     assert (center.hours_text, center.closed_days_text) == ("午前9時から", None)
     assert center.verified_at is None
 
@@ -383,11 +383,17 @@ def test_every_entry_points_to_its_city_or_its_known_operator_and_names_a_place_
     operators = {
         "sports:常総運動公園": "www.joso-sportspark.com",
         "childcare:すぎのこクラブ": "shimana-suginoko.com",
+        "childcare:かつらぎクラブ": "katsuragi.or.jp",
+        "childcare:ままとーんつどいの広場": "www.mamatone.org",
+        "childcare:こどもの森広場": "www.t-kodomori.jp",
         "gymnasium:洞峰公園体育館": "www.doho-park.com",
         "pool:洞峰公園": "www.doho-park.com",
         "tennis:洞峰公園": "www.doho-park.com",
     }
-    prefixes = {"tsukuba": r"(gymnasium|tennis|ground|pool|childcare):\S+", "moriya": r"(sports|facility):\S+"}
+    prefixes = {
+        "tsukuba": r"(gymnasium|tennis|ground|pool|childcare|jidokan):\S+",
+        "moriya": r"(sports|facility):\S+",
+    }
     for city in hosts:
         for key, facts in parse_sports_hours(DATA_FILE.read_bytes())[city].items():
             assert re.fullmatch(prefixes[city], key)
@@ -420,12 +426,17 @@ def base(name: str) -> list[str]:
 
 
 def test_a_childcare_support_base_gets_the_closing_days_its_own_page_gives_and_the_others_stay_as_listed():
-    bases = childcare(*(base(name) for name in ("子育て総合支援センター", "すぎのこクラブ", "つなぐ")))
+    bases = childcare(*(base(name) for name in (*names("tsukuba", "childcare"), "つなぐ")))
     assert bases["子育て総合支援センター"].closed_days_text == "祝日、年末年始（12月29日〜1月3日）"
     assert bases["すぎのこクラブ"].closed_days_text == (
         "2026年12月26日〜2027年1月3日は年末年始のため休館。土曜日、日曜日"
     )
-    assert {record.hours_text for record in bases.values()} == {"月曜日〜金曜日 9:30〜12:00"}
+    assert bases["かつらぎクラブ"].closed_days_text == "土曜日、日曜日、年末年始（12月29日〜1月4日）"
+    assert bases["ままとーんつどいの広場"].closed_days_text == "祝日"
+    assert bases["こどもの森広場"].closed_days_text == "土曜日、日曜日、祝日、園が指定した日"
+    assert bases["こどもの森広場"].hours_text == "月曜日〜金曜日 9:30〜12:00、13:30〜16:00"
+    listed = {record.hours_text for name, record in bases.items() if name != "こどもの森広場"}
+    assert listed == {"月曜日〜金曜日 9:30〜12:00"}
     assert (bases["つなぐ"].closed_days_text, bases["つなぐ"].verified_at) == (None, None)
 
 
@@ -457,6 +468,87 @@ def test_a_ball_field_opens_at_half_past_eight_since_its_page_dropped_sunrise_on
     facts = parse_sports_hours(DATA_FILE.read_bytes())["tsukuba"][f"ground:{park}"]
     assert facts.hours_text == hours
     assert "午前8時30分" in facts.evidence["hours_text"]
+
+
+def checked(city: str, key: str) -> PlaceRecord:
+    facts = parse_sports_hours(DATA_FILE.read_bytes())[city][key]
+    [record] = with_checked_hours([place(external_key=key, hours_text="09:00〜22:00。12/24～1/4は休館")], {key: facts})
+    return record
+
+
+@pytest.mark.parametrize(
+    ("name", "hours"),
+    [
+        ("水海道総合体育館", "9:00〜22:00"),
+        ("石下総合体育館", "9:00〜22:00"),
+        ("石下テニスコート", "9:00〜22:00"),
+        ("吉野サン・ビレッジ テニスコート", "9:00〜22:00"),
+        ("吉野サン・ビレッジ テニス練習場", "9:00〜22:00"),
+        ("きぬテニスコート", "9:00〜22:00（コート3・4は17:00まで）"),
+        ("天満運動場", "9:00〜17:00"),
+    ],
+)
+def test_the_sports_places_of_joso_drop_the_old_new_year_dates_the_list_of_2019_has_among_the_hours(name, hours):
+    record = checked("joso", name)
+    assert record.hours_text == hours
+    assert record.closed_days_text == "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）"
+
+
+def test_the_pool_of_joso_stays_closed_after_the_new_year_until_its_water_is_changed():
+    pool = checked("joso", "きぬ温水プール")
+    assert pool.closed_days_text == (
+        "2026年12月28日〜2027年1月18日は年末年始と水抜き清掃のため休館。"
+        "月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）"
+    )
+    assert pool.hours_text == "9:00〜20:30（最終受付は20:00）"
+    assert "１月18日（月）まで休館" in pool.evidence["closure"]
+
+
+def test_the_library_of_joso_opens_in_the_afternoon_on_the_first_day_of_the_year():
+    library = checked("joso", "図書館")
+    assert library.closed_days_text.startswith("月曜日（祝日の場合は翌日）、年末年始（12月28日〜1月4日）")
+    assert library.hours_text.startswith("火・水・金曜日 9:00〜19:00（2027年1月5日は13:00から）、木曜日 13:00〜19:00")
+
+
+def test_the_exchange_center_of_joso_closes_on_the_saturday_of_the_coming_of_age_ceremony():
+    center = checked("joso", "地域交流センター")
+    assert center.closed_days_text == "月曜日（祝日の場合は次の平日）、年末年始（12月28日〜1月4日）、1月9日"
+    assert "２０２７はたちのつどい" in center.evidence["closed_days_text"]
+
+
+def test_a_community_center_of_ami_closed_for_works_says_so_though_its_own_page_does_not():
+    center = checked("ami", "阿見町立君原公民館")
+    assert center.closed_days_text.startswith("2026年7月1日〜2027年3月31日は大規模改修工事のため休館。月曜日")
+    assert "変更となる場合" in center.evidence["closure"]
+
+
+@pytest.mark.parametrize(
+    ("name", "hours"),
+    [
+        ("ポプラ児童館", "8:30〜17:00"),
+        ("都和児童館", "8:30〜17:00"),
+        ("新治児童館", "8:30〜17:00"),
+        ("子育て交流サロン「のぞみ」", "9:00〜16:00"),
+        ("子育て交流サロン「わらべ」", "9:00〜16:00"),
+    ],
+)
+def test_the_places_for_children_in_tsuchiura_have_hours_and_a_dated_new_year_closing(name, hours):
+    record = checked("tsuchiura", name)
+    assert record.hours_text == hours
+    assert record.closed_days_text == "日曜日、祝日、年末年始（12月29日〜1月3日）"
+
+
+def test_the_culture_hall_of_moriya_is_wholly_closed_every_third_monday_since_its_desk_stopped_opening_on_it():
+    hall = checked("moriya", "facility:文化会館")
+    assert hall.closed_days_text == "第3月曜日、年末年始（12月29日〜1月3日）"
+    assert "窓口は平日9:00〜16:00" in hall.hours_text
+
+
+def test_the_hours_of_a_park_whose_page_covers_only_its_lawn_say_they_are_for_the_lawn():
+    park = checked("moriya", "sports:大利根運動公園")
+    assert park.hours_text == "芝生広場 4〜10月 8:00〜18:00、11〜3月 8:00〜16:00"
+    assert park.closed_days_text == "年末年始（12月28日〜1月4日）"
+    assert park.official_url is None
 
 
 def booking(**overrides) -> dict:

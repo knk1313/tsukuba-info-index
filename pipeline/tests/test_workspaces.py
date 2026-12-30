@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 import pytest
 
 from tsukuba_pipeline.adapters.base import ExtractContext
+from tsukuba_pipeline.adapters.venues import VENUES
 from tsukuba_pipeline.adapters.workspaces import WORKSPACES, parse_workspaces
 from tsukuba_pipeline.dedupe import match_venue
 from tsukuba_pipeline.registry import RULE_ADAPTERS
@@ -162,7 +163,7 @@ def test_a_room_only_for_students_of_the_city_says_so_in_the_hours_too_because_t
 
 def test_every_new_year_closing_has_its_dates_because_the_list_cannot_say_a_place_is_closed_without_them():
     for record in published():
-        assert not re.search("年末年始(?!（12月)", record.closed_days_text or ""), record.name
+        assert not re.search("年末年始(?!（12月|のため休館。)", record.closed_days_text or ""), record.name
 
 
 def test_a_day_only_members_may_come_counts_as_closed_because_the_hours_of_the_list_are_for_everyone():
@@ -254,3 +255,31 @@ def test_says_who_may_use_a_place_that_is_not_open_to_everyone():
 def test_the_source_is_a_hand_checked_list_and_not_open_data():
     spec = WORKSPACES.spec
     assert (spec.fetch_method, spec.open_data, spec.commercial_use) == ("manual", False, "allowed")
+
+
+@pytest.mark.parametrize(
+    ("key", "days"),
+    [
+        ("shimotsuma-library-reading-room", "2026年12月27日〜2027年1月5日は年末年始のため休館。"),
+        ("shimotsuma-library-reading-room", "、1月12日、"),
+        ("tsukuba-capio-study-space", "年末年始（12月29日〜1月3日）、1月10日、1月18日。"),
+        ("tsukubamirai-library-study-room", "12月29日〜1月4日、1月18日〜22日、"),
+        ("hitachino-refre-free-space", "12月29日〜1月3日、2月11日"),
+    ],
+)
+def test_a_study_place_names_the_days_this_winter_when_its_calendar_says_it_is_closed(key, days):
+    by_key = {record.external_key: record for record in published()}
+    assert days in by_key[key].closed_days_text
+
+
+def test_the_study_rooms_of_the_two_libraries_of_ryugasaki_say_which_days_of_the_new_year_they_close_early():
+    by_key = {record.external_key: record for record in published()}
+    assert "1階 9:30〜13:00、13:30〜19:30（12月31日は17:00まで）。" in by_key["ryugasaki-library-study-room"].hours_text
+    assert by_key["tatsunoko-library-telework-space"].hours_text.endswith("（入れ替え制。1月1日・2日は19:00まで）")
+
+
+def test_a_library_and_the_study_room_inside_it_close_on_the_same_days_this_winter():
+    libraries = {r.external_key: r for document in VENUES.fetch(None) for r in VENUES.extract(document, CONTEXT)}
+    [room] = [record for record in published() if record.external_key == "shimotsuma-library-reading-room"]
+    notice = room.closed_days_text.split("。")[0]
+    assert libraries["shimotsuma-library"].closed_days_text.split("。")[0] == notice

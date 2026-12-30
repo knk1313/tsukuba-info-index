@@ -32,6 +32,7 @@ const NAMED_DAY = `${DAY}(?:曜日?)?`;
 const TIME = "(?:午前|午後)?\\d{1,2}(?::\\d{2}|時(?:\\d{1,2}分|半)?)";
 const SPAN = `(?:${TIME})(?:から|〜)\\s*(?:${TIME})(?:まで)?`;
 const YEAR_END = "(?:12月(?:2\\d|3[01])日|1月(?:[1-9]|10)日)";
+const ONCE = "\\d{1,2}月\\d{1,2}日(?:〜\\d{1,2}日)?";
 const NTH = "第\\d(?:・第?\\d)*";
 
 const whole = (...patterns: string[]) => new RegExp(`^(?:${patterns.join("|")})$`);
@@ -45,6 +46,7 @@ const HOURS_NOTE = whole(
   `別館は${SPAN}`,
   `夜間の利用がある日は${TIME}まで`,
   `夜間は、事前に公民館へ確認すれば${TIME}まで`,
+  `${YEAR_END}(?:・\\d日)?は${TIME}まで`,
 );
 
 const ON_HOLIDAYS = whole(
@@ -61,6 +63,7 @@ const IRREGULAR = whole(
   "年末・?年始",
   "夏季",
   `${YEAR_END}(?:〜(?:${YEAR_END}|\\d日))?`,
+  ONCE,
   "館内整理日",
   "特別(?:館内)?整理(?:日|期間)",
   "月末整理(?:休館)?日",
@@ -129,7 +132,7 @@ function readHours(text: string): ReadHours | null {
     if (label || groups.length === 0) groups.push({ label, slots: [] });
     groups[groups.length - 1].slots.push({ from, to });
   }
-  const days = notes.filter((note) => !HOURS_NOTE.test(note));
+  const days = notes.filter((note) => !note.split("。").every((part) => HOURS_NOTE.test(part)));
   if (days.length > 0) {
     if (days.length > 1 || groups.length !== 1 || groups[0].label || groups[0].slots.length > 1) return null;
     groups[0].label = days[0];

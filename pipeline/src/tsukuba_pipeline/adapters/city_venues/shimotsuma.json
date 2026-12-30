@@ -1,14 +1,14 @@
 [
   {
     "key": "shimotsuma-library",
-    "checked_at": "2026-12-30T09:18:00+09:00",
+    "checked_at": "2026-12-30T11:20:00+09:00",
     "name": "下妻市立図書館",
     "city_slug": "shimotsuma",
     "category_slug": "library",
     "address": "茨城県下妻市砂沼新田35-1",
     "summary": "2階建ての市の図書館。133席の映像ホール、64席の読書室、会議室、集会室がある。",
     "hours_text": "平日 1階10:00〜19:00、2階9:00〜21:00／土日祝日 9:00〜17:00",
-    "closed_days_text": "月曜日（祝日の場合は開館）、年末年始（12月28日〜1月4日）、特別整理期間。ほかに、毎月最終水曜日",
+    "closed_days_text": "2026年12月27日〜2027年1月5日は年末年始のため休館。月曜日（祝日の場合は開館）、年末年始（12月28日〜1月4日）、1月12日、特別整理期間。ほかに、毎月最終水曜日",
     "access_text": "駐車場は111台",
     "amenities": {
       "parking": "yes"
@@ -17,7 +17,7 @@
     "evidence": {
       "address": "〒304-0055 茨城県下妻市砂沼新田35-1",
       "hours_text": "平日 1階（一般開架閲覧室等）午前10時～午後7時／2階（読書室・映像ホール・会議室等）午前9時～午後9時／土曜・日曜・祝日 午前9時～午後5時",
-      "closed_days_text": "https://www.city.shimotsuma.lg.jp/data/doc/1761008732_doc_354_0.pdf 毎週月曜日（月曜日が祝日の場合は開館）、毎月最終水曜日（館内整理日）、年末年始（12月28日～1月4日）、特別整理期間（年1回）",
+      "closed_days_text": "https://www.city.shimotsuma.lg.jp/data/doc/1761008732_doc_354_0.pdf 毎週月曜日（月曜日が祝日の場合は開館）、毎月最終水曜日（館内整理日）、年末年始（12月28日～1月4日）、特別整理期間（年1回）／https://www.ik.licsre-saas.jp/shimotsuma/webopac/library.do カレンダー 休館日 12月27日〜1月5日、1月12日",
       "access_text": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002071.html 駐車場（111台）",
       "summary": "https://www.city.shimotsuma.lg.jp/shogaigakushu-bunka-sports/library/gaiyo/page002071.html 映像ホール（133席）、集会室（30席）、会議室（20席）／読書室（64席）"
     }

@@ -510,3 +510,16 @@ def test_the_source_is_registered_as_open_data_under_cc_by():
         True,
         "xlsx",
     )
+
+
+def test_a_childrens_center_that_shuts_for_a_weekend_says_so_first_and_keeps_the_hours_and_days_its_page_gives():
+    url = "https://www.city.tsukuba.lg.jp/material/files/group/65/jidokan.xlsx"
+    body = jidokan_document(JIDOKAN_PAGE, workbook(JIDOKAN, *JIDOKAN_ROWS))
+    document = FetchResult(url=url, status=200, content_type="application/json", body=body)
+    context = ExtractContext(today=date(2026, 12, 30))
+    before, after = jidokan(), {r.name: r for r in TSUKUBA_FACILITIES.extract(document, context)}
+    name = "大曽根児童館(なかよし館)"
+    waxing = "2027年1月30日〜2027年1月31日はワックス清掃のため休館。"
+    assert after[name].closed_days_text == waxing + before[name].closed_days_text
+    assert after[name].hours_text == before[name].hours_text
+    assert {k: r for k, r in after.items() if k != name} == {k: r for k, r in before.items() if k != name}
