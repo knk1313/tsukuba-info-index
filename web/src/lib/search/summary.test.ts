@@ -36,12 +36,12 @@ describe("an exhibition whose dates are split by the days it is closed", () => {
     expect(headingDate(exhibition, "scheduled", new Date("2027-01-18T08:00:00+09:00"))).toEqual({ ...whole, ended: true });
   });
 
-  it("is joined over up to three closed days in a row, whatever the order of the dates", () => {
+  it("is joined over one closed day, whatever the order of the dates, and not over two, since a course may be held again after two", () => {
     const first = run("2027-02-01", "2027-02-05");
     const joined = { starts_on: "2027-02-01", ends_on: "2027-02-20" };
-    expect(wholeRun([first, run("2027-02-09", "2027-02-20")], NOW)).toMatchObject(joined);
-    expect(wholeRun([run("2027-02-09", "2027-02-20"), first], NOW)).toMatchObject(joined);
-    expect(wholeRun([first, run("2027-02-10", "2027-02-20")], NOW)).toEqual(first);
+    expect(wholeRun([first, run("2027-02-07", "2027-02-20")], NOW)).toMatchObject(joined);
+    expect(wholeRun([run("2027-02-07", "2027-02-20"), first], NOW)).toMatchObject(joined);
+    expect(wholeRun([first, run("2027-02-08", "2027-02-20")], NOW)).toEqual(first);
   });
 
   it("takes in the days that stand alone before or after a longer part, as when the day before the last one closes later", () => {
@@ -55,7 +55,8 @@ describe("an exhibition whose dates are split by the days it is closed", () => {
     expect(headingDate(classes, "scheduled", NOW)).toEqual({ startsOn: "2027-01-15", endsOn: "2027-01-15", ended: false });
   });
 
-  it("is told apart from a weekend event held again the next week", () => {
+  it("is told apart from a weekend event held again the next week, also when a holiday makes the weekend longer", () => {
+    expect(wholeRun([run("2027-01-08", "2027-01-11"), run("2027-01-15", "2027-01-17")], NOW)).toMatchObject({ ends_on: "2027-01-11" });
     expect(wholeRun([run("2027-01-09", "2027-01-10"), run("2027-01-16", "2027-01-17")], NOW)).toMatchObject({ starts_on: "2027-01-09", ends_on: "2027-01-10" });
   });
 
