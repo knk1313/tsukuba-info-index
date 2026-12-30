@@ -94,6 +94,7 @@ RSSと一覧の日付は掲載日であり、開催日ではない。開催日�
 | オープンデータで載せられない公共施設 | 市町と施設の公式サイトで、名称、住所、利用時間、休館日を確かめて入れる。[venues.md](venues.md) |
 | 研究機関の展示施設（公園・スポットの「博物館・美術館」） | 各機関の公式サイトで確かめて入れる |
 | 季節の催し（`event-picks`） | [event-picks.md](event-picks.md) |
+| つくば市の公園の遊具と砂場（公園マップだけに出す） | [park-play.md](park-play.md) |
 
 作業場所は`workspaces.json`に書き、`workspaces`の取り込みで載せる。入れ方と載せていないものは[workspaces.md](workspaces.md)。
 

@@ -108,6 +108,12 @@ class EventRecord(_Common):
     source_city_slug: str | None = Field(default=None, exclude=True)
     verified_at: AwareDatetime | None = None
 
+    @field_validator("occurrences")
+    @classmethod
+    def _one_per_start_in_order(cls, value: list[Occurrence]) -> list[Occurrence]:
+        starts = {(o.starts_on, o.ends_on, o.start_time or time.max): o for o in reversed(value)}
+        return [starts[key] for key in sorted(starts)]
+
     def missing_required(self) -> list[str]:
         missing = [field for field in ("city_slug",) if getattr(self, field) is None]
         if not self.occurrences:

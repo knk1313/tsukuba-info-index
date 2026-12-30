@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { Breadcrumb } from "@/components";
+import { LIST_2018_URL, PLAN_URL, hasCheckedPlay, withCheckedPlay } from "@/lib/parks/checked-play";
 import { PARK_MAP_LABEL, PARK_MAP_PATH, type Park } from "@/lib/parks/parks";
 import { PLACE_KINDS } from "@/lib/places";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
@@ -25,13 +26,39 @@ export function parkMapMetadata(count: number): Metadata {
   );
 }
 
+function CreditLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a className="app__guide-jump" href={href} target="_blank" rel="noopener">
+      {children}
+    </a>
+  );
+}
+
+function CheckedPlayCredit() {
+  return (
+    <p className="app__guide-note">
+      つくば市の遊具と砂場は、市の
+      <CreditLink href={PLAN_URL}>「公園施設長寿命化計画」</CreditLink>
+      （2025年）と
+      <CreditLink href={LIST_2018_URL}>「遊具のある公園一覧」</CreditLink>
+      （2018年時点）などから作成（
+      <CreditLink href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0を加工</CreditLink>
+      ）。
+    </p>
+  );
+}
+
 export function ParkMapContent({ parks }: { parks: readonly Park[] }) {
   return (
     <main className="app__main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(BREADCRUMBS, PARK_MAP_PATH)) }} />
       <Breadcrumb items={BREADCRUMBS} />
       <h1 className="app__page-title">{HEADING}</h1>
-      {parks.length > 0 ? <ParkFinder parks={parks} /> : <p className="app__empty">公園はまだありません。</p>}
+      {parks.length > 0 ? (
+        <ParkFinder parks={withCheckedPlay(parks)}>{hasCheckedPlay(parks) && <CheckedPlayCredit />}</ParkFinder>
+      ) : (
+        <p className="app__empty">公園はまだありません。</p>
+      )}
     </main>
   );
 }
