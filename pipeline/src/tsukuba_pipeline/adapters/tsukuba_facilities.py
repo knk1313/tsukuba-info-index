@@ -12,6 +12,7 @@ import openpyxl
 from bs4 import BeautifulSoup
 
 from tsukuba_pipeline.adapters.base import ExtractContext, PermanentExtractError, SourceSpec
+from tsukuba_pipeline.adapters.park_positions import park_positions, with_positions
 from tsukuba_pipeline.adapters.sports_hours import sports_hours, with_checked_hours
 from tsukuba_pipeline.http import FetchResult, PoliteFetcher
 from tsukuba_pipeline.records import REGION_LATITUDE, REGION_LONGITUDE, PlaceRecord, Record
@@ -370,7 +371,9 @@ class TsukubaFacilitiesAdapter:
             records = parse_jidokan(document.body)
         else:
             records = parse_tsukuba_facilities(document.body, dataset.key)
-        return with_checked_hours(records, sports_hours("tsukuba", f"{dataset.key}:"))
+        checked = with_checked_hours(records, sports_hours("tsukuba", f"{dataset.key}:"))
+        positions = [p for p in park_positions(self.spec.slug) if p.name.startswith(f"{dataset.key}:")]
+        return with_positions(checked, positions, by="external_key")
 
 
 TSUKUBA_FACILITIES = TsukubaFacilitiesAdapter(
@@ -385,6 +388,6 @@ TSUKUBA_FACILITIES = TsukubaFacilitiesAdapter(
         permission_required=False,
         fetch_interval=timedelta(days=7),
         open_data=True,
-        notes="体育館、テニスコート、グラウンド、プール、児童館、地域子育て支援拠点のExcelを使う。児童館の利用時間と休館日は、児童館のページの文章から読む。年末年始の日付は、市のお知らせで確かめて書く。スポーツ施設の利用時間、休み、料金、予約と、地域子育て支援拠点の休みは、市と各施設のページで確かめてsports_hours.jsonに手で入れる。電話番号と出張子育て広場は使わない",
+        notes="体育館、テニスコート、グラウンド、プール、児童館、地域子育て支援拠点のExcelを使う。児童館の利用時間と休館日は、児童館のページの文章から読む。年末年始の日付は、市のお知らせで確かめて書く。スポーツ施設の利用時間、休み、料金、予約と、地域子育て支援拠点の休みは、市と各施設のページで確かめてsports_hours.jsonに手で入れる。住所から位置を付けられない施設の位置はpark_positions.jsonに手で入れる。電話番号と出張子育て広場は使わない",
     )
 )

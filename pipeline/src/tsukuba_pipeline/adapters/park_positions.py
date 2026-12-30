@@ -4,6 +4,7 @@ import unicodedata
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
@@ -14,6 +15,7 @@ DATA_FILE = Path(__file__).with_name("park_positions.json")
 MAP_CENTER = re.compile(r"^https://maps\.gsi\.go\.jp/#(1[78])/(\d+\.\d+)/(\d+\.\d+)/")
 CITY_OF_SOURCE = {
     "tsukuba-parks": ("www.city.tsukuba.lg.jp", (35.96, 36.24), (139.99, 140.18)),
+    "tsukuba-facilities": ("www.city.tsukuba.lg.jp", (35.96, 36.24), (139.99, 140.18)),
     "moriya-parks": ("www.city.moriya.ibaraki.jp", (35.89, 35.99), (139.93, 140.05)),
 }
 
@@ -88,10 +90,14 @@ def _placed(record: PlaceRecord, position: ParkPosition | None) -> PlaceRecord:
     )
 
 
-def with_positions(records: Sequence[PlaceRecord], positions: Sequence[ParkPosition]) -> list[PlaceRecord]:
-    names = [_plain(record.name) for record in records]
+def with_positions(
+    records: Sequence[PlaceRecord],
+    positions: Sequence[ParkPosition],
+    by: Literal["name", "external_key"] = "name",
+) -> list[PlaceRecord]:
+    names = [_plain(getattr(record, by)) for record in records]
     unmatched = [position.name for position in positions if names.count(_plain(position.name)) != 1]
     if unmatched:
-        raise LookupError(f"park_positions.jsonの公園が一覧にないか、同じ名前が2つある: {unmatched}")
+        raise LookupError(f"park_positions.jsonの場所が一覧にないか、同じ名前が2つある: {unmatched}")
     by_name = {_plain(position.name): position for position in positions}
     return [_placed(record, by_name.get(name)) for record, name in zip(records, names, strict=True)]
