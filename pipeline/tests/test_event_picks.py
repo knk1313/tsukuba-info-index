@@ -238,6 +238,19 @@ def test_a_last_day_that_closes_early_is_a_session_of_its_own(key, last, closes)
     assert (occurrence.starts_on, occurrence.end_time) == (last, closes)
 
 
+def test_an_event_of_a_shop_over_the_new_year_says_that_the_shop_is_open_and_when_since_people_search_for_that():
+    event = picked("joso-michinoeki-nenmatsunenshi-2026")
+    assert "道の駅は期間中も休まず9:00〜17:00に開きます（食堂とカフェは10:00〜16:00）" in event.summary
+    for words in ("年末年始も休まず", "Open 9:00 ～ close 17:00", "Open 10:00 ～ close 16:00"):
+        assert words in event.evidence["summary"]
+
+
+def test_the_hours_of_the_shop_are_not_the_time_of_its_event_since_each_part_of_the_event_has_its_own_time():
+    [occurrence] = picked("joso-michinoeki-nenmatsunenshi-2026").occurrences
+    assert (occurrence.starts_on, occurrence.ends_on) == (date(2026, 12, 26), date(2027, 1, 3))
+    assert (occurrence.start_time, occurrence.end_time) == (None, None)
+
+
 @pytest.mark.parametrize("key", ["tsukuba-art-master-exhibition-2027", "tsukuba-art-undergrad-exhibition-2027"])
 def test_a_last_day_whose_closing_time_is_not_announced_has_only_the_opening_time(key):
     *earlier, final = picked(key).occurrences
