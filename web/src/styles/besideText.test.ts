@@ -9,7 +9,9 @@ import dialog from "../components/Dialog.css?raw";
 import dialogMarkup from "../components/Dialog.tsx?raw";
 import button from "../components/Button.css?raw";
 import filter from "../components/FilterPanel.css?raw";
+import nav from "../components/NavMenu.css?raw";
 import prose from "../components/Prose.css?raw";
+import provenance from "../components/ProvenanceBadge.css?raw";
 import source from "../components/SourceAttribution.css?raw";
 import status from "../components/StatusBadge.css?raw";
 
@@ -37,6 +39,19 @@ describe("text of two sizes on one line shares its vertical middle, not its base
     expect(body).toContain("margin-block: calc((var(--text-sm) * var(--leading-normal) - 22px) / 2);");
     expect(rule(status, ".bu-status")).toContain("height: 22px;");
     expect(rule(table, ".bu-table table")).toContain("font-size: var(--text-sm);\n  line-height: var(--leading-normal);");
+  });
+
+  it("lifts a provenance badge the same way in running text and in a table, where its 20px height fits the 21px line and needs no margin", () => {
+    expect(rule(provenance, ".bu-prov")).toContain("vertical-align: calc(var(--glyph-middle) * (var(--text-base) - 1em));");
+    expect(rule(provenance, ".bu-prov")).toContain("height: 20px;");
+    const body = rule(table, ".bu-table td .bu-prov");
+    expect(body).toContain("vertical-align: calc(var(--glyph-middle) * (var(--text-sm) - 1em));");
+    expect(body).not.toContain("margin");
+  });
+
+  it("makes each inline menu link a box of its row, so the 14px link is centered on the button beside the menu instead of hanging on the baseline of the 16px page text", () => {
+    expect(rule(nav, ".bu-navmenu__inline li")).toContain("display: flex;");
+    expect(rule(nav, ".bu-navmenu__link")).toContain("font-size: var(--text-sm);");
   });
 
   it("centers the 12px label of a card row in a box as tall as the first line of its value, so a value of several lines keeps the label on its first line, in the fixed, the 640px and every other breakpoint alike", () => {
