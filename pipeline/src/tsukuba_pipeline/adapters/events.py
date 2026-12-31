@@ -3,12 +3,12 @@ import re
 import unicodedata
 from collections.abc import Callable, Iterable, Sequence, Set
 from dataclasses import dataclass, replace
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import date, time, timedelta
 from itertools import pairwise
 from typing import Literal
 from urllib.parse import urljoin
 
-from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec
+from tsukuba_pipeline.adapters.base import ExtractContext, SourceSpec, japan_today
 from tsukuba_pipeline.adapters.event_pages import (
     PageFacts,
     name_key,
@@ -310,10 +310,6 @@ def parse_tsukuba_calendar(body: bytes, today: date) -> list[EventRecord]:
             )
         )
     return records
-
-
-def japan_today() -> date:
-    return datetime.now(timezone(timedelta(hours=9))).date()
 
 
 class CalendarPageFacts(PageFacts):
