@@ -8,8 +8,9 @@ import { placePath } from "@/lib/search/mappers";
 import { listFacilities } from "@/lib/search/repository";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
+import { SITE } from "@/site";
 
-const HEADING = "つくば周辺の公共施設一覧";
+const HEADING = `${SITE.around}の公共施設一覧`;
 const BREADCRUMBS = [
   { label: "ホーム", href: "/" },
   { label: PLACE_KINDS.facility.label, href: PLACE_KINDS.facility.path },
@@ -21,8 +22,8 @@ export function facilityIndexMetadata(facilities: readonly FacilityRow[]): Metad
   const kinds = facilityKindNames(facilities);
   return regionMetadata(
     FACILITY_INDEX_PATH,
-    `${HEADING}（市町村別）`,
-    `つくば市と周辺の市町村の公共施設${count > 0 ? `${count}件` : ""}の一覧。${kinds.length > 0 ? `${kinds.join("、")}を市町村ごとに並べています。` : ""}`,
+    `${HEADING}（${SITE.regionWord}別）`,
+    `${SITE.covered}の公共施設${count > 0 ? `${count}件` : ""}の一覧。${kinds.length > 0 ? `${kinds.join("、")}を${SITE.regionWord}ごとに並べています。` : ""}`,
     count > 0,
   );
 }
@@ -33,7 +34,7 @@ export function FacilityIndexContent({ facilities }: { facilities: readonly Faci
     kinds: kinds.map(({ facilities, ...kind }) => ({ ...kind, facilities: facilities.map(({ public_id, name }) => ({ id: public_id, name, href: placePath("facility", public_id) })) })),
   }));
   return (
-    <FacilityIndex title={HEADING} breadcrumbs={BREADCRUMBS} jumpLabel="市町村" cities={cities}>
+    <FacilityIndex title={HEADING} breadcrumbs={BREADCRUMBS} jumpLabel={SITE.regionWord} cities={cities}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(BREADCRUMBS, FACILITY_INDEX_PATH)) }} />
     </FacilityIndex>
   );

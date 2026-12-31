@@ -39,7 +39,7 @@ describe("links from a list to its categories", () => {
     for (const page of [events, places]) expect(page).not.toContain("shownCategories");
   });
 
-  it("stand below the results on the lists of events, facilities, spots and workspaces, so they do not push the first result down on a phone", () => {
+  it("stand below the results on the lists of events and of every kind of place, so they do not push the first result down on a phone", () => {
     for (const page of [events, places]) {
       expect(page).toMatch(/<Pagination[\s\S]*?\/>\s*<LaterCategoryLinks\s/);
     }

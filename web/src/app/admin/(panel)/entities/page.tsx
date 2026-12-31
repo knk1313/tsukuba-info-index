@@ -8,6 +8,7 @@ import { listEntities } from "@/lib/admin/queries";
 import { KIND_LABELS, STATUS_LABELS, SUMMARY_FILTER_OPTIONS, parseSummaryFilter } from "@/lib/admin/view";
 import { NoticeAlert } from "../../NoticeAlert";
 import { ADMIN_BREAKPOINT } from "../../breakpoint";
+import { SITE } from "@/site";
 
 const PAGE_SIZE = 50;
 type Row = Awaited<ReturnType<typeof listEntities>>["items"][number];
@@ -66,7 +67,7 @@ async function Entities({ searchParams }: { searchParams: Promise<Params> }) {
         />
       ),
     },
-    { key: "city", header: "市町村", cell: (r) => (r.city as unknown as { name: string } | null)?.name ?? "" },
+    { key: "city", header: SITE.regionWord, cell: (r) => (r.city as unknown as { name: string } | null)?.name ?? "" },
     { key: "verified", header: "最終確認", cell: (r) => (r.last_verified_at ? formatDateTime(r.last_verified_at) : "未確認"), align: "end" },
   ];
   const query = new URLSearchParams(Object.entries(filter).filter(([, v]) => v));

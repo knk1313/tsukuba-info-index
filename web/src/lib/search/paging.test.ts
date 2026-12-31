@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadPage } from "./paging";
+import { READ_SIZE, loadPage, readAll } from "./paging";
 
 function table(total: number) {
   const calls: { limit: number; offset: number }[] = [];
@@ -44,5 +44,30 @@ describe("a page of a list", () => {
     const first = table(0);
     expect(await loadPage(1, 20, first.read)).toEqual({ items: [], total: 0, page: 1, totalPages: 1 });
     expect(first.calls).toHaveLength(1);
+  });
+});
+
+describe("every row of a read", () => {
+  const read = (total: number, calls: [number, number][] = []) => async (from: number, to: number) => {
+    calls.push([from, to]);
+    return Array.from({ length: total }, (_, index) => index).slice(from, to + 1);
+  };
+
+  it("comes page after page until one is not full, in the order it was read", async () => {
+    const calls: [number, number][] = [];
+    expect(await readAll(read(2500, calls))).toEqual(Array.from({ length: 2500 }, (_, index) => index));
+    expect(calls).toEqual([[0, 999], [1000, 1999], [2000, 2999]]);
+  });
+
+  it("is one read when there is nothing, or less than a page", async () => {
+    for (const total of [0, 999]) {
+      const calls: [number, number][] = [];
+      expect(await readAll(read(total, calls))).toHaveLength(total);
+      expect(calls).toHaveLength(1);
+    }
+  });
+
+  it("asks for no more rows at a time than the 1000 that Supabase answers unless its settings are changed, since a shorter answer is taken for the last page", () => {
+    expect(READ_SIZE).toBe(1000);
   });
 });

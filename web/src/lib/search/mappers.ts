@@ -68,6 +68,7 @@ export function eventSchedule(
   endsOn: string,
   startTime: string | null,
   endTime: string | null,
+  daysKnown = true,
 ): EventSchedule {
   if (startTime && startsOn === endsOn) {
     return {
@@ -76,7 +77,7 @@ export function eventSchedule(
       end: endTime ? `${endDay(startsOn, endsOn, startTime, endTime)}T${hhmm(endTime)}:00+09:00` : null,
     };
   }
-  return { kind: "period", start: startsOn, end: endsOn };
+  return { kind: "period", start: startsOn, end: endsOn, ...(startsOn !== endsOn && !daysKnown && { daysUnknown: true }) };
 }
 
 export interface OccurrenceTimes {
@@ -84,6 +85,7 @@ export interface OccurrenceTimes {
   ends_on: string;
   start_time: string | null;
   end_time: string | null;
+  days_known?: boolean;
 }
 
 function hasEnded(o: OccurrenceTimes, now: Date): boolean {

@@ -13,13 +13,13 @@ import header from "../../_site/SiteHeader.tsx?raw";
 
 describe("page to leave a browser out of the visit count", () => {
   it("marks the browser when /count/off is opened once, without a button to press, and reads where to go next from the address", () => {
-    const response = leaveOut(new NextRequest("https://tsukuba-about.com/count/off?to=/events"));
+    const response = leaveOut(new NextRequest("https://example.org/count/off?to=/events"));
     expect(response.headers.get("set-cookie")).toMatch(/^visit_count=off;/);
     expect(response.headers.get("location")).toBe("/events");
   });
 
   it("takes the mark away when /count/on is opened", () => {
-    const response = countAgain(new NextRequest("https://tsukuba-about.com/count/on"));
+    const response = countAgain(new NextRequest("https://example.org/count/on"));
     expect(response.headers.get("set-cookie")).toContain("Max-Age=0");
     expect(response.headers.get("location")).toBe("/count");
   });

@@ -33,8 +33,8 @@ export function decodeNotice(raw: string | undefined): Notice | null {
   };
 }
 
-export function trustedOrigin(origin: string | null, siteUrl: string | undefined): string {
-  const site = (siteUrl ?? "").replace(/\/+$/, "");
+export function trustedOrigin(origin: string | null, siteUrl: string): string {
+  const site = siteUrl.replace(/\/+$/, "");
   if (origin && (origin === site || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) return origin;
   return site;
 }

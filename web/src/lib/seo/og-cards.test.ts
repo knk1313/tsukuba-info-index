@@ -15,7 +15,7 @@ const base = {
   public_id: "0123456789",
   status: "published" as const,
   summary: null,
-  city: { slug: "tsukuba", name: "つくば市" },
+  city: { slug: "yokohama-naka", name: "横浜市中区" },
   areas: [],
   last_verified_at: null,
   last_fetched_at: null,
@@ -31,7 +31,7 @@ function event(over: Partial<NonNullable<EntityDetail["event"]>> = {}): EntityDe
     place: null,
     event: {
       event_status: "scheduled",
-      venue_name: "つくばエキスポセンター",
+      venue_name: "はまぎん こども宇宙科学館",
       address: null,
       is_free: true,
       fee_text: null,
@@ -46,11 +46,11 @@ function event(over: Partial<NonNullable<EntityDetail["event"]>> = {}): EntityDe
   };
 }
 
-function place(over: Partial<NonNullable<EntityDetail["place"]>> = {}, kind: "facility" | "spot" | "workspace" = "spot"): EntityDetail {
+function place(over: Partial<NonNullable<EntityDetail["place"]>> = {}, kind: "facility" | "spot" = "spot"): EntityDetail {
   return {
     ...base,
     kind,
-    name: "科学万博記念公園",
+    name: "山下公園",
     category: { slug: "park", name: "公園" },
     event: null,
     place: {
@@ -80,10 +80,10 @@ describe("the share image of an event", () => {
       name: "冬の星空観察会",
       leaf: { kind: "dates", years: "2027年", from: { date: "1/9", weekday: "土", tone: "saturday" }, to: null, more: false, ended: false },
       time: "10:00〜",
-      venue: "つくばエキスポセンター",
-      city: "つくば市",
+      venue: "はまぎん こども宇宙科学館",
+      city: "横浜市中区",
       free: true,
-      alt: "冬の星空観察会、2027/1/9(土) 10:00〜、つくばエキスポセンター、つくば市、無料",
+      alt: "冬の星空観察会、2027/1/9(土) 10:00〜、はまぎん こども宇宙科学館、横浜市中区、無料",
     });
   });
 
@@ -143,8 +143,8 @@ describe("the share image of an event", () => {
   it("puts 中止 where the date was, and drops the time and the fee", () => {
     const card = eventShareCard(event({ event_status: "cancelled" }), NOW);
     expect(card.leaf).toEqual({ kind: "status", lines: ["中止"], tone: "danger" });
-    expect(card).toMatchObject({ time: null, free: false, venue: "つくばエキスポセンター" });
-    expect(card.alt).toBe("冬の星空観察会、中止、つくばエキスポセンター、つくば市");
+    expect(card).toMatchObject({ time: null, free: false, venue: "はまぎん こども宇宙科学館" });
+    expect(card.alt).toBe("冬の星空観察会、中止、はまぎん こども宇宙科学館、横浜市中区");
   });
 
   it("words a postponed event as the site does, and drops the time because the old one no longer holds", () => {
@@ -166,10 +166,10 @@ describe("the share image of a place", () => {
     const card = placeShareCard(place({ amenities: { parking: "yes", playground: "yes", sandbox: "no", wifi: "unknown" }, is_free: true }), "公園・スポット");
     expect(card).toEqual({
       kind: "place",
-      name: "科学万博記念公園",
-      caption: "つくば市・公園",
+      name: "山下公園",
+      caption: "横浜市中区・公園",
       amenities: ["playground", "parking", "free"],
-      alt: "科学万博記念公園、つくば市・公園、遊具、駐車場、無料",
+      alt: "山下公園、横浜市中区・公園、遊具、駐車場、無料",
     });
   });
 
@@ -178,7 +178,7 @@ describe("the share image of a place", () => {
   });
 
   it("falls back to the section name without a category, and to that alone without a city", () => {
-    expect(placeShareCard({ ...place(), category: null }, "作業場所").caption).toBe("つくば市・作業場所");
-    expect(placeShareCard({ ...place(), category: null, city: null }, "作業場所").caption).toBe("作業場所");
+    expect(placeShareCard({ ...place(), category: null }, "公共施設").caption).toBe("横浜市中区・公共施設");
+    expect(placeShareCard({ ...place(), category: null, city: null }, "公共施設").caption).toBe("公共施設");
   });
 });

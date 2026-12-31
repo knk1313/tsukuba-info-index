@@ -29,8 +29,8 @@ describe("Noto Sans JP, served from this site with its metrics rewritten", () =>
   });
 
   it("makes the font files before every build and dev start, so they stay out of git and never go stale", () => {
-    expect(pkg.scripts.prebuild).toBe("npm run fonts");
-    expect(pkg.scripts.predev).toBe("npm run fonts");
+    expect(pkg.scripts.prebuild).toMatch(/(?:^|&& )npm run fonts$/);
+    expect(pkg.scripts.predev).toMatch(/(?:^|&& )npm run fonts$/);
     expect(gitignore).toContain("/src/styles/noto-sans-jp/");
     expect(readFileSync(join(__dirname, "../../scripts/build-fonts.mts"), "utf8")).toContain("CENTERED_METRICS");
   });

@@ -15,6 +15,10 @@ export function regionKind(segment: string): RegionKind | null {
 
 const STUDY_WORDS = "自習室・勉強スペース";
 
+export function shortRegionName(name: string, parentName: string | null | undefined): string {
+  return parentName && name.startsWith(parentName) ? name.slice(parentName.length) : name;
+}
+
 export function searchedName({ slug, name }: { slug: string; name: string }): string {
   return slug === "study-room" ? STUDY_WORDS : name;
 }

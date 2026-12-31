@@ -69,17 +69,8 @@ GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、�
 - 番地まで当たり、代表点が細かい場所だけに付ける（基準と理由は`tests/test_address_points.py`）。取り込みで住所が変わると、その場所の位置は外れる。場所が増えたときと、年に1回の更新のときに動かす
 - 番地が位置参照情報にない公園は、国土地理院の地図で読んだ位置を`park_positions.json`に書く（2026-12-30に10件）。市の案内図や説明と、地図の名前か地形の2つが合うものだけを入れ、Googleの地図とOpenStreetMapの座標は写さない。直したら`tsukuba-parks`か`moriya-parks`を`--force`で取り込む。つくば市のスポーツ施設のうち、さくら運動公園のテニスコートと野球場、小貝川スポーツ公園のテニスコート、大池公園の野球場も、同じ表に`tennis:名前`の形の鍵で書き、`tsukuba-facilities`を取り込む。`locate-places`の位置より優先し、市の表に座標が載れば、市の座標を使う
 - 位置をまだ決められない守谷市の公園：あけぼのすぎ公園、さくら公園、さつき公園、つばき公園、ひまわり公園、星の広場、中之台児童公園、天の川公園、守谷城址公園（別に城山公園があり、地図の城山がどちらか分からない）
-- 新しい年度のデータを使ったら、`web/src/app/_site/credits.ts`の出典の年も直す
+- 新しい年度のデータを使ったら、`web/src/app/_site/credits.ts`の出典の年も、[元のリポジトリ](shared-files.md)で直す
 
 ## テンプレートの取り込み
 
-画面の部品はテンプレート（`knk1313/blog-ui-template`）が持ち、このリポジトリにはコピーを置く。部品の直し方は、テンプレートの[area-parts.md](https://github.com/knk1313/blog-ui-template/blob/main/docs/area-parts.md)に書く。
-
-`.github/workflows/template-sync.yml`が、6時間ごとにテンプレートの`main`を見る。部品が違っていれば、丸ごとコピーしたPRを作る。手で動かすこともできる。
-
-- コピーする範囲は`web/scripts/template-sync.mts`にある
-- テスト、lint、型チェック、ビルドがすべて通れば、PRを自動でマージする。落ちたときと、部品の使うパッケージが足りないときは、PRを開いたまま残し、次の回に調べ直す
-- 2027年1月25日までは自動でマージせず、PRのまま残す。まとめ公開の効果を測る間に、見た目が変わるのを防ぐためである。日付はワークフローの`MERGE_ITSELF_FROM`にある
-- ここで部品を直すと、`web/template-files.json`のハッシュと合わなくなり、`npm test`が落ちる
-- 新しい取り込みのPRを作るときは、前の取り込みのPRを閉じる
-- リポジトリの設定で「Allow GitHub Actions to create and approve pull requests」を有効にしておく
+画面の部品はテンプレート（`knk1313/blog-ui-template`）から、横浜・川崎のサイトと同じファイルは`knk1313/yokohama-kawasaki-info-index`から、`.github/workflows/template-sync.yml`が6時間ごとにコピーする。直し方、つくばだけを変えたいとき、自動でマージする日は、[shared-files.md](shared-files.md)にある。

@@ -21,6 +21,7 @@
 | [site-copy.md](site-copy.md) | 公開ページの文の書き方。出す文と出さない文 |
 | [ai-extraction.md](ai-extraction.md) | AIでの抽出の決まり、概要と対象者の生成、APIを使わない抽出 |
 | [operations.md](operations.md) | 本番の環境、デプロイ、管理者の作り方、情報源の定期実行 |
+| [shared-files.md](shared-files.md) | ほかのリポジトリからコピーするファイル、直す場所、つくばだけを変えるとき |
 | [improvement-log/](improvement-log/README.md) | サイトの改善のKPI、判定待ちの施策、1日ごとの実行の記録 |
 
 ## 用語

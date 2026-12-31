@@ -15,7 +15,7 @@ describe("textWidth", () => {
 
 describe("fitText", () => {
   it("draws a short name at the largest size on one line", () => {
-    expect(fitText("つくば祭り", box)).toEqual({ size: 88, lines: ["つくば祭り"], cut: false });
+    expect(fitText("よこはま祭り", box)).toEqual({ size: 88, lines: ["よこはま祭り"], cut: false });
   });
 
   it("shrinks a long name instead of cutting it, and keeps every line inside the box", () => {
@@ -44,12 +44,13 @@ describe("fitText", () => {
   });
 
   it("breaks between words, not inside them", () => {
-    const { lines } = fitText("つくば市立中央図書館おはなし会", { ...box, sizes: [80] });
-    expect(lines).toEqual(["つくば市立中央", "図書館おはなし会"]);
+    const { lines } = fitText("横浜市中央図書館おはなし会", { ...box, sizes: [80] });
+    expect(lines).toEqual(["横浜市中央図書館", "おはなし会"]);
+    expect(fitText("あさひ市立中央図書館おはなし会", { ...box, sizes: [80] }).lines).toEqual(["あさひ市立中央", "図書館おはなし会"]);
   });
 
   it("breaks at a space or before an opening bracket when that takes no smaller letters, and inside a phrase only when it must", () => {
-    expect(fitText("予科練平和記念館 情報ラウンジ・阿見町", { ...box, maxLines: 2, sizes: [44] }).lines).toEqual(["予科練平和記念館", "情報ラウンジ・阿見町"]);
+    expect(fitText("横浜開港資料館 情報コーナー・横浜市中区", { ...box, maxLines: 2, sizes: [44] }).lines).toEqual(["横浜開港資料館", "情報コーナー・横浜市中区"]);
     expect(fitText("れきみんシアター「冬のむかしばなし」", { ...box, sizes: [56] }).lines).toEqual(["れきみんシアター", "「冬のむかしばなし」"]);
     expect(fitText("あ ".repeat(3) + "祭".repeat(18), { ...box, maxLines: 2, sizes: [64] }).cut).toBe(true);
   });
@@ -61,8 +62,8 @@ describe("fitText", () => {
   });
 
   it("gives up one step of size when that keeps a bracketed phrase whole", () => {
-    expect(fitText("冬の会（さくら図書館）", { ...box, sizes: [88, 72, 64] })).toEqual({ size: 72, lines: ["冬の会", "（さくら図書館）"], cut: false });
-    expect(fitText("冬の会（さくら中央図書館分館）", { ...box, maxLines: 2, sizes: [88, 72, 64] }).size).toBe(72);
+    expect(fitText("冬の会（みなと図書館）", { ...box, sizes: [88, 72, 64] })).toEqual({ size: 72, lines: ["冬の会", "（みなと図書館）"], cut: false });
+    expect(fitText("冬の会（みなと中央図書館分館）", { ...box, maxLines: 2, sizes: [88, 72, 64] }).size).toBe(72);
   });
 
   it("keeps closing marks off the start of a line and opening marks off the end", () => {
@@ -100,7 +101,7 @@ describe("fitText", () => {
   });
 
   it("collapses line breaks and runs of spaces, and drops a space left at a line edge", () => {
-    expect(fitText("  つくば \n　祭り  ", box).lines).toEqual(["つくば 祭り"]);
+    expect(fitText("  よこはま \n　祭り  ", box).lines).toEqual(["よこはま 祭り"]);
     for (const line of fitText("冬の星空 観察会 冬の星空 観察会", box).lines) expect(line).toBe(line.trim());
   });
 });

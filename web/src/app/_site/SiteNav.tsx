@@ -4,25 +4,17 @@ import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { currentItem } from "@/area/SiteHeader";
 import { NavMenu } from "@/components";
-
-const ITEMS = [
-  { label: "イベント", href: "/events" },
-  { label: "季節", href: "/seasons" },
-  { label: "公共施設", href: "/facilities" },
-  { label: "公園・スポット", href: "/spots" },
-  { label: "作業場所", href: "/workspaces" },
-  { label: "地域", href: "/areas" },
-];
+import { MENU } from "@/site/menu";
 
 function CurrentNav() {
   const pathname = usePathname();
-  const current = currentItem(ITEMS, pathname);
-  return <NavMenu label="サイトのメニュー" items={ITEMS} current={current} />;
+  const current = currentItem(MENU, pathname);
+  return <NavMenu label="サイトのメニュー" items={MENU} current={current} />;
 }
 
 export function SiteNav() {
   return (
-    <Suspense fallback={<NavMenu label="サイトのメニュー" items={ITEMS} />}>
+    <Suspense fallback={<NavMenu label="サイトのメニュー" items={MENU} />}>
       <CurrentNav />
     </Suspense>
   );

@@ -3,8 +3,6 @@ import { isOrdinaryDay, type OpenDay } from "@/lib/open-hours";
 import { closureNow } from "@/lib/search/closures";
 import { addDays, tokyoToday } from "@/lib/search/dates";
 
-export { HoursBands } from "@/area/OpenWeek";
-
 export function todayMarks(now: Date, closedDays: string | null = null): Record<string, number> {
   const today = tokyoToday(now);
   const holds = (day: string) => isOrdinaryDay(day) && !closureNow(closedDays, null, day);

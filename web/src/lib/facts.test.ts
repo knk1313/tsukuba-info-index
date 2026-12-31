@@ -5,7 +5,7 @@ import { eventFacts, heldDaysNote, presentFacts } from "./facts";
 describe("fact rows on detail pages", () => {
   it("drops rows with no value instead of showing 記載なし, so pages carry only what the source states", () => {
     const rows = [
-      { term: "住所", value: "茨城県つくば市" },
+      { term: "住所", value: "神奈川県横浜市中区" },
       { term: "休み", value: null },
       { term: "料金", value: undefined },
       { term: "予約", value: "  " },
@@ -90,7 +90,7 @@ describe("event fact rows", () => {
 
 describe("the note under the date of a programme whose held days are not known", () => {
   const year = { kind: "period", start: "2026-04-01", end: "2027-03-31" } as const;
-  const OFFICIAL = "https://www.city.moriya.ibaraki.jp/a.html";
+  const OFFICIAL = "https://www.city.kawasaki.jp/a.html";
 
   it("says it may not be held every day, and sends the reader to the official site only when the page links to one", () => {
     expect(heldDaysNote({ schedule: year, officialUrl: OFFICIAL, open: true })).toBe("期間中、毎日開かれるとは限りません。開催日は公式サイトで確かめてください。");

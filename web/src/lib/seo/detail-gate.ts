@@ -1,11 +1,9 @@
+import { SECTIONS, type SectionKind } from "@/site/sections";
+
 const PUBLIC_ID = /^[0-9a-f]{10}$/;
 
-const SECTION_KINDS = { events: "event", facilities: "facility", spots: "spot", workspaces: "workspace" } as const;
-
-export type DetailKind = (typeof SECTION_KINDS)[keyof typeof SECTION_KINDS];
-
 export interface DetailTarget {
-  kind: DetailKind;
+  kind: SectionKind;
   id: string;
 }
 
@@ -13,8 +11,8 @@ export function detailTarget(pathname: string): DetailTarget | null {
   const parts = pathname.split("/").filter(Boolean);
   if (parts.length !== 2) return null;
   const [section, id] = parts;
-  if (!Object.hasOwn(SECTION_KINDS, section) || !PUBLIC_ID.test(id)) return null;
-  return { kind: SECTION_KINDS[section as keyof typeof SECTION_KINDS], id };
+  if (!Object.hasOwn(SECTIONS, section) || !PUBLIC_ID.test(id)) return null;
+  return { kind: SECTIONS[section as keyof typeof SECTIONS], id };
 }
 
 export interface DetailGateOptions {

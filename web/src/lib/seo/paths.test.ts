@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { SECTIONS } from "@/site/sections";
 import { isImpossiblePath } from "./paths";
 
 describe("paths that can never exist are answered with a real 404", () => {
-  it("lets through every page that has a fixed name beside the details, such as the park map, but nothing below it", () => {
+  it("lets through every page that has a fixed name beside the details, such as the list of parks, but nothing below it", () => {
     const routes = Object.keys(import.meta.glob("../../app/**/{events,facilities,spots,workspaces}/*/page.tsx"));
     const fixed = routes.map((file) => file.replace(/^.*\(site\)|\/page\.tsx$/g, "")).filter((path) => !path.includes("["));
     expect(fixed).toContain("/spots/map");
@@ -47,16 +48,20 @@ describe("paths that can never exist are answered with a real 404", () => {
   });
 
   it("rejects region pages for kinds that have no list", () => {
-    expect(isImpossiblePath("/areas/tsukuba/cafes")).toBe(true);
-    expect(isImpossiblePath("/areas/tsukuba/events/kids/more")).toBe(true);
-    expect(isImpossiblePath("/areas/Tsukuba")).toBe(true);
+    expect(isImpossiblePath("/areas/yokohama-naka/cafes")).toBe(true);
+    expect(isImpossiblePath("/areas/yokohama-naka/seasons")).toBe(true);
+    expect(isImpossiblePath("/areas/yokohama-naka/events/kids/more")).toBe(true);
+    expect(isImpossiblePath("/areas/Yokohama")).toBe(true);
   });
 
   it("lets region pages and list pages through", () => {
-    expect(isImpossiblePath("/areas/tsukuba")).toBe(false);
-    expect(isImpossiblePath("/areas/tsukuba/facilities/library")).toBe(false);
-    expect(isImpossiblePath("/areas/tsukuba/workspaces/study-room")).toBe(false);
-    expect(isImpossiblePath("/events")).toBe(false);
+    expect(isImpossiblePath("/areas/yokohama-naka")).toBe(false);
+    expect(isImpossiblePath("/areas/yokohama-naka/facilities/library")).toBe(false);
+    for (const section of Object.keys(SECTIONS)) {
+      expect(isImpossiblePath(`/${section}`), section).toBe(false);
+      expect(isImpossiblePath(`/areas/yokohama-naka/${section}`), section).toBe(false);
+      expect(isImpossiblePath(`/${section}/doesnotexist`), section).toBe(true);
+    }
     expect(isImpossiblePath("/admin/entities/a272fb76a7")).toBe(false);
   });
 });

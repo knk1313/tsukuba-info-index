@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { isCounted, visitCountResponse } from "./visit-count";
 
 const open = (to?: string, site: string | null = "none") => {
-  const address = `https://tsukuba-about.com/count/off${to === undefined ? "" : `?to=${encodeURIComponent(to)}`}`;
+  const address = `https://example.org/count/off${to === undefined ? "" : `?to=${encodeURIComponent(to)}`}`;
   return new Request(address, site ? { headers: { "sec-fetch-site": site } } : undefined);
 };
 const cookieOf = (response: Response) => response.headers.get("set-cookie") ?? "";
@@ -51,11 +51,11 @@ describe("leaving a browser out of the visit count", () => {
 
   it("keeps a page address with several conditions whole even when it is not encoded, since an agent that types it would otherwise check the wrong list without an error, and does so too after Next.js has encoded the first condition on the way in", () => {
     for (const address of [
-      "https://tsukuba-about.com/count/off?to=/facilities?category=library&city=tsukuba",
-      "https://tsukuba-about.com/count/off?to=%2Ffacilities%3Fcategory%3Dlibrary&city=tsukuba",
-      "https://tsukuba-about.com/count/off?to=%2Ffacilities%3Fcategory%3Dlibrary%26city%3Dtsukuba",
+      "https://example.org/count/off?to=/facilities?category=library&city=yokohama-naka",
+      "https://example.org/count/off?to=%2Ffacilities%3Fcategory%3Dlibrary&city=yokohama-naka",
+      "https://example.org/count/off?to=%2Ffacilities%3Fcategory%3Dlibrary%26city%3Dyokohama-naka",
     ]) {
-      expect(visitCountResponse("off", new Request(address)).headers.get("location"), address).toBe("/facilities?category=library&city=tsukuba");
+      expect(visitCountResponse("off", new Request(address)).headers.get("location"), address).toBe("/facilities?category=library&city=yokohama-naka");
     }
   });
 

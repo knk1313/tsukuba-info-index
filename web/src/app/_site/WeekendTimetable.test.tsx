@@ -2,13 +2,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { calendarDays, type CalendarEvent } from "@/lib/calendar";
 import { weekendTimetable } from "@/lib/weekend";
+import { SITE } from "@/site";
 import css from "../../area/WeekendTimetable.css?raw";
 import { WeekendTimetable } from "./WeekendTimetable";
 
 const MONDAY = new Date("2027-01-04T09:00:00+09:00");
 const slot = (starts_on: string, start_time: string | null = null, end_time: string | null = null, ends_on = starts_on) => ({ starts_on, ends_on, start_time, end_time });
 const event = (public_id: string, occurrences: CalendarEvent["occurrences"], over: Partial<CalendarEvent> = {}): CalendarEvent => ({
-  public_id, name: `催し${public_id}`, city_name: "取手市", category_slug: null, is_free: null, event_status: "scheduled", occurrences, ...over,
+  public_id, name: `催し${public_id}`, city_name: "横浜市栄区", category_slug: null, is_free: null, event_status: "scheduled", occurrences, ...over,
 });
 const render = (events: CalendarEvent[], now = MONDAY) => {
   const weekend = weekendTimetable(calendarDays(events, now), events, now);
@@ -45,7 +46,7 @@ describe("WeekendTimetable", () => {
     const markup = render([story]);
     const row = markup.match(/<li.*?<\/li>/)?.[0] ?? "";
     expect(row).toContain('<a href="/events/story">催しstory</a>');
-    expect(text(row)).toBe("催しstory 11:30〜 取手市 子供向け 無料");
+    expect(text(row)).toBe("催しstory 11:30〜 横浜市栄区 子供向け 無料");
     expect(markup.match(/<div class="app__week-hours"[^>]*>/)?.[0]).toContain('aria-hidden="true"');
     expect(row).toMatch(/<div class="app__week-track" aria-hidden="true">/);
   });
@@ -91,7 +92,7 @@ describe("WeekendTimetable", () => {
   });
 
   it("keeps a name on one line and ends it with … when it does not fit, by style alone, so a screen reader still gets all of it", () => {
-    const name = "筑波山ロープウェイ サンセット＆スターダストクルージング-2nd Season-";
+    const name = "よこはまコスモワールド 大観覧車 サンセット＆スターダストクルージング-2nd Season-";
     const link = css.match(/\.app__week-list li > a \{[^}]*\}/)?.[0];
     for (const part of ["display: block;", "overflow: hidden;", "text-overflow: ellipsis;", "white-space: nowrap;"]) expect(link).toContain(part);
     expect(css).not.toContain("line-clamp");
@@ -114,10 +115,10 @@ describe("WeekendTimetable", () => {
   it("links the weekend list on an empty day that a longer run covers, and still says a day without one is empty", () => {
     const run = event("run", [slot("2026-12-01", null, null, "2027-01-09")]);
     const [saturday, sunday] = render([run]).split("<h3").slice(1);
-    expect(saturday).toContain('<p class="app__week-none"><a href="/events?date=weekend">長期の展示など</a></p>');
+    expect(saturday).toContain(`<p class="app__week-none"><a href="/events?date=weekend">${SITE.calendarLongHeading}</a></p>`);
     expect(saturday).not.toContain("ありません");
     expect(sunday).toContain('<p class="app__week-none">まだありません</p>');
-    expect(render([story, run]).split("<h3")[1]).not.toContain("長期の展示");
+    expect(render([story, run]).split("<h3")[1]).not.toContain(SITE.calendarLongHeading);
   });
 
   it("marks a rescheduled event, since the date a reader heard before may be wrong", () => {

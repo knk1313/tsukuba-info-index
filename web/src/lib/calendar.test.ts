@@ -19,7 +19,7 @@ const at = (time: string) => new Date(`${time}+09:00`);
 const NOW = at("2026-12-28T09:00:00");
 const slot = (starts_on: string, ends_on = starts_on, start_time: string | null = null, end_time: string | null = null) => ({ starts_on, ends_on, start_time, end_time });
 const event = (public_id: string, occurrences: CalendarEvent["occurrences"], over: Partial<CalendarEvent> = {}): CalendarEvent => ({
-  public_id, name: public_id, city_name: "つくば市", category_slug: "community", is_free: null, event_status: "scheduled", occurrences, ...over,
+  public_id, name: public_id, city_name: "横浜市中区", category_slug: "community", is_free: null, event_status: "scheduled", occurrences, ...over,
 });
 const idsOn = (events: CalendarEvent[], date: string, now = NOW) => calendarDays(events, now).find((d) => d.date === date)?.entries.map((e) => e.id);
 const daysWith = (events: CalendarEvent[], now = NOW) => calendarDays(events, now).filter((d) => d.entries.length > 0).map((d) => d.date);
@@ -77,7 +77,7 @@ describe("what is on each day", () => {
     expect(calendarDays(events, NOW).find((d) => d.date === "2027-01-10")!.entries.map((e) => e.times)).toEqual([["10:00〜"], []]);
   });
 
-  it("shows the period instead of times for an event over several days, as the event cards do, since the times may belong to the first and last day", () => {
+  it("shows only the period for an event over several days, since a day of the calendar has no room for the hours too, and those may belong to the first and last day only", () => {
     expect(calendarDays([event("a", [slot("2027-01-22", "2027-01-26", "10:00:00", "18:00:00")])], NOW).find((d) => d.date === "2027-01-23")!.entries[0].times).toEqual(["1/22〜1/26"]);
   });
 

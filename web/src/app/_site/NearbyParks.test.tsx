@@ -6,7 +6,7 @@ import { Around, NearbyParks } from "./NearbyParks";
 import pages from "./PlacePages.tsx?raw";
 
 const park: NearbyPlaceRow = {
-  public_id: "a272fb76a7", kind: "spot", name: "つつじ公園", city_name: "守谷市", category_name: "公園", area_names: [],
+  public_id: "a272fb76a7", kind: "spot", name: "つつじ公園", city_name: "川崎市中原区", category_name: "公園", area_names: [],
   address: null, hours_text: null, fee_text: null, is_free: null, amenities: { playground: "yes" }, distance_m: 320,
 };
 

@@ -1,9 +1,9 @@
 "use client";
 
 import { ParkCard as ParkCardView, ParkMap as ParkMapView } from "@/area/ParkMap";
+import type { Station } from "@/area/park";
 import type { Park, PlacedPark } from "@/lib/parks/parks";
 import type { Point } from "@/lib/parks/point";
-import type { Station } from "@/lib/parks/stations";
 import { placePath } from "@/lib/search/mappers";
 import { mapUrl } from "./MapLink";
 

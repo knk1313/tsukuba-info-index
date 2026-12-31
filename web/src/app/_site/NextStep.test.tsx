@@ -6,7 +6,7 @@ import { NextStep, eventNextStep, openApplicationUrl, placeNextStep } from "./Ne
 import placePages from "./PlacePages.tsx?raw";
 import { sourcesFirst } from "./detail-order";
 
-const OFFICIAL = "https://www.city.tsukuba.lg.jp/a.html";
+const OFFICIAL = "https://www.city.yokohama.lg.jp/a.html";
 const APPLY = "https://apply.example.jp/1";
 
 describe("the step after the facts of a place", () => {

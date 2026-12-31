@@ -10,7 +10,7 @@ const { shareImages } = await import("./share-images");
 
 const ID = "0123456789";
 const entity = (event: Partial<NonNullable<EntityDetail["event"]>> = {}, over: Partial<EntityDetail> = {}) => ({
-  public_id: ID, kind: "event", status: "published", name: "冬の星空観察会", summary: null, city: { slug: "tsukuba", name: "つくば市" }, category: null,
+  public_id: ID, kind: "event", status: "published", name: "冬の星空観察会", summary: null, city: { slug: "yokohama-naka", name: "横浜市中区" }, category: null,
   areas: [], sources: [], last_verified_at: null, last_fetched_at: null, place: null,
   event: {
     event_status: "scheduled", venue_name: "中央公園", address: null, is_free: true, fee_text: null, audiences: [], official_url: null, application_url: null,

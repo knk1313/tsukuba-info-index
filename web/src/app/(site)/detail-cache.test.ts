@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import places from "../_site/PlacePages.tsx?raw";
 import event from "./events/[id]/page.tsx?raw";
-import facility from "./facilities/[id]/page.tsx?raw";
-import spot from "./spots/[id]/page.tsx?raw";
-import workspace from "./workspaces/[id]/page.tsx?raw";
+import { SECTIONS } from "@/site/sections";
+
+const DETAILS = import.meta.glob<string>("./*/[[]id[]]/page.tsx", { query: "?raw", import: "default", eager: true });
 
 function section(source: string, from: string, to: string): string {
   const start = source.indexOf(from);
@@ -33,6 +33,7 @@ describe("detail pages served whole from the cache", () => {
   });
 
   it("lists the published ids at build time, and renders ids published later on their first visit", () => {
-    for (const page of [event, facility, spot, workspace]) expect(page).toContain("export async function generateStaticParams()");
+    expect(Object.keys(DETAILS).toSorted()).toEqual(Object.keys(SECTIONS).map((section) => `./${section}/[id]/page.tsx`).toSorted());
+    for (const [path, page] of Object.entries(DETAILS)) expect(page, path).toContain("export async function generateStaticParams()");
   });
 });

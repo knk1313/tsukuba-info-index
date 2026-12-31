@@ -4,6 +4,7 @@ import { ExternalTransmission } from "./ExternalTransmission";
 import footer from "../../_site/SiteFooter.tsx?raw";
 import page from "./page.tsx?raw";
 import css from "@/area/page.css?raw";
+import { SITE } from "@/site";
 
 describe("external transmission notice", () => {
   it("names GA4, what is sent, why, and how to opt out while analytics is on", () => {
@@ -23,11 +24,12 @@ describe("external transmission notice", () => {
     expect(html).toContain("地理院タイル");
   });
 
-  it("says that the season pages, the park map and the pages of places load map images from the Geospatial Information Authority, with or without analytics, and that other pages do not", () => {
+  it("says that the pages with a map, which each site names, load map images from the Geospatial Information Authority, with or without analytics, and that other pages do not", () => {
     for (const analytics of [true, false]) {
       const html = renderToStaticMarkup(<ExternalTransmission analytics={analytics} />);
       expect(html).toContain("国土地理院");
-      expect(html).toContain("梅と桜の名所、公園マップ、公共施設、公園・スポット、作業場所のページで");
+      expect(html).toContain(`<p>${SITE.mapPages}のページで地図を表示するときに、`);
+      expect(html).toContain(`<td>${SITE.mapThings}などの地図の表示</td>`);
       expect(html).toContain("IPアドレス");
       expect(html).toContain("ほかのページでは送りません");
     }

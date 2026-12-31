@@ -69,7 +69,7 @@ export function EntityFields({
               key={f.name}
               type={TYPE[f.type]}
               name={f.name}
-              label={f.label}
+              label={f.formLabel ?? f.label}
               required={f.name === "name"}
               defaultValue={valueOf(f.name, snapshot[f.name])}
               options={TYPE[f.type] === "select" ? selectOptions(f.name, f.options) : undefined}

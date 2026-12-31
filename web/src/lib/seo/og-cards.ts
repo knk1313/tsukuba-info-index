@@ -97,7 +97,7 @@ export function eventShareCard(entity: EntityDetail, now: Date): EventShareCard 
   const venue = event?.venue_name?.trim() || null;
   const city = entity.city?.name ?? null;
   const free = event?.is_free === true && status !== "cancelled";
-  const when = main ? formatEventSchedule(eventSchedule(main.starts_on, main.ends_on, main.start_time, null)) : null;
+  const when = main ? formatEventSchedule(eventSchedule(main.starts_on, main.ends_on, main.start_time, null, main.days_known)) : null;
   return {
     kind: "event",
     name: entity.name,

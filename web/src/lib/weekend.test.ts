@@ -8,7 +8,7 @@ const SAT = "2027-01-09";
 const SUN = "2027-01-10";
 const slot = (starts_on: string, start_time: string | null = null, end_time: string | null = null, ends_on = starts_on) => ({ starts_on, ends_on, start_time, end_time });
 const event = (public_id: string, occurrences: CalendarEvent["occurrences"], over: Partial<CalendarEvent> = {}): CalendarEvent => ({
-  public_id, name: public_id, city_name: "つくば市", category_slug: "community", is_free: null, event_status: "scheduled", occurrences, ...over,
+  public_id, name: public_id, city_name: "横浜市中区", category_slug: "community", is_free: null, event_status: "scheduled", occurrences, ...over,
 });
 const timetable = (events: CalendarEvent[], now = MONDAY) => {
   const result = weekendTimetable(calendarDays(events, now), events, now);
@@ -56,7 +56,7 @@ describe("the rows of a day", () => {
       event("a", [slot(SAT, "09:00:00")]),
     ]);
     expect(ids(day.timed)).toEqual(["a", "b", "noon"]);
-    expect(day.timed[2]).toMatchObject({ times: ["12:00〜15:00"], city: "つくば市", free: true, kids: true, href: "/events/noon" });
+    expect(day.timed[2]).toMatchObject({ times: ["12:00〜15:00"], city: "横浜市中区", free: true, kids: true, href: "/events/noon" });
   });
 
   it("put events without a time, or over several days, after the rest without marks, and give no time or only the days they run, since a time given for a period may be that of its first day", () => {

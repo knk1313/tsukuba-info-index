@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
+import { SECTIONS } from "@/site/sections";
 import { createDetailGate, detailTarget } from "./detail-gate";
 
 describe("which requests are checked against the public records", () => {
-  it("checks the detail page of an event, a facility, a spot and a workspace, naming the kind the page shows", () => {
+  it("checks the detail page of an event, a facility, a spot and every other kind the site has, naming the kind the page shows", () => {
     expect(detailTarget("/events/0123456789")).toEqual({ kind: "event", id: "0123456789" });
     expect(detailTarget("/facilities/a272fb76a7")).toEqual({ kind: "facility", id: "a272fb76a7" });
     expect(detailTarget("/spots/a272fb76a7")).toEqual({ kind: "spot", id: "a272fb76a7" });
-    expect(detailTarget("/workspaces/a272fb76a7")).toEqual({ kind: "workspace", id: "a272fb76a7" });
+    for (const [section, kind] of Object.entries(SECTIONS)) expect(detailTarget(`/${section}/a272fb76a7`)).toEqual({ kind, id: "a272fb76a7" });
   });
 
   it("checks the same page when the URL ends with a slash", () => {
@@ -14,7 +15,7 @@ describe("which requests are checked against the public records", () => {
   });
 
   it("does not check list pages, pages with a fixed name beside the details, region pages, the admin pages or the top page, which need no record of their own", () => {
-    for (const path of ["/", "/events", "/facilities", "/spots", "/workspaces", "/areas/tsukuba", "/facilities/all", "/spots/map", "/admin/entities/a272fb76a7", "/search"]) {
+    for (const path of ["/", "/events", "/facilities", "/spots", "/workspaces", "/seasons/a272fb76a7", "/areas/yokohama-naka", "/facilities/all", "/spots/map", "/admin/entities/a272fb76a7", "/search"]) {
       expect(detailTarget(path), path).toBeNull();
     }
   });

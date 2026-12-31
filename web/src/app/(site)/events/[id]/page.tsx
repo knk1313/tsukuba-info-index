@@ -19,6 +19,7 @@ import { NearbyParks } from "@/app/_site/NearbyParks";
 import { NextStep, eventNextStep, openApplicationUrl } from "@/app/_site/NextStep";
 import { sourcesFirst } from "@/app/_site/detail-order";
 import { RELATED_CANDIDATES, notYetOver, relatedRows } from "@/app/_site/related";
+import { SITE } from "@/site";
 import { CardGrid } from "@/area/CardGrid";
 import { EmptyState } from "@/area/EmptyState";
 import { FactDetail, FactTable } from "@/area/FactTable";
@@ -96,7 +97,7 @@ async function CachedEventDetail({ id }: { id: string }) {
   const schedules = shown.map(occurrenceText).filter((text): text is string => Boolean(text));
   const current = main && runUntilOver(main, event.occurrences, new Date(now));
   const summary = {
-    schedule: current ? eventSchedule(current.starts_on, current.ends_on, current.start_time, current.end_time) : null,
+    schedule: current ? eventSchedule(current.starts_on, current.ends_on, current.start_time, current.end_time, current.days_known) : null,
     status: eventStatus(event.event_status),
   };
   const place = [event.venue_name, event.address].filter(Boolean).join("　");
@@ -130,7 +131,7 @@ async function CachedEventDetail({ id }: { id: string }) {
     breadcrumbJsonLd(breadcrumbs, path),
     webPageJsonLd({
       path,
-      name: `${entity.name}（${entity.city?.name ?? "つくば周辺"}）`,
+      name: `${entity.name}（${entity.city?.name ?? SITE.around}）`,
       description,
       lastVerifiedAt: entity.last_verified_at,
       sources: toSources(entity.sources),

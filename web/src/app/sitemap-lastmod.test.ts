@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { REGION_SUMMARIES_CHANGED_ON } from "@/lib/seo/lastmod";
+import { REGION_SUMMARIES_CHANGED_ON } from "@/site/changed-on";
 import sitemap from "./sitemap";
 
 interface Answer {

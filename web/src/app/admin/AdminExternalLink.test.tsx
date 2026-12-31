@@ -7,7 +7,7 @@ import { AdminExternalLink } from "./AdminExternalLink";
 
 describe("external links in the admin screens", () => {
   it("opens in a new tab and shows the same external icon as the public source links, with a spoken hint", () => {
-    const html = renderToStaticMarkup(<AdminExternalLink href="https://example.jp/">守谷市</AdminExternalLink>);
+    const html = renderToStaticMarkup(<AdminExternalLink href="https://example.jp/">川崎市中原区</AdminExternalLink>);
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener"');
     expect(html).toContain("<svg");
@@ -17,11 +17,11 @@ describe("external links in the admin screens", () => {
 
   it("passes a title through so a shortened label still shows the full name on hover", () => {
     const html = renderToStaticMarkup(
-      <AdminExternalLink href="https://example.jp/" title="守谷市ホームページ「イベントカレンダー」">
-        守谷市ホームページ「…
+      <AdminExternalLink href="https://example.jp/" title="川崎市中原区ホームページ「イベントカレンダー」">
+        川崎市中原区ホームページ「…
       </AdminExternalLink>,
     );
-    expect(html).toContain('title="守谷市ホームページ「イベントカレンダー」"');
+    expect(html).toContain('title="川崎市中原区ホームページ「イベントカレンダー」"');
   });
 
   it("is used for every link that leaves the admin, instead of a bare anchor", () => {

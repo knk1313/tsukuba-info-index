@@ -1,10 +1,13 @@
-export type EntityKind = "event" | "facility" | "spot" | "workspace";
+import type { SectionKind } from "@/site/sections";
+
+export type EntityKind = SectionKind;
 export type Snapshot = Readonly<Record<string, unknown>>;
 export type Changes = Record<string, unknown>;
 
 export interface FieldSpec {
   name: string;
   label: string;
+  formLabel?: string;
   type: "text" | "textarea" | "url" | "boolean" | "number" | "list" | "amenities" | "occurrences" | "select";
   options?: readonly { value: string; label: string }[];
 }

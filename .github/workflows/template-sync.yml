@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MERGE_ITSELF_FROM: "2027-01-26"
+  MERGE_ITSELF_FROM: "2027-01-28"
 
 jobs:
   sync:
@@ -29,16 +29,19 @@ jobs:
           node-version: 26
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - name: Fetch the template
-        run: git clone --quiet https://github.com/knk1313/blog-ui-template.git "$RUNNER_TEMP/template"
-      - name: Copy the parts and decide what to do with this version
+      - name: Fetch the sources
+        run: |
+          cp web/scripts/template-sync.mts "$RUNNER_TEMP/template-sync.mts"
+          node "$RUNNER_TEMP/template-sync.mts" sources web > "$RUNNER_TEMP/sources.txt"
+          while read -r name url; do git clone --quiet "$url" "$RUNNER_TEMP/sources/$name"; done < "$RUNNER_TEMP/sources.txt"
+      - name: Copy the files and decide what to do with this version
         id: plan
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node web/scripts/template-sync.mts apply "$RUNNER_TEMP/template" "$RUNNER_TEMP/summary.json"
+          node "$RUNNER_TEMP/template-sync.mts" apply web "$RUNNER_TEMP/sources" "$RUNNER_TEMP/summary.json"
           gh pr list --label template-sync --state open --json number,title > "$RUNNER_TEMP/open.json"
-          TODAY="$(TZ=Asia/Tokyo date +%F)" node web/scripts/template-sync.mts plan "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/open.json" >> "$GITHUB_OUTPUT"
+          TODAY="$(TZ=Asia/Tokyo date +%F)" node "$RUNNER_TEMP/template-sync.mts" plan "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/open.json" >> "$GITHUB_OUTPUT"
       - name: Check the result
         id: check
         if: steps.plan.outputs.check == 'true'
@@ -52,14 +55,14 @@ jobs:
             checks="$checks{\"name\":\"$name\",\"ok\":$ok},"
           done
           echo "${checks%,}]" > "$RUNNER_TEMP/checks.json"
-          node scripts/template-sync.mts body "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/checks.json" "$RUNNER_TEMP/body.md" >> "$GITHUB_OUTPUT"
+          node "$RUNNER_TEMP/template-sync.mts" body "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/checks.json" "$RUNNER_TEMP/body.md" >> "$GITHUB_OUTPUT"
       - name: Open a pull request
         id: pr
         if: steps.check.outputs.passed == 'true' || (steps.plan.outputs.check == 'true' && steps.plan.outputs.waiting == 'false')
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: template-sync/${{ steps.plan.outputs.to }}-${{ github.run_id }}
-          TITLE: "feat: テンプレートの部品をコピーする（${{ steps.plan.outputs.to }}まで）"
+          TITLE: "feat: 共通のファイルをコピーする（${{ steps.plan.outputs.to }}まで）"
         run: |
           gh auth setup-git
           git config user.name "github-actions[bot]"
@@ -68,7 +71,7 @@ jobs:
           git add web
           git commit -m "$TITLE"
           git push origin "$BRANCH"
-          gh label create template-sync --color 0e8a16 --description "テンプレートの自動取り込み" --force
+          gh label create template-sync --color 0e8a16 --description "共通のファイルの自動取り込み" --force
           url=$(gh pr create --base main --head "$BRANCH" --label template-sync --title "$TITLE" --body-file "$RUNNER_TEMP/body.md")
           for number in $(gh pr list --label template-sync --state open --json number --jq '.[].number'); do
             if [ "$number" != "${url##*/}" ]; then gh pr close "$number" --comment "新しい取り込みの PR に置き換えた。" --delete-branch; fi
@@ -79,14 +82,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BRANCH: template-sync/${{ steps.plan.outputs.to }}-${{ github.run_id }}
         run: gh pr merge "$BRANCH" --merge --delete-branch
-      - name: Close what is left when the parts are the same as the template
+      - name: Close what is left when the files are the same as in their sources
         if: steps.plan.outputs.changed == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for number in $(gh pr list --label template-sync --state open --json number --jq '.[].number'); do
-            gh pr close "$number" --comment "部品はもうテンプレートと同じなので閉じる。" --delete-branch
+            gh pr close "$number" --comment "ファイルはもう元のリポジトリと同じなので閉じる。" --delete-branch
           done
       - name: Fail when a check did not pass
         if: steps.plan.outputs.check == 'true' && steps.check.outputs.passed != 'true'
         run: exit 1
+      - name: Fail when a listed file is gone from its source
+        if: steps.plan.outputs.gone == 'true'
+        run: |
+          echo "::error::web/template-sources.json にあるファイルが、元のリポジトリにない"
+          node -p 'JSON.parse(fs.readFileSync(process.argv[1], "utf8")).sources.map(({ repository, gone }) => [repository, ...gone].join("\n  ")).join("\n")' "$RUNNER_TEMP/summary.json"
+          exit 1

@@ -18,9 +18,9 @@ function rowOf(next: OccurrenceTimes, over: Partial<EventRow> = {}): EventRow {
   return {
     public_id: "e1",
     name: "めぐる展",
-    city_name: "つくば市",
+    city_name: "横浜市中区",
     category_name: null,
-    venue_name: "つくば美術館",
+    venue_name: "横浜美術館",
     is_free: null,
     fee_text: null,
     event_status: "scheduled",
@@ -42,7 +42,7 @@ const entity: EntityDetail = {
   kind: "event",
   name: "めぐる展",
   summary: null,
-  city: { slug: "tsukuba", name: "つくば市" },
+  city: { slug: "yokohama-naka", name: "横浜市中区" },
   category: null,
   areas: [],
   last_verified_at: null,
@@ -51,7 +51,7 @@ const entity: EntityDetail = {
   place: null,
   event: {
     event_status: "scheduled",
-    venue_name: "つくば美術館",
+    venue_name: "横浜美術館",
     address: null,
     is_free: null,
     fee_text: null,
@@ -64,7 +64,7 @@ const entity: EntityDetail = {
   },
 };
 
-const calendarEvent: CalendarEvent = { public_id: "e1", name: "めぐる展", city_name: "つくば市", category_slug: null, is_free: null, event_status: "scheduled", occurrences: PARTS };
+const calendarEvent: CalendarEvent = { public_id: "e1", name: "めぐる展", city_name: "横浜市中区", category_slug: null, is_free: null, event_status: "scheduled", occurrences: PARTS };
 const text = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 const timesOn = (date: string, now: Date) => calendarDays([calendarEvent], now).find((day) => day.date === date)?.entries.map((entry) => entry.times);
 
@@ -80,7 +80,7 @@ describe("an exhibition split by its closed days, wherever its dates are shown",
     const row = withWholeRun(rowOf(next), PARTS, now);
     const heading = headingDate(PARTS, "scheduled", now);
     const run = wholeRun(PARTS, now)!;
-    expect(eventHeading({ name: "めぐる展", city: "つくば市", startsOn: heading!.startsOn, endsOn: heading!.endsOn })).toBe("めぐる展（つくば市・2027/1/7〜1/17）");
+    expect(eventHeading({ name: "めぐる展", city: "横浜市中区", startsOn: heading!.startsOn, endsOn: heading!.endsOn })).toBe("めぐる展（横浜市中区・2027/1/7〜1/17）");
     expect(formatEventSchedule(eventSchedule(run.starts_on, run.ends_on, run.start_time, run.end_time))).toBe("2027/1/7(木)〜1/17(日)");
     expect(eventShareCard(entity, now).leaf).toMatchObject({ from: { date: "1/7" }, to: { date: "1/17" }, more: false });
     expect(text(renderToStaticMarkup(<EventDateRow row={row} now={now} />))).toMatch(/〜(1\/)?17 /);
