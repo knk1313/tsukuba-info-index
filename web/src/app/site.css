@@ -171,16 +171,6 @@
   margin: 0;
   white-space: pre-line;
 }
-.app__detail .app__next-step {
-  align-self: flex-start;
-  height: auto;
-  min-height: 48px;
-  margin-top: 8px;
-  padding-block: 10px;
-  line-height: var(--leading-normal);
-  white-space: normal;
-  text-decoration: none;
-}
 @media (max-width: 960px) {
   .app__events {
     grid-template-columns: minmax(0, 1fr);
@@ -309,20 +299,6 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   white-space: pre-line;
-}
-.app__map-link {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: fit-content;
-  padding-block: 4px;
-  color: var(--color-link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  white-space: nowrap;
-}
-.app__map-link:visited {
-  color: var(--color-link-visited);
 }
 .app__guide-item {
   display: flex;
@@ -633,4 +609,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+@media (min-width: 900px) {
+  .app__cal-months {
+    max-height: 100vh;
+  }
 }

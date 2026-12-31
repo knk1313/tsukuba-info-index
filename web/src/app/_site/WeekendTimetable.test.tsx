@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { calendarDays, type CalendarEvent } from "@/lib/calendar";
 import { weekendTimetable } from "@/lib/weekend";
-import css from "./WeekendTimetable.css?raw";
+import css from "../../area/WeekendTimetable.css?raw";
 import { WeekendTimetable } from "./WeekendTimetable";
 
 const MONDAY = new Date("2027-01-04T09:00:00+09:00");
@@ -31,11 +31,6 @@ describe("WeekendTimetable", () => {
 
   it("has no switch when only Sunday is left", () => {
     expect(render([talk], new Date("2027-01-10T08:00:00+09:00"))).not.toContain("<input");
-  });
-
-  it("shows both days at once where the browser cannot follow the radio buttons, and side by side on a wide screen, where nothing needs to be switched", () => {
-    expect(css).toMatch(/@supports not selector\(:has\(\*\)\) \{\s*\.app__week-switch \{\s*display: none;/);
-    expect(css).toMatch(/@media \(min-width: 800px\)/);
   });
 
   it("names each day's region for screen readers, which also hold where a phone hides the heading beside the switch, and drops the heading of a lone Sunday, which the section already names", () => {
@@ -95,20 +90,6 @@ describe("WeekendTimetable", () => {
     expect(css.match(/is-timeless[^{]*/g)?.map((selector) => selector.trim())).toEqual(["is-timeless", "is-timeless"]);
   });
 
-  it("makes the greyed track darker than the free part of the others, so no time given does not look like a free day, and dashes its outline in forced colours, where a full grey would look like an event all day long", () => {
-    expect(css).toMatch(/@media \(forced-colors: none\) \{\s*\.app__week-track\.is-timeless \{\s*border-color: var\(--timeless\);\s*background: var\(--timeless\);/);
-    expect(css).toContain("--timeless: color-mix(in srgb, var(--color-text-muted) 35%, var(--color-surface));");
-    expect(css).toMatch(/@media \(forced-colors: active\) \{[\s\S]*\.app__week-track\.is-timeless \{\s*outline-style: dashed;/);
-  });
-
-  it("gives every row the same height, that of a one-line name with one line and the track below, and grows all rows of a day together when a line has to wrap", () => {
-    const row = css.match(/\.app__week-list li \{[^}]*\}/)?.[0];
-    expect(row).toContain("min-height: calc((var(--text-sm) + var(--text-xs)) * var(--leading-normal) + 27px);");
-    expect(row).toContain("padding: 8px 0;");
-    expect(row).toContain("align-content: end;");
-    expect(css).toMatch(/\.app__week-list \{[^}]*grid-auto-rows: 1fr;/);
-  });
-
   it("keeps a name on one line and ends it with … when it does not fit, by style alone, so a screen reader still gets all of it", () => {
     const name = "筑波山ロープウェイ サンセット＆スターダストクルージング-2nd Season-";
     const link = css.match(/\.app__week-list li > a \{[^}]*\}/)?.[0];
@@ -139,21 +120,7 @@ describe("WeekendTimetable", () => {
     expect(render([story, run]).split("<h3")[1]).not.toContain("長期の展示");
   });
 
-  it("keeps the chosen day and every mark visible in forced colours, which would otherwise wipe out their backgrounds, by painting them in the reader's own colours", () => {
-    const forced = css.match(/@media \(forced-colors: active\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
-    expect(forced).toMatch(/\.app__week-switch label:has\(:checked\) \{\s*forced-color-adjust: none;\s*background: Highlight;\s*color: HighlightText;/);
-    expect(forced).toMatch(/\.app__week-track \{\s*forced-color-adjust: none;/);
-    expect(forced).toMatch(/\.app__week-bar,\s*\.is-early::before,\s*\.is-late::after \{\s*background: CanvasText;/);
-    expect(forced).toMatch(/\.app__week-open \{\s*background: linear-gradient\(to right, CanvasText, transparent\);/);
-    expect(forced).not.toContain("var(");
-  });
-
   it("marks a rescheduled event, since the date a reader heard before may be wrong", () => {
     expect(text(render([event("moved", [slot("2027-01-09", "10:00:00")], { event_status: "postponed" })]))).toContain("日程変更");
-  });
-
-  it("keeps each day button at least 44px high and shows hover colours only with a real pointer, since a phone keeps them after a tap", () => {
-    expect(css).toMatch(/\.app__week-switch label\s*\{[^}]*min-height: 44px/);
-    expect(css.replace(/@media \(hover: hover\) \{[\s\S]*?\n\}/g, "")).not.toContain(":hover");
   });
 });

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "../platform/link";
 
 export function EndedNotice({ held, city }: { held: boolean; city: { slug: string; name: string } | null }) {
   return (

@@ -13,7 +13,7 @@ import { eventFacts, heldDaysNote } from "@/lib/facts";
 import { formerName, nameForSearch } from "@/lib/former-name";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
 import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
-import { EndedNotice } from "@/app/_site/EndedNotice";
+import { EndedNotice } from "@/area/EndedNotice";
 import { MapLink } from "@/app/_site/MapLink";
 import { NearbyParks } from "@/app/_site/NearbyParks";
 import { NextStep, eventNextStep, openApplicationUrl } from "@/app/_site/NextStep";

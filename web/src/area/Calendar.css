@@ -300,7 +300,6 @@
     position: sticky;
     top: 0;
     align-self: start;
-    max-height: 100vh;
     padding-block: 16px;
     margin-top: -16px;
     overflow-y: auto;

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import eventPage from "../(site)/events/[id]/page.tsx?raw";
-import { EndedNotice } from "./EndedNotice";
+import { EndedNotice } from "@/area/EndedNotice";
 
 describe("the page of an event that is over", () => {
   it("says so in words and leads to coming events in the same city", () => {

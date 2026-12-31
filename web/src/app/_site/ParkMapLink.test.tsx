@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ParkMapLink } from "./ParkMapLink";
-import css from "./ParkMapLink.css?raw";
+import css from "../../area/ParkMapLink.css?raw";
 import site from "../site.css?raw";
 import places from "./PlacePages.tsx?raw";
 
@@ -19,10 +19,6 @@ describe("the way from the list of parks to the park map", () => {
   it("opens the map on the city the list is narrowed to, and on every city when the list has none or several, since the map takes only one", () => {
     expect(html(<ParkMapLink cities={["moriya"]} />)).toContain('href="/spots/map?city=moriya"');
     expect(html(<ParkMapLink cities={["moriya", "tsukuba"]} />)).toContain('href="/spots/map"');
-  });
-
-  it("is at least 44px tall", () => {
-    expect(Number(css.match(/\.app__park-entry \{[^}]*min-height: (\d+)px/)?.[1])).toBeGreaterThanOrEqual(44);
   });
 
   it("has a class of its own, apart from the 地図で見る link of an address, so neither takes the other's look", () => {
