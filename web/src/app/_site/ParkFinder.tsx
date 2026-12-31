@@ -1,36 +1,25 @@
 "use client";
 
-import Link from "next/link";
-import { useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { flushSync } from "react-dom";
-import { ChevronDownIcon } from "@/components";
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  NearestList,
+  NoMatchingParks,
+  ParkCount as ParkCountView,
+  ParkFilters as ParkFiltersView,
+  ParkItems,
+  ParkSection,
+  ParkSelect,
+  PositionNote as PositionNoteView,
+  UnknownNote as UnknownNoteView,
+} from "@/area/ParkFinder";
 import { NO_FILTER, PARK_FEATURES, byCity, cityCounts, cityFromSearch, filterParks, isPlaced, unknownFeatureNote, type Park, type ParkFeature, type ParkFilter } from "@/lib/parks/parks";
 import { fromStation, stationFrame, stationsWithParks, type Station } from "@/lib/parks/stations";
 import { distanceLabel, placePath } from "@/lib/search/mappers";
-import { FeatureName, ParkFeatures } from "./ParkFeatures";
 import { ParkMap } from "./ParkMap";
-import "./ParkFinder.css";
-
-const STEP = 20;
 
 function subscribe(changed: () => void) {
   window.addEventListener("popstate", changed);
   return () => window.removeEventListener("popstate", changed);
-}
-
-function ParkSelect({ label, value, onChange, children }: { label: string; value: string | null; onChange: (value: string | null) => void; children: ReactNode }) {
-  const id = useId();
-  return (
-    <div className="app__park-select">
-      <label className="bu-entity__sr" htmlFor={id}>
-        {label}
-      </label>
-      <select id={id} value={value ?? ""} onChange={(event) => onChange(event.target.value || null)}>
-        {children}
-      </select>
-      <ChevronDownIcon size={16} />
-    </div>
-  );
 }
 
 export function StationSelect({ stations, station, onChange }: { stations: readonly Station[]; station: Station | null; onChange: (station: Station | null) => void }) {
@@ -50,142 +39,61 @@ export function StationSelect({ stations, station, onChange }: { stations: reado
 export function ParkFilters({ parks, filter, onChange, children }: { parks: readonly Park[]; filter: ParkFilter; onChange: (filter: ParkFilter) => void; children?: ReactNode }) {
   const cities = cityCounts(parks, filter.features);
   return (
-    <div className="app__park-filters">
-      <div className="app__park-toggles" role="group" aria-label="設備と料金">
-        {PARK_FEATURES.map((feature) => {
-          const on = filter.features.includes(feature);
-          return (
-            <button
-              key={feature}
-              type="button"
-              aria-pressed={on}
-              onClick={() => onChange({ ...filter, features: on ? filter.features.filter((f) => f !== feature) : [...filter.features, feature] })}
-            >
-              <FeatureName feature={feature} size={16} />
-            </button>
-          );
-        })}
-      </div>
-      <div className="app__park-selects">
-        <ParkSelect label="市町村" value={filter.city} onChange={(city) => onChange({ ...filter, city })}>
-          <option value="">すべての市町村</option>
-          {cities.map((city) => (
-            <option key={city.slug} value={city.slug}>
-              {city.name}（{city.count}件）
-            </option>
-          ))}
-        </ParkSelect>
-        {children}
-      </div>
-    </div>
+    <ParkFiltersView
+      features={PARK_FEATURES}
+      pressed={filter.features}
+      onChange={(features) => onChange({ ...filter, features })}
+      selects={
+        <>
+          <ParkSelect label="市町村" value={filter.city} onChange={(city) => onChange({ ...filter, city })}>
+            <option value="">すべての市町村</option>
+            {cities.map((city) => (
+              <option key={city.slug} value={city.slug}>
+                {city.name}（{city.count}件）
+              </option>
+            ))}
+          </ParkSelect>
+          {children}
+        </>
+      }
+    />
   );
 }
 
 export function ParkCount({ parks }: { parks: readonly Park[] }) {
-  const unplaced = parks.filter((park) => !isPlaced(park)).length;
-  return (
-    <p className="app__park-count" role="status">
-      {parks.length}件{unplaced > 0 && <span>（{unplaced}件は地図に印なし）</span>}
-    </p>
-  );
+  return <ParkCountView total={parks.length} unplaced={parks.filter((park) => !isPlaced(park)).length} />;
 }
 
-function ParkLink({ park }: { park: Park }) {
-  return (
-    <Link href={placePath("spot", park.id)} prefetch={false}>
-      {park.name}
-    </Link>
-  );
-}
+const entry = (park: Park) => ({ id: park.id, name: park.name, href: placePath("spot", park.id), features: park.features });
 
 export function NearestParks({ parks, station }: { parks: readonly Park[]; station: Station }) {
-  const list = useRef<HTMLOListElement>(null);
-  const [shown, setShown] = useState(STEP);
   const { near, unplaced } = useMemo(() => fromStation(parks, station), [parks, station]);
-  const left = near.length - shown;
-  const more = () => {
-    flushSync(() => setShown(shown + STEP));
-    list.current?.children[shown]?.querySelector("a")?.focus();
-  };
   return (
     <>
-      {near.length > 0 && (
-        <section className="app__section">
-          <div className="app__section-head">
-            <h2>
-              {station.name}から近い順（{near.length}件）
-            </h2>
-          </div>
-          <ol ref={list} className="app__park-list">
-            {near.slice(0, shown).map(({ park, meters }) => (
-              <li key={park.id}>
-                <ParkLink park={park} />
-                <div className="app__park-facts">
-                  <span>直線で{distanceLabel(meters)}</span>
-                  <ParkFeatures features={park.features} />
-                </div>
-              </li>
-            ))}
-          </ol>
-          {left > 0 && (
-            <button type="button" className="app__park-more" onClick={more}>
-              もっと見る（残り{left}件）
-            </button>
-          )}
-        </section>
-      )}
+      {near.length > 0 && <NearestList from={station.name} parks={near.map(({ park, meters }) => ({ ...entry(park), distance: distanceLabel(meters) }))} />}
       {unplaced.length > 0 && (
-        <section className="app__section">
-          <div className="app__section-head">
-            <h2>位置の情報なし（{unplaced.length}件）</h2>
-          </div>
-          <ParkItems parks={unplaced} />
-        </section>
+        <ParkSection title={`位置の情報なし（${unplaced.length}件）`}>
+          <ParkItems parks={unplaced.map(entry)} />
+        </ParkSection>
       )}
     </>
   );
 }
 
-function ParkItems({ parks }: { parks: readonly Park[] }) {
-  return (
-    <ul className="app__park-list">
-      {parks.map((park) => (
-        <li key={park.id}>
-          <ParkLink park={park} />
-          <ParkFeatures features={park.features} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function ParkList({ parks }: { parks: readonly Park[] }) {
   return byCity(parks).map((city) => (
-    <section key={city.slug} className="app__section">
-      <div className="app__section-head">
-        <h2>
-          {city.name}（{city.parks.length}件）
-        </h2>
-      </div>
-      <ParkItems parks={city.parks} />
-    </section>
+    <ParkSection key={city.slug} title={`${city.name}（${city.parks.length}件）`}>
+      <ParkItems parks={city.parks.map(entry)} />
+    </ParkSection>
   ));
 }
 
 export function PositionNote({ parks, station = null }: { parks: readonly Park[]; station?: Station | null }) {
-  if (!parks.some(isPlaced)) return null;
-  return (
-    <p className="app__guide-note">
-      印はおおよその位置。
-      {parks.some((park) => park.approximate) && "一部は国土交通省「街区レベル位置参照情報」（2025年）を加工して作成。"}
-      {station && "駅の位置は国土交通省「国土数値情報（鉄道データ）」（2023年）を加工して作成。"}
-    </p>
-  );
+  return <PositionNoteView placed={parks.some(isPlaced)} approximate={parks.some((park) => park.approximate)} station={station !== null} />;
 }
 
 export function UnknownNote({ features }: { features: readonly ParkFeature[] }) {
-  const note = unknownFeatureNote(features);
-  return note && <p className="app__guide-note">{note}</p>;
+  return <UnknownNoteView note={unknownFeatureNote(features)} />;
 }
 
 export function ParkFinder({ parks, children }: { parks: readonly Park[]; children?: ReactNode }) {
@@ -215,12 +123,7 @@ export function ParkFinder({ parks, children }: { parks: readonly Park[]; childr
       {children}
       <UnknownNote features={features} />
       {shown.length === 0 ? (
-        <p className="app__empty">
-          条件に合う公園はありません。
-          <button type="button" className="app__park-clear" onClick={() => change(NO_FILTER)}>
-            条件をクリア
-          </button>
-        </p>
+        <NoMatchingParks onClear={() => change(NO_FILTER)} />
       ) : station ? (
         <NearestParks key={[station.id, city, ...features].join()} parks={shown} station={station} />
       ) : (

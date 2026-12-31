@@ -13,7 +13,8 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.app__park-toggles button {
+.app__park-toggles button,
+.app__park-filters > button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -29,12 +30,14 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.app__park-toggles button[aria-pressed="true"] {
+.app__park-toggles button[aria-pressed="true"],
+.app__park-filters > button[aria-pressed="true"] {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-on-accent);
 }
 .app__park-toggles button:focus-visible,
+.app__park-filters > button:focus-visible,
 .app__park-select select:focus-visible,
 .app__park-more:focus-visible,
 .app__park-clear:focus-visible {
@@ -68,6 +71,7 @@
 }
 @media (hover: hover) {
   .app__park-toggles button:hover,
+  .app__park-filters > button:hover,
   .app__park-select select:hover {
     border-color: var(--color-text-muted);
   }

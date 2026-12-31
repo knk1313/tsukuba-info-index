@@ -1,11 +1,11 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { cx } from "@/components/cx";
-import { WEEKDAY_NAMES } from "@/lib/open-hours";
-import { tokyoToday } from "@/lib/search/dates";
+import { cx } from "../components/cx";
+import { WEEKDAY_NAMES } from "./open-week";
 
-const today = () => tokyoToday(new Date());
+const tokyoDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" });
+const today = () => tokyoDate.format(new Date());
 const notYetKnown = () => null;
 
 function subscribe(changed: () => void) {

@@ -1,5 +1,17 @@
+.app__city-maps {
+  display: grid;
+  gap: 24px 32px;
+}
 .app__city-map {
   max-width: 560px;
+}
+.app__city-maps > .app__city-map {
+  min-width: 0;
+}
+.app__city-name {
+  margin: 0 0 8px;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
 }
 .app__city-tiles {
   display: grid;
@@ -13,6 +25,14 @@
 }
 .app__city-tiles.has-total {
   grid-template-rows: repeat(4, minmax(84px, auto));
+}
+.app__city-maps .app__city-tiles {
+  grid-template-rows: none;
+  grid-auto-rows: minmax(60px, auto);
+}
+.app__city-maps .app__city-tiles.has-total {
+  grid-template-rows: none;
+  grid-auto-rows: minmax(78px, auto);
 }
 .app__city-tile {
   position: relative;
@@ -51,7 +71,7 @@
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
-.app__city-legend {
+.app__city-map > .app__city-legend {
   position: relative;
   margin-top: 12px;
 }
@@ -80,6 +100,20 @@
   border-top-width: 0;
   border-bottom: 7px solid currentColor;
 }
-.app__city-map + .app__city-more {
+.app__city-note {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+.app__city-map + .app__city-more,
+.app__city-maps + .app__city-more {
   margin-top: 16px;
+}
+@media (min-width: 60em) {
+  .app__city-maps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app__city-maps > .app__city-legend {
+    grid-column: 1 / -1;
+  }
 }

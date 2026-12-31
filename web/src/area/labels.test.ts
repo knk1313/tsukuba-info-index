@@ -23,19 +23,19 @@ describe("namesWithRoom", () => {
 
 describe("stationBox", () => {
   it("keeps the name of a park off the station and off its name, which stands above it and is always shown", () => {
-    const station = stationBox({ x: 100, y: 100, name: "つくば駅" });
+    const station = stationBox({ x: 100, y: 100, name: "中央の駅" });
     expect([...namesWithRoom([pin("on it", 100, 85), pin("beside", 220, 85), pin("on its name", 100, 65)], [station])]).toEqual(["beside"]);
   });
 
   it("reaches as far as the name is long", () => {
     const names = (name: string) => [...namesWithRoom([pin("a", 170, 60)], [stationBox({ x: 100, y: 100, name })])];
-    expect(names("牛久駅")).toEqual(["a"]);
+    expect(names("北の駅")).toEqual(["a"]);
     expect(names("ひたち野うしく駅")).toEqual([]);
   });
 });
 
 describe("besideEachOther", () => {
-  it("sets parks of one and the same position side by side, since the closest zoom no longer groups them and the lower pin could not be pressed, such as 筑波山梅林 and 筑波山の山桜", () => {
+  it("sets parks of one and the same position side by side, since the closest zoom no longer groups them and the lower pin could not be pressed", () => {
     expect(besideEachOther([{ id: "a", x: 5, y: 7 }, { id: "b", x: 5, y: 7 }, { id: "c", x: 5, y: 7 }])).toEqual([
       { id: "a", x: 5, y: 7 },
       { id: "b", x: 37, y: 7 },

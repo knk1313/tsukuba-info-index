@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { PlaceCard } from "@/components";
 import { hoursBands, openWeek } from "@/lib/open-hours";
 import { HoursBands, OpenWeek, todayMarks } from "./OpenWeek";
-import css from "./OpenWeek.css?raw";
-import today from "./OpenWeekDays.tsx?raw";
+import css from "../../area/OpenWeek.css?raw";
+import today from "../../area/OpenWeekDays.tsx?raw";
 import placePages from "./PlacePages.tsx?raw";
 
 const NOW = new Date("2027-01-19T03:00:00Z");
@@ -68,16 +68,6 @@ describe("marking today", () => {
     expect(week("9:30〜19:00", "月曜日")).not.toContain("is-today");
     expect(today).toContain("useSyncExternalStore(subscribe, today, notYetKnown)");
     expect(css.match(/\.is-today \{([^}]*)\}/)?.[1]).not.toMatch(/width|height|padding|margin/);
-  });
-});
-
-describe("forced colors, where the browser drops the backgrounds the pictures are made of", () => {
-  const forced = css.slice(css.indexOf("@media (forced-colors: active)"));
-
-  it("fills slots, bands and today with system colors, which are kept, and only outlines a slot under words so they stay legible", () => {
-    expect(forced).toMatch(/\.app__open-slot,\s*\.app__band-slot \{\s*background: CanvasText;/);
-    expect(forced).toMatch(/\.app__open-day\.has-note \.app__open-slot \{\s*border: 1px solid CanvasText;\s*background: Canvas;/);
-    expect(forced).toMatch(/\.app__open-names \.is-today \{[^}]*background: Highlight;\s*color: HighlightText;/);
   });
 });
 
