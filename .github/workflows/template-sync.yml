@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  MERGE_ITSELF_FROM: "2027-01-26"
+  MERGE_ITSELF_FROM: "2027-01-28"
 
 jobs:
   sync:
