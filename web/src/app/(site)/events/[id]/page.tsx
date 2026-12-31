@@ -19,6 +19,11 @@ import { NearbyParks } from "@/app/_site/NearbyParks";
 import { NextStep, eventNextStep, openApplicationUrl } from "@/app/_site/NextStep";
 import { sourcesFirst } from "@/app/_site/detail-order";
 import { RELATED_CANDIDATES, notYetOver, relatedRows } from "@/app/_site/related";
+import { CardGrid } from "@/area/CardGrid";
+import { EmptyState } from "@/area/EmptyState";
+import { FactTable } from "@/area/FactTable";
+import { Notice } from "@/area/Notice";
+import { DetailSection } from "@/area/Sections";
 
 export async function generateStaticParams() {
   return staticIds(await listIndexableEntities(), "event");
@@ -61,7 +66,7 @@ async function cachedEventMetadata(id: string): Promise<Metadata> {
 export default function EventPage({ params }: PageProps<"/events/[id]">) {
   return (
     <main className="app__main app__article">
-      <Suspense fallback={<p className="app__empty">イベントを読み込んでいます</p>}>
+      <Suspense fallback={<EmptyState>イベントを読み込んでいます</EmptyState>}>
         <EventDetail params={params} />
       </Suspense>
     </main>
@@ -165,44 +170,39 @@ async function CachedEventDetail({ id }: { id: string }) {
       />
       {ended && <EndedNotice held={status === "ended"} city={others.length > 0 ? entity.city : null} />}
       {!ended && entity.status === "stale" && (
-        <p className="app__notice">情報が古い可能性があります。公式サイトで確かめてください。</p>
+        <Notice>情報が古い可能性があります。公式サイトで確かめてください。</Notice>
       )}
-      <section className="app__detail">
-        <h2>開催情報</h2>
-        <dl className="app__facts">
-          {rows.map((row) => (
-            <div key={row.term}>
-              <dt>{row.term}</dt>
-              <dd>
+      <DetailSection heading="開催情報">
+        <FactTable
+          facts={rows.map((row) => ({
+            term: row.term,
+            value: (
+              <>
                 {row.value}
                 {row.note ? `（${row.note}）` : ""}
                 {row.term === "場所" && <MapLink name={event.venue_name} address={event.address} city={entity.city?.name ?? null} />}
                 {row.detail && <span className="app__fact-detail">{row.detail}</span>}
-              </dd>
-            </div>
-          ))}
-        </dl>
+              </>
+            ),
+          }))}
+        />
         <NextStep step={eventNextStep({ officialUrl: event.official_url, applicationUrl, ended })} />
         {event.place_public_id && event.place_kind && (
           <p>
             <Link href={placePath(event.place_kind, event.place_public_id)}>会場の情報を見る</Link>
           </p>
         )}
-      </section>
+      </DetailSection>
       {leadWithSources && sources}
       <NearbyParks parks={parks} heading="会場の近くの公園" />
       {others.length > 0 && entity.city && (
-        <section className="app__detail">
-          <div className="app__section-head">
-            <h2>{entity.city.name}のほかのイベント</h2>
-            <Link href={`/areas/${entity.city.slug}/events`}>すべて見る</Link>
-          </div>
-          <div className="app__event-grid">
+        <DetailSection heading={<>{entity.city.name}のほかのイベント</>} links={[{ label: "すべて見る", href: `/areas/${entity.city.slug}/events` }]}>
+          <CardGrid>
             {others.map((row) => (
               <EventCard key={row.public_id} event={toEventSummary(row)} now={now} layout="compact" headingLevel={3} />
             ))}
-          </div>
-        </section>
+          </CardGrid>
+        </DetailSection>
       )}
       {!leadWithSources && sources}
     </>

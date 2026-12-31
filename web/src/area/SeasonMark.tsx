@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { MAPLE, discs, dots, rays, ring } from "./season-shapes";
+import { MAPLE, discs, dots, rays, ring } from "./scene-shapes";
+import "./SeasonMark.css";
 
 const MARKS: Record<string, ReactNode> = {
   newyear: (

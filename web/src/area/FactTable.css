@@ -1,0 +1,28 @@
+.app__facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+}
+.app__facts > div {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+}
+.app__facts dt {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
+}
+.app__facts dd {
+  margin: 0;
+  white-space: pre-line;
+}
+.app__fact-detail {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: pre-line;
+}

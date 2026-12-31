@@ -46,16 +46,6 @@
     display: block;
   }
 }
-.app__season-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.app__season-mark {
-  flex: none;
-  width: 28px;
-  height: 28px;
-}
 @media print {
   .app__look--title {
     padding: 0;
