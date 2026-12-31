@@ -31,7 +31,7 @@ export function editedHere(manifest: Manifest, actual: Manifest): string[] {
   return [...new Set([...Object.keys(manifest), ...Object.keys(actual)])].filter((path) => manifest[path] !== actual[path]).sort();
 }
 
-const BARE_IMPORT = /(?:from|import)\s*\(?\s*"((?:@[^/"]+\/)?[^./"@][^/"]*)[^"]*"/g;
+const BARE_IMPORT = /\b(?:from|import)\s*\(?\s*"((?:node:|@[\w.-]+\/)?[a-z0-9][\w.-]*)(?:\/[^"\s]*)?"/g;
 
 export function packagesUsed(source: string): string[] {
   return [...new Set([...source.matchAll(BARE_IMPORT)].map(([, name]) => name))];

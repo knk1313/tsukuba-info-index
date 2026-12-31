@@ -11,6 +11,7 @@ import {
   manifestOf,
   packagesUsed,
   pullRequestBody,
+  syncedFiles,
   type Manifest,
   type SyncSummary,
 } from "./template-sync.mts";
@@ -59,6 +60,17 @@ describe("the packages a part uses", () => {
   it("are read from its imports, with the scope and without the path inside, leaving out its own files", () => {
     const source = 'import type { Map } from "leaflet";\nimport "leaflet/dist/leaflet.css";\nimport { A } from "./A";\nimport("lenis");\nimport x from "@scope/name/part";\nimport { B } from "@/lib/b";';
     expect(packagesUsed(source)).toEqual(["leaflet", "lenis", "@scope/name"]);
+  });
+
+  it("does not take a prop or a property named from for a package", () => {
+    const source = 'type A = Pick<Row, "from" | "to">;\nconst style = { "--from": place(from / 60, axis), "--to": place(to / 60, axis) };\nconst keys = ["from", "to"];';
+    expect(packagesUsed(source)).toEqual([]);
+  });
+
+  it("finds every package of the parts here in package.json, so that the sync can merge itself", () => {
+    const { dependencies, devDependencies } = JSON.parse(readFileSync(join(web, "package.json"), "utf8"));
+    const used = syncedFiles(web).filter((path) => /\.tsx?$/.test(path)).flatMap((path) => packagesUsed(readFileSync(join(web, path), "utf8")));
+    expect(used.filter((name) => !name.startsWith("node:") && !(name in { ...dependencies, ...devDependencies }))).toEqual([]);
   });
 });
 
