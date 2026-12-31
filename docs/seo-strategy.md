@@ -78,8 +78,8 @@ Schema.org（検索エンジンが共通で読む語彙）に沿った構造化�
 ## サイトマップと`robots.txt`
 
 - `web/src/app/sitemap.ts`で、インデックスするページだけを出す
-- 詳細の`lastmod`は、見える値の変わった日時（`entity_content_changes`）と、作りを変えた日の遅い方。値の日時を読めないときと、一覧には出さない
-- ある種類の詳細のほぼ全件でtitle、表、枠を変えたら、`web/src/lib/seo/lastmod.ts`の日付を公開日にする
+- 詳細の`lastmod`は、見える値の変わった日時（`entity_content_changes`）と、作りを変えた日の遅い方（値の日時を読めないときは出さない）。市町村とエリアのまとめは、作りを変えた日だけ。ほかの一覧には出さない
+- 詳細かまとめのほぼ全件でtitle、表、枠を変えたら、`web/src/lib/seo/lastmod.ts`の日付を公開日にする
 - `web/src/app/robots.ts`で、`/admin`、`/canvas`、`/search`を禁じ、サイトマップの場所を書く
 
 ## AIの検索と回答（LLMO）

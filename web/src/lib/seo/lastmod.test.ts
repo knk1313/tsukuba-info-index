@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DETAIL_PAGES_CHANGED_ON, detailLastmod } from "./lastmod";
+import { DETAIL_PAGES_CHANGED_ON, REGION_SUMMARIES_CHANGED_ON, detailLastmod } from "./lastmod";
 
 const NOW = new Date("2027-02-01T12:00:00+09:00");
 
@@ -29,5 +29,11 @@ describe("the date a detail page last changed, as told to search engines", () =>
 
   it("keeps the page's day apart for each kind: the map, the amenity tiles and the opening hours chart reached places on December 29, while event pages last changed on the 28th", () => {
     expect(DETAIL_PAGES_CHANGED_ON).toEqual({ event: "2026-12-28", facility: "2026-12-29", spot: "2026-12-29", workspace: "2026-12-29" });
+  });
+});
+
+describe("the date the summary of a city or an area last changed, as told to search engines", () => {
+  it("is the last day on which every summary changed: on December 29 their events became rows sorted by date. The new titles of the 30th reached only the six cities without a park, so they do not move it", () => {
+    expect(REGION_SUMMARIES_CHANGED_ON).toBe("2026-12-29");
   });
 });

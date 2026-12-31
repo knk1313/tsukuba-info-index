@@ -8,6 +8,8 @@ export const DETAIL_PAGES_CHANGED_ON: Record<IndexableEntity["kind"], string> = 
   workspace: "2026-12-29",
 };
 
+export const REGION_SUMMARIES_CHANGED_ON = "2026-12-29";
+
 export function detailLastmod(kind: IndexableEntity["kind"], recordChangedAt: string | undefined, now: Date): string | undefined {
   if (!recordChangedAt) return undefined;
   const pageChangedOn = DETAIL_PAGES_CHANGED_ON[kind];

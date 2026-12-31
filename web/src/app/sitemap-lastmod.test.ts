@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { REGION_SUMMARIES_CHANGED_ON } from "@/lib/seo/lastmod";
 import sitemap from "./sitemap";
 
 interface Answer {
@@ -81,13 +82,42 @@ describe("the dates in the sitemap", () => {
     expect(orders).toContain("entity_content_changes by public_id");
   });
 
+  const withRegions = () => {
+    answers.set("list_regions", {
+      data: [
+        { slug: "tsukuba", name: "つくば市", region_type: "city", description: null },
+        { slug: "tsukuba-station", name: "つくば駅周辺", region_type: "area", description: null },
+      ],
+      error: null,
+    });
+    answers.set("region_counts", {
+      data: [
+        { kind: "event", category_slug: "kids", category_name: "子供向け", count: 12 },
+        { kind: "facility", category_slug: "library", category_name: "図書館", count: 12 },
+      ],
+      error: null,
+    });
+  };
+
   it("are not given to lists, whose first page can stay the same while a record further down, or a value that no card shows, has changed", async () => {
-    answers.set("list_regions", { data: [{ slug: "tsukuba", name: "つくば市", region_type: "city", description: null }], error: null });
-    answers.set("region_counts", { data: [{ kind: "facility", category_slug: "library", category_name: "図書館", count: 12 }], error: null });
+    withRegions();
     answers.set("entity_content_changes", { data: [{ public_id: "a000000001", changed_at: "2027-01-20T01:00:00+00:00" }], error: null });
     const dates = await lastmods();
-    for (const path of ["/", "/facilities", "/areas/tsukuba", "/areas/tsukuba/facilities", "/areas/tsukuba/facilities/library"]) {
+    for (const path of ["/", "/facilities", "/areas", "/areas/tsukuba/events", "/areas/tsukuba/events/kids", "/areas/tsukuba/facilities", "/areas/tsukuba/facilities/library"]) {
       expect(dates, path).toHaveProperty([path], undefined);
     }
+  });
+
+  it("give the summary of every city and area the day the summaries themselves last changed, so that search engines come back to the ones they last read while those were still kept out of search results", async () => {
+    withRegions();
+    const dates = await lastmods();
+    expect(dates["/areas/tsukuba"]).toBe(REGION_SUMMARIES_CHANGED_ON);
+    expect(dates["/areas/tsukuba-station"]).toBe(REGION_SUMMARIES_CHANGED_ON);
+  });
+
+  it("do not move a summary when one of its records changes, for the same reason that lists have no date: the few cards it shows may be the same as before", async () => {
+    withRegions();
+    answers.set("entity_content_changes", { data: [{ public_id: "a000000001", changed_at: "2027-01-20T01:00:00+00:00" }], error: null });
+    expect((await lastmods())["/areas/tsukuba"]).toBe(REGION_SUMMARIES_CHANGED_ON);
   });
 });
