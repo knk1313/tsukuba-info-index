@@ -1,6 +1,9 @@
+from pathlib import Path
+
 import pytest
 
 from tsukuba_pipeline.cli import select_adapters
+from tsukuba_pipeline.registry import RULE_ADAPTERS
 
 ADAPTERS = {"ami-facilities": "A", "moriya-events": "M", "joso-facilities": "J"}
 
@@ -20,6 +23,14 @@ def test_runs_one_named_source_even_when_it_is_excluded_since_naming_it_is_delib
 def test_rejects_an_unknown_source_to_exclude_so_a_typo_does_not_silently_run_it():
     with pytest.raises(SystemExit, match="unknown-source"):
         select_adapters(ADAPTERS, run_all=True, source=None, exclude=["unknown-source"])
+
+
+def test_the_schedule_leaves_out_only_known_sources_that_do_not_answer_github_so_one_of_them_cannot_fail_every_day():
+    workflow = Path(__file__).parents[2] / ".github" / "workflows" / "pipeline.yml"
+    words = workflow.read_text(encoding="utf-8").split()
+    left_out = {slug for option, slug in zip(words, words[1:], strict=False) if option == "--exclude"}
+    assert left_out == {"ami-facilities", "ami-spots", "joso-facilities", "shimotsuma-bloom"}
+    assert left_out <= set(RULE_ADAPTERS)
 
 
 def test_offers_a_dedupe_command_that_rescans_saved_data(capsys):
