@@ -67,6 +67,13 @@
   flex-direction: column;
   gap: 2px;
 }
+.bu-filter__group.is-paired .bu-filter__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.bu-filter__group.is-paired .bu-filter__option:first-child {
+  grid-column: 1 / -1;
+}
 .bu-filter__option {
   display: flex;
   align-items: center;

@@ -12,7 +12,7 @@ export function formatDate(iso: string): string {
 
 export type EventSchedule =
   | { kind: "allDay"; date: string }
-  | { kind: "period"; start: string; end: string }
+  | { kind: "period"; start: string; end: string; daysUnknown?: boolean; hours?: { from: string; to: string } }
   | { kind: "timed"; start: string; end?: string | null };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -90,7 +90,8 @@ export function formatEventSchedule(schedule: EventSchedule): string | null {
 
   if (schedule.kind === "period") {
     if (!end || sameDay(start, end)) return fullDay(start);
-    return `${fullDay(start)}〜${endDay(end)}`;
+    const { hours } = schedule;
+    return `${fullDay(start)}〜${endDay(end)}${hours ? ` ${hours.from}〜${hours.to}` : ""}`;
   }
   const from = `${fullDay(start)} ${start.time}〜`;
   if (!end) return from;

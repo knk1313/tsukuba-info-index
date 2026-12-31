@@ -1,3 +1,4 @@
+import { GuideNote, JumpLink, PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { Breadcrumb } from "@/components";
@@ -9,6 +10,7 @@ import { listParks } from "@/lib/search/repository";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
 import { ParkFinder } from "./ParkFinder";
+import { EmptyState } from "@/area/EmptyState";
 
 const HEADING = "つくば周辺の公園マップ";
 const BREADCRUMBS = [
@@ -26,25 +28,17 @@ export function parkMapMetadata(count: number): Metadata {
   );
 }
 
-function CreditLink({ href, children }: { href: string; children: string }) {
-  return (
-    <a className="app__guide-jump" href={href} target="_blank" rel="noopener">
-      {children}
-    </a>
-  );
-}
-
 function CheckedPlayCredit() {
   return (
-    <p className="app__guide-note">
+    <GuideNote>
       つくば市の遊具と砂場は、市の
-      <CreditLink href={PLAN_URL}>「公園施設長寿命化計画」</CreditLink>
+      <JumpLink href={PLAN_URL}>「公園施設長寿命化計画」</JumpLink>
       （2025年）と
-      <CreditLink href={LIST_2018_URL}>「遊具のある公園一覧」</CreditLink>
+      <JumpLink href={LIST_2018_URL}>「遊具のある公園一覧」</JumpLink>
       （2018年時点）などから作成（
-      <CreditLink href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0を加工</CreditLink>
+      <JumpLink href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0を加工</JumpLink>
       ）。
-    </p>
+    </GuideNote>
   );
 }
 
@@ -53,11 +47,11 @@ export function ParkMapContent({ parks }: { parks: readonly Park[] }) {
     <main className="app__main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(BREADCRUMBS, PARK_MAP_PATH)) }} />
       <Breadcrumb items={BREADCRUMBS} />
-      <h1 className="app__page-title">{HEADING}</h1>
+      <PageTitle>{HEADING}</PageTitle>
       {parks.length > 0 ? (
         <ParkFinder parks={withCheckedPlay(parks)}>{hasCheckedPlay(parks) && <CheckedPlayCredit />}</ParkFinder>
       ) : (
-        <p className="app__empty">公園はまだありません。</p>
+        <EmptyState>公園はまだありません。</EmptyState>
       )}
     </main>
   );

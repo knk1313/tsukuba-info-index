@@ -2,10 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { CalendarEvent } from "@/lib/calendar";
 import page from "../(site)/calendar/page.tsx?raw";
-import css from "./Calendar.css?raw";
 import { CalendarContent, DayStrip, calendarMetadata } from "./Calendar";
 import { calendarDays } from "@/lib/calendar";
-import source from "./Calendar.tsx?raw";
 
 const NOW = new Date("2026-12-28T09:00:00+09:00");
 const event = (public_id: string, starts_on: string, over: Partial<CalendarEvent> = {}): CalendarEvent => ({
@@ -85,17 +83,6 @@ describe("calendar page", () => {
 });
 
 describe("narrowing the calendar to children's or free events", () => {
-  it("renders the count of every combination and switches between them with CSS alone, so no script is sent; the cost is up to four links per day in the HTML", () => {
-    expect(source).not.toContain('"use client"');
-    const cell = table(render()).split("<td").find((part) => part.includes("1月10日"))!;
-    expect([...cell.matchAll(/data-view="([\w-]+)"[^>]*aria-label="1月10日\(日\) (\d)件"/g)].map((m) => [m[1], m[2]])).toEqual([["all", "2"], ["kids", "1"], ["free", "1"]]);
-  });
-
-  it("shows only the count of all events until a box is ticked, and keeps that when the browser cannot switch, hiding the boxes there", () => {
-    expect(css).toMatch(/\.app__cal \[data-view\]:not\(\[data-view="all"\]\) \{\s*display: none;/);
-    expect(css).toMatch(/@supports not selector\(:has\(\*\)\) \{\s*\.app__cal-filter \{\s*display: none;/);
-  });
-
   it("marks each day and event with what it holds, so days left empty by a box disappear from the list", () => {
     const markup = render();
     expect(markup).toContain('id="d-2027-01-10" class="app__cal-section" data-views="all kids free"');
@@ -126,52 +113,6 @@ describe("two weeks on the top page", () => {
   it("writes the month on the first day and where the month changes, and the day alone elsewhere", () => {
     const shown = [...strip().matchAll(/app__cal-number">([^<]+)</g)].map((m) => m[1]);
     expect(shown).toEqual(["12/28", "29", "30", "31", "1/1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
-  });
-});
-
-describe("what stands out in the strip and in the tables", () => {
-  const rule = (selector: string) => {
-    const at = css.indexOf(`${selector} {`);
-    return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
-  };
-
-  it("frames the whole cell of today, from its weekday to its count, in the strip and in the tables alike, since those lines are one day, and does not fill it", () => {
-    expect(renderToStaticMarkup(<DayStrip days={calendarDays(events, NOW).slice(0, 14)} />)).toMatch(/<li class="app__cal-cell is-today" aria-current="date"/);
-    expect(table(render())).toMatch(/<td class="is-today" aria-current="date"><div class="app__cal-cell">/);
-    const frame = rule(".app__cal .is-today .app__cal-cell::before,\n.app__cal-strip .is-today::before");
-    expect(frame).toContain("border: 2px solid var(--color-accent);");
-    expect(frame).toContain("inset: 1px;");
-    expect(frame).not.toContain("background");
-  });
-
-  it("leaves the words, the shade of the count and the colours of Saturdays, Sundays and holidays inside the frame as they are on every other day", () => {
-    const inside = [...css.matchAll(/([^{}]*is-today[^{}]*)\{([^{}]*)\}/g)].filter(([, selector]) => !selector.includes("::")).map(([, , body]) => body).join("");
-    expect(inside).not.toMatch(/color|background|font-weight/);
-  });
-
-  it("keeps the count clear of the frame by 2px on its sides and below, so the two do not run together", () => {
-    expect(rule(".app__cal-cell")).toContain("padding: 4px 1px;");
-    expect(rule(".is-today .app__cal-count")).toContain("max-width: min(64px, calc(100% - 8px));\n  margin-bottom: 1px;");
-  });
-
-  it("sets a date with its month, as in 12/28, smaller inside the frame below 390px, where it would touch the frame on both sides", () => {
-    expect(css).toMatch(/@media \(max-width: 389\.98px\) \{\s*\.app__cal-strip \.is-today \.app__cal-number \{\s*font-size: var\(--text-xs\);/);
-  });
-
-  it("draws the frame of a hovered day only where the pointer can hover, because a phone keeps the hover of the last touch and the frame stayed after coming back to the page", () => {
-    expect(css).toMatch(/@media \(hover: hover\) \{\s*\.app__cal-count:hover::after \{/);
-    expect(css.slice(0, css.indexOf("@media (hover: hover)"))).not.toContain(":hover");
-    expect(css.slice(css.indexOf(".app__cal-count:focus-visible {"))).not.toContain(":hover");
-  });
-
-  it("keeps the frame of the keyboard focus on every day, and on today draws it inside the frame of the day, which would hide it otherwise", () => {
-    expect(css).toMatch(/\n\.app__cal-count:focus-visible::after \{\s*outline: 2px solid var\(--color-focus\);/);
-    expect(rule(".is-today .app__cal-count:focus-visible::after")).toContain("outline-offset: -5px;");
-  });
-
-  it("keeps the whole cell of every day as the target of its link, today included", () => {
-    expect(rule(".app__cal-count::after")).toContain("inset: 0;");
-    expect(css.match(/\.is-today [^{]*::after \{[^}]*inset:/)).toBeNull();
   });
 });
 

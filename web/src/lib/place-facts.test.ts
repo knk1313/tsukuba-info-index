@@ -124,7 +124,7 @@ describe("place fact rows", () => {
   it("has no 設備 row, since the detail page shows the amenities as tiles above the table and the same words twice would only push the hours down", () => {
     expect(placePages).toContain("<AmenityTiles amenities={orderedAmenities(config.kind, place.amenities, place.is_free)} />");
     expect(placePages.indexOf("<AmenityTiles")).toBeGreaterThan(placePages.indexOf("<EntityHeader"));
-    expect(placePages.indexOf("<AmenityTiles")).toBeLessThan(placePages.indexOf('<dl className="app__facts">'));
+    expect(placePages.indexOf("<AmenityTiles")).toBeLessThan(placePages.indexOf("<FactTable"));
   });
 });
 

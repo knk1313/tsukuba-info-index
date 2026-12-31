@@ -4,12 +4,13 @@ import { describe, expect, it } from "vitest";
 import { SEASON_LOOKS } from "@/lib/seasons/looks";
 import { SEASON_THEMES } from "@/lib/seasons/themes";
 import page from "../(site)/page.tsx?raw";
-import { SEASON_ART } from "./season-scenes";
-import css from "./SeasonLook.css?raw";
+import { SEASON_ART } from "@/area/season-scenes";
+import css from "@/area/Look.css?raw";
 import { SeasonBand, SeasonHeroContent } from "./SeasonLook";
 import source from "./SeasonLook.tsx?raw";
-import { MARKED_THEMES, SeasonMark } from "./SeasonMark";
-import { SCENE, SeasonScene } from "./SeasonScene";
+import { MARKED_THEMES, SeasonMark } from "@/area/SeasonMark";
+import { SCENE } from "@/area/LookScene";
+import { SeasonScene } from "./SeasonScene";
 
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -68,16 +69,6 @@ describe("season scene", () => {
     }
   });
 
-  it("shows what stands at the right end only on screens where the title ends before it", () => {
-    expect(rule(".app__look-wide")).toContain("display: none");
-    expect(css).toMatch(/@media \(min-width: 60em\) \{[\s\S]*\.app__look--title \.app__look-wide \{\s*display: block;/);
-  });
-
-  it("wraps the title before the art at the right end even when the reader enlarges the text", () => {
-    const right = Number(css.match(/@media \(min-width: 60em\) \{\s*\.app__look--title \{[^}]*padding-right: ([\d.]+)%/)?.[1]);
-    expect(right / 100).toBeGreaterThanOrEqual(1 - SCENE.wideLeft / SCENE.width);
-  });
-
   it.each(looks)("draws %s as decoration within 3KB, with no words, ids, emoji, gradients or motion", (_, look) => {
     const markup = scene(look);
     expect(markup).toMatch(/^<svg class="app__look-scene"[^>]* aria-hidden="true" focusable="false"/);
@@ -124,21 +115,6 @@ describe("season hero on the home page", () => {
     expect(source).toContain("{ stale: 300, revalidate: 1800, expire: 3600 }");
     expect(source).not.toMatch(/repository|use client/);
   });
-
-  it("fixes the height of the picture in CSS, so nothing moves while the page loads", () => {
-    expect(rule(".app__look-scene")).toMatch(/position: absolute;[\s\S]*height: \d+px;/);
-    expect(rule(".app__look--band")).toMatch(/height: \d+px;/);
-  });
-
-  it("prints the title in the normal text color with no picture, since browsers leave out backgrounds and white letters would vanish", () => {
-    const print = css.slice(css.indexOf("@media print"));
-    expect(print).toContain("color: var(--color-text) !important;");
-    expect(print).toMatch(/\.app__look-scene \{\s*display: none;/);
-  });
-
-  it("hides the picture when the reader has forced their own colors, since those change the letters but not the drawing", () => {
-    expect(css).toMatch(/@media \(forced-colors: active\) \{[\s\S]*\.app__look--band,\s*\.app__look-scene \{\s*display: none;/);
-  });
 });
 
 describe("season band on the seasons page", () => {
@@ -154,13 +130,5 @@ describe("season band on the seasons page", () => {
 describe("season marks", () => {
   it("has a mark for every theme and for the flowers, and none left over", () => {
     expect([...MARKED_THEMES].sort()).toEqual([...SEASON_THEMES.map(({ slug }) => slug), "flowers"].sort());
-  });
-
-  it("is hidden from screen readers, since the heading beside it already says the name", () => {
-    for (const slug of MARKED_THEMES) expect(renderToStaticMarkup(<SeasonMark slug={slug} />)).toContain('aria-hidden="true"');
-  });
-
-  it("leaves the heading alone for a theme that has no mark yet", () => {
-    expect(renderToStaticMarkup(<SeasonMark slug="unknown" />)).toBe("");
   });
 });

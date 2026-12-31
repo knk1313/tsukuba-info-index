@@ -1,7 +1,10 @@
+import type { TimeAxis, TimeMark, Weekend } from "@/area/WeekendTimetable";
 import { heldDaysUnknown } from "@/components/EventCard";
 import type { CalendarDay, CalendarEntry, CalendarEvent } from "./calendar";
 import { endDay, resolveDatePreset } from "./search/dates";
 import { eventSchedule, eventStatus, isOver, type OccurrenceTimes } from "./search/mappers";
+
+export type { TimeAxis, TimeMark, TimedRow, Weekend, WeekendDay } from "@/area/WeekendTimetable";
 
 export const WEEKEND_ROWS = 8;
 
@@ -10,37 +13,6 @@ const NOON = 12 * HOUR;
 const MIDNIGHT = 24 * HOUR;
 const USUAL_HOURS = { from: 9, to: 18 };
 const EARLIEST_HOUR = 6;
-
-export interface TimeAxis {
-  from: number;
-  to: number;
-}
-
-export interface TimeMark {
-  left: number;
-  width: number | null;
-  early: boolean;
-  late: boolean;
-}
-
-export interface TimedRow extends CalendarEntry {
-  marks: TimeMark[];
-}
-
-export interface WeekendDay extends Omit<CalendarDay, "entries"> {
-  timed: TimedRow[];
-  others: CalendarEntry[];
-  more: number;
-  longRun: boolean;
-}
-
-export interface Weekend {
-  days: WeekendDay[];
-  opened: string;
-  axis: TimeAxis;
-  total: number;
-  kids: number;
-}
 
 interface Session {
   start: number;

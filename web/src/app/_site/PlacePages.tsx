@@ -1,3 +1,4 @@
+import { PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
@@ -39,6 +40,12 @@ import { HoursBands, OpenWeek } from "./OpenWeek";
 import { sourcesFirst } from "./detail-order";
 import { RELATED_CANDIDATES, relatedRows } from "./related";
 import { detailMetadata, listLanding, listMetadata, namesPageNumber, placeDescription, placeHeading, title, type ListLanding, type PlaceFacts } from "@/lib/seo/metadata";
+import { CardGrid } from "@/area/CardGrid";
+import { EmptyState } from "@/area/EmptyState";
+import { FactTable } from "@/area/FactTable";
+import { Notice } from "@/area/Notice";
+import { ResultsBar, ResultsLayout } from "@/area/ResultsLayout";
+import { DetailSection } from "@/area/Sections";
 
 const FILTER_NAMES = ["city", "category", "amenity", "fee"];
 
@@ -56,7 +63,7 @@ export async function placeListMetadata(config: PlaceKindConfig, searchParams: P
 function PlaceListTop({ config, heading, cities }: { config: PlaceKindConfig; heading: string; cities: readonly string[] }) {
   return (
     <>
-      <h1 className="app__page-title">{heading}</h1>
+      <PageTitle>{heading}</PageTitle>
       {config.kind === "spot" && <ParkMapLink cities={cities} />}
     </>
   );
@@ -74,7 +81,7 @@ export function PlaceListPage({ config, searchParams }: { config: PlaceKindConfi
       <Suspense fallback={<PlaceListTop config={config} heading={`${config.label}を探す`} cities={[]} />}>
         <PlaceListHeading config={config} searchParams={searchParams} />
       </Suspense>
-      <Suspense fallback={<p className="app__empty">{config.label}を読み込んでいます</p>}>
+      <Suspense fallback={<EmptyState>{config.label}を読み込んでいます</EmptyState>}>
         <PlaceResults config={config} searchParams={searchParams} />
       </Suspense>
     </main>
@@ -98,58 +105,63 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
   const search = toSearchParams(params);
   const amenityNote = unknownAmenityNote(config, query.amenities);
   return (
-    <div className="app__events">
-      <FilterPanel
-        breakpoint={960}
-        groups={placeFilterGroups(cities, categories, config)}
-        values={params}
-        action={config.path}
-        clearHref={config.path}
-        hiddenFields={hiddenFieldsFrom(search, [...FILTER_NAMES, "page"])}
-      />
-      <div className="app__events-main">
-        <div className="app__events-bar">
-          <span>
+    <ResultsLayout
+      filter={
+        <FilterPanel
+          breakpoint={960}
+          groups={placeFilterGroups(cities, categories, config)}
+          values={params}
+          action={config.path}
+          clearHref={config.path}
+          hiddenFields={hiddenFieldsFrom(search, [...FILTER_NAMES, "page"])}
+        />
+      }
+    >
+      <ResultsBar
+        summary={
+          <>
             {query.q ? `「${query.q}」で ` : ""}
             {result.total}件
-          </span>
+          </>
+        }
+        sort={
           <SortSelect
             options={PLACE_SORTS}
             value={query.sort}
             action={config.path}
             hiddenFields={hiddenFieldsFrom(search, ["sort", "page"])}
           />
-        </div>
-        {amenityNote && <p className="app__notice">{amenityNote}</p>}
-        {result.items.length === 0 ? (
-          <p className="app__empty">
-            条件に合う{config.label}はありません。<Link href={config.path}>条件をクリア</Link>
-          </p>
-        ) : (
-          <div className="app__event-grid">
-            {result.items.map((row) => (
-              <PlaceCard
-                key={row.public_id}
-                place={toPlaceSummary(row, config.kind)}
-                headingLevel={2}
-                hoursChart={config.kind === "workspace" && hoursChart(row)}
-              />
-            ))}
-          </div>
-        )}
-        <Pagination
-          page={result.page}
-          totalPages={result.totalPages}
-          hrefFor={(page) => pageHref(config.path, params, page)}
-        />
-        <LaterCategoryLinks
-          path={config.path}
-          label={config.label}
-          current={query.categories}
-          load={() => categoriesWithRecords(Promise.resolve(categories), async (c) => (await searchPlaces(config.kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0)}
-        />
-      </div>
-    </div>
+        }
+      />
+      {amenityNote && <Notice>{amenityNote}</Notice>}
+      {result.items.length === 0 ? (
+        <EmptyState>
+          条件に合う{config.label}はありません。<Link href={config.path}>条件をクリア</Link>
+        </EmptyState>
+      ) : (
+        <CardGrid>
+          {result.items.map((row) => (
+            <PlaceCard
+              key={row.public_id}
+              place={toPlaceSummary(row, config.kind)}
+              headingLevel={2}
+              hoursChart={config.kind === "workspace" && hoursChart(row)}
+            />
+          ))}
+        </CardGrid>
+      )}
+      <Pagination
+        page={result.page}
+        totalPages={result.totalPages}
+        hrefFor={(page) => pageHref(config.path, params, page)}
+      />
+      <LaterCategoryLinks
+        path={config.path}
+        label={config.label}
+        current={query.categories}
+        load={() => categoriesWithRecords(Promise.resolve(categories), async (c) => (await searchPlaces(config.kind, parsePlaceQuery({ category: c.slug }), 1)).total > 0)}
+      />
+    </ResultsLayout>
   );
 }
 
@@ -213,7 +225,7 @@ async function cachedPlaceMetadata(kind: PlaceKindConfig["kind"], id: string): P
 export function PlaceDetailPage({ config, params }: { config: PlaceKindConfig; params: Promise<{ id: string }> }) {
   return (
     <main className="app__main app__article">
-      <Suspense fallback={<p className="app__empty">{config.label}を読み込んでいます</p>}>
+      <Suspense fallback={<EmptyState>{config.label}を読み込んでいます</EmptyState>}>
         <PlaceDetail config={config} params={params} />
       </Suspense>
     </main>
@@ -326,17 +338,16 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
         officialUrl={place.official_url}
       />
       {entity.status === "stale" && (
-        <p className="app__notice">情報が古い可能性があります。公式サイトで確かめてください。</p>
+        <Notice>情報が古い可能性があります。公式サイトで確かめてください。</Notice>
       )}
       <AmenityTiles amenities={orderedAmenities(config.kind, place.amenities, place.is_free)} />
       {rows.length > 0 && (
-        <section className="app__detail">
-          <h2>{config.label}の情報</h2>
-          <dl className="app__facts">
-            {rows.map((row) => (
-              <div key={row.term}>
-                <dt>{row.term}</dt>
-                <dd>
+        <DetailSection heading={<>{config.label}の情報</>}>
+          <FactTable
+            facts={rows.map((row) => ({
+              term: row.term,
+              value: (
+                <>
                   {row.term === "地域" ? (
                     <AreaLinks areas={entity.areas} segment={config.path.slice(1)} />
                   ) : row.term === "予約" && desk ? (
@@ -349,40 +360,40 @@ async function CachedPlaceDetail({ kind, id }: { kind: PlaceKindConfig["kind"]; 
                   )}
                   {row.term === "利用時間" && week && <OpenWeek week={week} now={new Date(now)} closedDays={place.closed_days_text} />}
                   {row.term === "住所" && <MapLink name={entity.name} address={place.address} city={entity.city?.name ?? null} />}
-                </dd>
-              </div>
-            ))}
-          </dl>
+                </>
+              ),
+            }))}
+          />
           <NextStep step={placeNextStep(place.official_url, rows.map((row) => row.term))} />
-        </section>
+        </DetailSection>
       )}
       {leadWithSources && sources}
       {events.items.length > 0 && (
-        <section className="app__detail">
-          <h2>ここで開かれるイベント</h2>
-          <div className="app__event-grid">
+        <DetailSection heading="ここで開かれるイベント">
+          <CardGrid>
             {events.items.map((row) => (
               <EventCard key={row.public_id} event={toEventSummary(row)} now={now} layout="compact" headingLevel={3} />
             ))}
-          </div>
-        </section>
+          </CardGrid>
+        </DetailSection>
       )}
       <CompoundPlaces compound={compound} listed={parks} />
       <Around id={entity.public_id} name={entity.name} position={position} parks={parks} pins={pins} />
       {related.length > 0 && entity.city && (
-        <section className="app__detail">
-          <div className="app__section-head">
-            <h2>
+        <DetailSection
+          heading={
+            <>
               {entity.city.name}の{entity.category?.name ?? config.label}
-            </h2>
-            {regionList && <Link href={regionList}>すべて見る</Link>}
-          </div>
-          <div className="app__event-grid">
+            </>
+          }
+          links={regionList ? [{ label: "すべて見る", href: regionList }] : []}
+        >
+          <CardGrid>
             {related.map((row) => (
               <PlaceCard key={row.public_id} place={toPlaceSummary(row, config.kind)} layout="compact" headingLevel={3} />
             ))}
-          </div>
-        </section>
+          </CardGrid>
+        </DetailSection>
       )}
       {!leadWithSources && sources}
     </>

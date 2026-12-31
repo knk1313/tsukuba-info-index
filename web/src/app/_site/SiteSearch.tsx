@@ -1,17 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { SearchField } from "@/components";
+import { SiteSearchField } from "@/area/SiteSearchField";
 
-export function SiteSearch({ size = "sm", defaultValue }: { size?: "sm" | "md"; defaultValue?: string }) {
+export function SiteSearch({ size, defaultValue }: { size?: "sm" | "md"; defaultValue?: string }) {
   const router = useRouter();
-  return (
-    <SearchField
-      size={size}
-      label="イベントと施設をキーワードで探す"
-      placeholder="例：図書館、祭り、公民館"
-      defaultValue={defaultValue}
-      onSearch={(query) => router.push(query ? `/search?q=${encodeURIComponent(query)}` : "/events")}
-    />
-  );
+  return <SiteSearchField size={size} defaultValue={defaultValue} onNavigate={(href) => router.push(href)} />;
 }

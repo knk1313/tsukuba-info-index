@@ -1,10 +1,13 @@
+import { monthDay, type CalendarDay, type CalendarEntry, type CalendarMonth } from "@/area/calendarDays";
 import { heldDaysUnknown } from "@/components/EventCard";
 import { holidayName } from "./holidays";
 import { LONG_RUN_DAYS } from "./home";
 import { addDays, endDay, endOfMonth, tokyoToday, type DateRange } from "./search/dates";
 import { eventPath, eventSchedule, eventStatus, isOver, widened, type OccurrenceTimes } from "./search/mappers";
 
-export const CALENDAR_PATH = "/calendar";
+export { CALENDAR_PATH, CALENDAR_VIEWS, DAY_STEPS, dayHref, dayId, monthDay, viewCount, viewEntries } from "@/area/calendarDays";
+export type { CalendarDay, CalendarEntry, CalendarMonth, CalendarView } from "@/area/calendarDays";
+
 export const STRIP_DAYS = 14;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -17,55 +20,6 @@ export interface CalendarEvent {
   is_free: boolean | null;
   event_status: string;
   occurrences: OccurrenceTimes[];
-}
-
-export interface CalendarEntry {
-  id: string;
-  name: string;
-  href: string;
-  times: string[];
-  city: string | null;
-  kids: boolean;
-  free: boolean;
-  rescheduled: boolean;
-}
-
-export interface CalendarDay {
-  date: string;
-  month: number;
-  day: number;
-  weekday: number;
-  holiday: string | null;
-  past: boolean;
-  today: boolean;
-  entries: CalendarEntry[];
-}
-
-export interface CalendarMonth {
-  id: string;
-  label: string;
-  weeks: (CalendarDay | null)[][];
-}
-
-export const CALENDAR_VIEWS = ["all", "kids", "free", "kids-free"] as const;
-export type CalendarView = (typeof CALENDAR_VIEWS)[number];
-
-export function viewEntries(entries: readonly CalendarEntry[], view: CalendarView): CalendarEntry[] {
-  return entries.filter((e) => (!view.includes("kids") || e.kids) && (!view.includes("free") || e.free));
-}
-
-export function viewCount(entries: readonly CalendarEntry[], view: CalendarView): number {
-  return viewEntries(entries, view).length;
-}
-
-export const DAY_STEPS = [1, 3, 6, 10] as const;
-
-export function dayId(date: string): string {
-  return `d-${date}`;
-}
-
-export function dayHref(date: string): string {
-  return `${CALENDAR_PATH}#${dayId(date)}`;
 }
 
 export function calendarRange(now: Date): DateRange {
@@ -82,7 +36,6 @@ export function monthsLabel(now: Date): string {
 
 const lengthInDays = (o: OccurrenceTimes) => (Date.parse(o.ends_on) - Date.parse(o.starts_on)) / DAY_MS;
 const runsLong = (o: OccurrenceTimes) => lengthInDays(o) > LONG_RUN_DAYS;
-export const monthDay = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8))}`;
 const fullDate = (date: string) => `${date.slice(0, 4)}/${monthDay(date)}`;
 
 export function timeText(o: OccurrenceTimes): string | null {

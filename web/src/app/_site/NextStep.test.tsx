@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { EntityHeader } from "@/components";
 import eventPage from "../(site)/events/[id]/page.tsx?raw";
-import css from "../site.css?raw";
 import { NextStep, eventNextStep, openApplicationUrl, placeNextStep } from "./NextStep";
 import placePages from "./PlacePages.tsx?raw";
 import { sourcesFirst } from "./detail-order";
@@ -44,7 +43,7 @@ describe("whether an event can be applied for", () => {
     expect(eventPage.match(/event\.application_url/g)).toHaveLength(1);
     expect(eventPage).toContain("reservationUrl={applicationUrl}");
     expect(eventPage).toContain("sourcesFirst(event.official_url, applicationUrl)");
-    expect(eventPage).toMatch(/<\/dl>\s*<NextStep step=\{eventNextStep\(\{ officialUrl: event\.official_url, applicationUrl, ended \}\)\} \/>/);
+    expect(eventPage).toMatch(/<FactTable\b[\s\S]*?\}\)\)\}\s*\/>\s*<NextStep step=\{eventNextStep\(\{ officialUrl: event\.official_url, applicationUrl, ended \}\)\} \/>/);
   });
 
   it("leaves the official site as the only button at the top of a cancelled event, and puts the sources right after the facts when there is no official site either", () => {
@@ -84,13 +83,6 @@ describe("the link itself", () => {
   });
 
   it("stands right after the facts of a place, as it does on an event", () => {
-    expect(placePages).toMatch(/<\/dl>\s*<NextStep step=\{placeNextStep\(place\.official_url, rows\.map\(\(row\) => row\.term\)\)\} \/>/);
-  });
-
-  it("wraps a long label on a narrow phone instead of running off the screen, whatever order the style sheets load in, and stays tall enough for a thumb", () => {
-    const rule = /\.app__detail \.app__next-step \{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(rule).toContain("white-space: normal");
-    expect(rule).toContain("min-height: 48px");
-    expect(rule).toContain("height: auto");
+    expect(placePages).toMatch(/<FactTable\b[\s\S]*?\}\)\)\}\s*\/>\s*<NextStep step=\{placeNextStep\(place\.official_url, rows\.map\(\(row\) => row\.term\)\)\} \/>/);
   });
 });

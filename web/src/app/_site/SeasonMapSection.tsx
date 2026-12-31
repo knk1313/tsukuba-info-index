@@ -1,8 +1,7 @@
-import { DataTable, ExternalIcon } from "@/components";
-import { SeasonMap, type MapPlace } from "./SeasonMap";
+import type { MapPlace } from "@/area/SeasonMap";
+import { SeasonMapSection as SeasonMapSectionView } from "@/area/SeasonMapSection";
 import { mapUrl } from "./MapLink";
-import { BLOOM_STAGES, currentBloom, currentReports } from "@/lib/seasons/bloom";
-import { flowerSvg } from "@/lib/seasons/flower-marks";
+import { currentBloom, currentReports } from "@/lib/seasons/bloom";
 import { SPOT_POSITIONS } from "@/lib/seasons/positions";
 import { spotsByCity, type BloomReport, type SeasonGuide } from "@/lib/seasons";
 
@@ -36,50 +35,20 @@ export function SeasonMapSection({ guide, reports, now }: { guide: SeasonGuide; 
   const places = mapPlaces(guide, reports, now);
   const names = new Map(places.map((place) => [place.id, place.name]));
   const current = currentReports(reports, now);
-  const stages = Object.entries(BLOOM_STAGES).filter(([stage]) => places.some((place) => place.bloom?.stage === stage));
   return (
-    <section id="map" className="app__detail">
-      <h2>{current.length > 0 ? `${guide.flower}開花マップ` : `${guide.flower}の名所マップ`}</h2>
-      <SeasonMap places={places} flower={guide.slug} label={`${guide.linkLabel}の地図`} />
-      {stages.length > 0 && (
-        <ul className="app__season-legend">
-          {stages.map(([stage, { label }]) => (
-            <li key={stage}>
-              <span className={`app__flower app__flower--${guide.slug} is-${stage} is-named`} aria-hidden="true">
-                <span className="app__flower-shape" dangerouslySetInnerHTML={{ __html: flowerSvg(guide.slug, false) }} />
-              </span>
-              {label}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="app__guide-note">
-        印はおおよその位置です。
-        {current.length > 0 && "白い花の場所は、この7日間に咲き具合の発表がありません。"}
-      </p>
-      {current.length > 0 && (
-        <DataTable
-          caption="いまの咲き具合"
-          layout="table"
-          rows={current}
-          rowKey={(row) => `${row.spot}-${row.variety ?? ""}`}
-          columns={[
-            { key: "spot", header: "場所", cell: (row) => <a className="app__guide-jump" href={`#${row.spot}`}>{names.get(row.spot)}</a> },
-            { key: "state", header: "咲き具合", cell: (row) => withVariety(row) },
-            {
-              key: "date",
-              header: "発表",
-              cell: (row) => (
-                <a className="app__guide-jump" href={row.source.url} target="_blank" rel="noopener" data-outbound="official">
-                  {monthDay(row.date)}
-                  <span className="bu-entity__sr">の{row.source.name}（新しいタブで開きます）</span>
-                  <ExternalIcon size={13} />
-                </a>
-              ),
-            },
-          ]}
-        />
-      )}
-    </section>
+    <SeasonMapSectionView
+      title={current.length > 0 ? `${guide.flower}開花マップ` : `${guide.flower}の名所マップ`}
+      label={`${guide.linkLabel}の地図`}
+      flower={guide.slug}
+      places={places}
+      reports={current.map((row) => ({
+        key: `${row.spot}-${row.variety ?? ""}`,
+        spot: row.spot,
+        place: names.get(row.spot),
+        state: withVariety(row),
+        date: monthDay(row.date),
+        source: row.source,
+      }))}
+    />
   );
 }

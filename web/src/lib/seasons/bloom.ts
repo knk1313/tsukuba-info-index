@@ -1,13 +1,8 @@
+import { BLOOM_STAGES } from "@/area/bloom-stages";
 import { tokyoToday } from "../search/dates";
 import type { BloomReport, BloomStage } from "./types";
 
-export const BLOOM_STAGES: Readonly<Record<BloomStage, { label: string }>> = {
-  peak: { label: "見ごろ・満開" },
-  opening: { label: "咲き始め" },
-  falling: { label: "散り始め" },
-  bud: { label: "つぼみ" },
-  over: { label: "終わり" },
-};
+export { BLOOM_STAGES };
 
 const CURRENT_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;

@@ -3,101 +3,158 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { classifyChanges, needsUseClient, withUseClient, SYNCED_PATHS } from "./template-sync.mts";
+import {
+  SYNCED_FILES,
+  SYNCED_FOLDERS,
+  canMergeItself,
+  editedHere,
+  manifestOf,
+  packagesUsed,
+  planOf,
+  pullRequestBody,
+  syncedFiles,
+  type Manifest,
+  type SyncSummary,
+} from "./template-sync.mts";
 
-describe("which template changes are copied automatically", () => {
-  it("copies the components, the canvas, the styles and the theme, which this app keeps as copies", () => {
-    expect(SYNCED_PATHS).toEqual(["src/components", "src/canvas", "src/styles", "src/theme.ts", "src/theme.test.ts"]);
-    const { synced } = classifyChanges(["src/components/Tag.tsx", "src/canvas/groups.tsx", "src/styles/tokens.css", "src/theme.ts"]);
-    expect(synced).toHaveLength(4);
+const web = join(import.meta.dirname, "..");
+const workflow = readFileSync(join(web, "../.github/workflows/template-sync.yml"), "utf8");
+
+describe("the parts this site copies from the template", () => {
+  it("are the same as the template, file by file: change a part in knk1313/blog-ui-template and let the sync bring it here, since the next copy overwrites anything changed, added or removed on this side", () => {
+    const manifest = JSON.parse(readFileSync(join(web, "template-files.json"), "utf8")) as Manifest;
+    expect(editedHere(manifest, manifestOf(web))).toEqual([]);
   });
 
-  it("flags files whose changes this app must mirror by hand, such as the demo site CSS and the dependencies", () => {
-    const { manual } = classifyChanges(["src/App.css", "src/AdminPage.css", "package.json", "vite.config.ts", "src/main.tsx"]);
-    expect(manual).toEqual(["src/App.css", "src/AdminPage.css", "package.json", "vite.config.ts", "src/main.tsx"]);
+  it("are the whole folders of the parts, the canvas and the parts of an area site, with the theme and the tokens; the fonts, the links and the pages stay with the site", () => {
+    expect(SYNCED_FOLDERS).toEqual(["src/area", "src/canvas", "src/components"]);
+    expect(SYNCED_FILES).toEqual(["src/styles/besideText.test.ts", "src/styles/tokens.css", "src/theme.test.ts", "src/theme.ts"]);
   });
 
-  it("ignores the template's own demo pages, README and deploy settings", () => {
-    const result = classifyChanges(["README.md", "src/ArticlePage.tsx", ".github/workflows/pages.yml", "public/favicon.svg"]);
-    expect(result).toEqual({ synced: [], manual: [] });
-  });
-});
-
-describe("client components among new template files", () => {
-  it("marks a component that calls a React hook or defines an event handler", () => {
-    expect(needsUseClient('import { useState } from "react";\nexport function A() { const [x] = useState(0); return x; }')).toBe(true);
-    expect(needsUseClient("export function B() { return <button onClick={() => alert(1)} />; }")).toBe(true);
-  });
-
-  it("leaves a component that only passes a handler it received, as ArticleCard does", () => {
-    expect(needsUseClient("export function C({ onLikedChange }) { return <Like onLikedChange={onLikedChange} />; }")).toBe(false);
-  });
-
-  it("adds the marker once at the top", () => {
-    const marked = withUseClient("export const x = 1;\n");
-    expect(marked).toBe('"use client";\n\nexport const x = 1;\n');
-    expect(withUseClient(marked)).toBe(marked);
+  it("names a file changed, added or removed on this side", () => {
+    expect(editedHere({ a: "1", b: "1", c: "1" }, { a: "1", b: "2", d: "1" })).toEqual(["b", "c", "d"]);
   });
 });
 
-describe("pull request body", () => {
-  it("lists the commits, the checks, and anything that needs a person", async () => {
-    const { pullRequestBody } = await import("./template-sync.mts");
-    const text = pullRequestBody(
-      { changed: true, from: "a8a38fd0000", to: "b9b49fe1111", commits: ["b9b49fe fix: 何か"], manual: ["src/App.css"], rejected: [] },
-      [{ name: "npm test", ok: true }, { name: "npm run lint", ok: false }],
-    );
+describe("a copy that merges itself", () => {
+  const summary = { missing: [] };
+
+  it("needs every check to pass, and no part that uses a package this site does not have", () => {
+    const passed = { name: "npm test", ok: true };
+    expect(canMergeItself(summary, [passed, { name: "npm run lint", ok: true }])).toBe(true);
+    expect(canMergeItself(summary, [passed, { name: "npm run lint", ok: false }])).toBe(false);
+    expect(canMergeItself({ missing: ["leaflet"] }, [passed])).toBe(false);
+    expect(canMergeItself(summary, [])).toBe(false);
+  });
+
+  it("is looked for on a schedule, without a person", () => {
+    expect(workflow).toMatch(/schedule:\n\s+- cron: /);
+    expect(workflow).toContain("gh pr merge");
+  });
+
+  it("runs the tests, the lint, the type check and a build that needs no database itself, since a pull request opened with the token of a workflow starts no other workflow", () => {
+    for (const check of ["npm test", "npm run lint", "npm run typecheck", "npm run build:compile"]) expect(workflow).toContain(`"${check}"`);
+  });
+
+  it("leaves what a check printed in the log, and fails the run when one did not pass, so a stopped sync is not green", () => {
+    expect(workflow).not.toContain("/dev/null");
+    expect(workflow).toMatch(/check == 'true' && steps\.check\.outputs\.passed != 'true'\n\s+run: exit 1/);
+  });
+
+  it("opens the new pull request before it closes the old ones, so one stays open when opening fails", () => {
+    expect(workflow.indexOf("gh pr create")).toBeGreaterThan(0);
+    expect(workflow.indexOf("gh pr create")).toBeLessThan(workflow.indexOf("gh pr close"));
+  });
+
+  it("gives the token that can write to no step that runs code of the packages or of the template", () => {
+    const steps = workflow.split(/\n {6}- /);
+    expect(steps[0]).not.toContain("github.token");
+    expect(steps.find((step) => step.includes("npm ci"))).not.toContain("github.token");
+    expect(workflow).toContain("persist-credentials: false");
+  });
+});
+
+describe("what the sync does with a version", () => {
+  const next = { changed: true, to: "b9b49fe1111" };
+  const from = "2027-01-26";
+
+  it("does nothing when the parts are the same as the template", () => {
+    expect(planOf({ ...next, changed: false }, [], from, from)).toMatchObject({ changed: false, check: false });
+  });
+
+  it("checks a new version, and may merge it from the day itself, not before", () => {
+    expect(planOf(next, ["まで（a8a38fd）"], "2027-01-25", from)).toMatchObject({ to: "b9b49fe", waiting: false, check: true, may_merge: false });
+    expect(planOf(next, [], "2027-01-26", from)).toMatchObject({ check: true, may_merge: true });
+  });
+
+  it("leaves a version alone while its pull request waits for the day", () => {
+    expect(planOf(next, ["部品をコピーする（b9b49feまで）"], "2027-01-25", from)).toMatchObject({ waiting: true, check: false });
+  });
+
+  it("checks a waiting version again once it may merge, so a merge or a check that failed once does not stop the sync for good", () => {
+    expect(planOf(next, ["部品をコピーする（b9b49feまで）"], "2027-01-27", from)).toMatchObject({ waiting: true, check: true, may_merge: true });
+  });
+});
+
+describe("the packages a part uses", () => {
+  it("are read from its imports, with the scope and without the path inside, leaving out its own files", () => {
+    const source = 'import type { Map } from "leaflet";\nimport "leaflet/dist/leaflet.css";\nimport { A } from "./A";\nimport("lenis");\nimport x from "@scope/name/part";\nimport { B } from "@/lib/b";';
+    expect(packagesUsed(source)).toEqual(["leaflet", "lenis", "@scope/name"]);
+  });
+
+  it("does not take a prop or a property named from for a package", () => {
+    const source = 'type A = Pick<Row, "from" | "to">;\nconst style = { "--from": place(from / 60, axis), "--to": place(to / 60, axis) };\nconst keys = ["from", "to"];';
+    expect(packagesUsed(source)).toEqual([]);
+  });
+
+  it("finds every package of the parts here in package.json, so that the sync can merge itself", () => {
+    const { dependencies, devDependencies } = JSON.parse(readFileSync(join(web, "package.json"), "utf8"));
+    const used = syncedFiles(web).filter((path) => /\.tsx?$/.test(path)).flatMap((path) => packagesUsed(readFileSync(join(web, path), "utf8")));
+    expect(used.filter((name) => !name.startsWith("node:") && !(name in { ...dependencies, ...devDependencies }))).toEqual([]);
+  });
+});
+
+describe("the text of the pull request", () => {
+  const summary: SyncSummary = { changed: true, from: "a8a38fd0000", to: "b9b49fe1111", commits: ["b9b49fe fix: 何か"], files: ["src/components/A.css"], missing: [] };
+
+  it("lists the commits and the checks, and the missing packages only when there are some", () => {
+    const text = pullRequestBody(summary, [{ name: "npm test", ok: true }, { name: "npm run lint", ok: false }]);
     expect(text).toContain("`a8a38fd`から`b9b49fe`まで");
     expect(text).toContain("- b9b49fe fix: 何か");
     expect(text).toContain("- 通った：npm test");
     expect(text).toContain("- 失敗：npm run lint");
-    expect(text).toContain("- `src/App.css`");
-    expect(text).not.toContain("当たらなかった差分");
+    expect(text).not.toContain("足りないパッケージ");
+    expect(pullRequestBody({ ...summary, missing: ["leaflet"] }, [])).toContain("- `leaflet`");
   });
 });
 
-describe("files that already match the template", () => {
-  it("compares files without the use client markers, imports and blank lines this app changes when copying", async () => {
-    const { sameAfterCopy } = await import("./template-sync.mts");
-    const template = 'import { A } from "./A";\n\nexport function B() {\n  return <A />;\n}\n';
-    const copy = '"use client";\n\nimport { A } from "@/components/A";\nexport function B() {\n  return <A />;\n}\n';
-    expect(sameAfterCopy(template, copy)).toBe(true);
-    expect(sameAfterCopy(template, copy.replace("<A />", "<A x />"))).toBe(false);
-  });
-});
-
-describe("applying the template changes to this app", () => {
+describe("copying the template", () => {
   let root = "";
   const template = () => join(root, "template");
   const app = (path: string) => join(root, "app/web", path);
+  const read = (path: string) => readFileSync(app(path), "utf8");
 
   function git(...args: string[]): string {
     const identity = ["-c", "user.name=test", "-c", "user.email=test@example.com"];
     return execFileSync("git", [...identity, ...args], { cwd: template(), encoding: "utf8" }).trim();
   }
 
-  function put(base: string, path: string, content: string | null): void {
-    const target = join(base, path);
-    if (content === null) return rmSync(target);
-    mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, content);
+  function put(base: string, path: string, content: string): void {
+    mkdirSync(dirname(join(base, path)), { recursive: true });
+    writeFileSync(join(base, path), content);
   }
 
-  function commit(files: Record<string, string | null>): string {
+  function commit(files: Record<string, string>): string {
     for (const [path, content] of Object.entries(files)) put(template(), path, content);
     git("add", "-A");
     git("commit", "-qm", "change");
     return git("rev-parse", "HEAD");
   }
 
-  function sync(before: Record<string, string>, after: Record<string, string | null>, copies: Record<string, string> = before) {
-    const from = commit(before);
-    commit(after);
-    for (const [path, content] of Object.entries(copies)) put(app(""), path, content);
-    put(app(""), "template-version", `${from}\n`);
+  function sync(): SyncSummary {
     const summary = join(root, "summary.json");
     execFileSync("node", [app("scripts/template-sync.mts"), "apply", template(), summary], { stdio: "pipe" });
-    return JSON.parse(readFileSync(summary, "utf8")) as { rejected: string[] };
+    return JSON.parse(readFileSync(summary, "utf8")) as SyncSummary;
   }
 
   beforeEach(() => {
@@ -106,46 +163,53 @@ describe("applying the template changes to this app", () => {
     mkdirSync(app("scripts"), { recursive: true });
     copyFileSync(join(import.meta.dirname, "template-sync.mts"), app("scripts/template-sync.mts"));
     git("init", "-q");
-    execFileSync("git", ["init", "-q"], { cwd: join(root, "app") });
+    put(app(""), "package.json", JSON.stringify({ dependencies: { react: "19" } }));
   });
 
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-  const block = (value: number) => `a {\n  gap: ${value}px;\n}\n\n\n\nb {\n  gap: 1px;\n}\n`;
-
-  it("copies a change whose surrounding lines end with blank lines", () => {
-    const { rejected } = sync({ "src/components/A.css": block(1) }, { "src/components/A.css": block(2).replace("}\n\n", "}\nc {}\n\n") });
-    expect(readFileSync(app("src/components/A.css"), "utf8")).toBe(block(2).replace("}\n\n", "}\nc {}\n\n"));
-    expect(rejected).toEqual([]);
+  it("makes every shared file the same as the template, byte for byte: new, changed, moved into a folder, and removed ones, and records what it copied", () => {
+    const from = commit({ "src/components/A.css": "a {}\n" });
+    put(app(""), "template-version", `${from}\n`);
+    put(app(""), "src/components/A.css", "a { color: red }\n");
+    put(app(""), "src/components/Gone.css", "gone {}\n");
+    const to = commit({ "src/components/A.css": "a { gap: 0 }\n", "src/area/map/Pin.tsx": "export {};\n", "src/theme.ts": "export const t = 1;\n" });
+    const summary = sync();
+    expect(summary).toMatchObject({ changed: true, from, to, missing: [] });
+    expect(summary.files).toEqual(["src/area/map/Pin.tsx", "src/components/A.css", "src/components/Gone.css", "src/theme.ts"]);
+    expect(summary.commits).toHaveLength(1);
+    expect(read("src/components/A.css")).toBe("a { gap: 0 }\n");
+    expect(read("src/area/map/Pin.tsx")).toBe("export {};\n");
+    expect(existsSync(app("src/components/Gone.css"))).toBe(false);
+    expect(read("template-version")).toBe(`${to}\n`);
+    expect(editedHere(JSON.parse(read("template-files.json")) as Manifest, manifestOf(app("")))).toEqual([]);
   });
 
-  it("copies the other files and names the one whose lines this app has changed, leaving no leftover file", () => {
-    const before = { "src/components/A.css": block(1), "src/components/B.css": block(1) };
-    const after = { "src/components/A.css": block(2), "src/components/B.css": block(2) };
-    const { rejected } = sync(before, after, { ...before, "src/components/A.css": block(9) });
-    expect(rejected).toEqual(["web/src/components/A.css"]);
-    expect(readFileSync(app("src/components/A.css"), "utf8")).toBe(block(9));
-    expect(existsSync(app("src/components/A.css.rej"))).toBe(false);
-    expect(readFileSync(app("src/components/B.css"), "utf8")).toBe(block(2));
+  it("leaves the files outside the shared folders alone, on both sides", () => {
+    put(app(""), "template-version", `${commit({ "src/App.css": "x {}\n", "src/components/A.css": "a {}\n" })}\n`);
+    put(app(""), "src/platform/link.tsx", "own\n");
+    sync();
+    expect(existsSync(app("src/App.css"))).toBe(false);
+    expect(read("src/platform/link.tsx")).toBe("own\n");
   });
 
-  it("names a changed file this app does not have and a new file whose name this app already uses for something else", () => {
-    const { rejected } = sync(
-      { "src/components/Gone.css": block(1) },
-      { "src/components/Gone.css": block(2), "src/components/New.css": block(1) },
-      { "src/components/New.css": "own {}\n" },
-    );
-    expect(rejected.sort()).toEqual(["web/src/components/Gone.css", "web/src/components/New.css"]);
-    expect(readFileSync(app("src/components/New.css"), "utf8")).toBe("own {}\n");
+  it("changes nothing, the version included, when only the sample pages of the template moved on", () => {
+    const from = commit({ "src/components/A.css": "a {}\n" });
+    put(app(""), "template-version", `${from}\n`);
+    put(app(""), "src/components/A.css", "a {}\n");
+    commit({ "src/App.css": "x {}\n" });
+    expect(sync()).toMatchObject({ changed: false, files: [] });
+    expect(read("template-version")).toBe(`${from}\n`);
   });
 
-  it("removes a file the template removed or renamed, and is silent when this app has already removed it", () => {
-    const before = { "src/components/Old.css": block(1), "src/components/Moved.css": `${block(1)}moved {}\n`, "src/components/Dropped.css": "x {}\n" };
-    const after = { "src/components/Old.css": null, "src/components/Moved.css": null, "src/components/Renamed.css": `${block(1)}moved {}\n`, "src/components/Dropped.css": null };
-    const { rejected } = sync(before, after, { "src/components/Old.css": block(1), "src/components/Moved.css": `${block(1)}moved {}\n` });
-    expect(rejected).toEqual([]);
-    expect(existsSync(app("src/components/Old.css"))).toBe(false);
-    expect(existsSync(app("src/components/Moved.css"))).toBe(false);
-    expect(existsSync(app("src/components/Renamed.css"))).toBe(true);
+  it("names a package that a part uses and this site does not have", () => {
+    put(app(""), "template-version", `${commit({ "src/area/Map.tsx": 'import L from "leaflet";\nimport { useRef } from "react";\n' })}\n`);
+    expect(sync().missing).toEqual(["leaflet"]);
+  });
+
+  it("still copies when the last version is no longer in the history of the template", () => {
+    commit({ "src/components/A.css": "a {}\n" });
+    put(app(""), "template-version", "0000000000000000000000000000000000000000\n");
+    expect(sync()).toMatchObject({ changed: true, commits: [] });
   });
 });

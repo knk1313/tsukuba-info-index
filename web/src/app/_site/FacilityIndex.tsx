@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import { Breadcrumb, ShortcutLinks } from "@/components";
-import { FACILITY_INDEX_LABEL, FACILITY_INDEX_PATH, facilityCities, facilityKindNames, type FacilityCity, type FacilityRow } from "@/lib/facilities";
+import { FacilityIndex } from "@/area/FacilityIndex";
+import { FACILITY_INDEX_LABEL, FACILITY_INDEX_PATH, facilityCities, facilityKindNames, type FacilityRow } from "@/lib/facilities";
 import { PLACE_KINDS } from "@/lib/places";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { placePath } from "@/lib/search/mappers";
 import { listFacilities } from "@/lib/search/repository";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
-import "./FacilityIndex.css";
 
 const HEADING = "つくば周辺の公共施設一覧";
 const BREADCRUMBS = [
@@ -28,43 +27,15 @@ export function facilityIndexMetadata(facilities: readonly FacilityRow[]): Metad
   );
 }
 
-function CityFacilities({ city }: { city: FacilityCity }) {
-  return (
-    <section id={city.slug} className="app__section">
-      <div className="app__section-head">
-        <h2>{`${city.name}（${city.count}件）`}</h2>
-      </div>
-      <div className="app__link-groups">
-        {city.kinds.map((kind) => (
-          <div key={kind.slug}>
-            <h3 className="app__link-heading">{kind.name}</h3>
-            <ul className="app__name-list">
-              {kind.facilities.map((facility) => (
-                <li key={facility.public_id}>
-                  <a href={placePath("facility", facility.public_id)}>{facility.name}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function FacilityIndexContent({ facilities }: { facilities: readonly FacilityRow[] }) {
-  const cities = facilityCities(facilities);
+  const cities = facilityCities(facilities).map(({ kinds, ...city }) => ({
+    ...city,
+    kinds: kinds.map(({ facilities, ...kind }) => ({ ...kind, facilities: facilities.map(({ public_id, name }) => ({ id: public_id, name, href: placePath("facility", public_id) })) })),
+  }));
   return (
-    <main className="app__main">
+    <FacilityIndex title={HEADING} breadcrumbs={BREADCRUMBS} jumpLabel="市町村" cities={cities}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(BREADCRUMBS, FACILITY_INDEX_PATH)) }} />
-      <Breadcrumb items={BREADCRUMBS} />
-      <h1 className="app__page-title">{HEADING}</h1>
-      {cities.length === 0 && <p className="app__empty">公共施設はまだありません。</p>}
-      <ShortcutLinks label="市町村" links={cities.map(({ slug, name, count }) => ({ label: `${name} ${count}件`, href: `#${slug}` }))} />
-      {cities.map((city) => (
-        <CityFacilities key={city.slug} city={city} />
-      ))}
-    </main>
+    </FacilityIndex>
   );
 }
 

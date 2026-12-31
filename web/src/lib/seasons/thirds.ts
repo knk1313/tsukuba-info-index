@@ -1,5 +1,8 @@
 import { tokyoToday } from "../search/dates";
 import type { BloomRow } from "./types";
+import type { BloomBandData } from "@/area/BloomBand";
+
+export type { BandRow, BloomBandData } from "@/area/BloomBand";
 
 const THIRDS = ["上", "中", "下"] as const;
 const WRITTEN = /^(\d{1,2})月([上中下])旬(?:〜(?:(\d{1,2})月)?([上中下])旬)?$/;
@@ -7,19 +10,6 @@ const WRITTEN = /^(\d{1,2})月([上中下])旬(?:〜(?:(\d{1,2})月)?([上中下
 export interface ThirdsPeriod {
   from: number;
   to: number;
-}
-
-export interface BandRow extends BloomRow {
-  start: number;
-  length: number;
-  on: boolean;
-}
-
-export interface BloomBandData {
-  months: { month: number; thirds: string[] }[];
-  count: number;
-  today: number | null;
-  rows: BandRow[];
 }
 
 const indexOf = (month: number, third: string) => (month - 1) * 3 + THIRDS.findIndex((name) => name === third);

@@ -83,6 +83,9 @@ import {
   TrashIcon,
   TreeIcon,
 } from "../components";
+import { AREA_FRAME_GROUPS } from "./areaFrame";
+import { AREA_MAP_GROUPS } from "./areaMaps";
+import { AREA_SCHEDULE_GROUPS } from "./areaSchedule";
 import { ADMIN_AUTHORS, ARTICLE_SETTING_FIELDS } from "./samples/sampleAdmin";
 import { adminPath } from "../routes";
 import { formatDate } from "../components/format";
@@ -1473,4 +1476,7 @@ export const GROUPS: readonly CanvasGroup[] = [
       examples("detail", "詳細ページ", [{ label: "イベントの詳細", render: () => <LocalDetailPageDemo /> }]),
     ],
   },
+  ...AREA_SCHEDULE_GROUPS,
+  ...AREA_MAP_GROUPS,
+  ...AREA_FRAME_GROUPS,
 ];

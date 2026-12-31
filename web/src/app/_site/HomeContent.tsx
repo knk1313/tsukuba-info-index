@@ -1,6 +1,10 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { EventCard, PlaceCard, ShortcutLinks } from "@/components";
+import { CardGrid } from "@/area/CardGrid";
+import { EmptyState } from "@/area/EmptyState";
+import { LinkGroups } from "@/area/LinkGroups";
+import { LinkList } from "@/area/LinkList";
+import { PageSection } from "@/area/Sections";
 import { CALENDAR_PATH, type CalendarDay } from "@/lib/calendar";
 import { WEEKEND_HREF, WEEKEND_KIDS_HREF, categoryLinkGroups, homeShortcuts, type HomeCategories } from "@/lib/home";
 import { pickShortcuts, spareShortcuts } from "@/lib/home-shortcuts";
@@ -31,44 +35,23 @@ export interface HomeData {
 const SEASON_INDEX_LINK = { label: "季節の催し", href: SEASONS_PATH };
 const seasonLink = (guide: SeasonGuide) => ({ label: guide.linkLabel, href: seasonPath(guide) });
 
-interface SectionLink {
-  label: string;
-  href: string;
-}
-
-function Section({ heading, more = [], children }: { heading: string; more?: SectionLink | readonly SectionLink[]; children: ReactNode }) {
-  return (
-    <section className="app__section">
-      <div className="app__section-head">
-        <h2>{heading}</h2>
-        {[more].flat().map((link) => (
-          <Link key={link.href} href={link.href}>
-            {link.label}
-          </Link>
-        ))}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 function EventGrid({ events, now }: { events: EventRow[]; now: Date }) {
   return (
-    <div className="app__event-grid">
+    <CardGrid>
       {events.map((row) => (
         <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} layout="compact" />
       ))}
-    </div>
+    </CardGrid>
   );
 }
 
 function PlaceGrid({ places, kind }: { places: PlaceCardRow[]; kind: "facility" | "spot" }) {
   return (
-    <div className="app__event-grid">
+    <CardGrid>
       {places.map((row) => (
         <PlaceCard key={row.public_id} place={toPlaceSummary(row, kind)} layout="compact" />
       ))}
-    </div>
+    </CardGrid>
   );
 }
 
@@ -88,14 +71,14 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
     <>
       <ShortcutLinks label="目的から探す" links={withIcons(pickShortcuts([...shortcuts, ...spareShortcuts({ events: categories.event.length, cities: cities.length })]))} />
       {nextDays.some((day) => day.entries.length > 0) && (
-        <Section heading="2週間のイベント" more={{ label: "カレンダー", href: CALENDAR_PATH }}>
+        <PageSection heading="2週間のイベント" links={[{ label: "カレンダー", href: CALENDAR_PATH }]}>
           <DayStrip days={nextDays} />
-        </Section>
+        </PageSection>
       )}
       {weekend && (
-        <Section heading={`今週末のイベント ${days}`} more={[...(weekend.kids > 0 ? [kidsLink] : []), all(WEEKEND_HREF)]}>
+        <PageSection heading={`今週末のイベント ${days}`} links={[...(weekend.kids > 0 ? [kidsLink] : []), all(WEEKEND_HREF)]}>
           {weekend.days.every(({ timed, others }) => timed.length + others.length === 0) ? (
-            <p className="app__empty">
+            <EmptyState>
               {weekend.total > 0 ? (
                 <Link href={WEEKEND_HREF}>{LONG_HEADING}</Link>
               ) : (
@@ -104,44 +87,33 @@ export function HomeContent({ data, now }: { data: HomeData; now: Date }) {
                   <Link href="/events">これからのイベント</Link>
                 </>
               )}
-            </p>
+            </EmptyState>
           ) : (
             <WeekendTimetable weekend={weekend} />
           )}
-        </Section>
+        </PageSection>
       )}
-      <Section heading="公共施設" more={all("/facilities")}>
+      <PageSection heading="公共施設" links={[all("/facilities")]}>
         <PlaceGrid places={facilities} kind="facility" />
-      </Section>
-      <Section heading="公園・スポット" more={all("/spots")}>
+      </PageSection>
+      <PageSection heading="公園・スポット" links={[all("/spots")]}>
         <PlaceGrid places={spots} kind="spot" />
-      </Section>
-      <Section heading="新着のイベント" more={all("/events?sort=new")}>
+      </PageSection>
+      <PageSection heading="新着のイベント" links={[all("/events?sort=new")]}>
         {latest.items.length === 0 ? (
-          <p className="app__empty">イベントはまだありません。</p>
+          <EmptyState>イベントはまだありません。</EmptyState>
         ) : (
           <EventGrid events={latest.items} now={now} />
         )}
-      </Section>
-      <Section heading="種類から探す">
-        <div className="app__link-groups">
-          {[...categoryLinkGroups(categories), { label: "季節", links: [SEASON_INDEX_LINK, ...SEASON_GUIDES.map(seasonLink)] }].map((group) => (
-            <div key={group.label}>
-              <h3 className="app__link-heading">{group.label}</h3>
-              <ul className="app__links">
-                {group.links.map((link) => (
-                  <li key={link.href}>
-                    <Link href={link.href}>{link.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </Section>
-      <Section heading="地域から探す" more={{ label: "すべての地域", href: "/areas" }}>
+      </PageSection>
+      <PageSection heading="種類から探す">
+        <LinkGroups
+          groups={[...categoryLinkGroups(categories), { label: "季節", links: [SEASON_INDEX_LINK, ...SEASON_GUIDES.map(seasonLink)] }].map((group) => ({ key: group.label, heading: group.label, list: <LinkList links={group.links} /> }))}
+        />
+      </PageSection>
+      <PageSection heading="地域から探す" links={[{ label: "すべての地域", href: "/areas" }]}>
         <CityTiles cities={cities} />
-      </Section>
+      </PageSection>
     </>
   );
 }

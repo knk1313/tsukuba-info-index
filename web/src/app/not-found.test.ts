@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import site from "./(site)/not-found.tsx?raw";
-import siteCss from "./site.css?raw";
+import siteCss from "@/area/page.css?raw";
 import root from "./not-found.tsx?raw";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";

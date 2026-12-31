@@ -1,3 +1,4 @@
+import { PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { io } from "next/cache";
@@ -48,6 +49,12 @@ import { venuesOf, type Venue } from "@/lib/venues";
 import { CityTiles } from "./CityTiles";
 import { EventDateRow, EventDateRows } from "./EventDateRows";
 import { VenueEvents } from "./VenueEvents";
+import { CardGrid } from "@/area/CardGrid";
+import { EmptyState } from "@/area/EmptyState";
+import { LinkList } from "@/area/LinkList";
+import { Notice } from "@/area/Notice";
+import { ResultsBar, ResultsColumn } from "@/area/ResultsLayout";
+import { PageSection } from "@/area/Sections";
 
 const SECTION_SIZE = 6;
 const MOST_AT_ONCE = 100;
@@ -72,8 +79,8 @@ export async function regionIndexMetadata(): Promise<Metadata> {
 export function RegionIndexPage() {
   return (
     <main className="app__main">
-      <h1 className="app__page-title">地域から探す</h1>
-      <Suspense fallback={<p className="app__empty">地域を読み込んでいます</p>}>
+      <PageTitle>地域から探す</PageTitle>
+      <Suspense fallback={<EmptyState>地域を読み込んでいます</EmptyState>}>
         <RegionIndex />
       </Suspense>
     </main>
@@ -89,25 +96,12 @@ async function RegionIndex() {
   const hasFacilities = counts.flat().some(({ kind, count }) => kind === "facility" && Number(count) > 0);
   return (
     <>
-      <section className="app__section">
-        <div className="app__section-head">
-          <h2>市町村</h2>
-          {hasFacilities && <Link href={FACILITY_INDEX_PATH}>{FACILITY_INDEX_LABEL}</Link>}
-        </div>
+      <PageSection heading="市町村" links={hasFacilities ? [{ label: FACILITY_INDEX_LABEL, href: FACILITY_INDEX_PATH }] : []}>
         <CityTiles cities={cities} withTotal />
-      </section>
-      <section className="app__section">
-        <div className="app__section-head">
-          <h2>エリア</h2>
-        </div>
-        <ul className="app__links">
-          {areas.map((r) => (
-            <li key={r.slug}>
-              <Link href={regionPath(r.slug)}>{r.name}</Link>（{r.total}件）
-            </li>
-          ))}
-        </ul>
-      </section>
+      </PageSection>
+      <PageSection heading="エリア">
+        <LinkList links={areas.map((r) => ({ href: regionPath(r.slug), label: r.name, after: <>（{r.total}件）</> }))} />
+      </PageSection>
     </>
   );
 }
@@ -130,7 +124,7 @@ export async function regionSummaryMetadata(params: Promise<{ slug: string }>): 
 export function RegionSummaryPage({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <main className="app__main">
-      <Suspense fallback={<p className="app__empty">地域を読み込んでいます</p>}>
+      <Suspense fallback={<EmptyState>地域を読み込んでいます</EmptyState>}>
         <RegionSummary params={params} />
       </Suspense>
     </main>
@@ -175,61 +169,59 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, regionPath(slug))) }} />
       <Breadcrumb items={items} />
-      <h1 className="app__page-title">{regionPrefix(region)}の{regionTopics(summaries)}</h1>
-      {region.description && <p className="app__notice">範囲：{region.description}</p>}
+      <PageTitle>{regionPrefix(region)}の{regionTopics(summaries)}</PageTitle>
+      {region.description && <Notice>範囲：{region.description}</Notice>}
       {sections.map(({ summary, cards }) => (
-        <section key={summary.kind.segment} className="app__section">
-          <div className="app__section-head">
-            <h2>
+        <PageSection
+          key={summary.kind.segment}
+          heading={
+            <>
               {summary.kind.label}（{summary.total}件）
-            </h2>
-            {summary.total > 0 && <Link href={regionPath(slug, summary.kind.segment)}>すべて見る</Link>}
-          </div>
+            </>
+          }
+          links={summary.total > 0 ? [{ label: "すべて見る", href: regionPath(slug, summary.kind.segment) }] : []}
+        >
           {cards.length === 0 ? (
-            <p className="app__empty">
+            <EmptyState>
               まだ掲載していません。<Link href={`/${summary.kind.segment}`}>ほかの地域の{summary.kind.label}</Link>
-            </p>
+            </EmptyState>
           ) : summary.kind.kind === "event" ? (
             <EventDateRows>{cards}</EventDateRows>
           ) : (
-            <div className="app__event-grid">{cards}</div>
+            <CardGrid>{cards}</CardGrid>
           )}
           {summary.categories.length > 0 && (
-            <ul className="app__links">
-              {summary.categories.map((c) => (
-                <li key={c.slug}>
-                  <Link href={regionPath(slug, summary.kind.segment, c.slug)}>
-                    {c.name}（{c.count}件）
-                  </Link>
-                </li>
-              ))}
-              {region.region_type === "city" && summary.kind.kind === "spot" && summary.categories.some((c) => c.slug === "park") && (
-                <li>
-                  <Link href={parkMapHref(slug)}>
-                    {region.name}の{PARK_MAP_LABEL}
-                  </Link>
-                </li>
-              )}
-            </ul>
+            <LinkList
+              links={[
+                ...summary.categories.map((c) => ({
+                  href: regionPath(slug, summary.kind.segment, c.slug),
+                  label: (
+                    <>
+                      {c.name}（{c.count}件）
+                    </>
+                  ),
+                })),
+                ...(region.region_type === "city" && summary.kind.kind === "spot" && summary.categories.some((c) => c.slug === "park")
+                  ? [
+                      {
+                        href: parkMapHref(slug),
+                        label: (
+                          <>
+                            {region.name}の{PARK_MAP_LABEL}
+                          </>
+                        ),
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           )}
-        </section>
+        </PageSection>
       ))}
       {seasons.length > 0 && (
-        <section className="app__section">
-          <div className="app__section-head">
-            <h2>季節</h2>
-          </div>
-          <ul className="app__links">
-            {seasons.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href}>{link.label}</Link>
-              </li>
-            ))}
-            <li>
-              <Link href={SEASONS_PATH}>季節の催し</Link>
-            </li>
-          </ul>
-        </section>
+        <PageSection heading="季節">
+          <LinkList links={[...seasons, { label: "季節の催し", href: SEASONS_PATH }]} />
+        </PageSection>
       )}
     </>
   );
@@ -279,7 +271,7 @@ export async function regionListMetadata(
 export function RegionListPage({ params, searchParams }: { params: Promise<ListParams>; searchParams: Promise<RawParams> }) {
   return (
     <main className="app__main">
-      <Suspense fallback={<p className="app__empty">読み込んでいます</p>}>
+      <Suspense fallback={<EmptyState>読み込んでいます</EmptyState>}>
         <RegionList params={params} searchParams={searchParams} />
       </Suspense>
     </main>
@@ -335,24 +327,24 @@ async function RegionList({ params, searchParams }: { params: Promise<ListParams
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd(items, path)) }} />
       <Breadcrumb items={items} />
-      <h1 className="app__page-title">
+      <PageTitle>
         {regionPrefix(region)}の{label}
-      </h1>
+      </PageTitle>
       <VenueEvents venues={venues} now={now} />
-      <div className="app__events-main">
-        <div className="app__events-bar">
-          <span>{total}件</span>
-          <SortSelect options={sortOptions} value={sortValue} action={path} hiddenFields={hiddenFieldsFrom(search, ["sort", "page"])} />
-        </div>
+      <ResultsColumn>
+        <ResultsBar
+          summary={<>{total}件</>}
+          sort={<SortSelect options={sortOptions} value={sortValue} action={path} hiddenFields={hiddenFieldsFrom(search, ["sort", "page"])} />}
+        />
         {cards.length === 0 ? (
-          <p className="app__empty">
+          <EmptyState>
             まだ掲載していません。<Link href={regionPath(slug)}>{region.name}のほかの情報</Link>
-          </p>
+          </EmptyState>
         ) : (
-          <div className="app__event-grid">{cards}</div>
+          <CardGrid>{cards}</CardGrid>
         )}
         <Pagination page={page} totalPages={totalPages} hrefFor={(p) => pageHref(path, pageOnly, p)} />
-      </div>
+      </ResultsColumn>
     </>
   );
 }

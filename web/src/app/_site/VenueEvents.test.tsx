@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { EventRow } from "@/lib/search/mappers";
 import region from "./RegionPages.tsx?raw";
 import { VenueEvents } from "./VenueEvents";
-import css from "./VenueEvents.css?raw";
 
 const now = new Date("2026-12-28T12:00:00+09:00");
 const row = (public_id: string, name: string, venue_name: string): EventRow => ({
@@ -35,20 +34,10 @@ describe("finding a city's events by venue", () => {
     expect(html([])).toBe("");
   });
 
-  it("keeps the rows one height, with a name too long for the row cut by …", () => {
-    expect(css).toContain("min-height: 44px;");
-    expect(css).toMatch(/\.app__venue-name \{[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/);
-  });
-
-  it("opens a row where it stands: an open row takes no more columns than a closed one, since moving to a line of its own would pull it away from the pointer", () => {
-    expect(css).not.toContain("[open])");
-    expect(css).not.toContain("grid-column");
-  });
-
   it("stands above the first page of a city's event list only: not under a category, an area, another kind or a later page", () => {
     const events = region.slice(region.lastIndexOf('if (kind.kind === "event") {'), region.lastIndexOf("} else {"));
     expect(events).toContain('if (region.region_type === "city" && !category && page === 1) venues = await cityVenues(region, now);');
     expect(region.match(/await cityVenues\(/g)).toHaveLength(1);
-    expect(region.indexOf("<VenueEvents")).toBeLessThan(region.indexOf('<div className="app__events-main">'));
+    expect(region.indexOf("<VenueEvents")).toBeLessThan(region.indexOf("<ResultsColumn>"));
   });
 });

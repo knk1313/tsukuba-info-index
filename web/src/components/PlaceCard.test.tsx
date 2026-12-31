@@ -85,9 +85,9 @@ describe("PlaceCard", () => {
       const rows = markup.match(/<div class="bu-place__row"[^>]*>.*?<\/div>/g) ?? [];
       expect(rows.length, layout).toBeGreaterThan(0);
       for (const row of rows) expect(row, layout).toBe('<div class="bu-place__row" aria-hidden="true"><dt></dt><dd></dd></div>');
-      expect(markup, layout).not.toMatch(/住所不明|営業時間不明|料金不明/);
+      expect(markup, layout).not.toMatch(/住所不明|利用時間不明|料金不明/);
       expect(markup, layout).not.toContain("bu-place__sr\">住所");
-      expect(markup, layout).not.toContain("bu-place__sr\">営業時間");
+      expect(markup, layout).not.toContain("bu-place__sr\">利用時間");
       expect(markup, layout).not.toContain("bu-place__sr\">料金");
     }
   });
@@ -95,7 +95,7 @@ describe("PlaceCard", () => {
   it("keeps the icon and the screen reader label on the rows that do have a value", () => {
     const markup = html(<PlaceCard place={{ ...place, address: null }} />);
     expect(markup).not.toContain("bu-place__sr\">住所");
-    expect(markup).toContain('<span class="bu-place__sr">営業時間</span></dt><dd>9:30〜19:00（月曜休館）</dd>');
+    expect(markup).toContain('<span class="bu-place__sr">利用時間</span></dt><dd>9:30〜19:00（月曜休館）</dd>');
   });
 
   it("leaves out the category, the area and the amenity list when the data has none", () => {

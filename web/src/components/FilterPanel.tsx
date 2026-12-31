@@ -27,6 +27,7 @@ export interface FilterGroup {
   label: string;
   options: readonly FilterOption[];
   anyLabel?: string;
+  paired?: boolean;
 }
 
 export interface FilterPanelProps {
@@ -62,7 +63,7 @@ function FilterFields({ groups, values }: { groups: readonly FilterGroup[]; valu
         const single = group.type !== "checkbox";
         const options: readonly FilterOption[] = single ? [{ value: "", label: group.anyLabel ?? "指定なし" }, ...group.options] : group.options;
         return (
-          <fieldset key={group.name} className={cx("bu-filter__group", `bu-filter__group--${group.type}`)}>
+          <fieldset key={`${group.name}-${group.label}`} className={cx("bu-filter__group", `bu-filter__group--${group.type}`, group.paired && "is-paired")}>
             <legend className="bu-filter__legend">{group.label}</legend>
             <div className="bu-filter__options">
               {options.map((option) => {

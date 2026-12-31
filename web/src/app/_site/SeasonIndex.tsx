@@ -1,6 +1,6 @@
+import { JumpLink } from "@/area/PageText";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import Link from "next/link";
 import { EntityHeader, ShortcutLinks } from "@/components";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { parseEventQuery } from "@/lib/search/params";
@@ -9,10 +9,12 @@ import { SEASONS_PATH, SEASON_GUIDES, festivalSchedule, bloomingGuides, seasonPa
 import { loadSeasonThemes, type ShownTheme } from "@/lib/seasons/themes";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
+import { FactTable } from "@/area/FactTable";
+import { GuideItem } from "@/area/GuideItem";
+import { SeasonMark } from "@/area/SeasonMark";
+import { DetailSection } from "@/area/Sections";
 import { EventDateRow, EventDateRows } from "./EventDateRows";
-import { SeasonFacts } from "./SeasonFacts";
 import { SeasonBand } from "./SeasonLook";
-import { SeasonMark } from "./SeasonMark";
 import { SeasonYear } from "./SeasonYear";
 
 const HEADING = "つくば周辺の季節の催しと花の名所";
@@ -47,22 +49,20 @@ function flowerFacts(guide: SeasonGuide, now: Date): SeasonFact[] {
 
 function FlowerSection({ now }: { now: Date }) {
   return (
-    <section id="flowers" className="app__detail">
-      <div className="app__season-head">
-        <SeasonMark slug="flowers" />
-        <h2>花の名所</h2>
-      </div>
+    <DetailSection id="flowers" mark={<SeasonMark slug="flowers" />} heading="花の名所">
       {SEASON_GUIDES.map((guide) => (
-        <article key={guide.slug} className="app__guide-item">
-          <h3>
-            <Link className="app__guide-jump" href={seasonPath(guide)}>
+        <GuideItem
+          key={guide.slug}
+          title={
+            <JumpLink href={seasonPath(guide)}>
               {guide.linkLabel}（{guide.spots.length}か所）
-            </Link>
-          </h3>
-          <SeasonFacts facts={flowerFacts(guide, now)} />
-        </article>
+            </JumpLink>
+          }
+        >
+          <FactTable hideEmpty facts={flowerFacts(guide, now)} />
+        </GuideItem>
       ))}
-    </section>
+    </DetailSection>
   );
 }
 
@@ -80,17 +80,13 @@ export function SeasonIndexContent({ themes, now }: { themes: readonly ShownThem
       <SeasonYear now={now} shown={themes.map(({ theme }) => theme.slug)} />
       {flowersFirst && <FlowerSection now={now} />}
       {themes.map(({ theme, events }) => (
-        <section key={theme.slug} id={theme.slug} className="app__detail">
-          <div className="app__season-head">
-            <SeasonMark slug={theme.slug} />
-            <h2>{theme.name}</h2>
-          </div>
+        <DetailSection key={theme.slug} id={theme.slug} mark={<SeasonMark slug={theme.slug} />} heading={theme.name}>
           <EventDateRows>
             {events.map((row) => (
               <EventDateRow key={row.public_id} row={row} now={now} />
             ))}
           </EventDateRows>
-        </section>
+        </DetailSection>
       ))}
       {!flowersFirst && <FlowerSection now={now} />}
     </>

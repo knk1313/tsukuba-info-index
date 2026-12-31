@@ -1,7 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import calendar from "../app/_site/Calendar.css?raw";
-import tiles from "../app/_site/CityTiles.css?raw";
 import tokens from "../styles/tokens.css?raw";
 import css from "./CountShade.css?raw";
 import { ShadeLegend, shadeClass, shadeLabels, shadeLevel, type ShadeSteps } from "./CountShade";
@@ -13,9 +11,10 @@ describe("the shade of a number of events", () => {
     expect([0, 1, 9, 10, 19, 20, 49, 50, 400].map((count) => shadeLevel(count, STEPS))).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4]);
   });
 
-  it("is one look for every place that shades a number: the days of the calendar and the cities of the map only bring their own steps, never their own colours", () => {
+  it("is one look for every place that shades a number: the days of the calendar and the areas of the map only bring their own steps, never their own colours, while the picture of opening hours shades time and not a number", () => {
     expect(shadeClass(12, STEPS)).toBe("bu-shade is-level2");
-    for (const other of [calendar, tiles]) expect(other).not.toMatch(/--shade|color-mix\(in srgb, var\(--color-(success|info)\)/);
+    const area = import.meta.glob<string>(["../area/*.css", "!../area/OpenWeek.css"], { query: "?raw", import: "default", eager: true });
+    for (const [file, other] of Object.entries(area)) expect(other, file).not.toMatch(/--shade|color-mix\(in srgb, var\(--color-(success|info)\)/);
   });
 
   it("words the steps from the same numbers that decide the shade, so the legend cannot drift away from it", () => {

@@ -16,7 +16,7 @@ describe("FormField", () => {
     const cases: Array<[React.ReactElement, RegExp]> = [
       [<FormField type="text" name="title" label="名称" />, /^<input type="text"/],
       [<FormField type="textarea" name="summary" label="概要" />, /^<textarea /],
-      [<FormField type="select" name="city" label="市町村" options={[{ value: "a", label: "A" }]} />, /^<select /],
+      [<FormField type="select" name="city" label="地域" options={[{ value: "a", label: "A" }]} />, /^<select /],
       [<FormField type="date" name="date" label="開催日" />, /^<input type="date"/],
       [<FormField type="url" name="url" label="公式サイト" />, /^<input type="url"/],
     ];
@@ -40,7 +40,7 @@ describe("FormField", () => {
     expect(html(<FormField type="text" name="title" label="名称" defaultValue="星空観察会" />)).toContain('value="星空観察会"');
     expect(html(<FormField type="textarea" name="summary" label="概要" defaultValue="本文" />)).toContain(">本文</textarea>");
     expect(
-      html(<FormField type="select" name="city" label="市町村" defaultValue="b" options={[{ value: "a", label: "A" }, { value: "b", label: "B" }]} />),
+      html(<FormField type="select" name="city" label="地域" defaultValue="b" options={[{ value: "a", label: "A" }, { value: "b", label: "B" }]} />),
     ).toContain('<option value="b" selected="">B</option>');
   });
 
@@ -49,7 +49,7 @@ describe("FormField", () => {
   });
 
   it("puts an empty first choice in a select, so a missing value is not mistaken for the first option", () => {
-    const markup = html(<FormField type="select" name="city" label="市町村" options={[{ value: "a", label: "A" }]} />);
+    const markup = html(<FormField type="select" name="city" label="地域" options={[{ value: "a", label: "A" }]} />);
     expect(markup).toContain('<option value="" selected="">選んでください</option>');
   });
 

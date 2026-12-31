@@ -21,7 +21,7 @@ const rows: Row[] = [
 
 const columns: DataTableColumn<Row>[] = [
   { key: "name", header: "名称", cell: (r) => r.name, sortKey: "name", width: "40%" },
-  { key: "city", header: "市町村", cell: (r) => r.city },
+  { key: "city", header: "地域", cell: (r) => r.city },
   { key: "updated", header: "更新日", cell: (r) => r.updated, sortKey: "updated", align: "end" },
 ];
 
@@ -83,7 +83,7 @@ describe("DataTable", () => {
   });
 
   it("labels every cell with its column header, so the card layout can show it", () => {
-    expect(table()).toContain('<td data-label="市町村">みなみ市</td>');
+    expect(table()).toContain('<td data-label="地域">みなみ市</td>');
   });
 
   it("applies the column width and alignment", () => {

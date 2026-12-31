@@ -10,7 +10,7 @@
 
 | ディレクトリ | 中身 | 技術 |
 | --- | --- | --- |
-| `web/` | 公開ページと管理画面 | Next.js、React、素のCSS（部品はテンプレート`knk1313/blog-ui-template`から複製） |
+| `web/` | 公開ページと管理画面 | Next.js、React、素のCSS（部品はテンプレート`knk1313/blog-ui-template`のコピー） |
 | `pipeline/` | 情報源の取得、抽出、検証、照合 | Python 3.13、uv、Claude API |
 | `supabase/` | マイグレーション、初期データ、DBのテスト | Supabase（PostgreSQL、PostGIS、PGroonga） |
 | `docs/` | 設計と運用の文書 | Markdown |
