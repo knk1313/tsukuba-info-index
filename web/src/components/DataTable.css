@@ -32,6 +32,9 @@
   margin-block: calc((var(--text-sm) * var(--leading-normal) - 22px) / 2);
   vertical-align: calc(var(--glyph-middle) * (var(--text-sm) - 1em));
 }
+.bu-table td .bu-prov {
+  vertical-align: calc(var(--glyph-middle) * (var(--text-sm) - 1em));
+}
 .bu-table tbody tr:last-child td {
   border-bottom: 0;
 }
