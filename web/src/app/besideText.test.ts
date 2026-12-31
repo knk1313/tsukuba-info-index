@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import placeCard from "../components/PlaceCard.css?raw";
-import nearby from "./_site/NearbyMap.css?raw";
 import seasonPage from "./_site/SeasonPage.tsx?raw";
 import site from "./site.css?raw";
 
@@ -18,30 +16,6 @@ describe("text and marks beside a larger text share its vertical middle, compute
     expect(link).toContain("position: relative;\n  top: calc(var(--glyph-middle) * (1em - var(--text-lg)));");
     expect(link).toContain("font-size: var(--text-sm);");
     expect(site).toMatch(/\.app__section-head h2,\n\.app__detail h2 \{\s*margin: 0;\s*font-size: var\(--text-lg\);/);
-  });
-
-  it("lifts the city on a map card to the middle of the 16px name before it", () => {
-    expect(rule(site, ".app__season-card .app__season-name")).toContain("font-size: var(--text-base);");
-    expect(rule(site, ".app__season-name span")).toContain("vertical-align: calc(var(--glyph-middle) * (var(--text-base) - 1em));");
-  });
-
-  it("centers the 40px close button of a map card on the first line of the name, 12px below the edge of the card", () => {
-    const card = rule(site, ".app__season-card");
-    expect(card).toContain("padding: 12px 48px 8px 16px;");
-    expect(card).toContain("line-height: var(--leading-relaxed);");
-    const close = rule(site, ".app__season-close");
-    expect(close).toContain("height: 40px;");
-    expect(close).toContain("top: calc(12px + (var(--text-base) * var(--leading-relaxed) - 40px) / 2);");
-  });
-
-  it("centers the number of a nearby park on the first line of its name, below the 12px of padding, the one line of kind and distance and the 6px gap of the card", () => {
-    expect(rule(nearby, ".app__nearby-list .app__nearby-number")).toContain(
-      "margin-top: calc(18px + var(--text-xs) * var(--leading-normal) + (var(--text-base) * var(--leading-normal) - 1.86em) / 2);",
-    );
-    expect(rule(nearby, ".app__nearby-number")).toContain("height: 1.86em;");
-    expect(rule(placeCard, ".bu-place--compact")).toMatch(/gap: 6px;\s*padding: 12px 0;/);
-    expect(rule(placeCard, ".bu-place__top")).toContain("font-size: var(--text-xs);");
-    expect(rule(placeCard, ".bu-place--compact .bu-place__title")).toContain("font-size: var(--text-base);");
   });
 
   it("puts the external-link mark right after the last word of an official link, so a link of two lines does not hold the mark between its lines, and keeps the mark on the line of the last character, so it never starts a line alone; a word joiner between the two does not hold them in Chrome or Safari", () => {

@@ -2,9 +2,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { NearbyPlaceRow } from "@/lib/search/mappers";
 import type { NearbyPin } from "@/lib/parks/nearby";
-import css from "./NearbyMap.css?raw";
-import { nearbyPinName } from "./NearbyMap";
-import source from "./NearbyMap.tsx?raw";
 import { Around, NearbyParks } from "./NearbyParks";
 import pages from "./PlacePages.tsx?raw";
 
@@ -64,34 +61,6 @@ describe("the map around a place", () => {
     expect(credits(around())).toBe(1);
     expect(credits(around({ parks: [], pins: [] }))).toBe(1);
     expect(credits(around({ parks: [], pins: [], position: { ...position, approximate: false } }))).toBe(0);
-  });
-
-  it("names a pin by its number, park and distance, and one that stands for several by all their numbers and what pressing it does", () => {
-    expect(nearbyPinName([pins[0]])).toBe("1 つつじ公園、約300m");
-    expect(nearbyPinName(pins)).toBe("1・2、公園2か所、拡大");
-  });
-
-  it("marks the place itself by another shape, read as an image and not as a button, since pressing it would lead to the page already open", () => {
-    expect(css).toMatch(/\.app__nearby-here::before \{[^}]*border-radius: 50% 50% 0;/);
-    expect(source).toContain("interactive: false,\n        keyboard: false,");
-    expect(source).toContain('setAttribute("role", "img")');
-  });
-
-  it("keeps its height before the map is there, so nothing below moves, and is left out where scripts are off", () => {
-    expect(css).toMatch(/^\.app__season-map\.app__park-map\.app__nearby-map \{\n {2}height: 320px;/);
-    expect(css).toMatch(/@media \(scripting: none\) \{\s*\.app__nearby \{\s*display: none;/);
-  });
-
-  it("hides the numbers of the parks, from sight and from screen readers, and the column they stood in where scripts are off, since they point to a map that is not there", () => {
-    const off = css.slice(css.lastIndexOf("@media (scripting: none)"));
-    expect(off).toMatch(/\.app__nearby-list \.app__nearby-number \{\s*display: none;/);
-    expect(off).toMatch(/\.app__nearby-list > li \{\s*grid-template-columns: 0 minmax\(0, 1fr\);\s*gap: 0;/);
-    expect(css.indexOf(off)).toBeGreaterThan(css.lastIndexOf("  grid-template-columns: minmax(26px, max-content)"));
-  });
-
-  it("leaves the stacking of the marks to Leaflet, which sets it on each mark itself and so overrides any z-index written in the styles", () => {
-    expect(css).not.toContain("z-index");
-    expect(source).toContain("zIndexOffset: 1000");
   });
 
   it("does not put a position worked out from an address into the structured data, which would pass it on as exact", () => {

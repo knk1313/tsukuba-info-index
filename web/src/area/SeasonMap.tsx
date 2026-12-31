@@ -1,13 +1,14 @@
 "use client";
 
 import type { DivIcon, LayerGroup, Map as LeafletMap } from "leaflet";
-import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
-import { CloseIcon, ExternalIcon } from "@/components";
-import { BLOOM_STAGES } from "@/lib/seasons/bloom";
-import { flowerSvg } from "@/lib/seasons/flower-marks";
-import { backgroundMissing, groupPins } from "@/lib/seasons/pins";
-import type { BloomStage } from "@/lib/seasons/types";
+import { CloseIcon, ExternalIcon } from "../components";
+import { BLOOM_STAGES, type BloomStage } from "./bloom-stages";
+import { flowerSvg } from "./flower-marks";
+import { backgroundMissing, groupPins } from "./pins";
+import "./TileMap.css";
+import "./SeasonMap.css";
+import "leaflet/dist/leaflet.css";
 
 export interface MapPlace {
   id: string;

@@ -2,8 +2,9 @@
 
 import type { Map as LeafletMap, Marker } from "leaflet";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type RefObject } from "react";
-import { cx } from "@/components/cx";
-import { backgroundMissing } from "@/lib/seasons/pins";
+import { cx } from "../components/cx";
+import { backgroundMissing } from "./pins";
+import "./TileMap.css";
 
 const TILES = "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png";
 const TILE_CREDIT = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';

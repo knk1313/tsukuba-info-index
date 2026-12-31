@@ -1,5 +1,6 @@
-import { AmenityName } from "@/components";
-import type { ParkFeature } from "@/lib/parks/parks";
+import { AmenityName } from "../components";
+import type { ParkFeature } from "./park";
+import "./ParkFeatures.css";
 
 export function FeatureName({ feature, size }: { feature: ParkFeature; size: number }) {
   return <AmenityName amenity={{ key: feature, value: "yes" }} size={size} />;
