@@ -1,15 +1,9 @@
-import type { ReactNode } from "react";
-import type { SeasonLookSlug } from "@/lib/seasons/looks";
+import type { SceneArt } from "./LookScene";
 import {
   BareTree, Birds, CarpPole, CherryTree, Conifer, Egret, Firework, Ginkgo, Hydrangea, Kite, Lanterns, LitTree, MapleLeaves, Pampas, Pine, PlumTree, RoundTree, Specks, Torii, discs,
-} from "./season-shapes";
+} from "./scene-shapes";
 
-export interface SeasonArt {
-  sky?: ReactNode;
-  behind?: ReactNode;
-  front: ReactNode;
-  wide?: ReactNode;
-}
+export type SeasonLookSlug = "newyear" | "winter" | "ume" | "sakura" | "koinobori" | "taue" | "tsuyu" | "natsumatsuri" | "autumn" | "koyo" | "illumination";
 
 const n = (value: number) => Math.round(value);
 
@@ -43,7 +37,7 @@ const Seedlings = ({ color }: { color: string }) => (
   />
 );
 
-export const SEASON_ART: Record<SeasonLookSlug, SeasonArt> = {
+export const SEASON_ART: Record<SeasonLookSlug, SceneArt> = {
   newyear: {
     behind: <path d={discs([[722, 150, 27]])} fill="#dc4f33" />,
     front: (

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ExternalTransmission } from "./ExternalTransmission";
 import footer from "../../_site/SiteFooter.tsx?raw";
 import page from "./page.tsx?raw";
-import css from "../../site.css?raw";
+import css from "@/area/page.css?raw";
 
 describe("external transmission notice", () => {
   it("names GA4, what is sent, why, and how to opt out while analytics is on", () => {

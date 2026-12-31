@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
+import { currentItem } from "@/area/SiteHeader";
 import { NavMenu } from "@/components";
 
 const ITEMS = [
@@ -15,7 +16,7 @@ const ITEMS = [
 
 function CurrentNav() {
   const pathname = usePathname();
-  const current = ITEMS.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))?.href;
+  const current = currentItem(ITEMS, pathname);
   return <NavMenu label="サイトのメニュー" items={ITEMS} current={current} />;
 }
 

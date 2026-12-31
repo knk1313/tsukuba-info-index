@@ -49,6 +49,6 @@ describe("finding a city's events by venue", () => {
     const events = region.slice(region.lastIndexOf('if (kind.kind === "event") {'), region.lastIndexOf("} else {"));
     expect(events).toContain('if (region.region_type === "city" && !category && page === 1) venues = await cityVenues(region, now);');
     expect(region.match(/await cityVenues\(/g)).toHaveLength(1);
-    expect(region.indexOf("<VenueEvents")).toBeLessThan(region.indexOf('<div className="app__events-main">'));
+    expect(region.indexOf("<VenueEvents")).toBeLessThan(region.indexOf("<ResultsColumn>"));
   });
 });

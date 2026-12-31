@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
-import { DataTable, EntityHeader, EventCard, ExternalIcon, ShortcutLinks, SourceAttribution } from "@/components";
-import { BloomBand } from "./BloomBand";
+import { DataTable, EntityHeader, EventCard, ShortcutLinks, SourceAttribution } from "@/components";
+import { BloomBand } from "@/area/BloomBand";
+import { CardGrid } from "@/area/CardGrid";
+import { FactTable } from "@/area/FactTable";
+import { GuideItem, OfficialLink } from "@/area/GuideItem";
+import { DetailSection } from "@/area/Sections";
 import { MapLink } from "./MapLink";
 import { NextStep } from "./NextStep";
 import { SeasonMapSection } from "./SeasonMapSection";
@@ -26,14 +30,12 @@ import {
   type Festival,
   type NightSpot,
   type SeasonGuide,
-  type SeasonLink,
   type SeasonSpot,
 } from "@/lib/seasons";
 import { loadBloomReports } from "@/lib/seasons/bloom-store";
 import { bloomBand } from "@/lib/seasons/thirds";
 import { breadcrumbJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
-import { SeasonFacts } from "./SeasonFacts";
 
 function guideFor(slug: string): SeasonGuide {
   const guide = SEASON_GUIDES.find((g) => g.slug === slug);
@@ -65,27 +67,12 @@ export async function SeasonPage({ slug }: { slug: string }) {
   );
 }
 
-function OfficialLink({ to }: { to: SeasonLink }) {
-  return (
-    <a href={to.url} target="_blank" rel="noopener" data-outbound="official">
-      <span className="app__guide-text">
-        {to.name.slice(0, -1)}
-        <span className="app__guide-end">
-          {to.name.slice(-1)}
-          <ExternalIcon size={13} />
-        </span>
-      </span>
-      <span className="bu-entity__sr">（新しいタブで開きます）</span>
-    </a>
-  );
-}
-
 function FestivalBlock({ festival, checkedAt, now }: { festival: Festival; checkedAt: string; now: Date }) {
   const schedule = festivalSchedule(festival, checkedAt, now);
   return (
-    <article className="app__guide-item">
-      <h3>{festival.name}</h3>
-      <SeasonFacts
+    <GuideItem title={festival.name}>
+      <FactTable
+        hideEmpty
         facts={[{ term: "日程", value: schedule.text }, { term: "場所", value: festival.place }, ...(schedule.announced ? festival.facts : [])]}
       />
       {schedule.announced ? (
@@ -95,30 +82,28 @@ function FestivalBlock({ festival, checkedAt, now }: { festival: Festival; check
           <OfficialLink to={festival.official} />
         </p>
       )}
-    </article>
+    </GuideItem>
   );
 }
 
 function SpotBlock({ spot, city }: { spot: SeasonSpot; city: string }) {
   return (
-    <article className="app__guide-item" id={spot.id}>
-      <h3>{spot.name}</h3>
+    <GuideItem id={spot.id} title={spot.name}>
       {spot.lead && <p>{spot.lead}</p>}
-      <SeasonFacts facts={spot.address ? [...spot.facts, { term: "住所", value: spot.address }] : spot.facts} />
+      <FactTable hideEmpty facts={spot.address ? [...spot.facts, { term: "住所", value: spot.address }] : spot.facts} />
       <div className="app__guide-links">
         <OfficialLink to={spot.official} />
         <MapLink name={spot.name} address={spot.address} city={city} named />
         {spot.detail && <Link href={spot.detail}>{spot.name}の設備と周辺の情報</Link>}
       </div>
-    </article>
+    </GuideItem>
   );
 }
 
 function BloomSection({ table, now }: { table: BloomTable; now: Date }) {
   const band = bloomBand(table.rows, now);
   return (
-    <section className="app__detail">
-      <h2>{table.heading}</h2>
+    <DetailSection heading={table.heading}>
       {band ? (
         <BloomBand band={band} />
       ) : (
@@ -135,7 +120,7 @@ function BloomSection({ table, now }: { table: BloomTable; now: Date }) {
         />
       )}
       <p className="app__guide-note">{table.note}</p>
-    </section>
+    </DetailSection>
   );
 }
 
@@ -143,8 +128,7 @@ function NightSection({ spots, flower }: { spots: readonly NightSpot[]; flower: 
   if (spots.length === 0) return null;
   const heading = `夜に${flower}を見られる場所`;
   return (
-    <section className="app__detail">
-      <h2>{heading}</h2>
+    <DetailSection heading={heading}>
       <DataTable
         caption={heading}
         layout="table"
@@ -156,7 +140,7 @@ function NightSection({ spots, flower }: { spots: readonly NightSpot[]; flower: 
         ]}
       />
       <p className="app__guide-note">点灯の日時は年によって変わります。</p>
-    </section>
+    </DetailSection>
   );
 }
 
@@ -192,34 +176,37 @@ export function SeasonContent({
         <BloomSection key={table.heading} table={table} now={now} />
       ))}
       {guide.festivals.length > 0 && (
-        <section className="app__detail">
-          <h2>{guide.flower}の祭りの日程</h2>
+        <DetailSection heading={<>{guide.flower}の祭りの日程</>}>
           {guide.festivals.map((festival) => (
             <FestivalBlock key={festival.name} festival={festival} checkedAt={guide.checkedAt} now={now} />
           ))}
-        </section>
+        </DetailSection>
       )}
       {festivalLeads && map}
       {events.length > 0 && (
-        <section className="app__detail">
-          <h2>これからの{guide.flower}のイベント</h2>
-          <div className="app__event-grid">
+        <DetailSection heading={<>これからの{guide.flower}のイベント</>}>
+          <CardGrid>
             {events.map((row) => (
               <EventCard key={row.public_id} event={toEventSummary(row)} now={now.toISOString()} layout="compact" headingLevel={3} />
             ))}
-          </div>
-        </section>
+          </CardGrid>
+        </DetailSection>
       )}
       <NightSection spots={nightSpots(guide)} flower={guide.flower} />
       {cities.map((c) => (
-        <section key={c.slug} id={c.slug} className="app__detail">
-          <h2>
-            {c.name}の{guide.linkLabel}
-          </h2>
+        <DetailSection
+          key={c.slug}
+          id={c.slug}
+          heading={
+            <>
+              {c.name}の{guide.linkLabel}
+            </>
+          }
+        >
           {c.spots.map((spot) => (
             <SpotBlock key={spot.id} spot={spot} city={c.name} />
           ))}
-        </section>
+        </DetailSection>
       ))}
       {guide.tables.filter((table) => !table.first).map((table) => (
         <BloomSection key={table.heading} table={table} now={now} />

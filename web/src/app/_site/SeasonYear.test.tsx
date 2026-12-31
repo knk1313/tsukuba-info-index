@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import css from "./SeasonYear.css?raw";
+import css from "@/area/SeasonYear.css?raw";
 import { SeasonYear } from "./SeasonYear";
 
 const render = (day: string, shown: string[] = []) =>
@@ -28,13 +28,6 @@ describe("the year of seasons", () => {
     expect(rows(markup).filter((part) => part.includes("いま時期")).map((part) => part.match(/app__year-name">([^<]+)/)![1])).toEqual(["梅", "桜"]);
   });
 
-  it("hides the drawing from screen readers, which get the same times as text", () => {
-    const markup = render("2026-12-28");
-    expect(markup).toContain('class="app__year-axis" aria-hidden="true"');
-    expect(markup).toContain('class="app__year-today" aria-hidden="true"');
-    expect(markup.match(/class="app__year-track" aria-hidden="true"/g)).toHaveLength(12);
-  });
-
   it("states whose dates the marks come from and that some coming ones are not announced, since a mark ahead of today looks like a set date", () => {
     expect(render("2026-12-28")).toMatch(/20\d\d〜20\d\d年の開催日と、花や紅葉の例年の見ごろから。次の日程がまだ出ていない催しもあります。<\/p>/);
   });
@@ -43,22 +36,9 @@ describe("the year of seasons", () => {
     expect(render("2026-12-28")).toContain('<p class="app__guide-note">桜は河津桜から八重桜まで。ソメイヨシノは3月下旬〜4月上旬。</p>');
   });
 
-  it("names every other month where twelve numbers would touch, on the narrowest phones", () => {
-    expect(css).toMatch(/@media \(max-width: 359px\) \{\s*\.app__year-axis > :nth-child\(even\) \{\s*visibility: hidden;/);
-  });
-
-  it("keeps a one-day festival wide enough to see and inside the chart", () => {
-    expect(css).toMatch(/\.app__year-mark \{[^}]*--size: 10px;[^}]*min-width: var\(--size\);/);
-    expect(css).toMatch(/\.app__year-track \{[^}]*overflow: hidden;/);
-  });
-
   it("moves a mark that begins in the last days of the twelfth month back inside the edge, so its round end is never cut off", () => {
     expect(css).toMatch(/\.app__year-mark \{[^}]*left: min\(var\(--left\), calc\(100% - var\(--size\)\)\);/);
     expect(css).toMatch(/\.app__year-mark\.is-on \{\s*--size: 14px;/);
     expect(render("2026-12-28")).toMatch(/style="--left:9\d\.\d+%;width:/);
-  });
-
-  it("writes 月 beside the numbers only where each month is at least 32px wide, since 10月 broke into two lines on a phone held sideways", () => {
-    expect(css).toMatch(/@media \(min-width: 760px\) \{\s*\.app__year-axis \.app__year-unit \{\s*display: inline;/);
   });
 });

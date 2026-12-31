@@ -1,7 +1,22 @@
 import type { CSSProperties } from "react";
-import { cx } from "@/components/cx";
-import type { BloomBandData } from "@/lib/seasons/thirds";
+import { cx } from "../components/cx";
 import "./BloomBand.css";
+
+export interface BandRow {
+  label: string;
+  when: string;
+  where: string;
+  start: number;
+  length: number;
+  on: boolean;
+}
+
+export interface BloomBandData {
+  months: { month: number; thirds: string[] }[];
+  count: number;
+  today: number | null;
+  rows: BandRow[];
+}
 
 export function BloomBand({ band }: { band: BloomBandData }) {
   const { months, count, today, rows } = band;

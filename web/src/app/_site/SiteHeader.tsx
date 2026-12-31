@@ -1,15 +1,12 @@
-import Link from "next/link";
+import { SiteHeader as Header } from "@/area/SiteHeader";
 import { SiteNav } from "./SiteNav";
 import { SiteSearch } from "./SiteSearch";
 
 export function SiteHeader() {
   return (
-    <header className="app__header">
-      <Link className="app__logo" href="/">
-        つくばについて
-      </Link>
+    <Header name="つくばについて">
       <SiteNav />
       <SiteSearch />
-    </header>
+    </Header>
   );
 }

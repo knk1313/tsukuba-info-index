@@ -9,6 +9,7 @@ import { listParks } from "@/lib/search/repository";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
 import { ParkFinder } from "./ParkFinder";
+import { EmptyState } from "@/area/EmptyState";
 
 const HEADING = "つくば周辺の公園マップ";
 const BREADCRUMBS = [
@@ -57,7 +58,7 @@ export function ParkMapContent({ parks }: { parks: readonly Park[] }) {
       {parks.length > 0 ? (
         <ParkFinder parks={withCheckedPlay(parks)}>{hasCheckedPlay(parks) && <CheckedPlayCredit />}</ParkFinder>
       ) : (
-        <p className="app__empty">公園はまだありません。</p>
+        <EmptyState>公園はまだありません。</EmptyState>
       )}
     </main>
   );

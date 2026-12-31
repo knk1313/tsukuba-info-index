@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import placeCard from "../components/PlaceCard.css?raw";
 import nearby from "./_site/NearbyMap.css?raw";
-import seasonPage from "./_site/SeasonPage.tsx?raw";
+import seasonPage from "../area/GuideItem.tsx?raw";
+import common from "../area/page.css?raw";
 import site from "./site.css?raw";
 
 function rule(css: string, selector: string): string {
@@ -13,11 +14,11 @@ const MARK = ".app__guide-text svg,\n.app__guide-jump svg";
 
 describe("text and marks beside a larger text share its vertical middle, computed from the sizes, with no pixel nudge tuned by eye", () => {
   it("lifts the 14px link of a section head from the baseline of the 18px heading to its middle, and keeps it on the first line of a heading that wraps; the link is moved, not centered as a box, because two links in one head carry their own padding", () => {
-    expect(rule(site, ".app__section-head")).toContain("align-items: baseline;");
+    expect(rule(common, ".app__section-head")).toContain("align-items: baseline;");
     const link = rule(site, ".app__section-head a");
     expect(link).toContain("position: relative;\n  top: calc(var(--glyph-middle) * (1em - var(--text-lg)));");
     expect(link).toContain("font-size: var(--text-sm);");
-    expect(site).toMatch(/\.app__section-head h2,\n\.app__detail h2 \{\s*margin: 0;\s*font-size: var\(--text-lg\);/);
+    expect(common).toMatch(/\.app__section-head h2,\n\.app__detail h2 \{\s*margin: 0;\s*font-size: var\(--text-lg\);/);
   });
 
   it("lifts the city on a map card to the middle of the 16px name before it", () => {
