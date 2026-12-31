@@ -2,9 +2,9 @@ import logging
 import re
 import warnings
 import xml.etree.ElementTree as ElementTree
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Literal
 from urllib.parse import urldefrag, urljoin, urlsplit
 
@@ -17,6 +17,7 @@ from tsukuba_pipeline.adapters.base import (
     FetchFailure,
     PermanentExtractError,
     SourceSpec,
+    japan_today,
 )
 from tsukuba_pipeline.adapters.event_checks import CheckedEvent, event_checks, marked, with_check
 from tsukuba_pipeline.extract_ai import (
@@ -110,6 +111,9 @@ class AIEventAdapter:
     method: str = "ai"
     prompt_version: str = PROMPT_VERSION
     checks: Mapping[str, CheckedEvent] | None = None
+    month_url: str | None = None
+    months_ahead: int = 2
+    today: Callable[[], date] = japan_today
 
     def bind(self, model: PageModel, budget: AIBudget, summary_model: SummaryModel | None = None) -> "AIEventAdapter":
         prompt_version = self.prompt_version if summary_model is None else f"{PROMPT_VERSION}+{SUMMARY_PROMPT_VERSION}"
@@ -126,13 +130,30 @@ class AIEventAdapter:
     def model_name(self) -> str | None:
         return self.model.model if self.model else None
 
+    def month_listing_urls(self) -> list[str]:
+        if self.month_url is None:
+            return []
+        today = self.today()
+        months = [today.year * 12 + today.month - 1 + ahead for ahead in range(1, self.months_ahead + 1)]
+        return [self.month_url.format(year=month // 12, month=month % 12 + 1) for month in months]
+
     def fetch(self, fetcher: PoliteFetcher) -> Sequence[FetchResult]:
         listing = fetcher.get(self.listing_url)
         links = rss_links(listing.body) if self.listing_kind == "rss" else html_links(listing.body, self.listing_url)
         host = urlsplit(self.listing_url).netloc
         documents = FetchedDocuments([listing])
-        corrections = self.corrections
         listed = select_links(links, host, self.include, self.exclude, self.max_pages)
+        for month_url in self.month_listing_urls():
+            try:
+                month = fetcher.get(month_url)
+                if not led_elsewhere(month):
+                    links = html_links(month.body, month_url)
+                    listed += select_links(links, host, self.include, self.exclude, self.max_pages)
+            except Exception as error:
+                log.warning("skip %s: %r", month_url, error)
+                if not page_gone(error):
+                    documents.failures.append(FetchFailure(url=month_url, message=repr(error)))
+        corrections = self.corrections
         known = select_links(self.known_pages, host, None, None, len(self.known_pages))
         for url in dict.fromkeys(listed + known):
             try:
@@ -248,6 +269,9 @@ AI_EVENT_ADAPTERS: tuple[AIEventAdapter, ...] = (
         listing_kind="html",
         include=r"/event/",
         exclude=r"calendar\.cgi",
+        month_url=(
+            "https://www.city.toride.ibaraki.jp/cgi-bin/event_cal_multi/calendar.cgi?type=2&year={year}&month={month}"
+        ),
     ),
     AIEventAdapter(
         spec=_spec(
@@ -262,5 +286,6 @@ AI_EVENT_ADAPTERS: tuple[AIEventAdapter, ...] = (
         listing_url="https://www.city.ryugasaki.ibaraki.jp/event/calendar/list_calendar.html",
         listing_kind="html",
         exclude=r"list_calendar|/index\.html$",
+        month_url="https://www.city.ryugasaki.ibaraki.jp/event/calendar/list_calendar{year}{month:02d}.html",
     ),
 )
