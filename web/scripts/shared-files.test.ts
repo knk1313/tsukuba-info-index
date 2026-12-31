@@ -22,7 +22,7 @@ describe("the files this site shares with the site of 横浜・川崎", () => {
     expect(shared.files.filter((path) => /^(?:package|template-)/.test(path))).toEqual([]);
   });
 
-  it("are not merged by themselves before 2027-01-26, since the effect of the pages in search results is measured until then and a copy could change them", () => {
-    expect(readFileSync(join(web, "../.github/workflows/template-sync.yml"), "utf8")).toContain('MERGE_ITSELF_FROM: "2027-01-26"');
+  it("are not merged by themselves before 2027-01-28, since the effect of the pages in search results is measured until then and a copy could change them", () => {
+    expect(readFileSync(join(web, "../.github/workflows/template-sync.yml"), "utf8")).toContain('MERGE_ITSELF_FROM: "2027-01-28"');
   });
 });
