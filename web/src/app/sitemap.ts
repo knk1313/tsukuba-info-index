@@ -9,25 +9,27 @@ import { PLACE_KINDS } from "@/lib/places";
 import { contentChangedAt, listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { SEASON_GUIDES, seasonPath } from "@/lib/seasons";
 import { INDEX_THRESHOLDS, absoluteUrl, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
-import { detailLastmod } from "@/lib/seo/lastmod";
+import { REGION_SUMMARIES_CHANGED_ON, detailLastmod } from "@/lib/seo/lastmod";
 
-async function regionUrls(): Promise<string[]> {
-  const urls: string[] = [];
+async function regionEntries(): Promise<MetadataRoute.Sitemap> {
+  const entries: MetadataRoute.Sitemap = [];
   for (const region of await listRegions()) {
     const summaries = summarize(await regionCounts(region.slug));
-    if (meetsThreshold(regionTotal(summaries), INDEX_THRESHOLDS.areaSummary)) urls.push(regionPath(region.slug));
+    if (meetsThreshold(regionTotal(summaries), INDEX_THRESHOLDS.areaSummary)) {
+      entries.push({ url: absoluteUrl(regionPath(region.slug)), lastModified: REGION_SUMMARIES_CHANGED_ON });
+    }
     for (const summary of summaries) {
       if (regionListIndexable({ regionType: region.region_type, kind: summary.kind.kind, count: summary.total })) {
-        urls.push(regionPath(region.slug, summary.kind.segment));
+        entries.push({ url: absoluteUrl(regionPath(region.slug, summary.kind.segment)) });
       }
       for (const category of summary.categories) {
         if (regionListIndexable({ regionType: region.region_type, kind: summary.kind.kind, category: category.slug, count: category.count })) {
-          urls.push(regionPath(region.slug, summary.kind.segment, category.slug));
+          entries.push({ url: absoluteUrl(regionPath(region.slug, summary.kind.segment, category.slug)) });
         }
       }
     }
   }
-  return urls;
+  return entries;
 }
 
 async function landingUrls(now: Date): Promise<string[]> {
@@ -56,12 +58,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheLife("hours");
   const now = new Date();
-  const [entities, changedAt, regions, landings] = await Promise.all([listIndexableEntities(), contentChangedAt(), regionUrls(), landingUrls(now)]);
+  const [entities, changedAt, regions, landings] = await Promise.all([listIndexableEntities(), contentChangedAt(), regionEntries(), landingUrls(now)]);
   return [
     ...["/", "/events", "/calendar", "/facilities", "/spots", "/workspaces", "/areas", "/seasons"].map((path) => ({ url: absoluteUrl(path) })),
     ...SEASON_GUIDES.map((guide) => ({ url: absoluteUrl(seasonPath(guide)), lastModified: guide.checkedAt })),
     ...landings.map((path) => ({ url: absoluteUrl(path).replaceAll("&", "&amp;") })),
-    ...regions.map((path) => ({ url: absoluteUrl(path) })),
+    ...regions,
     ...entities.map((entity) => ({
       url: absoluteUrl(entity.kind === "event" ? eventPath(entity.public_id) : placePath(entity.kind, entity.public_id)),
       lastModified: detailLastmod(entity.kind, changedAt.get(entity.public_id), now),
