@@ -48,7 +48,7 @@ Webアプリと、データの収集・加工の仕組み（パイプライン�
 - イベント、施設、スポットの詳細ページは、ページごとキャッシュする。ビルドのときに公開中のIDのページを作り、それ以降に公開されたものは、初めて開かれたときに作る。開催中や終了などの日時で決まる表示は、最長5分ほど遅れて変わる
 - 一覧の検索条件はURLのクエリパラメーターから読む。絞り込みのフォームはJavaScriptがなくても送信できるようにする
 - 管理画面は`/admin`の下に置き、Supabase Authでログインした管理者だけが使える。書き込みはサーバー側の処理（Server Actions）で行い、RLSで管理者に限る
-- 部品はテンプレートから複製して`web/src/components`に置く。テンプレートと同じく、部品の種類を並べて見る画面`/canvas`を持つ
+- 部品はテンプレートからコピーして`web/src/components`と`web/src/area`に置く。データを渡す薄い部品だけを`web/src/app/_site`に置く。テンプレートと同じく、部品の種類を並べて見る画面`/canvas`を持つ
 - 全てのリクエストは、ページを作る前に`web/src/proxy.ts`を通る。プレビューのBasic認証、本番の正規のホストへの転送、形の合わないURL、公開中のデータがない詳細ページ、地域やカテゴリがない地域別ページの`404`、管理画面のログインの確認をここで行う
 - セキュリティ用のHTTPヘッダー（CSP、`X-Frame-Options`など）は、`web/src/lib/security-headers.ts`で決める。`next.config.ts`で全てのページに付ける。書体（Noto Sans JP）は外部から読まず、自分のサイトから配る
 - 書体の定義は`web/src/styles/noto-sans-jp.css`を使う。かなと漢字がどのブラウザでも行の縦の中央に来るよう、書体のファイル（WOFF2）の中の高さの数値を書き換えて配る。CSSの`ascent-override`は、Safariでは27.3からしか効かないため使わない。数値と理由は`web/src/styles/fontMetrics.ts`とそのテストにある。書き換えたファイルはGitに入れず、`npm run build`と`npm run dev`の前に`npm run fonts`が自動で作る。`@fontsource/noto-sans-jp`を更新したら、`web/`で`npm run fonts`を実行し、変わった`noto-sans-jp.css`をコミットする。テンプレートは今も`ascent-override`を使うため、テンプレート側の`fontMetrics.ts`の変更は自動では取り込めない

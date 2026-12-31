@@ -19,7 +19,6 @@ import { ShortcutIcon, type ShortcutIconName } from "../area/ShortcutIcon";
 import { SiteFooter } from "../area/SiteFooter";
 import { SiteHeader } from "../area/SiteHeader";
 import { SiteSearchField } from "../area/SiteSearchField";
-import { SmoothScroll } from "../area/SmoothScroll";
 import { NavMenu } from "../components/NavMenu";
 import type { CanvasGroup } from "./types";
 import "../area/page.css";
@@ -71,29 +70,29 @@ const MENU = [
   { label: "公共施設", href: "/facilities" },
 ];
 
-export const AREA_GROUPS_C: readonly CanvasGroup[] = [
-  group("bloom-band", "BloomBand", [
+export const AREA_FRAME_GROUPS: readonly CanvasGroup[] = [
+  group("area-bloom-band", "BloomBand", [
     slot("今日が帯の中", () => <BloomBand band={BAND} />),
     slot("時期の外", () => <BloomBand band={{ ...BAND, today: null }} />),
   ]),
-  group("season-year", "SeasonYear", [
+  group("area-season-year", "SeasonYear", [
     slot("注記あり", () => <SeasonYear months={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]} today={1} rows={YEAR} notes={["開催日と例年の見ごろから。"]} />),
     slot("注記なし", () => <SeasonYear months={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]} today={1} rows={YEAR} notes={[]} />),
   ]),
-  group("season-scene", "SeasonScene", [
+  group("area-season-scene", "SeasonScene", [
     slot("春", () => <LookTitle look={DAY} scene={<SeasonScene look={{ ...DAY, slug: "sakura" }} shapes={MOUNTAIN} />}>{title}</LookTitle>),
     slot("夏の夜", () => <LookTitle look={NIGHT} scene={<SeasonScene look={{ ...NIGHT, slug: "natsumatsuri" }} shapes={MOUNTAIN} />}>{title}</LookTitle>),
     slot("帯", () => <LookBand look={DAY} scene={<SeasonScene look={{ ...DAY, slug: "koinobori" }} shapes={MOUNTAIN} />} />),
   ]),
-  group("home-scene", "HomeScene", [
+  group("area-home-scene", "HomeScene", [
     slot("春", () => <LookTitle look={DAY} scene={<HomeScene look={{ ...DAY, slug: "sakura" }} shapes={HARBOUR} />}>{title}</LookTitle>),
     slot("夏の夜", () => <LookTitle look={NIGHT} scene={<HomeScene look={{ ...NIGHT, slug: "natsumatsuri" }} shapes={HARBOUR} />}>{title}</LookTitle>),
   ]),
-  group("season-mark", "SeasonMark", [
+  group("area-season-mark", "SeasonMark", [
     slot("初詣", () => <SeasonMark slug="newyear" />),
     slot("花", () => <SeasonMark slug="flowers" />),
   ]),
-  group("site-header", "SiteHeader", [
+  group("area-site-header", "SiteHeader", [
     slot("現在地あり", () => (
       <SiteHeader name="地域について">
         <NavMenu label="サイトのメニュー" items={MENU} current="/events" />
@@ -106,26 +105,20 @@ export const AREA_GROUPS_C: readonly CanvasGroup[] = [
       </SiteHeader>
     )),
   ]),
-  group("site-footer", "SiteFooter", [
+  group("area-site-footer", "SiteFooter", [
     slot("リンク1つ", () => (
       <SiteFooter>
         <a href="#top">外部送信について</a>
       </SiteFooter>
     )),
-    slot("スムーズスクロール（見た目なし）", () => (
-      <SiteFooter>
-        <SmoothScroll />
-        <a href="#top">案内</a>
-      </SiteFooter>
-    )),
   ]),
-  group("not-found-content", "NotFoundContent", [
+  group("area-not-found-content", "NotFoundContent", [
     slot("ページが見つからない", () => (
       <NotFoundContent shortcuts={[{ label: "今週末のイベント", href: "#top" }]} links={[{ href: "#top", label: "公共施設" }]} />
     )),
     slot("近道なし", () => <NotFoundContent shortcuts={[]} links={[{ href: "#top", label: "イベント" }]} />),
   ]),
-  group("shortcut-icon", "ShortcutIcon", [
+  group("area-shortcut-icon", "ShortcutIcon", [
     slot("すべての絵", () => (
       <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
         {ICON_NAMES.map((name) => (
@@ -135,7 +128,7 @@ export const AREA_GROUPS_C: readonly CanvasGroup[] = [
     )),
     slot("1つ", () => <ShortcutIcon name="tree" />),
   ]),
-  group("sections", "PageSection / DetailSection", [
+  group("area-sections", "PageSection / DetailSection", [
     slot("区画", () => (
       <PageSection heading="公共施設" links={[{ label: "すべて見る", href: "#top" }]}>
         <EmptyState>まだ掲載していません。</EmptyState>
@@ -147,7 +140,7 @@ export const AREA_GROUPS_C: readonly CanvasGroup[] = [
       </DetailSection>
     )),
   ]),
-  group("card-grid", "CardGrid", [
+  group("area-card-grid", "CardGrid", [
     slot("2枚", () => (
       <CardGrid>
         <Notice>カード1</Notice>
@@ -156,15 +149,15 @@ export const AREA_GROUPS_C: readonly CanvasGroup[] = [
     )),
     slot("0件", () => <EmptyState>条件に合うものはありません。</EmptyState>),
   ]),
-  group("fact-table", "FactTable", [
+  group("area-fact-table", "FactTable", [
     slot("2行", () => <FactTable facts={[{ term: "日時", value: "3月1日(月)" }, { term: "場所", value: "中央公園" }]} />),
     slot("補足つき", () => <FactTable facts={[{ term: "料金", value: <>無料<span className="app__fact-detail">材料費がかかります。</span></> }]} />),
   ]),
-  group("link-list", "LinkList / LinkGroups", [
+  group("area-link-list", "LinkList / LinkGroups", [
     slot("件数つき", () => <LinkList links={[{ href: "#top", label: "図書館", after: "（3件）" }, { href: "#top2", label: "公民館", after: "（5件）" }]} />),
     slot("見出しつき", () => <LinkGroups groups={[{ key: "a", heading: "公共施設", list: <LinkList links={[{ href: "#top", label: "図書館" }]} /> }]} />),
   ]),
-  group("results-layout", "ResultsLayout", [
+  group("area-results-layout", "ResultsLayout", [
     slot("絞り込みと件数", () => (
       <ResultsLayout filter={<div>絞り込み</div>}>
         <ResultsBar summary="3件" sort={<span>並び順</span>} />
@@ -177,7 +170,7 @@ export const AREA_GROUPS_C: readonly CanvasGroup[] = [
       </ResultsLayout>
     )),
   ]),
-  group("guide-item", "GuideItem", [
+  group("area-guide-item", "GuideItem", [
     slot("公式リンクつき", () => (
       <GuideItem title="春のまつり">
         <p className="app__guide-links">

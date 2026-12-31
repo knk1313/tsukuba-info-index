@@ -73,11 +73,13 @@ GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、�
 
 ## テンプレートの取り込み
 
-GitHub Actionsのワークフロー（`.github/workflows/template-sync.yml`）が、6時間ごとにテンプレートの`main`を見る。前回取り込んだコミット（`web/template-version`）から変わっていれば、取り込みのPRを作る。手で動かすこともできる。
+画面の部品はテンプレート（`knk1313/blog-ui-template`）が持ち、このリポジトリにはコピーを置く。部品の直し方は、テンプレートの[area-parts.md](https://github.com/knk1313/blog-ui-template/blob/main/docs/area-parts.md)に書く。
 
-- 写すのは`src/components`、`src/canvas`、`src/styles`、`src/theme.ts`の差分だけで、`web/`の同じ場所に当てる。新しい部品がフックを呼ぶか、その場でイベントの処理を書いていれば、先頭に`"use client"`を足す
-- テスト、lint、型チェックの結果をPRの本文に書く。PRをマージすると、本番にデプロイされる
-- サイトのCSS（`App.css`、`AdminPage.css`）や依存（`package.json`）が変わったとき、差分が当たらなかったときは、本文に書く。これらは手で合わせる
-- テンプレートの新しい版と、すでに同じ中身のファイル（`"use client"`とimportの書き換えを除く）には、差分を当てない。テンプレートとこのサイトの両方に、同じ変更を手で入れたときにぶつからないためである
+`.github/workflows/template-sync.yml`が、6時間ごとにテンプレートの`main`を見る。部品が違っていれば、丸ごとコピーしたPRを作る。手で動かすこともできる。
+
+- コピーする範囲は`web/scripts/template-sync.mts`にある
+- テスト、lint、型チェックがすべて通れば、PRを自動でマージする。落ちたときと、部品の使うパッケージが足りないときは、PRを開いたまま残す
+- 2027年1月25日までは自動でマージせず、`template-sync-held`のラベルを付けてPRのまま残す。まとめ公開の効果を測る間に、見た目が変わるのを防ぐためである。日付はワークフローの`MERGE_ITSELF_FROM`にある
+- ここで部品を直すと、`web/template-files.json`のハッシュと合わなくなり、`npm test`が落ちる
 - 新しい取り込みのPRを作るときは、前の取り込みのPRを閉じる
-- PRを作るには、リポジトリの設定で「Allow GitHub Actions to create and approve pull requests」を有効にしておく
+- リポジトリの設定で「Allow GitHub Actions to create and approve pull requests」を有効にしておく

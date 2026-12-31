@@ -102,5 +102,6 @@ Neither stops the following.
 - **Commit messages**: write them in Japanese. Start the first line with a type prefix such as `feat:` (`feat`, `fix`, `refactor`, `perf`, `chore`, `docs`, `test`, `ci`)
 - **Issues**: give the title a type prefix. Pick a template from `.github/ISSUE_TEMPLATE/` (`機能追加.md` or `バグ修正.md`) and fill in every item under its heading structure. Use `機能追加.md` for research tasks
 - **PRs**: fill in every item under the heading structure of `.github/pull_request_template.md`
+- **Parts of the screens**: never edit `web/src/components`, `web/src/area`, `web/src/canvas`, `web/src/theme.ts` or `web/src/styles/tokens.css` here. They are copies of `knk1313/blog-ui-template`; a test fails when they differ, and the next sync overwrites them. Change the part in that repository, and keep only the data and the props here. See [docs/operations.md](docs/operations.md#テンプレートの取り込み)
 - **Words on the public pages**: before adding or changing any, read [docs/site-copy.md](docs/site-copy.md). Do not explain what the screen already shows
 - **Code comments**: do not write them (see "Specs live in tests"). Write test names in English. Write the comments and docstrings that are allowed as exceptions in Japanese

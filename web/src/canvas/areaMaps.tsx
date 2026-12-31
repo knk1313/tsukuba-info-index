@@ -41,21 +41,21 @@ const spots = [spot("a", "北の池", 36.08, 140.11, "opening"), spot("b", "南�
 
 const one = (id: string, title: string, slots: CanvasComparison["slots"], minSlotWidth = 340): CanvasGroup => ({ id, title, comparisons: [{ id, title, minSlotWidth, slots }] });
 
-export const AREA_GROUPS_B: readonly CanvasGroup[] = [
-  one("tile-map", "地図の枠", [
-    { label: "読み込み中", render: () => <TileMap box={{ current: null }} status="waiting" bare={false} label="地図" /> },
-    { label: "読み込めない", render: () => <TileMap box={{ current: null }} status="failed" bare={false} label="地図" /> },
+export const AREA_MAP_GROUPS: readonly CanvasGroup[] = [
+  one("area-tile-map", "地図の枠", [
+    { label: "読み込み中", render: () => <div className="cv-map"><TileMap box={{ current: null }} status="waiting" bare={false} label="地図" /></div> },
+    { label: "読み込めない", render: () => <div className="cv-map"><TileMap box={{ current: null }} status="failed" bare={false} label="地図" /></div> },
   ]),
-  one("park-map", "公園の地図", [
-    { label: "印と名前", render: () => <ParkMap parks={parks} frame={parks} label="公園の地図" linksOf={links} /> },
-    { label: "駅つき", render: () => <ParkMap parks={parks} frame={parks} label="公園の地図" linksOf={links} station={{ name: "中央駅", point: { lat: 36.083, lng: 140.105 } }} /> },
+  one("area-park-map", "公園の地図", [
+    { label: "印と名前", render: () => <div className="cv-map"><ParkMap parks={parks} frame={parks} label="公園の地図" linksOf={links} /></div> },
+    { label: "駅つき", render: () => <div className="cv-map"><ParkMap parks={parks} frame={parks} label="公園の地図" linksOf={links} station={{ name: "中央駅", point: { lat: 36.083, lng: 140.105 } }} /></div> },
     { label: "印を押した札", render: () => <ParkCard park={parks[0]} href="#" directions="https://www.google.com/maps" onClose={noop} /> },
   ]),
-  one("nearby-map", "場所のまわりの地図", [
-    { label: "地図と注記", render: () => <AroundPlace map={<NearbyMap name="図書館" point={{ lat: 36.081, lng: 140.108 }} pins={pins} linksOf={links} />} /> },
+  one("area-nearby-map", "場所のまわりの地図", [
+    { label: "地図と注記", render: () => <div className="cv-map"><AroundPlace map={<NearbyMap name="図書館" point={{ lat: 36.081, lng: 140.108 }} pins={pins} linksOf={links} />} /></div> },
     { label: "番号つきの一覧", render: () => <NearbyParks parks={listed} heading="近くの公園" numbered /> },
   ]),
-  one("park-finder", "公園の絞り込みと一覧", [
+  one("area-park-finder", "公園の絞り込みと一覧", [
     {
       label: "絞り込み",
       render: () => (
@@ -96,7 +96,7 @@ export const AREA_GROUPS_B: readonly CanvasGroup[] = [
       ),
     },
   ]),
-  one("season-map", "名所の地図", [
+  one("area-season-map", "名所の地図", [
     {
       label: "地図と凡例",
       render: () => (
@@ -111,7 +111,7 @@ export const AREA_GROUPS_B: readonly CanvasGroup[] = [
     },
     { label: "印を押した札", render: () => <PlaceCard place={spots[0]} onClose={noop} /> },
   ]),
-  one("open-week", "1週間の開館時間", [
+  one("area-open-week", "1週間の開館時間", [
     { label: "週の図", render: () => <OpenWeek week={week} marks={{}} /> },
     {
       label: "帯の図",
@@ -125,7 +125,7 @@ export const AREA_GROUPS_B: readonly CanvasGroup[] = [
       ),
     },
   ]),
-  one("city-tiles", "地区のタイル図", [
+  one("area-city-tiles", "地区のタイル図", [
     { label: "1つの図", render: () => <CityTiles groups={[{ key: "all", tiles }]} steps={[1, 10, 20, 50]} legend="これからの催し" north="北" /> },
     {
       label: "見出しつき",

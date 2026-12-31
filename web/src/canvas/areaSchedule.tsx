@@ -55,7 +55,7 @@ const places = [{ id: "a", name: "テニスコート", href: "#", category: "体
 const categories = [{ slug: "library", name: "図書館" }, { slug: "sports", name: "体育館" }];
 const areas = [{ key: "a", name: "駅前", href: "#" }, { key: "b", name: "学園", href: "#" }];
 
-export const AREA_GROUPS_A: readonly CanvasGroup[] = [
+export const AREA_SCHEDULE_GROUPS: readonly CanvasGroup[] = [
   group("area-calendar", "Calendar", [["月の表と日ごとの一覧", () => calendar]], 900),
   group("area-day-strip", "DayStrip", [["1週間", () => <DayStrip days={days} />], ["催しなし", () => <DayStrip days={[day(3), day(4, { today: true }), day(5)]} />]]),
   group("area-weekend-timetable", "WeekendTimetable", [

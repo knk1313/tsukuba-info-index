@@ -238,6 +238,9 @@ html.cv-page body {
   width: 100%;
 }
 
+.cv-map {
+  width: 440px;
+}
 .cv-header-bar {
   display: flex;
   align-items: center;
