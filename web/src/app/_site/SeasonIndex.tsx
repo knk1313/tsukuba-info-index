@@ -1,6 +1,6 @@
+import { JumpLink } from "@/area/PageText";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
-import Link from "next/link";
 import { EntityHeader, ShortcutLinks } from "@/components";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { parseEventQuery } from "@/lib/search/params";
@@ -54,9 +54,9 @@ function FlowerSection({ now }: { now: Date }) {
         <GuideItem
           key={guide.slug}
           title={
-            <Link className="app__guide-jump" href={seasonPath(guide)}>
+            <JumpLink href={seasonPath(guide)}>
               {guide.linkLabel}（{guide.spots.length}か所）
-            </Link>
+            </JumpLink>
           }
         >
           <FactTable hideEmpty facts={flowerFacts(guide, now)} />

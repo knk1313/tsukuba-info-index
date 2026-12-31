@@ -1,3 +1,4 @@
+import { PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import { Breadcrumb, Prose } from "@/components";
 import { BrowserVisitCountState } from "./VisitCountState";
@@ -12,7 +13,7 @@ export default function VisitCountPage() {
     <main className="app__main app__article">
       <div>
         <Breadcrumb items={[{ label: "ホーム", href: "/" }, { label: "アクセスの集計" }]} />
-        <h1 className="app__page-title">アクセスの集計</h1>
+        <PageTitle>アクセスの集計</PageTitle>
       </div>
       <Prose>
         <BrowserVisitCountState />

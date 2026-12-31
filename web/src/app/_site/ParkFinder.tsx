@@ -16,6 +16,7 @@ import { NO_FILTER, PARK_FEATURES, byCity, cityCounts, cityFromSearch, filterPar
 import { fromStation, stationFrame, stationsWithParks, type Station } from "@/lib/parks/stations";
 import { distanceLabel, placePath } from "@/lib/search/mappers";
 import { ParkMap } from "./ParkMap";
+import { BLOCK_CREDIT, STATION_CREDIT } from "./credits";
 
 function subscribe(changed: () => void) {
   window.addEventListener("popstate", changed);
@@ -89,7 +90,7 @@ export function ParkList({ parks }: { parks: readonly Park[] }) {
 }
 
 export function PositionNote({ parks, station = null }: { parks: readonly Park[]; station?: Station | null }) {
-  return <PositionNoteView placed={parks.some(isPlaced)} approximate={parks.some((park) => park.approximate)} station={station !== null} />;
+  return <PositionNoteView placed={parks.some(isPlaced)} credits={[...(parks.some((park) => park.approximate) ? [BLOCK_CREDIT] : []), ...(station ? [STATION_CREDIT] : [])]} />;
 }
 
 export function UnknownNote({ features }: { features: readonly ParkFeature[] }) {

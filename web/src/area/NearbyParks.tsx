@@ -11,7 +11,7 @@ function Card({ place }: { place: PlaceSummary }) {
   return <PlaceCard place={place} layout="compact" headingLevel={3} />;
 }
 
-export function NearbyParks({ parks, heading, numbered = false }: { parks: readonly ListedPark[]; heading: string; numbered?: boolean }) {
+export function NearbyParks({ parks, heading, credit, numbered = false }: { parks: readonly ListedPark[]; heading: string; credit: string; numbered?: boolean }) {
   if (parks.length === 0) return null;
   return (
     <section className="app__detail">
@@ -38,7 +38,7 @@ export function NearbyParks({ parks, heading, numbered = false }: { parks: reado
         </div>
       )}
       <p className="app__note">
-        おおよその直線距離です。位置の一部は、国土交通省「街区レベル位置参照情報」（2025年）を加工して作成しています。
+        おおよその直線距離です。{credit}
       </p>
     </section>
   );

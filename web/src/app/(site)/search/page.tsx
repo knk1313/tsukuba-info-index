@@ -1,3 +1,4 @@
+import { PageTitle } from "@/area/PageText";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { connection } from "next/server";
@@ -36,7 +37,7 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
   if (!keyword) {
     return (
       <>
-        <h1 className="app__page-title">キーワードで探す</h1>
+        <PageTitle>キーワードで探す</PageTitle>
         <EmptyState>キーワードを入れてください。</EmptyState>
       </>
     );
@@ -51,7 +52,7 @@ async function SearchResults({ searchParams }: { searchParams: Promise<RawParams
   const encoded = encodeURIComponent(keyword);
   return (
     <>
-      <h1 className="app__page-title">「{keyword}」の検索結果</h1>
+      <PageTitle>「{keyword}」の検索結果</PageTitle>
       <PageSection heading={<>イベント（{events.total}件）</>} links={events.total > SECTION_SIZE ? [{ label: "すべて見る", href: `/events?q=${encoded}` }] : []}>
         {events.items.length === 0 ? (
           <EmptyState>

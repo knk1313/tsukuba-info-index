@@ -55,6 +55,21 @@ export function canMergeItself({ missing }: Pick<SyncSummary, "missing">, checks
   return missing.length === 0 && checks.length > 0 && checks.every((check) => check.ok);
 }
 
+export interface SyncPlan {
+  changed: boolean;
+  to: string;
+  waiting: boolean;
+  may_merge: boolean;
+  check: boolean;
+}
+
+export function planOf({ changed, to }: Pick<SyncSummary, "changed" | "to">, openTitles: readonly string[], today: string, mergeItselfFrom: string): SyncPlan {
+  const version = to.slice(0, 7);
+  const waiting = openTitles.some((title) => title.includes(version));
+  const may_merge = today >= mergeItselfFrom;
+  return { changed, to: version, waiting, may_merge, check: changed && (!waiting || may_merge) };
+}
+
 export function pullRequestBody(summary: SyncSummary, checks: readonly CheckResult[]): string {
   const lines = [
     "## 概要",
@@ -120,12 +135,21 @@ function body(summaryPath: string, checksPath: string, outPath: string): void {
   const summary = JSON.parse(readFileSync(summaryPath, "utf8")) as SyncSummary;
   const checks = JSON.parse(readFileSync(checksPath, "utf8")) as CheckResult[];
   writeFileSync(outPath, pullRequestBody(summary, checks));
-  console.log(canMergeItself(summary, checks) ? "merge" : "wait");
+  console.log(`passed=${canMergeItself(summary, checks)}`);
+}
+
+function plan(summaryPath: string, openPath: string): void {
+  const { TODAY, MERGE_ITSELF_FROM } = process.env;
+  if (!TODAY || !MERGE_ITSELF_FROM) throw new Error("TODAY and MERGE_ITSELF_FROM are needed");
+  const summary = JSON.parse(readFileSync(summaryPath, "utf8")) as SyncSummary;
+  const open = JSON.parse(readFileSync(openPath, "utf8")) as { title: string }[];
+  for (const [key, value] of Object.entries(planOf(summary, open.map(({ title }) => title), TODAY, MERGE_ITSELF_FROM))) console.log(`${key}=${value}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const [command, ...args] = process.argv.slice(2);
   if (command === "apply") apply(args[0], args[1]);
+  else if (command === "plan") plan(args[0], args[1]);
   else if (command === "body") body(args[0], args[1], args[2]);
-  else throw new Error("usage: template-sync.mts apply <template-dir> <summary.json> | body <summary.json> <checks.json> <out.md>");
+  else throw new Error("usage: template-sync.mts apply <template-dir> <summary.json> | plan <summary.json> <open.json> | body <summary.json> <checks.json> <out.md>");
 }

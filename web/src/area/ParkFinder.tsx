@@ -137,13 +137,12 @@ export function NearestList({ from, parks }: { from: string; parks: readonly Nea
   );
 }
 
-export function PositionNote({ placed, approximate, station = false }: { placed: boolean; approximate: boolean; station?: boolean }) {
+export function PositionNote({ placed, credits }: { placed: boolean; credits: readonly string[] }) {
   if (!placed) return null;
   return (
     <p className="app__guide-note">
       印はおおよその位置。
-      {approximate && "一部は国土交通省「街区レベル位置参照情報」（2025年）を加工して作成。"}
-      {station && "駅の位置は国土交通省「国土数値情報（鉄道データ）」（2023年）を加工して作成。"}
+      {credits}
     </p>
   );
 }

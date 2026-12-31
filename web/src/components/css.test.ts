@@ -130,5 +130,10 @@ describe("component style sheets", () => {
       }
     });
   });
-});
 
+  it("sets the options of a paired group in two columns under a first option that takes the whole row, since a list of wards is long and its names are short", () => {
+    const css = Object.entries(sheets).find(([file]) => file.endsWith("FilterPanel.css"))?.[1] ?? "";
+    expect(css).toMatch(/\.is-paired \.bu-filter__options \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+    expect(css).toMatch(/\.is-paired \.bu-filter__option:first-child \{\s*grid-column: 1 \/ -1;/);
+  });
+});

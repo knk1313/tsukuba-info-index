@@ -10,6 +10,7 @@ import {
   editedHere,
   manifestOf,
   packagesUsed,
+  planOf,
   pullRequestBody,
   syncedFiles,
   type Manifest,
@@ -51,8 +52,47 @@ describe("a copy that merges itself", () => {
     expect(workflow).toContain("gh pr merge");
   });
 
-  it("runs the tests, the lint and the type check itself, since a pull request opened with the token of a workflow starts no other workflow", () => {
-    for (const check of ["npm test", "npm run lint", "npm run typecheck"]) expect(workflow).toContain(`"${check}"`);
+  it("runs the tests, the lint, the type check and a build that needs no database itself, since a pull request opened with the token of a workflow starts no other workflow", () => {
+    for (const check of ["npm test", "npm run lint", "npm run typecheck", "npm run build:compile"]) expect(workflow).toContain(`"${check}"`);
+  });
+
+  it("leaves what a check printed in the log, and fails the run when one did not pass, so a stopped sync is not green", () => {
+    expect(workflow).not.toContain("/dev/null");
+    expect(workflow).toMatch(/check == 'true' && steps\.check\.outputs\.passed != 'true'\n\s+run: exit 1/);
+  });
+
+  it("opens the new pull request before it closes the old ones, so one stays open when opening fails", () => {
+    expect(workflow.indexOf("gh pr create")).toBeGreaterThan(0);
+    expect(workflow.indexOf("gh pr create")).toBeLessThan(workflow.indexOf("gh pr close"));
+  });
+
+  it("gives the token that can write to no step that runs code of the packages or of the template", () => {
+    const steps = workflow.split(/\n {6}- /);
+    expect(steps[0]).not.toContain("github.token");
+    expect(steps.find((step) => step.includes("npm ci"))).not.toContain("github.token");
+    expect(workflow).toContain("persist-credentials: false");
+  });
+});
+
+describe("what the sync does with a version", () => {
+  const next = { changed: true, to: "b9b49fe1111" };
+  const from = "2027-01-26";
+
+  it("does nothing when the parts are the same as the template", () => {
+    expect(planOf({ ...next, changed: false }, [], from, from)).toMatchObject({ changed: false, check: false });
+  });
+
+  it("checks a new version, and may merge it from the day itself, not before", () => {
+    expect(planOf(next, ["まで（a8a38fd）"], "2027-01-25", from)).toMatchObject({ to: "b9b49fe", waiting: false, check: true, may_merge: false });
+    expect(planOf(next, [], "2027-01-26", from)).toMatchObject({ check: true, may_merge: true });
+  });
+
+  it("leaves a version alone while its pull request waits for the day", () => {
+    expect(planOf(next, ["部品をコピーする（b9b49feまで）"], "2027-01-25", from)).toMatchObject({ waiting: true, check: false });
+  });
+
+  it("checks a waiting version again once it may merge, so a merge or a check that failed once does not stop the sync for good", () => {
+    expect(planOf(next, ["部品をコピーする（b9b49feまで）"], "2027-01-27", from)).toMatchObject({ waiting: true, check: true, may_merge: true });
   });
 });
 

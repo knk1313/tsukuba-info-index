@@ -53,7 +53,7 @@ export const AREA_MAP_GROUPS: readonly CanvasGroup[] = [
   ]),
   one("area-nearby-map", "場所のまわりの地図", [
     { label: "地図と注記", render: () => <div className="cv-map"><AroundPlace map={<NearbyMap name="図書館" point={{ lat: 36.081, lng: 140.108 }} pins={pins} linksOf={links} />} /></div> },
-    { label: "番号つきの一覧", render: () => <NearbyParks parks={listed} heading="近くの公園" numbered /> },
+    { label: "番号つきの一覧", render: () => <NearbyParks parks={listed} heading="近くの公園" credit="位置の一部は、出典の資料を加工して作成しています。" numbered /> },
   ]),
   one("area-park-finder", "公園の絞り込みと一覧", [
     {
@@ -71,7 +71,7 @@ export const AREA_MAP_GROUPS: readonly CanvasGroup[] = [
             }
           />
           <ParkCount total={3} unplaced={1} />
-          <PositionNote placed approximate />
+          <PositionNote placed credits={["一部は出典の資料を加工して作成。"]} />
         </>
       ),
     },

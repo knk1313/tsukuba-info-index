@@ -7,6 +7,7 @@
     "dev": "next dev",
     "prebuild": "npm run fonts",
     "build": "next build",
+    "build:compile": "next build --experimental-build-mode compile",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",

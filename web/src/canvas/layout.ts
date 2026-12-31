@@ -19,7 +19,7 @@ export const COLUMNS: readonly (readonly string[])[] = [
   ["area-open-week", "area-city-tiles"],
   ["area-bloom-band", "area-season-year", "area-season-scene", "area-home-scene", "area-season-mark"],
   ["area-site-header", "area-site-footer", "area-not-found-content", "area-shortcut-icon", "area-sections"],
-  ["area-card-grid", "area-fact-table", "area-link-list", "area-results-layout", "area-guide-item"],
+  ["area-card-grid", "area-fact-table", "area-link-list", "area-results-layout", "area-guide-item", "area-page-text"],
 ];
 
 export const GROUP_HASH_PREFIX = "#group-";

@@ -44,27 +44,6 @@
 .app__section-head a:visited {
   color: var(--color-link-visited);
 }
-.app__page-title {
-  margin: 16px 0 24px;
-  font-size: var(--text-2xl);
-}
-.app__home-title {
-  word-break: keep-all;
-}
-.app__guide-jump {
-  color: var(--color-link);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.app__guide-end {
-  white-space: nowrap;
-}
-.app__guide-text svg,
-.app__guide-jump svg {
-  display: inline;
-  margin-left: 4px;
-  vertical-align: calc(var(--glyph-middle) * 1em - 6.5px);
-}
 @media (min-width: 900px) {
   .app__cal-months {
     max-height: 100vh;

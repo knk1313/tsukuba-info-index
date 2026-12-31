@@ -1,3 +1,4 @@
+import { PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
@@ -62,7 +63,7 @@ export async function placeListMetadata(config: PlaceKindConfig, searchParams: P
 function PlaceListTop({ config, heading, cities }: { config: PlaceKindConfig; heading: string; cities: readonly string[] }) {
   return (
     <>
-      <h1 className="app__page-title">{heading}</h1>
+      <PageTitle>{heading}</PageTitle>
       {config.kind === "spot" && <ParkMapLink cities={cities} />}
     </>
   );

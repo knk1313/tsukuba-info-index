@@ -1,3 +1,4 @@
+import { PageTitle } from "@/area/PageText";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -22,12 +23,12 @@ export default function HomePage() {
     <main className="app__main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd()) }} />
       <SeasonHero>
-        <h1 className="app__page-title app__home-title">
+        <PageTitle keepWords>
           つくば周辺の<wbr />
           イベント・<wbr />
           公共施設・<wbr />
           公園を探す
-        </h1>
+        </PageTitle>
       </SeasonHero>
       <Suspense fallback={<EmptyState>読み込んでいます</EmptyState>}>
         <HomeSections />

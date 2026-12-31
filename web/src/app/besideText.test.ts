@@ -21,12 +21,12 @@ describe("text and marks beside a larger text share its vertical middle, compute
 
   it("puts the external-link mark right after the last word of an official link, so a link of two lines does not hold the mark between its lines, and keeps the mark on the line of the last character, so it never starts a line alone; a word joiner between the two does not hold them in Chrome or Safari", () => {
     expect(seasonPage).toMatch(/<span className="app__guide-end">\s*\{to\.name\.slice\(-1\)\}\s*<ExternalIcon size=\{13\} \/>\s*<\/span>/);
-    expect(rule(site, ".app__guide-end")).toContain("white-space: nowrap;");
-    expect(rule(site, MARK)).toContain("vertical-align: calc(var(--glyph-middle) * 1em - 6.5px);");
+    expect(rule(common, ".app__guide-end")).toContain("white-space: nowrap;");
+    expect(rule(common, MARK)).toContain("vertical-align: calc(var(--glyph-middle) * 1em - 6.5px);");
   });
 
   it("centers the mark after the source of a bloom report on its date the same way, where it sat 1px high with no gap", () => {
     expect(MARK).toContain(".app__guide-jump svg");
-    expect(rule(site, MARK)).toContain("margin-left: 4px;");
+    expect(rule(common, MARK)).toContain("margin-left: 4px;");
   });
 });

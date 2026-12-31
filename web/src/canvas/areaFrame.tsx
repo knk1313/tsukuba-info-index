@@ -13,6 +13,7 @@ import { Notice } from "../area/Notice";
 import { ResultsBar, ResultsLayout } from "../area/ResultsLayout";
 import { SeasonMark } from "../area/SeasonMark";
 import { SeasonScene, type MountainShapes } from "../area/SeasonScene";
+import { GuideLinks, GuideNote, JumpLink, PageTitle } from "../area/PageText";
 import { SeasonYear, type YearRow } from "../area/SeasonYear";
 import { DetailSection, PageSection } from "../area/Sections";
 import { ShortcutIcon, type ShortcutIconName } from "../area/ShortcutIcon";
@@ -170,12 +171,20 @@ export const AREA_FRAME_GROUPS: readonly CanvasGroup[] = [
       </ResultsLayout>
     )),
   ]),
+  group("area-page-text", "PageText", [
+    slot("見出し", () => <PageTitle>公園を探す</PageTitle>),
+    slot("注記とリンク", () => (
+      <GuideNote>
+        <JumpLink href="https://example.com/">出典の資料</JumpLink>を加工して作成。
+      </GuideNote>
+    )),
+  ]),
   group("area-guide-item", "GuideItem", [
     slot("公式リンクつき", () => (
       <GuideItem title="春のまつり">
-        <p className="app__guide-links">
+        <GuideLinks as="p">
           <OfficialLink to={{ name: "公式サイト", url: "https://example.com/" }} />
-        </p>
+        </GuideLinks>
       </GuideItem>
     )),
     slot("本文だけ", () => (

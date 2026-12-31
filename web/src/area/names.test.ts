@@ -4,7 +4,7 @@ const shared = import.meta.glob<string>(["../area/**/*.{ts,tsx}", "../components
 
 describe("the parts every area site copies", () => {
   it("name no place that a site covers, in the parts, the tests and the canvas alike: the words of a place come in through the props, so one part serves every site", () => {
-    const left = Object.entries(shared).filter(([, source]) => /つくば|筑波|茨城|土浦|守谷|牛久|市町村|横浜|川崎|神奈川|tsukuba|ibaraki|yokohama|kawasaki/i.test(source));
+    const left = Object.entries(shared).filter(([, source]) => /つくば|筑波|茨城|土浦|守谷|牛久|うしく|ひたち|市町村|横浜|川崎|神奈川|tsukuba|ibaraki|yokohama|kawasaki/i.test(source));
     expect(left.map(([file]) => file)).toEqual([]);
   });
 

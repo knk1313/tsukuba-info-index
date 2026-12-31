@@ -1,3 +1,4 @@
+import { GuideLinks, GuideNote, JumpLink } from "@/area/PageText";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
@@ -78,9 +79,9 @@ function FestivalBlock({ festival, checkedAt, now }: { festival: Festival; check
       {schedule.announced ? (
         <NextStep step={{ href: festival.official.url, label: "公式の案内を見る", outbound: "official" }} />
       ) : (
-        <p className="app__guide-links">
+        <GuideLinks as="p">
           <OfficialLink to={festival.official} />
-        </p>
+        </GuideLinks>
       )}
     </GuideItem>
   );
@@ -91,11 +92,11 @@ function SpotBlock({ spot, city }: { spot: SeasonSpot; city: string }) {
     <GuideItem id={spot.id} title={spot.name}>
       {spot.lead && <p>{spot.lead}</p>}
       <FactTable hideEmpty facts={spot.address ? [...spot.facts, { term: "住所", value: spot.address }] : spot.facts} />
-      <div className="app__guide-links">
+      <GuideLinks>
         <OfficialLink to={spot.official} />
         <MapLink name={spot.name} address={spot.address} city={city} named />
         {spot.detail && <Link href={spot.detail}>{spot.name}の設備と周辺の情報</Link>}
-      </div>
+      </GuideLinks>
     </GuideItem>
   );
 }
@@ -119,7 +120,7 @@ function BloomSection({ table, now }: { table: BloomTable; now: Date }) {
           ]}
         />
       )}
-      <p className="app__guide-note">{table.note}</p>
+      <GuideNote>{table.note}</GuideNote>
     </DetailSection>
   );
 }
@@ -135,11 +136,11 @@ function NightSection({ spots, flower }: { spots: readonly NightSpot[]; flower: 
         rows={spots}
         rowKey={(spot) => spot.id}
         columns={[
-          { key: "name", header: "場所", cell: (spot) => <a className="app__guide-jump" href={`#${spot.id}`}>{spot.name}</a> },
+          { key: "name", header: "場所", cell: (spot) => <JumpLink href={`#${spot.id}`}>{spot.name}</JumpLink> },
           { key: "value", header: "点灯", cell: (spot) => spot.value },
         ]}
       />
-      <p className="app__guide-note">点灯の日時は年によって変わります。</p>
+      <GuideNote>点灯の日時は年によって変わります。</GuideNote>
     </DetailSection>
   );
 }

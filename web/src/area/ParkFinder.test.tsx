@@ -49,9 +49,8 @@ describe("parts of the park list", () => {
   });
 
   it("credits the ministry's data only for what is on the page", () => {
-    expect(html(<PositionNote placed={false} approximate />)).toBe("");
-    expect(html(<PositionNote placed approximate={false} />)).not.toContain("国土交通省");
-    expect(html(<PositionNote placed approximate />)).toContain("街区レベル位置参照情報");
-    expect(html(<PositionNote placed approximate={false} station />)).toContain("鉄道データ");
+    expect(html(<PositionNote placed={false} credits={["出典一。"]} />)).toBe("");
+    expect(html(<PositionNote placed credits={[]} />)).toBe('<p class="app__guide-note">印はおおよその位置。</p>');
+    expect(html(<PositionNote placed credits={["出典一。", "出典二。"]} />)).toContain("印はおおよその位置。出典一。出典二。");
   });
 });

@@ -30,7 +30,7 @@ describe("stationBox", () => {
   it("reaches as far as the name is long", () => {
     const names = (name: string) => [...namesWithRoom([pin("a", 170, 60)], [stationBox({ x: 100, y: 100, name })])];
     expect(names("北の駅")).toEqual(["a"]);
-    expect(names("ひたち野うしく駅")).toEqual([]);
+    expect(names("北の新しい広場駅")).toEqual([]);
   });
 });
 

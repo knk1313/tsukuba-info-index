@@ -6,6 +6,10 @@ export interface Fact {
   value: ReactNode;
 }
 
+export function FactDetail({ children }: { children: ReactNode }) {
+  return <span className="app__fact-detail">{children}</span>;
+}
+
 export function FactTable({ facts, hideEmpty = false }: { facts: readonly Fact[]; hideEmpty?: boolean }) {
   if (hideEmpty && facts.length === 0) return null;
   return (
