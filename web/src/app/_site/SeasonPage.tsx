@@ -68,8 +68,13 @@ export async function SeasonPage({ slug }: { slug: string }) {
 function OfficialLink({ to }: { to: SeasonLink }) {
   return (
     <a href={to.url} target="_blank" rel="noopener" data-outbound="official">
-      {to.name}
-      <ExternalIcon size={13} />
+      <span className="app__guide-text">
+        {to.name.slice(0, -1)}
+        <span className="app__guide-end">
+          {to.name.slice(-1)}
+          <ExternalIcon size={13} />
+        </span>
+      </span>
       <span className="bu-entity__sr">（新しいタブで開きます）</span>
     </a>
   );

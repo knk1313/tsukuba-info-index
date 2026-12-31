@@ -108,7 +108,7 @@ describe("DataTable", () => {
     expect(css).toMatch(/\.bu-table--cards thead tr \{\s*display: flex;/);
   });
 
-  it("left-aligns end-aligned columns in the card form too, outranking .bu-table .is-end, and keeps cell contents at their own width on the label's baseline", () => {
+  it("left-aligns end-aligned columns in the card form too, outranking .bu-table .is-end, and keeps cell contents at their own width from the top of the row, where the label shares the first line", () => {
     const media = css.indexOf("@media (max-width: 640px)");
     const rule = (selectors: string, from: number) => {
       const start = css.indexOf(`${selectors} {`, from);
@@ -123,7 +123,7 @@ describe("DataTable", () => {
       expect(body).toContain("display: grid;");
       expect(body).toContain("text-align: start;");
       expect(body).toContain("justify-items: start;");
-      expect(body).toContain("align-items: baseline;");
+      expect(body).toContain("align-items: start;");
     }
   });
 
