@@ -1,4 +1,3 @@
-import { readFileSync, readdirSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AMENITY_AVAILABILITIES, AmenityName, AmenityTiles, PLACE_AMENITIES, amenityLabel, amenityLook, type PlaceAmenity } from ".";
@@ -22,11 +21,10 @@ describe("the icon and the word of an amenity", () => {
   });
 
   it("is drawn in one place only, so a list card, the park map and a detail page never disagree on an icon or a word", () => {
-    const folders = ["src/components", "src/app/_site", "src/lib/parks"];
-    const files = folders.flatMap((folder) => readdirSync(folder).filter((file) => /\.tsx?$/.test(file) && !file.includes(".test.")).map((file) => `${folder}/${file}`));
-    const using = (word: RegExp) => files.filter((file) => word.test(readFileSync(file, "utf8")));
-    expect(using(/\bSwingIcon\b/).sort()).toEqual(["src/components/Amenity.tsx", "src/components/icons.tsx"]);
-    expect(using(/"砂場"/)).toEqual(["src/components/amenities.ts"]);
+    const sources = import.meta.glob<string>(["./*.{ts,tsx}", "../area/*.{ts,tsx}", "!**/*.test.*"], { query: "?raw", import: "default", eager: true });
+    const using = (word: RegExp) => Object.keys(sources).filter((file) => word.test(sources[file]));
+    expect(using(/\bSwingIcon\b/).sort()).toEqual(["./Amenity.tsx", "./icons.tsx"]);
+    expect(using(/"砂場"/)).toEqual(["./amenities.ts"]);
   });
 
   it("strikes the icon through when the amenity is missing, puts a question mark beside it when it is not known, and does neither when it is there", () => {

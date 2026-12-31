@@ -1,42 +1,40 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-export const SYNCED_PATHS = ["src/components", "src/canvas", "src/styles", "src/theme.ts", "src/theme.test.ts"];
+export const SYNCED_FOLDERS = ["src/area", "src/canvas", "src/components"];
+export const SYNCED_FILES = ["src/styles/besideText.test.ts", "src/styles/tokens.css", "src/theme.test.ts", "src/theme.ts"];
 
-const MANUAL_PATHS = ["src/App.css", "src/AdminPage.css", "package.json", "vite.config.ts", "src/main.tsx"];
+export type Manifest = Record<string, string>;
 
-export function classifyChanges(paths: readonly string[]): { synced: string[]; manual: string[] } {
-  const inside = (path: string, root: string) => path === root || path.startsWith(`${root}/`);
-  return {
-    synced: paths.filter((path) => SYNCED_PATHS.some((root) => inside(path, root))),
-    manual: paths.filter((path) => MANUAL_PATHS.includes(path)),
-  };
+export function digest(content: Buffer | string): string {
+  return createHash("sha256").update(content).digest("hex").slice(0, 16);
 }
 
-const PATCH_LIMIT_BYTES = 64 * 1024 * 1024;
-
-const HOOK_CALL = /\buse[A-Z][A-Za-z]*\(/;
-const HANDLER_DEFINED = /\bon[A-Z][A-Za-z]*=\{\s*(\(|async\b|function\b)/;
-
-export function needsUseClient(source: string): boolean {
-  return HOOK_CALL.test(source) || HANDLER_DEFINED.test(source);
+export function filesUnder(root: string, folder: string): string[] {
+  const path = join(root, folder);
+  if (!existsSync(path)) return [];
+  return readdirSync(path, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? filesUnder(root, `${folder}/${entry.name}`) : [`${folder}/${entry.name}`]));
 }
 
-export function withUseClient(source: string): string {
-  return source.startsWith('"use client";') ? source : `"use client";\n\n${source}`;
+export function syncedFiles(root: string): string[] {
+  return [...SYNCED_FOLDERS.flatMap((folder) => filesUnder(root, folder)), ...SYNCED_FILES.filter((path) => existsSync(join(root, path)))].sort();
 }
 
-function comparable(source: string): string {
-  return source
-    .split("\n")
-    .filter((line) => line.trim() !== "" && line.trim() !== '"use client";' && !line.startsWith("import "))
-    .join("\n");
+export function manifestOf(root: string): Manifest {
+  return Object.fromEntries(syncedFiles(root).map((path) => [path, digest(readFileSync(join(root, path)))]));
 }
 
-export function sameAfterCopy(template: string, copy: string): boolean {
-  return comparable(template) === comparable(copy);
+export function editedHere(manifest: Manifest, actual: Manifest): string[] {
+  return [...new Set([...Object.keys(manifest), ...Object.keys(actual)])].filter((path) => manifest[path] !== actual[path]).sort();
+}
+
+const BARE_IMPORT = /(?:from|import)\s*\(?\s*"((?:@[^/"]+\/)?[^./"@][^/"]*)[^"]*"/g;
+
+export function packagesUsed(source: string): string[] {
+  return [...new Set([...source.matchAll(BARE_IMPORT)].map(([, name]) => name))];
 }
 
 export interface SyncSummary {
@@ -44,8 +42,8 @@ export interface SyncSummary {
   from: string;
   to: string;
   commits: string[];
-  manual: string[];
-  rejected: string[];
+  files: string[];
+  missing: string[];
 }
 
 export interface CheckResult {
@@ -53,11 +51,15 @@ export interface CheckResult {
   ok: boolean;
 }
 
+export function canMergeItself({ missing }: Pick<SyncSummary, "missing">, checks: readonly CheckResult[]): boolean {
+  return missing.length === 0 && checks.length > 0 && checks.every((check) => check.ok);
+}
+
 export function pullRequestBody(summary: SyncSummary, checks: readonly CheckResult[]): string {
   const lines = [
     "## 概要",
     "",
-    `テンプレート（\`knk1313/blog-ui-template\`）の\`main\`の更新を取り込む。\`${summary.from.slice(0, 7)}\`から\`${summary.to.slice(0, 7)}\`まで。`,
+    `テンプレート（\`knk1313/blog-ui-template\`）の\`main\`の部品をコピーする。\`${summary.from.slice(0, 7)}\`から\`${summary.to.slice(0, 7)}\`まで。変わったファイルは${summary.files.length}個。`,
     "",
     "## 取り込んだコミット",
     "",
@@ -67,11 +69,8 @@ export function pullRequestBody(summary: SyncSummary, checks: readonly CheckResu
     "",
     ...checks.map((check) => `- ${check.ok ? "通った" : "失敗"}：${check.name}`),
   ];
-  if (summary.rejected.length) {
-    lines.push("", "## 当たらなかった差分", "", "次のファイルは差分が当たらなかった。テンプレートの差分を見て、手で直す。", "", ...summary.rejected.map((path) => `- \`${path}\``));
-  }
-  if (summary.manual.length) {
-    lines.push("", "## 手で合わせるもの", "", "次のファイルの変更は自動では写さない。このサイトの対応するファイルに合わせる。", "", ...summary.manual.map((path) => `- \`${path}\``));
+  if (summary.missing.length) {
+    lines.push("", "## このサイトに足りないパッケージ", "", "部品が使うが、`web/package.json`にない。足してからマージする。", "", ...summary.missing.map((name) => `- \`${name}\``));
   }
   return `${lines.join("\n")}\n`;
 }
@@ -80,46 +79,39 @@ function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 }
 
-function applyFile(repo: string, templateDir: string, from: string, to: string, path: string): boolean {
-  const range = ["diff", "--binary", "--no-renames", from, to, "--", path];
-  const input = execFileSync("git", range, { cwd: templateDir, maxBuffer: PATCH_LIMIT_BYTES });
+function commitsBetween(templateDir: string, from: string, to: string): string[] {
   try {
-    execFileSync("git", ["apply", "-p1", "--directory=web", "--reject", "--whitespace=nowarn"], { cwd: repo, input });
-    return true;
+    return git(templateDir, "log", "--reverse", "--no-merges", "--format=%h %s", `${from}..${to}`, "--", ...SYNCED_FOLDERS, ...SYNCED_FILES).split("\n").filter(Boolean);
   } catch {
-    rmSync(join(repo, "web", `${path}.rej`), { force: true });
-    return false;
+    return [];
   }
 }
 
 function apply(templateDir: string, summaryPath: string): void {
   const web = join(dirname(fileURLToPath(import.meta.url)), "..");
-  const repo = join(web, "..");
   const versionFile = join(web, "template-version");
   const from = readFileSync(versionFile, "utf8").trim();
   const to = git(templateDir, "rev-parse", "HEAD");
-  const summary: SyncSummary = { changed: from !== to, from, to, commits: [], manual: [], rejected: [] };
+  const next = manifestOf(templateDir);
+  const files = editedHere(manifestOf(web), next);
+  const summary: SyncSummary = { changed: files.length > 0, from, to, commits: [], files, missing: [] };
   if (summary.changed) {
-    const { synced, manual } = classifyChanges(git(templateDir, "diff", "--name-only", "--no-renames", from, to).split("\n").filter(Boolean));
-    summary.manual = manual;
-    summary.commits = git(templateDir, "log", "--reverse", "--format=%h %s", `${from}..${to}`).split("\n").filter(Boolean);
-    const pending = synced.filter((path) => {
-      const copy = join(web, path);
-      const latest = join(templateDir, path);
-      if (!existsSync(copy) || !existsSync(latest)) return existsSync(copy) || existsSync(latest);
-      return !sameAfterCopy(readFileSync(latest, "utf8"), readFileSync(copy, "utf8"));
-    });
-    if (pending.length) {
-      summary.rejected = pending.filter((path) => !applyFile(repo, templateDir, from, to, path)).map((path) => join("web", path));
-      const added = git(templateDir, "diff", "--name-only", "--no-renames", "--diff-filter=A", from, to, "--", "src/components");
-      for (const path of added.split("\n").filter((p) => p.endsWith(".tsx") && !p.endsWith(".test.tsx"))) {
-        const target = join(web, path);
-        if (existsSync(target) && needsUseClient(readFileSync(target, "utf8"))) {
-          writeFileSync(target, withUseClient(readFileSync(target, "utf8")));
-        }
+    for (const path of files) {
+      const target = join(web, path);
+      if (!(path in next)) {
+        rmSync(target);
+        continue;
       }
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, readFileSync(join(templateDir, path)));
     }
+    writeFileSync(join(web, "template-files.json"), `${JSON.stringify(next, null, 2)}\n`);
     writeFileSync(versionFile, `${to}\n`);
+    summary.commits = commitsBetween(templateDir, from, to);
+    const { dependencies = {}, devDependencies = {} } = JSON.parse(readFileSync(join(web, "package.json"), "utf8")) as Record<string, Record<string, string> | undefined>;
+    const sources = Object.keys(next).filter((path) => /\.tsx?$/.test(path));
+    const used = new Set(sources.flatMap((path) => packagesUsed(readFileSync(join(templateDir, path), "utf8"))));
+    summary.missing = [...used].filter((name) => !name.startsWith("node:") && !(name in dependencies) && !(name in devDependencies)).sort();
   }
   writeFileSync(summaryPath, JSON.stringify(summary));
 }
@@ -128,6 +120,7 @@ function body(summaryPath: string, checksPath: string, outPath: string): void {
   const summary = JSON.parse(readFileSync(summaryPath, "utf8")) as SyncSummary;
   const checks = JSON.parse(readFileSync(checksPath, "utf8")) as CheckResult[];
   writeFileSync(outPath, pullRequestBody(summary, checks));
+  console.log(canMergeItself(summary, checks) ? "merge" : "wait");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {

@@ -79,6 +79,7 @@ const HELD_DAYS_UNKNOWN_FROM = 180;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function heldDaysUnknown(schedule: EventSchedule | null): boolean {
+  if (schedule?.kind === "period" && schedule.daysUnknown) return true;
   const range = schedule?.kind === "period" ? scheduleRange(schedule) : null;
   return range !== null && (range.end - range.start) / DAY_MS >= HELD_DAYS_UNKNOWN_FROM;
 }

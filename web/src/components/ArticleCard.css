@@ -37,10 +37,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s;
 }
-.bu-card:hover .bu-card__thumb img {
-  transform: scale(1.03);
+@media (prefers-reduced-motion: no-preference) {
+  .bu-card__thumb img {
+    transition: transform 0.3s;
+  }
+  .bu-card:hover .bu-card__thumb img {
+    transform: scale(1.03);
+  }
 }
 .bu-card--horizontal .bu-card__thumb {
   order: 2;

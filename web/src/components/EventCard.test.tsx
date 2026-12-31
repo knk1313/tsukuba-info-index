@@ -31,6 +31,10 @@ describe("formatEventSchedule", () => {
     expect(formatEventSchedule({ kind: "period", start: "2026-12-28", end: "2027-01-05" })).toBe("2026/12/28(月)〜2027/1/5(火)");
   });
 
+  it("shows the hours of a period after its days, so a two-week exhibition tells when to go", () => {
+    expect(formatEventSchedule({ kind: "period", start: "2027-01-04", end: "2027-01-31", hours: { from: "09:00", to: "21:00" } })).toBe("2027/1/4(月)〜1/31(日) 09:00〜21:00");
+  });
+
   it("shows only the end time when a timed event ends on the same day", () => {
     expect(formatEventSchedule(event.schedule!)).toBe("2026/12/12(土) 18:00〜20:00");
   });

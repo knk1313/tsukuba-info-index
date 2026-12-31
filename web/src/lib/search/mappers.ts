@@ -257,6 +257,7 @@ export function toPlaceSummary(row: PlaceCardRow, kind: string): PlaceSummary {
     area: row.area_names?.length ? row.area_names.join("、") : null,
     address: row.address,
     hoursSummary: row.hours_text,
+    hoursLabel: "営業時間",
     feeSummary: row.fee_text ?? (row.is_free === true ? "無料" : null),
     amenities: placeAmenities(row.amenities, row.is_free),
   };

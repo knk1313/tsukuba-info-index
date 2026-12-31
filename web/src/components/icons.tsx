@@ -406,3 +406,11 @@ export function AreaMapIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function CommunityIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 20.5h17M5.5 20.5v-9M18.5 20.5v-9M3.5 11.5 12 5l8.5 6.5ZM9.5 20.5v-5h5v5" />
+    </Icon>
+  );
+}

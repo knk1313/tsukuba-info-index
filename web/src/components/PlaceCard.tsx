@@ -18,6 +18,7 @@ export interface PlaceSummary {
   distance?: string | null;
   address?: string | null;
   hoursSummary?: string | null;
+  hoursLabel?: string;
   feeSummary?: string | null;
   amenities?: readonly PlaceAmenity[];
 }
@@ -57,7 +58,7 @@ export function PlaceCard({ place, layout = "list", headingLevel = 3, hoursChart
   const amenities = place.amenities ?? [];
   const rows = [
     { icon: <MapPinIcon size={15} />, label: "住所", value: place.address },
-    { icon: <ClockIcon size={15} />, label: "営業時間", value: place.hoursSummary },
+    { icon: <ClockIcon size={15} />, label: place.hoursLabel ?? "利用時間", value: place.hoursSummary },
     ...(compact ? [] : [{ icon: <YenIcon size={15} />, label: "料金", value: place.feeSummary }]),
   ].filter((row) => !compact || row.value);
 

@@ -11,7 +11,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-height: min(640px, calc(100vh - 48px));
+  max-height: min(640px, calc(100dvh - 48px));
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-popover);
@@ -67,7 +67,7 @@
   padding: 24px 0 0;
 }
 .bu-dialog--bottom {
-  max-height: min(85vh, calc(100vh - 24px));
+  max-height: min(85dvh, calc(100dvh - 24px));
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   padding-bottom: env(safe-area-inset-bottom);
 }

@@ -2,7 +2,7 @@ name: template-sync
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -12,6 +12,10 @@ permissions:
 concurrency:
   group: template-sync
   cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  MERGE_ITSELF_FROM: "2027-01-26"
 
 jobs:
   sync:
@@ -27,27 +31,26 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - name: Fetch the template
         run: git clone --quiet https://github.com/knk1313/blog-ui-template.git "$RUNNER_TEMP/template"
-      - name: Apply the template changes
-        run: node web/scripts/template-sync.mts apply "$RUNNER_TEMP/template" "$RUNNER_TEMP/summary.json"
-      - name: Read the result
-        id: result
+      - name: Copy the parts
+        id: copy
         run: |
+          node web/scripts/template-sync.mts apply "$RUNNER_TEMP/template" "$RUNNER_TEMP/summary.json"
           echo "changed=$(node -p "require(process.argv[1]).changed" "$RUNNER_TEMP/summary.json")" >> "$GITHUB_OUTPUT"
           echo "to=$(node -p "require(process.argv[1]).to.slice(0, 7)" "$RUNNER_TEMP/summary.json")" >> "$GITHUB_OUTPUT"
-      - name: Skip when this version already has a pull request
-        id: existing
-        if: steps.result.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Decide what to do with this version
+        id: plan
+        if: steps.copy.outputs.changed == 'true'
         run: |
-          open=$(gh pr list --label template-sync --state open --json title --jq '[.[] | select(.title | contains("${{ steps.result.outputs.to }}"))] | length')
-          if [ "$open" != "0" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          fi
+          if [[ "$(TZ=Asia/Tokyo date +%F)" < "$MERGE_ITSELF_FROM" ]]; then may_merge=false; else may_merge=true; fi
+          titles='[.[] | select(.title | contains("${{ steps.copy.outputs.to }}"))]'
+          waiting=$(gh pr list --label template-sync --state open --json title --jq "$titles | length")
+          held=$(gh pr list --label template-sync-held --state open --json title --jq "$titles | length")
+          if [ "$waiting" != "0" ] && { [ "$held" = "0" ] || [ "$may_merge" = "false" ]; }; then open=false; else open=true; fi
+          echo "may_merge=$may_merge" >> "$GITHUB_OUTPUT"
+          echo "open=$open" >> "$GITHUB_OUTPUT"
       - name: Check the result
-        if: steps.result.outputs.changed == 'true' && steps.existing.outputs.skip == 'false'
+        id: check
+        if: steps.plan.outputs.open == 'true'
         working-directory: web
         run: |
           npm ci
@@ -58,23 +61,31 @@ jobs:
             checks="$checks{\"name\":\"$name\",\"ok\":$ok},"
           done
           echo "${checks%,}]" > "$RUNNER_TEMP/checks.json"
-          node scripts/template-sync.mts body "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/checks.json" "$RUNNER_TEMP/body.md"
+          echo "verdict=$(node scripts/template-sync.mts body "$RUNNER_TEMP/summary.json" "$RUNNER_TEMP/checks.json" "$RUNNER_TEMP/body.md")" >> "$GITHUB_OUTPUT"
       - name: Open a pull request
-        if: steps.result.outputs.changed == 'true' && steps.existing.outputs.skip == 'false'
+        id: pr
+        if: steps.plan.outputs.open == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: template-sync/${{ steps.result.outputs.to }}-${{ github.run_id }}
+          BRANCH: template-sync/${{ steps.copy.outputs.to }}-${{ github.run_id }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
           git add web
-          git commit -m "feat: テンプレートの更新を取り込む（${{ steps.result.outputs.to }}まで）"
+          git commit -m "feat: テンプレートの部品をコピーする（${{ steps.copy.outputs.to }}まで）"
           git push origin "$BRANCH"
           gh label create template-sync --color 0e8a16 --description "テンプレートの自動取り込み" --force
+          gh label create template-sync-held --color fbca04 --description "決めた日まで、自動ではマージしない取り込み" --force
           for number in $(gh pr list --label template-sync --state open --json number --jq '.[].number'); do
             gh pr close "$number" --comment "新しい取り込みの PR に置き換えた。" --delete-branch
           done
-          gh pr create --base main --head "$BRANCH" --label template-sync \
-            --title "feat: テンプレートの更新を取り込む（${{ steps.result.outputs.to }}まで）" \
+          labels=template-sync
+          if [ "${{ steps.plan.outputs.may_merge }}" = "false" ]; then labels=template-sync,template-sync-held; fi
+          gh pr create --base main --head "$BRANCH" --label "$labels" \
+            --title "feat: テンプレートの部品をコピーする（${{ steps.copy.outputs.to }}まで）" \
             --body-file "$RUNNER_TEMP/body.md"
+      - name: Merge it when every check passed
+        if: steps.check.outputs.verdict == 'merge' && steps.plan.outputs.may_merge == 'true'
+        env:
+          BRANCH: template-sync/${{ steps.copy.outputs.to }}-${{ github.run_id }}
+        run: gh pr merge "$BRANCH" --merge --delete-branch
