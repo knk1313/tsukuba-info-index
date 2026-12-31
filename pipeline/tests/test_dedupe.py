@@ -306,3 +306,36 @@ def test_a_common_name_is_the_same_event_only_when_both_venues_are_known_and_mat
     assert is_same_event("おはなし会", "おはなし会", "牛久市立中央図書館", "中央図書館")
     assert not is_same_event("おはなし会", "おはなし会", "牛久市立中央図書館", None)
     assert is_same_event("0歳からのコンサート", "0歳からのコンサート", "ノバホール", None)
+
+
+def test_two_sources_that_read_one_page_may_list_its_venues_differently_as_long_as_a_main_venue_agrees():
+    a, b = "龍ケ崎リレーマラソン大会2027", "龍ケ崎リレーマラソン大会"
+    picked = "AIメカテックフィールド龍ケ崎（たつのこフィールド）、龍ヶ岡公園特設コース"
+    listed = "メカテックフィールド龍ケ崎（龍ケ崎市陸上競技場「たつのこフィールド」）"
+    assert is_same_event(a, b, picked, listed, same_page=True)
+    assert is_same_event(b, a, listed, picked, same_page=True)
+    assert not is_same_event(a, b, picked, listed)
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        ("ウエルシアつくば桜店", "ウエルシアつくば学園店"),
+        ("中央公民館（2階会議室）", "藤代公民館（2階会議室）"),
+    ],
+    ids=["another shop", "the same room name in another hall"],
+)
+def test_one_page_that_lists_the_same_event_at_two_venues_keeps_them_apart(a, b):
+    assert not is_same_event("地区のどんど焼き大会", "地区のどんど焼き大会", a, b, same_page=True)
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [
+        ("龍ケ崎リレーマラソン大会", "未就学児を対象としたオープニングイベント"),
+        ("つくば市民大学 第1回", "つくば市民大学 第2回"),
+    ],
+    ids=["another name", "another edition"],
+)
+def test_a_page_that_tells_of_several_events_does_not_make_them_one(a, b):
+    assert not is_same_event(a, b, "中央図書館", "中央図書館", same_page=True)

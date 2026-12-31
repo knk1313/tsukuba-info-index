@@ -64,6 +64,7 @@ YEAR = re.compile(r"令和\d+年度?|20\d{2}(?:年度?)?")
 EDITION = re.compile(r"第\d+回")
 PUNCTUATION = re.compile(r"[^\w]|[ー―–—]")
 DISTINCT_NAME_LENGTH = 6
+VENUE_PARTS = re.compile(r"[、（）()「」]")
 
 
 def _event_key(name: str) -> str:
@@ -75,7 +76,15 @@ def _event_key(name: str) -> str:
     return PUNCTUATION.sub("", text)
 
 
-def is_same_event(name: str, other_name: str, venue: str | None, other_venue: str | None) -> bool:
+def _share_a_venue(a: str, b: str) -> bool:
+    left, right = ([part for part in VENUE_PARTS.split(text) if part.strip()] for text in (a, b))
+    pairs = [(left[:1], right), (right[:1], left)]
+    return any(is_duplicate_candidate(main, part) for mains, parts in pairs for main in mains for part in parts)
+
+
+def is_same_event(
+    name: str, other_name: str, venue: str | None, other_venue: str | None, same_page: bool = False
+) -> bool:
     key = _event_key(name)
     if not key or key != _event_key(other_name):
         return False
@@ -83,7 +92,7 @@ def is_same_event(name: str, other_name: str, venue: str | None, other_venue: st
     if all(editions) and editions[0] != editions[1]:
         return False
     if venue and other_venue:
-        return name_similarity(venue, other_venue) >= SIMILARITY_THRESHOLD
+        return is_duplicate_candidate(venue, other_venue) or (same_page and _share_a_venue(venue, other_venue))
     return len(key) >= DISTINCT_NAME_LENGTH
 
 
