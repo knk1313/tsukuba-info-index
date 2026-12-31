@@ -190,11 +190,12 @@ function commitsBetween(root: string, { folders, files }: Source, from: string, 
 }
 
 function copySource(web: string, root: string, source: Source, from: string): { summary: SourceSummary; manifest: Manifest } {
-  const { name, repository, files: listed } = source;
+  const { name, repository, folders, files: listed } = source;
   const here = manifestOf(web, [source]);
   const there = manifestOf(root, [source]);
-  const gone = listed.filter((path) => !(path in there));
-  const kept = Object.fromEntries(gone.filter((path) => path in here).map((path) => [path, here[path]]));
+  const goneFolders = folders.map((folder) => `${folder}/`).filter((folder) => !Object.keys(there).some((path) => path.startsWith(folder)));
+  const gone = [...goneFolders, ...listed.filter((path) => !(path in there))];
+  const kept = Object.fromEntries(Object.entries(here).filter(([path]) => gone.includes(path) || goneFolders.some((folder) => path.startsWith(folder))));
   const manifest = { ...there, ...kept };
   const files = editedHere(here, manifest, [source]);
   for (const path of files) {

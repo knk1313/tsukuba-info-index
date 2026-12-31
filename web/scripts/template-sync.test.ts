@@ -305,6 +305,15 @@ describe("copying the sources", () => {
     expect([read(PAGE), read("src/lib/a.ts")]).toEqual(["p2\n", "a\n"]);
   });
 
+  it("keeps the files of a listed folder that is gone from its source as a whole, and names the folder", () => {
+    const from = commit("parts", { "src/components/A.css": "a {}\n", "src/theme.ts": "t\n" });
+    start([parts()], { parts: from }, { "src/components/A.css": "a {}\n", "src/theme.ts": "t\n" });
+    git("parts", "mv", "src/components", "src/parts");
+    commit("parts", { "src/theme.ts": "t2\n" });
+    expect(sync()[0]).toMatchObject({ files: ["src/theme.ts"], gone: ["src/components/"] });
+    expect([read("src/components/A.css"), read("src/theme.ts")]).toEqual(["a {}\n", "t2\n"]);
+  });
+
   it("brings a file that was just added to the list, and a source that was just added, whose first version it records", () => {
     const at = commit("site", { [`web/${PAGE}`]: "p\n", "web/src/lib/a.ts": "a\n" });
     start([site()], {}, { "src/lib/a.ts": "a\n" });
