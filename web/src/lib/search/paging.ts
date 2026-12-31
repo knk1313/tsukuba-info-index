@@ -16,3 +16,14 @@ export async function loadPage<T extends { total_count: number }>(
   if (items.length || page === 1) return { items, total, page, totalPages };
   return { items: total ? await read(limit, (totalPages - 1) * limit) : [], total, page: totalPages, totalPages };
 }
+
+export const READ_SIZE = 1000;
+
+export async function readAll<T>(read: (from: number, to: number) => Promise<T[]>): Promise<T[]> {
+  const all: T[] = [];
+  for (let from = 0; ; from += READ_SIZE) {
+    const rows = await read(from, from + READ_SIZE - 1);
+    all.push(...rows);
+    if (rows.length < READ_SIZE) return all;
+  }
+}

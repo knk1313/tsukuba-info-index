@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { retryingFetch } from "./retrying-fetch";
+import { SITE } from "@/site";
 
 let client: SupabaseClient | null = null;
 
@@ -12,7 +13,7 @@ export function publicClient(): SupabaseClient {
   }
   client = createClient(url, key, {
     auth: { persistSession: false },
-    db: { retry: false },
+    db: { schema: SITE.schema as "public", retry: false },
     global: { fetch: retryingFetch() },
   });
   return client;

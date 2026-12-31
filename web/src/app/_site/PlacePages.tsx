@@ -36,7 +36,8 @@ import { getEntity, listCategories, listCities, listIndexableEntities, listParks
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { applicationDesk, feeValue, listedFacilities, placeFacts, splitHours, type ApplicationDesk } from "@/lib/place-facts";
 import { cardBands, openWeek } from "@/lib/open-hours";
-import { HoursBands, OpenWeek } from "./OpenWeek";
+import { HoursBands } from "@/area/OpenWeek";
+import { OpenWeek } from "./OpenWeek";
 import { sourcesFirst } from "./detail-order";
 import { RELATED_CANDIDATES, relatedRows } from "./related";
 import { detailMetadata, listLanding, listMetadata, namesPageNumber, placeDescription, placeHeading, title, type ListLanding, type PlaceFacts } from "@/lib/seo/metadata";

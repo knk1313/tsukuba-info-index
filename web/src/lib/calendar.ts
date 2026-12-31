@@ -35,7 +35,8 @@ export function monthsLabel(now: Date): string {
 }
 
 const lengthInDays = (o: OccurrenceTimes) => (Date.parse(o.ends_on) - Date.parse(o.starts_on)) / DAY_MS;
-const runsLong = (o: OccurrenceTimes) => lengthInDays(o) > LONG_RUN_DAYS;
+const daysUnknown = (o: OccurrenceTimes) => o.days_known === false && o.starts_on !== o.ends_on;
+const runsLong = (o: OccurrenceTimes) => lengthInDays(o) > LONG_RUN_DAYS || daysUnknown(o);
 const fullDate = (date: string) => `${date.slice(0, 4)}/${monthDay(date)}`;
 
 export function timeText(o: OccurrenceTimes): string | null {

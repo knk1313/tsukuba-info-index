@@ -270,7 +270,7 @@ export interface EntityDetail {
     application_url: string | null;
     place_public_id: string | null;
     place_kind: "facility" | "spot" | "workspace" | null;
-    occurrences: { starts_on: string; ends_on: string; start_time: string | null; end_time: string | null }[];
+    occurrences: { starts_on: string; ends_on: string; start_time: string | null; end_time: string | null; days_known?: boolean }[];
   } | null;
   place: {
     address: string | null;
@@ -302,7 +302,11 @@ export interface Option {
   name: string;
 }
 
-async function loadListCities(): Promise<Option[]> {
+export interface CityOption extends Option {
+  parent?: Option | null;
+}
+
+async function loadListCities(): Promise<CityOption[]> {
   "use cache: remote";
   publicCache();
   const { data, error } = await publicClient().from("cities").select("slug, name").order("sort_order");

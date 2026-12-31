@@ -13,10 +13,10 @@ import {
   UnknownNote as UnknownNoteView,
 } from "@/area/ParkFinder";
 import { NO_FILTER, PARK_FEATURES, byCity, cityCounts, cityFromSearch, filterParks, isPlaced, unknownFeatureNote, type Park, type ParkFeature, type ParkFilter } from "@/lib/parks/parks";
-import { fromStation, stationFrame, stationsWithParks, type Station } from "@/lib/parks/stations";
+import { STATION_CREDIT, fromStation, stationFrame, stationsWithParks, type Station } from "@/lib/parks/stations";
 import { distanceLabel, placePath } from "@/lib/search/mappers";
 import { ParkMap } from "./ParkMap";
-import { BLOCK_CREDIT, STATION_CREDIT } from "./credits";
+import { BLOCK_CREDIT } from "./credits";
 
 function subscribe(changed: () => void) {
   window.addEventListener("popstate", changed);

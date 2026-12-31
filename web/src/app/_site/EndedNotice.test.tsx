@@ -5,9 +5,9 @@ import { EndedNotice } from "@/area/EndedNotice";
 
 describe("the page of an event that is over", () => {
   it("says so in words and leads to coming events in the same city", () => {
-    const markup = renderToStaticMarkup(<EndedNotice held city={{ slug: "tsukuba", name: "つくば市" }} />);
+    const markup = renderToStaticMarkup(<EndedNotice held city={{ slug: "yokohama-naka", name: "横浜市中区" }} />);
     expect(markup).toContain("このイベントは終了しました。");
-    expect(markup).toContain('<a href="/areas/tsukuba/events">つくば市のこれからのイベント</a>');
+    expect(markup).toContain('<a href="/areas/yokohama-naka/events">横浜市中区のこれからのイベント</a>');
   });
 
   it("leads to all coming events when the city is not known or has none, so the link is never a 404", () => {

@@ -2,8 +2,10 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { PUBLIC_DATA_TAG } from "@/lib/search/cache";
+import { siteUrl } from "@/lib/seo/config";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { KINDS } from "@/site/sections";
 import { changesFromForm, type EntityKind } from "./changes";
 import { flash } from "./flash";
 import { trustedOrigin } from "./notice";
@@ -15,8 +17,6 @@ export interface ActionState {
   message: string | null;
   errors: string[];
 }
-
-const KINDS: readonly EntityKind[] = ["event", "facility", "spot", "workspace"];
 
 function field(form: FormData, name: string): string {
   const value = form.get(name);
@@ -45,7 +45,7 @@ export async function requestSignInLink(form: FormData): Promise<void> {
     await flash("error", "メールアドレスを入れてください。");
     redirect(LOGIN_PATH);
   }
-  const origin = trustedOrigin((await headers()).get("origin"), process.env.SITE_URL);
+  const origin = trustedOrigin((await headers()).get("origin"), siteUrl());
   const supabase = await adminClient();
   await supabase.auth.signInWithOtp({
     email,

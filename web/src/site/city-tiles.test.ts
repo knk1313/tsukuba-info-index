@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import seed from "../../../supabase/seed.sql?raw";
-import { CITY_STEPS, CITY_TILES, type CityTile } from "./city-tiles";
+import { CITY_STEPS, CITY_TILE_GROUPS, type CityTile } from "./city-tiles";
+
+const CITY_TILES = CITY_TILE_GROUPS.flatMap(({ tiles }) => tiles);
 
 const CITY_HALLS: Record<string, [lat: number, lng: number]> = {
   shimotsuma: [36.18, 139.97],
@@ -29,6 +31,11 @@ describe("the tile map of the ten cities", () => {
     const seeded = [...seed.matchAll(/\('([a-z]+)', '[^']+', '08', '\d+', \d+\)/g)].map((m) => m[1]);
     expect(seeded).toHaveLength(10);
     expect(CITY_TILES.map((t) => t.slug).toSorted()).toEqual(seeded.toSorted());
+  });
+
+  it("names each city as the database does, broken only at the mark, since the tile shows this name and not the one of the record", () => {
+    const seeded = Object.fromEntries([...seed.matchAll(/\('([a-z]+)', '([^']+)', '08', '\d+', \d+\)/g)].map((m) => [m[1], m[2]]));
+    expect(Object.fromEntries(CITY_TILES.map((t) => [t.slug, t.label.replaceAll("|", "")]))).toEqual(seeded);
   });
 
   it("puts a city further right only when its city hall is further east, and further down only when it is further south, give or take 0.02 degrees (about 2km)", () => {

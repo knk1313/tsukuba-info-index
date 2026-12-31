@@ -9,7 +9,8 @@ import { PLACE_KINDS } from "@/lib/places";
 import { contentChangedAt, listCategories, listIndexableEntities, listRegions, regionCounts, searchEvents, searchPlaces } from "@/lib/search/repository";
 import { SEASON_GUIDES, seasonPath } from "@/lib/seasons";
 import { INDEX_THRESHOLDS, absoluteUrl, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
-import { REGION_SUMMARIES_CHANGED_ON, detailLastmod } from "@/lib/seo/lastmod";
+import { detailLastmod } from "@/lib/seo/lastmod";
+import { REGION_SUMMARIES_CHANGED_ON } from "@/site/changed-on";
 
 async function regionEntries(): Promise<MetadataRoute.Sitemap> {
   const entries: MetadataRoute.Sitemap = [];

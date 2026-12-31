@@ -74,7 +74,7 @@ function toMark({ start, end }: Session, axis: TimeAxis): TimeMark {
 function isHeldOn({ from, to }: { from: string; to: string }, event: CalendarEvent, now: Date): boolean {
   return (
     eventStatus(event.event_status) !== "cancelled" &&
-    event.occurrences.some((o) => o.starts_on <= to && o.ends_on >= from && !isOver([o], now) && !heldDaysUnknown(eventSchedule(o.starts_on, o.ends_on, o.start_time, o.end_time)))
+    event.occurrences.some((o) => o.starts_on <= to && o.ends_on >= from && !isOver([o], now) && !heldDaysUnknown(eventSchedule(o.starts_on, o.ends_on, o.start_time, o.end_time, o.days_known)))
   );
 }
 

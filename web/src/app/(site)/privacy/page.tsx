@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import { Breadcrumb } from "@/components";
 import { gaMeasurementId } from "@/lib/analytics";
 import { ExternalTransmission } from "./ExternalTransmission";
+import { SITE } from "@/site";
 
 export const metadata: Metadata = {
-  title: "外部送信について | つくばについて",
+  title: `外部送信について | ${SITE.name}`,
   robots: { index: false, follow: true },
 };
 

@@ -7,6 +7,8 @@ export interface Station {
   point: Point;
 }
 
+export const STATION_CREDIT = "駅の位置は国土交通省「国土数値情報（鉄道データ）」（2023年）を加工して作成。";
+
 const EARTH_RADIUS = 6_371_000;
 const NEAR = 2000;
 const PARKS_TO_OFFER = 3;

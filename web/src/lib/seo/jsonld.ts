@@ -1,5 +1,6 @@
 import { endDay } from "../search/dates";
 import { absoluteUrl, SITE_NAME } from "./config";
+import { SITE } from "@/site";
 
 type Json = Record<string, unknown>;
 
@@ -44,6 +45,7 @@ export interface EventOccurrenceLd {
   ends_on: string;
   start_time: string | null;
   end_time: string | null;
+  days_known?: boolean;
 }
 
 export interface EventLdInput {
@@ -75,11 +77,12 @@ export function eventJsonLd(input: EventLdInput): Json[] {
       "@type": "PostalAddress",
       streetAddress: input.address,
       addressLocality: input.city,
-      addressRegion: "茨城県",
+      addressRegion: SITE.prefecture,
       addressCountry: "JP",
     }),
   });
-  return input.occurrences.slice(0, EVENT_LD_LIMIT).map((occurrence) =>
+  const dated = input.occurrences.filter((o) => o.days_known !== false || o.starts_on === o.ends_on);
+  return dated.slice(0, EVENT_LD_LIMIT).map((occurrence) =>
     compact({
       "@context": "https://schema.org",
       "@type": "Event",
@@ -144,7 +147,7 @@ export function placeJsonLd(input: PlaceLdInput): Json {
       "@type": "PostalAddress",
       streetAddress: input.address,
       addressLocality: input.city,
-      addressRegion: "茨城県",
+      addressRegion: SITE.prefecture,
       addressCountry: "JP",
     }),
     geo:

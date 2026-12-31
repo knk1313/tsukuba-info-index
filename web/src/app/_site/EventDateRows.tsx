@@ -14,7 +14,8 @@ export function dateRow(row: EventRow, now: Date): DateRow {
   const badge = eventBadge(event, now.toISOString());
   const { next_starts_on: from, next_ends_on: to } = row;
   const single = from === to;
-  const time = single ? timeText({ starts_on: from, ends_on: to, start_time: row.next_start_time, end_time: row.next_end_time }) : null;
+  const hours = event.schedule?.kind === "period" ? event.schedule.hours : undefined;
+  const time = single ? timeText({ starts_on: from, ends_on: to, start_time: row.next_start_time, end_time: row.next_end_time }) : hours ? `${hours.from}〜${hours.to}` : null;
   const marked = status !== "upcoming" && status !== "unknown" && (single || status !== "ongoing");
   const free = event.fee?.kind === "free";
   const { venue, municipality: city } = event;

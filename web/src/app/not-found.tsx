@@ -3,9 +3,10 @@ import "./site.css";
 import { NotFoundContent } from "./_site/NotFoundContent";
 import { SiteFooter } from "./_site/SiteFooter";
 import { SiteHeader } from "./_site/SiteHeader";
+import { SITE } from "@/site";
 
 export const metadata: Metadata = {
-  title: "ページが見つかりません | つくばについて",
+  title: `ページが見つかりません | ${SITE.name}`,
   robots: { index: false, follow: true },
 };
 

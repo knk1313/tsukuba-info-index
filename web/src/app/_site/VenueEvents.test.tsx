@@ -6,19 +6,19 @@ import { VenueEvents } from "./VenueEvents";
 
 const now = new Date("2026-12-28T12:00:00+09:00");
 const row = (public_id: string, name: string, venue_name: string): EventRow => ({
-  public_id, name, city_name: "牛久市", category_name: null, venue_name, is_free: null, fee_text: null, event_status: "scheduled",
+  public_id, name, city_name: "横浜市西区", category_name: null, venue_name, is_free: null, fee_text: null, event_status: "scheduled",
   next_starts_on: "2027-01-10", next_ends_on: "2027-01-10", next_start_time: null, next_end_time: null, audiences: null, last_verified_at: null, source_names: null, total_count: 2,
 });
-const center = { name: "牛久市中央生涯学習センター", place: null, events: [row("a1", "二十歳のつどい", "文化ホール"), row("b2", "落語会", "大講座室")] };
-const capio = { name: "つくばカピオ", place: { public_id: "cap", kind: "facility", name: "つくばカピオ" }, events: [row("c3", "演奏会", "ホール"), row("d4", "展示", "アリーナ")] };
-const html = (venues = [center, capio]) => renderToStaticMarkup(<VenueEvents venues={venues} now={now} />);
+const center = { name: "横浜市西地区センター", place: null, events: [row("a1", "二十歳のつどい", "文化ホール"), row("b2", "落語会", "中会議室")] };
+const hall = { name: "関内ホール", place: { public_id: "hall", kind: "facility", name: "関内ホール" }, events: [row("c3", "演奏会", "ホール"), row("d4", "展示", "ロビー")] };
+const html = (venues = [center, hall]) => renderToStaticMarkup(<VenueEvents venues={venues} now={now} />);
 
 describe("finding a city's events by venue", () => {
   it("shows one closed row for each venue with its name and the number of its events, which are the ones it opens to", () => {
     const markup = html();
     expect(markup).toContain("<h2>会場から探す</h2>");
     expect(markup).not.toMatch(/<details[^>]* open/);
-    expect([...markup.matchAll(/<summary>(.*?)<\/summary>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""))).toEqual(["牛久市中央生涯学習センター（2件）", "つくばカピオ（2件）"]);
+    expect([...markup.matchAll(/<summary>(.*?)<\/summary>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""))).toEqual(["横浜市西地区センター（2件）", "関内ホール（2件）"]);
     expect([...markup.matchAll(/href="\/events\/(\w+)"/g)].map((m) => m[1])).toEqual(["a1", "b2", "c3", "d4"]);
   });
 
@@ -27,7 +27,7 @@ describe("finding a city's events by venue", () => {
     const summary = (part: string) => part.slice(0, part.indexOf("</summary>")).replace(/>[^<]+</g, "><");
     expect(summary(first)).toBe(summary(second));
     expect(first).not.toContain("/facilities/");
-    expect(second).toContain('<a href="/facilities/cap">つくばカピオの情報</a>');
+    expect(second).toContain('<a href="/facilities/hall">関内ホールの情報</a>');
   });
 
   it("is left out of a city whose venues have one event each, where the list itself is as short", () => {

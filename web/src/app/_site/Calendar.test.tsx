@@ -1,13 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { CalendarEvent } from "@/lib/calendar";
+import { SITE } from "@/site";
 import page from "../(site)/calendar/page.tsx?raw";
 import { CalendarContent, DayStrip, calendarMetadata } from "./Calendar";
 import { calendarDays } from "@/lib/calendar";
 
 const NOW = new Date("2026-12-28T09:00:00+09:00");
 const event = (public_id: string, starts_on: string, over: Partial<CalendarEvent> = {}): CalendarEvent => ({
-  public_id, name: `催し${public_id}`, city_name: "つくば市", category_slug: "community", is_free: null, event_status: "scheduled",
+  public_id, name: `催し${public_id}`, city_name: "横浜市中区", category_slug: "community", is_free: null, event_status: "scheduled",
   occurrences: [{ starts_on, ends_on: starts_on, start_time: "10:00:00", end_time: "12:00:00" }], ...over,
 });
 const long = (public_id: string, over: Partial<CalendarEvent> = {}) =>
@@ -57,7 +58,7 @@ describe("calendar page", () => {
     const day = markup.slice(markup.indexOf('id="d-2027-01-10"'), markup.indexOf('id="d-2027-01-11"'));
     expect(day).toContain('<a href="/events/a">催しa</a>');
     expect(day).toContain("10:00〜12:00");
-    expect(day).toContain("つくば市");
+    expect(day).toContain("横浜市中区");
     expect(day.match(/無料/g)).toHaveLength(1);
   });
 
@@ -119,7 +120,7 @@ describe("two weeks on the top page", () => {
 describe("calendar in search results", () => {
   it("has the months in its title under one address that stays the same, since people search for イベント with a month", async () => {
     const meta = calendarMetadata(NOW);
-    expect(String(meta.title)).toContain("つくば周辺のイベントカレンダー 2026年12月・2027年1月");
+    expect(String(meta.title)).toContain(`${SITE.around}のイベントカレンダー 2026年12月・2027年1月`);
     expect(meta.alternates?.canonical).toBe("/calendar");
     expect(meta.robots).toBeUndefined();
     expect(meta.description).toContain("2026年12月・2027年1月");

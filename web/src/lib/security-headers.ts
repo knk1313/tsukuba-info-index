@@ -24,8 +24,9 @@ export function contentSecurityPolicy(production: boolean, { analytics = false }
   ].join("; ");
 }
 
-export function securityHeaders(production: boolean, options: { analytics?: boolean } = {}): Header[] {
+export function securityHeaders(production: boolean, options: { analytics?: boolean; hidden?: boolean } = {}): Header[] {
   return [
+    ...(options.hidden ? [{ key: "X-Robots-Tag", value: "noindex" }] : []),
     { key: "Content-Security-Policy", value: contentSecurityPolicy(production, options) },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },

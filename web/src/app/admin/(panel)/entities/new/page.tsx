@@ -6,6 +6,7 @@ import { createEntityForm } from "@/lib/admin/actions";
 import type { EntityKind } from "@/lib/admin/changes";
 import { listOptions } from "@/lib/admin/queries";
 import { KIND_LABELS } from "@/lib/admin/view";
+import { KIND_ADDED_BY_HAND } from "@/site/sections";
 import { EntityFields } from "../../../EntityForm";
 import { PendingButton } from "../../../PendingButton";
 import { NoticeAlert } from "../../../NoticeAlert";
@@ -33,7 +34,7 @@ async function NewEntity({ searchParams }: { searchParams: Promise<Record<string
   if (!kind) {
     return (
       <form className="admin__form" method="get" action="/admin/entities/new">
-        <FormField type="select" name="kind" label="種類" options={KINDS.map((k) => ({ value: k, label: KIND_LABELS[k] }))} defaultValue="workspace" />
+        <FormField type="select" name="kind" label="種類" options={KINDS.map((k) => ({ value: k, label: KIND_LABELS[k] }))} defaultValue={KIND_ADDED_BY_HAND} />
         <div className="admin__buttons">
           <Button type="submit">次へ</Button>
         </div>

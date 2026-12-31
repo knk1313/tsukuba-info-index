@@ -110,19 +110,19 @@ describe("reads that fail for a moment", () => {
 
 describe("where reads are repeated", () => {
   it("is the public client only, which reads and never writes, and not on top of the library's own repeats, which skip the function calls every page is made of", () => {
-    expect(supabase).toContain("db: { retry: false }");
+    expect(supabase).toContain("db: { schema: SITE.schema as \"public\", retry: false }");
   });
 
   it("covers the function calls every page is made of, which the library itself never repeats", async () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://db.example");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "key");
-    const fetched = vi.fn<typeof fetch>().mockResolvedValueOnce(answer(503)).mockResolvedValue(Response.json([{ slug: "tsukuba" }]));
+    const fetched = vi.fn<typeof fetch>().mockResolvedValueOnce(answer(503)).mockResolvedValue(Response.json([{ slug: "yokohama-naka" }]));
     vi.stubGlobal("fetch", fetched);
     const { data, error } = await publicClient().rpc("list_regions");
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     expect(error).toBeNull();
-    expect(data).toEqual([{ slug: "tsukuba" }]);
+    expect(data).toEqual([{ slug: "yokohama-naka" }]);
     expect(fetched).toHaveBeenCalledTimes(2);
   });
 });

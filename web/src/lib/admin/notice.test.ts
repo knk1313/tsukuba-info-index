@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import actions from "./actions.ts?raw";
 import { decodeNotice, encodeNotice, trustedOrigin } from "./notice";
 
 describe("notices carried in a short-lived cookie after a form is sent", () => {
@@ -30,9 +31,13 @@ describe("notices carried in a short-lived cookie after a form is sent", () => {
 
 describe("where the sign-in link sends the admin back", () => {
   it("trusts the request origin only when it is this site or a local server", () => {
-    expect(trustedOrigin("https://tsukuba-about.com", "https://tsukuba-about.com/")).toBe("https://tsukuba-about.com");
-    expect(trustedOrigin("http://localhost:3000", "https://tsukuba-about.com")).toBe("http://localhost:3000");
-    expect(trustedOrigin("https://evil.example", "https://tsukuba-about.com")).toBe("https://tsukuba-about.com");
-    expect(trustedOrigin(null, "https://tsukuba-about.com")).toBe("https://tsukuba-about.com");
+    expect(trustedOrigin("https://example.org", "https://example.org/")).toBe("https://example.org");
+    expect(trustedOrigin("http://localhost:3000", "https://example.org")).toBe("http://localhost:3000");
+    expect(trustedOrigin("https://evil.example", "https://example.org")).toBe("https://example.org");
+    expect(trustedOrigin(null, "https://example.org")).toBe("https://example.org");
+  });
+
+  it("falls back to the address of the site as every page knows it, never to an empty one, since a link in a mail needs a host", () => {
+    expect(actions).toContain('trustedOrigin((await headers()).get("origin"), siteUrl())');
   });
 });

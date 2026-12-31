@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DETAIL_PAGES_CHANGED_ON, REGION_SUMMARIES_CHANGED_ON, detailLastmod } from "./lastmod";
+import { DETAIL_PAGES_CHANGED_ON, REGION_SUMMARIES_CHANGED_ON } from "@/site/changed-on";
+import { detailLastmod } from "./lastmod";
 
 const NOW = new Date("2027-02-01T12:00:00+09:00");
 

@@ -1,4 +1,5 @@
 import { Prose } from "@/components";
+import { SITE } from "@/site";
 
 const LEAD = "このサイトでは、利用者の情報を次の外部サービスに送っています。";
 
@@ -6,7 +7,7 @@ function MapTransmission() {
   return (
     <>
       <h2>地図（地理院タイル）</h2>
-      <p>梅と桜の名所、公園マップ、公共施設、公園・スポット、作業場所のページで地図を表示するときに、地図の画像を国土地理院のサーバーから読み込みます。ほかのページでは送りません。</p>
+      <p>{`${SITE.mapPages}のページで地図を表示するときに、地図の画像を国土地理院のサーバーから読み込みます。ほかのページでは送りません。`}</p>
       <table>
         <tbody>
           <tr>
@@ -19,7 +20,7 @@ function MapTransmission() {
           </tr>
           <tr>
             <th scope="row">目的</th>
-            <td>名所、公園、施設などの地図の表示</td>
+            <td>{`${SITE.mapThings}などの地図の表示`}</td>
           </tr>
           <tr>
             <th scope="row">送り先での扱い</th>

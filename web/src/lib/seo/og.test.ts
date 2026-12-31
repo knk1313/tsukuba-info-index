@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PLACE_AMENITIES } from "@/components/amenities";
+import { SITE } from "@/site";
+import { SECTIONS } from "@/site/sections";
 import {
   FONT_FAMILY,
   OG_COLORS,
@@ -29,13 +31,13 @@ const EVENT: ShareCard = {
   name: "冬の星空観察会",
   leaf: { kind: "dates", years: "2027年", from: { date: "1/9", weekday: "土", tone: "saturday" }, to: null, more: true, ended: false },
   time: "10:00〜",
-  venue: "つくばカピオ",
-  city: "つくば市",
+  venue: "関内ホール",
+  city: "横浜市中区",
   free: true,
   alt: "",
 };
 
-const PLACE: ShareCard = { kind: "place", name: "洞峰公園", caption: "つくば市・公園", amenities: [...PLACE_AMENITIES], alt: "" };
+const PLACE: ShareCard = { kind: "place", name: "港の見える丘公園", caption: "横浜市中区・公園", amenities: [...PLACE_AMENITIES], alt: "" };
 
 const drawn = (card: ShareCard) => ogDrawnText(detailOgElement(card));
 const markup = (card: ShareCard) => renderToStaticMarkup(detailOgElement(card));
@@ -43,7 +45,7 @@ const markup = (card: ShareCard) => renderToStaticMarkup(detailOgElement(card));
 describe("ogDrawnText", () => {
   it("lists every character of the event image once, so no letter is missing from the font and drawn as a box", () => {
     const text = drawn(EVENT);
-    for (const c of "冬の星空観察会2027年1/9土ほかの日もあり10:00〜つくばカピオ・つくば市無料つくばについて") expect(text, c).toContain(c);
+    for (const c of `冬の星空観察会2027年1/9土ほかの日もあり10:00〜関内ホール・横浜市中区無料${SITE.name}`) expect(text, c).toContain(c);
     expect(new Set(text).size).toBe([...text].length);
   });
 
@@ -60,7 +62,7 @@ describe("ogDrawnText", () => {
 
   it("covers the ellipsis of a cut name and asks for nothing that is not drawn", () => {
     const text = drawn({ kind: "place", name: "あ".repeat(200), caption: "A", amenities: [], alt: "説明" });
-    for (const c of text) expect("あ…Aつくばについて").toContain(c);
+    for (const c of text) expect(`あ…A${SITE.name}`).toContain(c);
     expect(text).toContain("…");
   });
 
@@ -97,20 +99,20 @@ describe("detailOgElement", () => {
   });
 
   it("keeps the city whole when the venue name is too long, and cuts the venue", () => {
-    const html = markup({ ...EVENT, venue: "長い名前の会場".repeat(12), city: "かすみがうら市" } as ShareCard);
+    const html = markup({ ...EVENT, venue: "長い名前の会場".repeat(12), city: "横浜市保土ケ谷区" } as ShareCard);
     expect(html).toContain("…");
-    expect(html.replace(/<[^>]+>/g, "")).toContain("・かすみがうら市");
+    expect(html.replace(/<[^>]+>/g, "")).toContain("・横浜市保土ケ谷区");
   });
 
   it("puts the city on its own line, without a dangling middle dot, when it does not fit beside the venue", () => {
-    const html = markup({ ...EVENT, venue: "つくばエキスポセンター", city: "かすみがうら市" } as ShareCard);
-    expect(html).toContain(">つくばエキスポセンター<");
-    expect(html).toContain(">かすみがうら市<");
+    const html = markup({ ...EVENT, venue: "横浜みなとみらいホール", city: "横浜市保土ケ谷区" } as ShareCard);
+    expect(html).toContain(">横浜みなとみらいホール<");
+    expect(html).toContain(">横浜市保土ケ谷区<");
   });
 
   it("draws an event without a date, venue or city as its name alone, with no empty leaf", () => {
     const html = markup({ kind: "event", name: "冬の星空観察会", leaf: null, time: null, venue: null, city: null, free: false, alt: "" });
-    expect(html.replace(/<[^>]+>/g, "")).toBe("冬の星空観察会つくばについて");
+    expect(html.replace(/<[^>]+>/g, "")).toBe(`冬の星空観察会${SITE.name}`);
   });
 
   it("writes the state in words, not by color alone", () => {
@@ -249,7 +251,7 @@ describe("deployment", () => {
     const { default: config } = await import("../../../next.config");
     expect(await config.rewrites?.()).toEqual([
       {
-        source: "/:section(events|facilities|spots|workspaces)/:id([0-9a-f]{10})/:image((?:opengraph|twitter)-image[^/]*)/:version?",
+        source: `/:section(${Object.keys(SECTIONS).join("|")})/:id([0-9a-f]{10})/:image((?:opengraph|twitter)-image[^/]*)/:version?`,
         destination: "/:section/:id~any/:image/card",
       },
     ]);

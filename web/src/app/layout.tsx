@@ -2,14 +2,12 @@ import type { Metadata } from "next";
 import "@/styles/noto-sans-jp.css";
 import "@/styles/tokens.css";
 import { OG_IMAGE, SITE_NAME, siteUrl } from "@/lib/seo/config";
-
-const DESCRIPTION =
-  "つくば市と土浦市、守谷市など周辺の市町村のイベント、図書館や公民館などの公共施設、公園を、出典と最終確認日時つきで探せます。";
+import { SITE } from "@/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { absolute: `${SITE_NAME}｜つくば周辺のイベント・公共施設・公園を探す` },
-  description: DESCRIPTION,
+  title: { absolute: `${SITE_NAME}｜${SITE.homeHeading.join("")}` },
+  description: SITE.description,
   applicationName: SITE_NAME,
   openGraph: { siteName: SITE_NAME, locale: "ja_JP", type: "website", url: "/", images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
