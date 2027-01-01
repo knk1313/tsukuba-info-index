@@ -389,7 +389,8 @@ class Runner:
             their_rank = standing(other["sources"])
             if their_rank == rank:
                 continue
-            named_alike = is_same_event(record.name, other["name"], record.venue_name, other["venue_name"])
+            same_page = record.official_url is not None and record.official_url == other["official_url"]
+            named_alike = is_same_event(record.name, other["name"], record.venue_name, other["venue_name"], same_page)
             if not named_alike and not is_same_room(record.venue_name, other["venue_name"]):
                 continue
             theirs = [Occurrence(**o) for o in self.repo.load_snapshot(str(other["id"]), "event")["occurrences"]]

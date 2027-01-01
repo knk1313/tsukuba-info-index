@@ -2024,6 +2024,22 @@ def test_a_list_that_starts_to_carry_a_picked_event_adds_no_page_and_changes_no_
     assert facts(repo, picked["id"]) == before
 
 
+@pytest.mark.parametrize("order", [(PICKS, FROM_A_LIST), (FROM_A_LIST, PICKS)], ids=["picked first", "listed first"])
+@pytest.mark.parametrize(
+    ("page", "pages"), [("https://example.com/parade", 1), ("https://example.com/other", 2)], ids=["same", "another"]
+)
+def test_two_sources_that_read_the_same_page_add_one_page_though_they_write_the_venue_differently(
+    repo, order, page, pages
+):
+    r = runner(repo)
+    first, second = order
+    course = "テスト運動公園（スタート）、駅前の大通りから市役所の前までの特設コース"
+    square = "テスト運動公園（中央広場）"
+    r.run(FakeAdapter(first, [parade(official_url="https://example.com/parade", venue_name=square)]))
+    result = r.run(FakeAdapter(second, [parade(external_key="b", official_url=page, venue_name=course)]))
+    assert (result.created, result.errors) == (pages - 1, 0)
+
+
 def test_a_list_that_calls_off_a_picked_event_calls_it_off_on_the_site_and_reading_the_picks_again_does_not_undo_it(
     repo,
 ):
