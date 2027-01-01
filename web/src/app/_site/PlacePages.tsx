@@ -31,8 +31,8 @@ import { withRecords } from "@/lib/regions";
 import { AreaLinks } from "./AreaLinks";
 import { orderedAmenities, placePath, toEventSummary, toPlaceSummary, toSources, type PlaceRow } from "@/lib/search/mappers";
 import { PLACE_SORTS, pageHref, parseEventQuery, parsePlaceQuery, toSearchParams, type RawParams } from "@/lib/search/params";
-import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
-import { getEntity, listCategories, listCities, listIndexableEntities, listParks, nearbyPlaces, placePosition, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
+import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
+import { getEntity, listCategories, listCities, listParks, nearbyPlaces, placePosition, regionCounts, searchEvents, searchPlaces, type EntityDetail } from "@/lib/search/repository";
 import { breadcrumbJsonLd, placeJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { applicationDesk, feeValue, listedFacilities, placeFacts, splitHours, type ApplicationDesk } from "@/lib/place-facts";
 import { cardBands, openWeek } from "@/lib/open-hours";
@@ -169,10 +169,6 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
 export async function placeDetailMetadata(config: PlaceKindConfig, params: Promise<{ id: string }>): Promise<Metadata> {
   const { id } = await params;
   return cachedPlaceMetadata(config.kind, id);
-}
-
-export async function placeStaticParams(kind: string): Promise<{ id: string }[]> {
-  return staticIds(await listIndexableEntities(), kind);
 }
 
 function describedFacts(entity: EntityDetail, place: NonNullable<EntityDetail["place"]>): PlaceFacts {

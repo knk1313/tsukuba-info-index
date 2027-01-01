@@ -6,6 +6,8 @@ import repository from "@/lib/search/repository.ts?raw";
 import finder from "./ParkFinder.tsx?raw";
 import source from "../../area/ParkMap.tsx?raw";
 import region from "./RegionPages.tsx?raw";
+import mapRoute from "../(site)/spots/map/page.tsx?raw";
+import parkMapPage from "./ParkMapPage.tsx?raw";
 import { NearestParks, ParkCount, ParkFilters, ParkFinder, ParkList, PositionNote, StationSelect, UnknownNote } from "./ParkFinder";
 import { pinName } from "../../area/ParkMap";
 import { ParkCard } from "./ParkMap";
@@ -211,5 +213,26 @@ describe("parks by distance from a station", () => {
   it("credits the railway data of the ministry, as its terms ask, while a station is chosen", () => {
     expect(html(<PositionNote parks={[byId("p2")]} station={tsukuba} />)).toContain("駅の位置は国土交通省「国土数値情報（鉄道データ）」（2023年）を加工して作成。");
     expect(html(<PositionNote parks={parks} />)).not.toContain("鉄道データ");
+  });
+});
+
+describe("when the park map is drawn", () => {
+  const body = (source: string, name: string) => source.slice(source.indexOf(name), source.indexOf("\n}\n", source.indexOf(name)));
+
+  it("reads the parks for a visit and not by the build, both for the page and its title, since what the build read comes back whenever nobody opened the page for an hour", () => {
+    expect(body(parkMapPage, "export function ParkMapPage")).toMatch(/<Suspense[^]*<CurrentParkMap \/>[^]*<\/Suspense>/);
+    expect(body(parkMapPage, "async function CurrentParkMap")).toContain("  await connection();");
+    expect(body(mapRoute, "async function generateMetadata")).toContain("  await connection();");
+  });
+
+  it("is drawn once in five minutes for all visitors of a server", () => {
+    const code = body(parkMapPage, "async function CachedParkMap");
+    expect(code).toContain('"use cache";');
+    expect(code).toContain("cacheLife(PUBLIC_CACHE_LIFE);");
+    expect(code).toContain("cacheTag(PUBLIC_DATA_TAG);");
+  });
+
+  it("brings a reader who comes back from a park to where they were in the list, which the browser cannot do before the list has arrived", () => {
+    expect(body(parkMapPage, "async function CurrentParkMap")).toContain("<GoToHash />");
   });
 });

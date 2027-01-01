@@ -1,6 +1,8 @@
 import { GuideNote, JumpLink, PageTitle } from "@/area/PageText";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { Breadcrumb } from "@/components";
 import { LIST_2018_URL, PLAN_URL, hasCheckedPlay, withCheckedPlay } from "@/lib/parks/checked-play";
 import { PARK_MAP_LABEL, PARK_MAP_PATH, type Park } from "@/lib/parks/parks";
@@ -9,6 +11,7 @@ import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
 import { listParks } from "@/lib/search/repository";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
+import { GoToHash } from "./GoToHash";
 import { ParkFinder } from "./ParkFinder";
 import { EmptyState } from "@/area/EmptyState";
 
@@ -57,7 +60,31 @@ export function ParkMapContent({ parks }: { parks: readonly Park[] }) {
   );
 }
 
-export async function ParkMapPage() {
+export function ParkMapPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="app__main">
+          <EmptyState>公園を読み込んでいます</EmptyState>
+        </main>
+      }
+    >
+      <CurrentParkMap />
+    </Suspense>
+  );
+}
+
+async function CurrentParkMap() {
+  await connection();
+  return (
+    <>
+      <CachedParkMap />
+      <GoToHash />
+    </>
+  );
+}
+
+async function CachedParkMap() {
   "use cache";
   cacheLife(PUBLIC_CACHE_LIFE);
   cacheTag(PUBLIC_DATA_TAG);

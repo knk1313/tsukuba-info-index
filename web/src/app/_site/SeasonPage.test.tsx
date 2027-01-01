@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { EventRow } from "@/lib/search/mappers";
 import { SEASON_GUIDES, type SeasonGuide } from "@/lib/seasons";
 import { SeasonContent } from "./SeasonPage";
+import source from "./SeasonPage.tsx?raw";
 
 const ume = SEASON_GUIDES.find((g) => g.slug === "ume") as SeasonGuide;
 const render = (day: string, events: EventRow[] = [], guide = ume) =>
@@ -102,5 +103,19 @@ describe("season page", () => {
     const markup = renderToStaticMarkup(<SeasonContent guide={sakura} events={[]} reports={[report]} now={new Date("2027-03-27T12:00:00+09:00")} />);
     expect(markup).toContain("桜開花マップ");
     expect(markup).toContain("いまの咲き具合");
+  });
+});
+
+describe("when a season page is drawn", () => {
+  const body = (name: string) => source.slice(source.indexOf(name), source.indexOf("\n}\n", source.indexOf(name)));
+
+  it("waits for a visit before it asks for the day, both for the page and its title, since a copy made by the build comes back whenever nobody opened the page for an hour, with a festival that is over or the bloom of the day of the release", () => {
+    expect(body("export function SeasonPage")).toMatch(/<Suspense[^]*<SeasonToday slug=\{slug\} \/>[^]*<\/Suspense>/);
+    expect(body("async function SeasonToday")).toContain("  await connection();\n  return <SeasonOfDay slug={slug} day={tokyoToday(new Date())} />;");
+    expect(body("export async function seasonMetadata")).toMatch(/await connection\(\);[^]*new Date\(\)/);
+  });
+
+  it("goes to the municipality in the address once the places are there, since region pages link to it and the browser looks for it while the page still says that it is loading", () => {
+    expect(body("async function SeasonOfDay")).toContain("<GoToHash />");
   });
 });

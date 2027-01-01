@@ -2,16 +2,21 @@ import { GuideLinks, GuideNote, JumpLink } from "@/area/PageText";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { DataTable, EntityHeader, EventCard, ShortcutLinks, SourceAttribution } from "@/components";
 import { BloomBand } from "@/area/BloomBand";
 import { CardGrid } from "@/area/CardGrid";
+import { EmptyState } from "@/area/EmptyState";
 import { FactTable } from "@/area/FactTable";
 import { GuideItem, OfficialLink } from "@/area/GuideItem";
 import { DetailSection } from "@/area/Sections";
+import { GoToHash } from "./GoToHash";
 import { MapLink } from "./MapLink";
 import { NextStep } from "./NextStep";
 import { SeasonMapSection } from "./SeasonMapSection";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
+import { tokyoToday } from "@/lib/search/dates";
 import { toEventSummary, type EventRow } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { searchEvents } from "@/lib/search/repository";
@@ -45,13 +50,27 @@ function guideFor(slug: string): SeasonGuide {
 }
 
 export async function seasonMetadata(slug: string): Promise<Metadata> {
-  "use cache";
-  cacheLife(PUBLIC_CACHE_LIFE);
+  await connection();
   const guide = guideFor(slug);
   return regionMetadata(seasonPath(guide), seasonTitle(guide, new Date()), guide.description, true);
 }
 
-export async function SeasonPage({ slug }: { slug: string }) {
+export function SeasonPage({ slug }: { slug: string }) {
+  return (
+    <main className="app__main app__article">
+      <Suspense fallback={<EmptyState>名所を読み込んでいます</EmptyState>}>
+        <SeasonToday slug={slug} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function SeasonToday({ slug }: { slug: string }) {
+  await connection();
+  return <SeasonOfDay slug={slug} day={tokyoToday(new Date())} />;
+}
+
+async function SeasonOfDay({ slug }: { slug: string; day: string }) {
   "use cache";
   cacheLife(PUBLIC_CACHE_LIFE);
   cacheTag(PUBLIC_DATA_TAG);
@@ -62,9 +81,10 @@ export async function SeasonPage({ slug }: { slug: string }) {
     loadBloomReports(guide, now),
   ]);
   return (
-    <main className="app__main app__article">
+    <>
       <SeasonContent guide={guide} events={events} reports={reports} now={now} />
-    </main>
+      <GoToHash />
+    </>
   );
 }
 

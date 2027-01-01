@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
+import { connection } from "next/server";
 import { regionPath, regionTotal, summarize } from "@/lib/regions";
 import { FACILITY_INDEX_PATH } from "@/lib/facilities";
 import { PARK_MAP_PATH } from "@/lib/parks/parks";
@@ -56,7 +57,12 @@ async function landingUrls(now: Date): Promise<string[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  "use cache";
+  await connection();
+  return currentSitemap();
+}
+
+async function currentSitemap(): Promise<MetadataRoute.Sitemap> {
+  "use cache: remote";
   cacheLife("hours");
   const now = new Date();
   const [entities, changedAt, regions, landings] = await Promise.all([listIndexableEntities(), contentChangedAt(), regionEntries(), landingUrls(now)]);

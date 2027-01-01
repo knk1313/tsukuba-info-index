@@ -86,23 +86,13 @@ describe("public data cache", () => {
 });
 
 describe("ids listed for prerendering", () => {
-  it("lists the published ids of the kind", async () => {
-    const { staticIds } = await import("./cache");
-    const rows = [
-      { public_id: "a1", kind: "event" },
-      { public_id: "b2", kind: "spot" },
-    ];
-    expect(staticIds(rows, "event")).toEqual([{ id: "a1" }]);
-  });
-
   it("can be none but an id that no entity has, for pages left to their first visit: the host gives out the copy from the build again whenever a page was not opened for longer than its copy may be kept, and that copy is as old as the last release", async () => {
     const { noneBuiltAhead, UNUSED_ID } = await import("./cache");
     expect(noneBuiltAhead()).toEqual([{ id: UNUSED_ID }]);
   });
 
-  it("lists one id that no entity has when none is published, since Cache Components refuses an empty list", async () => {
-    const { staticIds, UNUSED_ID } = await import("./cache");
-    expect(staticIds([], "event")).toEqual([{ id: UNUSED_ID }]);
-    expect(UNUSED_ID).toMatch(/^[0-9a-f]{10}$/);
+  it("lists that one id rather than nothing, in the form of a real one, since Cache Components refuses an empty list", async () => {
+    const { noneBuiltAhead } = await import("./cache");
+    expect(noneBuiltAhead().map(({ id }) => id)).toEqual([expect.stringMatching(/^[0-9a-f]{10}$/)]);
   });
 });
