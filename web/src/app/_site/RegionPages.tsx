@@ -41,7 +41,7 @@ import {
   searchPlaces,
   type Region,
 } from "@/lib/search/repository";
-import { SEASONS_PATH, regionSeasonLinks } from "@/lib/seasons";
+import { regionSeasonLinks } from "@/lib/seasons";
 import { INDEX_THRESHOLDS, meetsThreshold, regionListIndexable } from "@/lib/seo/config";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata, title } from "@/lib/seo/metadata";
@@ -49,6 +49,7 @@ import { venuesOf, type Venue } from "@/lib/venues";
 import { CityTiles } from "./CityTiles";
 import { EventDateRow, EventDateRows } from "./EventDateRows";
 import { VenueEvents } from "./VenueEvents";
+import { RegionSeasonLinks } from "./RegionSeasonLinks";
 import { CardGrid } from "@/area/CardGrid";
 import { EmptyState } from "@/area/EmptyState";
 import { LinkList } from "@/area/LinkList";
@@ -220,7 +221,7 @@ async function RegionSummary({ params }: { params: Promise<{ slug: string }> }) 
       ))}
       {seasons.length > 0 && (
         <PageSection heading="季節">
-          <LinkList links={[...seasons, { label: "季節の催し", href: SEASONS_PATH }]} />
+          <RegionSeasonLinks links={seasons} />
         </PageSection>
       )}
     </>

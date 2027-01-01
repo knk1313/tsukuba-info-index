@@ -46,7 +46,11 @@ describe("sitemap", () => {
     expect(source).toContain("...SEASON_GUIDES.map((guide) => ({ url: absoluteUrl(seasonPath(guide)), lastModified: guide.checkedAt })),");
   });
 
-  it("is rebuilt at most once an hour, so the checks above do not run on every request", () => {
-    expect(source).toContain('cacheLife("hours");');
+  it("is made when it is asked for and not by the build, since the list of the day of the release comes back whenever nobody asked for it in an hour, and a search engine would miss the pages added since", () => {
+    expect(source).toContain("  await connection();\n  return currentSitemap();");
+  });
+
+  it("is rebuilt at most once an hour for all servers together, so the checks above do not run on every request", () => {
+    expect(source).toMatch(/async function currentSitemap\(\)[^{]*\{\n  "use cache: remote";\n  cacheLife\("hours"\);/);
   });
 });

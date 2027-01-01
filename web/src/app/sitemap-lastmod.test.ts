@@ -32,6 +32,7 @@ function reading(name: string) {
 }
 
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
+vi.mock("next/server", () => ({ connection: async () => {} }));
 vi.mock("@/lib/supabase", () => ({ publicClient: () => ({ from: reading, rpc: reading }) }));
 
 const place = (public_id: string) => ({ public_id, kind: "facility", last_verified_at: "2099-01-01T00:00:00+00:00", events: [] });

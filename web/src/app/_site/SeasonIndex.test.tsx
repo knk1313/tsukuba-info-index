@@ -89,11 +89,21 @@ describe("season index", () => {
     expect(meta.description).toContain("一年の季節の催し");
   });
 
-  it("is cached and refreshed like the other public pages", () => {
-    const body = source.slice(source.indexOf("export async function SeasonIndexPage"));
-    expect(body).toContain('"use cache";');
-    expect(body.indexOf('"use cache";')).toBeLessThan(body.indexOf("new Date()"));
-    expect(body).toContain("cacheLife(PUBLIC_CACHE_LIFE);");
-    expect(body).toContain("cacheTag(PUBLIC_DATA_TAG);");
+  const body = (name: string) => source.slice(source.indexOf(name), source.indexOf("\n}\n", source.indexOf(name)));
+
+  it("waits for a visit before it asks for the day, since a copy made by the build comes back whenever nobody opened the page for an hour, with events that are over and without those added since the release", () => {
+    expect(body("export function SeasonIndexPage")).toMatch(/<Suspense[^]*<SeasonIndexToday \/>[^]*<\/Suspense>/);
+    expect(body("async function SeasonIndexToday")).toContain("  await connection();\n  return <SeasonIndexOfDay day={tokyoToday(new Date())} />;");
+  });
+
+  it("is drawn once in five minutes for all visitors of a server, and anew when the day changes in Japan", () => {
+    const code = body("async function SeasonIndexOfDay");
+    expect(code.indexOf('"use cache";')).toBeLessThan(code.indexOf("new Date()"));
+    expect(code).toContain("cacheLife(PUBLIC_CACHE_LIFE);");
+    expect(code).toContain("cacheTag(PUBLIC_DATA_TAG);");
+  });
+
+  it("goes to the theme in the address once the themes are there, since the browser looks for it while the page still says that it is loading", () => {
+    expect(body("async function SeasonIndexOfDay")).toContain("<GoToHash />");
   });
 });

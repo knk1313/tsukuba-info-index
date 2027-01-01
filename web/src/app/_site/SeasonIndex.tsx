@@ -1,19 +1,24 @@
 import { JumpLink } from "@/area/PageText";
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { EntityHeader, ShortcutLinks } from "@/components";
 import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG } from "@/lib/search/cache";
+import { tokyoToday } from "@/lib/search/dates";
 import { parseEventQuery } from "@/lib/search/params";
 import { searchEvents } from "@/lib/search/repository";
 import { SEASONS_PATH, SEASON_GUIDES, festivalSchedule, bloomingGuides, seasonPath, type SeasonFact, type SeasonGuide } from "@/lib/seasons";
 import { loadSeasonThemes, type ShownTheme } from "@/lib/seasons/themes";
 import { breadcrumbJsonLd, serializeJsonLd } from "@/lib/seo/jsonld";
 import { regionMetadata } from "@/lib/seo/metadata";
+import { EmptyState } from "@/area/EmptyState";
 import { FactTable } from "@/area/FactTable";
 import { GuideItem } from "@/area/GuideItem";
 import { SeasonMark } from "@/area/SeasonMark";
 import { DetailSection } from "@/area/Sections";
 import { EventDateRow, EventDateRows } from "./EventDateRows";
+import { GoToHash } from "./GoToHash";
 import { SeasonBand } from "./SeasonLook";
 import { SeasonYear } from "./SeasonYear";
 
@@ -26,16 +31,32 @@ export function seasonIndexMetadata(): Metadata {
   return regionMetadata(SEASONS_PATH, HEADING, DESCRIPTION, true);
 }
 
-export async function SeasonIndexPage() {
+export function SeasonIndexPage() {
+  return (
+    <main className="app__main app__article">
+      <Suspense fallback={<EmptyState>季節の催しを読み込んでいます</EmptyState>}>
+        <SeasonIndexToday />
+      </Suspense>
+    </main>
+  );
+}
+
+async function SeasonIndexToday() {
+  await connection();
+  return <SeasonIndexOfDay day={tokyoToday(new Date())} />;
+}
+
+async function SeasonIndexOfDay({}: { day: string }) {
   "use cache";
   cacheLife(PUBLIC_CACHE_LIFE);
   cacheTag(PUBLIC_DATA_TAG);
   const now = new Date();
   const themes = await loadSeasonThemes((q) => searchEvents(parseEventQuery({ q }), now, EVENTS_PER_WORD), now);
   return (
-    <main className="app__main app__article">
+    <>
       <SeasonIndexContent themes={themes} now={now} />
-    </main>
+      <GoToHash />
+    </>
   );
 }
 

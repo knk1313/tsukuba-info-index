@@ -1,6 +1,7 @@
 import json
 import logging
 import re
+import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from importlib.resources import files
@@ -14,7 +15,7 @@ from tsukuba_pipeline.records import EventRecord
 log = logging.getLogger(__name__)
 
 SUMMARY_MODEL = "claude-haiku-5-5"
-SUMMARY_PROMPT_VERSION = "summary-event-v1"
+SUMMARY_PROMPT_VERSION = "summary-event-v2"
 MAX_SENTENCE_CHARS = 100
 MAX_COMMAS = 3
 MAX_OUTPUT_TOKENS = 4000
@@ -62,6 +63,18 @@ STYLE_PATTERNS = tuple(
 KANJI_RUN = re.compile(r"[一-鿿々〆]{7,}")
 MARKUP = re.compile(r"[*#`>|]")
 DIGITS = re.compile(r"\d+")
+OPEN_TO_ALL = re.compile(r"どなた|だれでも|誰でも")
+KEPT_OUT = re.compile(r"不可|遠慮|断り|できません")
+CLAUSE_END = re.compile(r"[\s。(){}\[\]【】「」※:]+")
+FEE_LABEL = re.compile(r"(?:料金|参加費|参加料|入場料|受講料|観覧料|費用)$")
+COME_IN = r"(?:ご|お)?(?:入場|入館|観覧|鑑賞|来場)"
+NOT_AN_AUDIENCE = re.compile(
+    rf"対象外|も{COME_IN}|も(?:ご)?参加|[はの]{COME_IN}.*(?:不可|できません|遠慮|控え|断り|無料)"
+    r"|(?:児|以下|未満)(?:入場)?(?:可|不可|無料|0円|半額|割引)"
+    r"|(?:は|なら).*(?:無料|0円|半額|割引|膝|ひざ|同伴|不可|遠慮|断り)"
+    r"|楽しみ(?:いただ|頂|くだ|下)|楽しめます|大歓迎|おすすめ|お勧め"
+    r"|(?:興味|関心).*は.*(?:是非|ぜひ|気軽)"
+)
 
 
 def _read_prompt(name: str) -> str:
@@ -93,6 +106,7 @@ class SummaryModel(Protocol):
 class VerifiedSummary:
     text: str | None
     audiences: list[str] = field(default_factory=list)
+    audience_evidence: list[str] = field(default_factory=list)
     flags: list[str] = field(default_factory=list)
     evidence: str | None = None
     draft: str | None = None
@@ -115,6 +129,14 @@ def _style_violation(text: str) -> bool:
     )
 
 
+def _limits_who_may_come(value: str, evidence: str) -> bool:
+    if OPEN_TO_ALL.search(value) or KEPT_OUT.search(value):
+        return True
+    clauses = [clause for clause in CLAUSE_END.split(unicodedata.normalize("NFKC", evidence)) if clause]
+    first = next((clause for clause in clauses if not FEE_LABEL.search(clause)), "")
+    return not NOT_AN_AUDIENCE.search(first)
+
+
 def verify_summary(summary: EventSummary, source_text: str, names: Iterable[str]) -> VerifiedSummary:
     names = tuple(names)
     haystack = normalize(source_text)
@@ -122,17 +144,20 @@ def verify_summary(summary: EventSummary, source_text: str, names: Iterable[str]
     flags: list[str] = []
 
     audiences: list[str] = []
+    audience_evidence: list[str] = []
     for item in summary.audiences:
         if item.value is None:
             continue
         if item.evidence and normalize(item.evidence) in haystack:
-            if item.value not in audiences:
-                audiences.append(item.value)
+            if _limits_who_may_come(item.value, item.evidence):
+                audience_evidence.append(item.evidence)
+                if item.value not in audiences:
+                    audiences.append(item.value)
         elif "evidence_mismatch:audiences" not in flags:
             flags.append("evidence_mismatch:audiences")
 
     if not summary.sentences:
-        return VerifiedSummary(text=None, audiences=audiences, flags=flags)
+        return VerifiedSummary(None, audiences, audience_evidence, flags)
 
     reasons: list[str] = []
     for item in summary.sentences:
@@ -147,8 +172,8 @@ def verify_summary(summary: EventSummary, source_text: str, names: Iterable[str]
     if reasons:
         flags += [f"summary_rejected:{reason}" for reason in dict.fromkeys(reasons)]
         flags.append("evidence_mismatch:summary")
-        return VerifiedSummary(text=None, audiences=audiences, flags=flags, evidence=evidence, draft=draft)
-    return VerifiedSummary(text=draft, audiences=audiences, flags=flags, evidence=evidence)
+        return VerifiedSummary(None, audiences, audience_evidence, flags, evidence, draft)
+    return VerifiedSummary(draft, audiences, audience_evidence, flags, evidence)
 
 
 def attach_summary(record: EventRecord, page_text: str, model: SummaryModel | None) -> EventRecord:
@@ -170,9 +195,7 @@ def attach_summary(record: EventRecord, page_text: str, model: SummaryModel | No
     if result.evidence:
         evidence["summary"] = result.evidence
     if result.audiences:
-        evidence["audiences"] = " / ".join(
-            item.evidence for item in summary.audiences if item.value in result.audiences and item.evidence
-        )
+        evidence["audiences"] = " / ".join(result.audience_evidence)
     return record.model_copy(
         update={
             "summary": result.text or result.draft,

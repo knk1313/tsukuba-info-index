@@ -1006,7 +1006,7 @@ def test_the_ai_summary_is_stored_with_the_event_and_an_empty_one_later_does_not
         "select prompt_version, evidence from public.extractions where external_key = %s",
         "https://a.example/e/1.html",
     )
-    assert extraction["prompt_version"] == "event-v1+summary-event-v1"
+    assert extraction["prompt_version"] == "event-v1+summary-event-v2"
     assert extraction["evidence"]["summary"] == "会場 牛久市立中央図書館 2階"
     fetcher.suffix = "\n追記"
     r.run(adapter(EventSummary(sentences=[], audiences=[])))

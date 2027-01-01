@@ -18,7 +18,7 @@ describe("season page routes", () => {
   });
 
   it("is cached as long as other public pages and refreshed with them, so the year leaves the heading minutes after a festival ends", () => {
-    const body = page.slice(page.indexOf("export async function SeasonPage"));
+    const body = page.slice(page.indexOf("async function SeasonOfDay"), page.indexOf("function FestivalBlock"));
     expect(body.indexOf('"use cache";')).toBeLessThan(body.indexOf("new Date()"));
     expect(body).toContain("cacheLife(PUBLIC_CACHE_LIFE);");
     expect(body).toContain("cacheTag(PUBLIC_DATA_TAG);");
