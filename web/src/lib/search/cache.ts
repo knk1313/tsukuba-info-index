@@ -48,3 +48,7 @@ export function staticIds(rows: readonly { public_id: string; kind: string }[], 
   const ids = rows.filter((row) => row.kind === kind).map((row) => ({ id: row.public_id }));
   return ids.length ? ids : [{ id: UNUSED_ID }];
 }
+
+export function noneBuiltAhead(): { id: string }[] {
+  return [{ id: UNUSED_ID }];
+}

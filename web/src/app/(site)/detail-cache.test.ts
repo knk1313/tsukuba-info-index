@@ -32,8 +32,12 @@ describe("detail pages served whole from the cache", () => {
     expect(section(places, "async function PlaceDetail(", "\n}\n")).not.toContain("connection()");
   });
 
-  it("lists the published ids at build time, and renders ids published later on their first visit", () => {
+  it("names the ids to build in every detail page, and renders the ids left out on their first visit", () => {
     expect(Object.keys(DETAILS).toSorted()).toEqual(Object.keys(SECTIONS).map((section) => `./${section}/[id]/page.tsx`).toSorted());
     for (const [path, page] of Object.entries(DETAILS)) expect(page, path).toContain("export async function generateStaticParams()");
+  });
+
+  it("makes no workspace page at build time, so the first visitor after a quiet hour does not get the page as it was on the day of the last release; the event, facility and park pages are copies from another repository and change there", () => {
+    expect(DETAILS["./workspaces/[id]/page.tsx"]).toMatch(/export async function generateStaticParams\(\) \{\n  return noneBuiltAhead\(\);\n\}/);
   });
 });
