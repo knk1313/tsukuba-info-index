@@ -60,7 +60,7 @@ OpenStreetMapは、次の条件で使う。
 | 守谷市 | `/event.js`（イベントカレンダーのデータ） | JSに埋め込まれた構造化データ | 36件 |
 | つくば市 | `/calendar.json` | JSON | 18件 |
 | つくば市 | つくば市イベント情報（オープンデータ、CC BY 4.0）。定例記者会見のページに毎月載る | xlsx | 済み（2026-12-22。31件のうち、これからの21件）。オープンデータの一覧のページは2026年8〜9月分で止まっているが、記者会見のページには毎月出ている |
-| 取手市 | `/cgi-bin/event_cal_multi/calendar.cgi?type=2`（翌々月まで） | HTML | 月に約25件 |
+| 取手市 | `/cgi-bin/event_cal_multi/calendar.cgi?type=2`（翌々月まで） | HTML | 市の相談は除く |
 | 牛久市 | `rss.php?mode=news&type=1` | RSSと記事のHTML | 17件 |
 | 下妻市 | `rss.php?mode=news&type=1` | RSSと記事のHTML | 15件 |
 | 土浦市 | `rss.php?mode=news&type=7` | RSSと記事のHTML | 9件 |
