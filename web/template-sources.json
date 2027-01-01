@@ -64,6 +64,8 @@
       "src/app/_site/EventDateRows.tsx",
       "src/app/_site/ExhibitionDates.test.tsx",
       "src/app/_site/FacilityIndex.tsx",
+      "src/app/_site/GoToHash.test.ts",
+      "src/app/_site/GoToHash.tsx",
       "src/app/_site/GoogleAnalytics.test.tsx",
       "src/app/_site/GoogleAnalytics.tsx",
       "src/app/_site/MapLink.test.tsx",

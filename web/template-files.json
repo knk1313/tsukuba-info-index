@@ -51,6 +51,8 @@
   "src/app/_site/EventDateRows.tsx": "ce2f5f25059fbeff",
   "src/app/_site/ExhibitionDates.test.tsx": "5057fcb7e497397e",
   "src/app/_site/FacilityIndex.tsx": "c52401b7cf4b0c98",
+  "src/app/_site/GoToHash.test.ts": "3b68dd8d0130784a",
+  "src/app/_site/GoToHash.tsx": "c8f75262659ec103",
   "src/app/_site/GoogleAnalytics.test.tsx": "8cf41346fc552a8d",
   "src/app/_site/GoogleAnalytics.tsx": "82224c7330ecdeb1",
   "src/app/_site/MapLink.test.tsx": "cc4b284d6f79dca6",
