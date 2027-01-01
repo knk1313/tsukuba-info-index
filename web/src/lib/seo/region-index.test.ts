@@ -5,6 +5,7 @@ import sitemap from "../../app/sitemap";
 import { regionListIndexable } from "./config";
 
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
+vi.mock("next/server", () => ({ connection: async () => {} }));
 
 vi.mock("@/lib/search/repository", () => {
   const row = (kind: string, category_slug: string, count: number) => ({ kind, category_slug, category_name: category_slug, count });

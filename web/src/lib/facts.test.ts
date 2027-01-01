@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import eventPage from "../app/(site)/events/[id]/page.tsx?raw";
-import { eventFacts, heldDaysNote, presentFacts } from "./facts";
+import { eventFacts, heldDaysNote, occurrenceText, presentFacts, searchDateText } from "./facts";
 
 describe("fact rows on detail pages", () => {
   it("drops rows with no value instead of showing 記載なし, so pages carry only what the source states", () => {
@@ -115,5 +115,67 @@ describe("the note under the date of a programme whose held days are not known",
       { term: "日時", value: "2026/4/1(水)〜2027/3/31(水)", note: null, detail: "期間中、毎日開かれるとは限りません。" },
     ]);
     expect(eventFacts(base)[0].detail).toBeNull();
+  });
+});
+
+describe("the date of an event in the text of a search result", () => {
+  const NOW = new Date("2027-01-05T09:00:00+09:00");
+  const held = (starts_on: string, start_time: string | null = null, end_time: string | null = null, ends_on = starts_on) => ({ starts_on, ends_on, start_time, end_time });
+  const ceremony = [held("2027-01-11", "10:30:00", "11:15:00"), held("2027-01-11", "14:30:00", "15:15:00")];
+
+  it("has the hours of every session of the day, since people of half the wards would come to the wrong session of a ceremony if only the first was there", () => {
+    expect(searchDateText(ceremony, NOW)).toBe("2027/1/11(月) 10:30〜11:15、14:30〜15:15");
+  });
+
+  it("says the same once the first session of the day is over and once the day is, since a search result is read long after it was made", () => {
+    for (const time of ["2027-01-11T12:00", "2027-01-12T09:00"]) {
+      expect(searchDateText(ceremony, new Date(`${time}:00+09:00`)), time).toBe("2027/1/11(月) 10:30〜11:15、14:30〜15:15");
+    }
+  });
+
+  it("puts the sessions in the order of the clock and says the same hours once", () => {
+    expect(searchDateText([ceremony[1], ceremony[0], ceremony[1]], NOW)).toBe("2027/1/11(月) 10:30〜11:15、14:30〜15:15");
+  });
+
+  it("has three sessions at most and the number of the rest, so the place and the fee after it are not pushed out of the result", () => {
+    const shows = ["10:00", "11:00", "13:00", "14:00", "15:00"].map((start) => held("2027-01-11", start));
+    expect(searchDateText(shows.slice(0, 3), NOW)).toBe("2027/1/11(月) 10:00〜、11:00〜、13:00〜");
+    expect(searchDateText(shows, NOW)).toBe("2027/1/11(月) 10:00〜、11:00〜、13:00〜（ほか2回）");
+  });
+
+  it("keeps the day on which a session ends when it runs past midnight", () => {
+    expect(searchDateText([held("2027-01-11", "18:00", "20:00"), held("2027-01-11", "22:00", "01:00")], NOW)).toBe("2027/1/11(月) 18:00〜20:00、22:00〜1/12(火) 01:00");
+  });
+
+  it("has the next day only, as the title does, when the event is held again on other days", () => {
+    const weekly = [...ceremony, held("2027-01-18", "10:30:00", "11:15:00")];
+    expect(searchDateText(weekly, NOW)).toBe("2027/1/11(月) 10:30〜11:15、14:30〜15:15");
+    expect(searchDateText(weekly, new Date("2027-01-12T09:00:00+09:00"))).toBe("2027/1/18(月) 10:30〜11:15");
+  });
+
+  it("leaves out a session of the day whose hours are not known instead of guessing them, and keeps the known ones after they are over", () => {
+    for (const now of [NOW, new Date("2027-01-11T12:00:00+09:00"), new Date("2027-01-12T09:00:00+09:00")]) {
+      expect(searchDateText([ceremony[0], held("2027-01-11")], now)).toBe("2027/1/11(月) 10:30〜11:15");
+    }
+    expect(searchDateText([held("2027-01-11")], NOW)).toBe("2027/1/11(月)");
+  });
+
+  it("does not take a talk on the first day of an exhibition for a session of it", () => {
+    const exhibition = held("2027-01-11", "09:30:00", "17:00:00", "2027-01-20");
+    expect(searchDateText([exhibition, held("2027-01-11", "14:00:00", "15:00:00")], NOW)).toBe("2027/1/11(月)〜1/20(水)");
+  });
+
+  it("says of a single run over several days what the page says, with the hours on a site that shows hours on such a run and without them on one that does not, since both sites share this text", () => {
+    const exhibition = held("2027-01-11", "09:30:00", "17:00:00", "2027-01-20");
+    expect(searchDateText([exhibition], NOW)).toBe(occurrenceText(exhibition));
+  });
+
+  it("is nothing when there is no date", () => {
+    expect(searchDateText([], NOW)).toBeNull();
+  });
+
+  it("is used for the description of the page and for the one in its structured data, so both say the same", () => {
+    expect(eventPage.split("searchDateText(").length - 1).toBe(2);
+    expect(eventPage).not.toContain("wholeRun");
   });
 });
