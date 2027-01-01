@@ -21,7 +21,15 @@ from tsukuba_pipeline.offline_ai import (
     prepare_offline_directory,
 )
 from tsukuba_pipeline.registry import ALL_SLUGS, RULE_ADAPTERS, build_adapters
-from tsukuba_pipeline.runner import Runner, classify_events, expire_events, link_venues, locate_places, scan_duplicates
+from tsukuba_pipeline.runner import (
+    Runner,
+    RunSummary,
+    classify_events,
+    expire_events,
+    link_venues,
+    locate_places,
+    scan_duplicates,
+)
 from tsukuba_pipeline.storage import SupabaseStore
 from tsukuba_pipeline.summarize import ClaudeSummaryModel
 
@@ -37,6 +45,16 @@ def select_adapters(adapters: dict, run_all: bool, source: str | None, exclude: 
     if not run_all:
         return [adapters[source]]
     return [adapter for slug, adapter in adapters.items() if slug not in exclude]
+
+
+def exit_code(summaries: list[RunSummary]) -> int:
+    broken = [summary for summary in summaries if summary.needs_attention]
+    for summary in broken:
+        print(
+            f"::error::{summary.source}: うまく読めていない"
+            f"（取得{summary.fetched}件、記録{summary.records}件、失敗{summary.errors}件）"
+        )
+    return 1 if broken else 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -151,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
                 store=SupabaseStore(client, settings.supabase_url, settings.service_role_key),
                 force=args.force,
             )
-            failed = False
+            summaries = []
             for adapter in selected:
                 summary = runner.run(adapter)
                 print(
@@ -159,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
                     f"records={summary.records} created={summary.created} updated={summary.updated} "
                     f"unchanged={summary.unchanged} errors={summary.errors}"
                 )
-                failed = failed or summary.status == "failed"
+                summaries.append(summary)
             print(f"イベントを{link_venues(runner.repo)}件、会場の施設に結び付け直した")
         if budget is not None:
             print(f"AI documents used: {budget.used}/{budget.limit}, cost ${budget.spent_usd:.4f}")
@@ -169,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"exported summary pages: {summary_model.exported} -> {Path(args.ai_dir) / 'pending-summary'}")
         if isinstance(model, ReplayPageModel):
             print(f"pages without a response: {model.missing}")
-        return 1 if failed else 0
+        return exit_code(summaries)
 
 
 if __name__ == "__main__":

@@ -61,3 +61,21 @@ def test_is_asked_for_right_after_midnight_in_japan_since_github_starts_it_three
     minute, hour = (int(part) for part in crons[0])
     after_midnight = (hour * 60 + minute + 9 * 60) % (24 * 60)
     assert 60 <= after_midnight < 120
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "Find duplicates in saved data",
+        "Take ended events off the site",
+        "Give events without a category one from their name",
+    ],
+)
+def test_tends_the_saved_data_even_on_a_day_when_one_source_ended_the_import_with_an_error(name):
+    condition = re.search(r"^ +if: (.+)$", step(name), re.MULTILINE)
+    assert condition is not None
+    assert "!cancelled()" in condition[1]
+
+
+def test_does_not_look_for_duplicates_in_everything_after_a_manual_run_of_one_source():
+    assert "github.event_name != 'workflow_dispatch' || inputs.source == ''" in step("Find duplicates in saved data")

@@ -56,7 +56,12 @@ GitHub Actionsのワークフロー（`.github/workflows/pipeline.yml`）が、�
 - シークレット：`DATABASE_URL`、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`ANTHROPIC_API_KEY`
 - 変数：`PIPELINE_ENABLED`（`true`）、`AI_MODEL`、`AI_MAX_DOCUMENTS`、`AI_MAX_COST_USD`、`AI_MAX_DAILY_COST_USD`、`SITE_URL`
 
-取り込みの後に、`pipeline dedupe`で保存済みのデータ全体から重複の候補を探す。続けて`pipeline expire-events`で、終了から30日を過ぎたイベントを公開から外す（[data-pipeline.md](data-pipeline.md)の「鮮度」）。最後に`pipeline classify-events`で、イベントに名前と対象者からカテゴリを付ける。この2つの手順は、取り込みが失敗した日にも動かす。
+取り込みの後に、`pipeline dedupe`で保存済みのデータ全体から重複の候補を探す。続けて`pipeline expire-events`で、終了から30日を過ぎたイベントを公開から外す（[data-pipeline.md](data-pipeline.md)の「鮮度」）。最後に`pipeline classify-events`で、イベントに名前と対象者からカテゴリを付ける。この3つの手順は、取り込みが失敗した日にも動かす。
+
+次のどちらかの情報源があると、ほかの情報源を読み終えてから、実行をエラーで終わらせる。GitHubが`pipeline.yml`の予定を最後に変えた人にメールを送り、どの情報源かは実行のページの注釈に出る。
+
+- 読めたものが1件もなく、失敗がある
+- 失敗が2件以上あり、取得した件数と記録した件数の多いほうの1割を超えた（AIの鍵が切れ、中身の変わったページの抽出が続けて失敗したときも、ここに入る）
 
 茨城オープンデータポータルの3つ（`ami-facilities`、`ami-spots`、`joso-facilities`）は、ワークフローでは`--exclude`で外す。GitHubのサーバーからは`robots.txt`がエラーになり、取れないためである。月に1回ほど、`pipeline/`で`uv run --env-file .env.production.local pipeline run --source <情報源のID>`を手元から実行する。
 

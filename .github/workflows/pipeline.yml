@@ -61,7 +61,7 @@ jobs:
           --exclude shimotsuma-bloom
           ${{ (github.event_name != 'workflow_dispatch' || inputs.ai) && '--ai' || '' }}
       - name: Find duplicates in saved data
-        if: github.event_name != 'workflow_dispatch' || inputs.source == ''
+        if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.source == '') }}
         run: uv run pipeline dedupe
       - name: Take ended events off the site
         if: ${{ !cancelled() }}

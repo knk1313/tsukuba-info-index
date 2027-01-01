@@ -49,6 +49,7 @@ from tsukuba_pipeline.storage import RawStore, content_hash, storage_path
 STALE_AFTER_MISSES = 2
 CALLED_OFF = ("cancelled", "postponed")
 ON_THE_SITE = ("published", "stale")
+TOLERATED_ERRORS = 0.1
 
 
 @dataclass
@@ -68,6 +69,11 @@ class RunSummary:
         if self.errors == 0:
             return "succeeded"
         return "partial" if self.records or self.fetched else "failed"
+
+    @property
+    def needs_attention(self) -> bool:
+        read = max(self.fetched, self.records)
+        return self.errors >= max(read, 1) or self.errors > max(read * TOLERATED_ERRORS, 1)
 
 
 @dataclass
