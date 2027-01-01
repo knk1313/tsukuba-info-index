@@ -402,7 +402,7 @@ class Repository:
     def public_events_on_the_same_day(self, record: EventRecord) -> list[dict[str, Any]]:
         return self._all(
             """
-            select e.id, e.name, ev.venue_name,
+            select e.id, e.name, ev.venue_name, ev.official_url,
               array(
                 select src.slug from public.entity_sources s join public.sources src on src.id = s.source_id
                 where s.entity_id = e.id

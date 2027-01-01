@@ -4,7 +4,13 @@ from datetime import date, time, timedelta
 import httpx
 import pytest
 
-from tsukuba_pipeline.adapters.ai_events import AIEventAdapter, PageTooLong, rss_links, select_links
+from tsukuba_pipeline.adapters.ai_events import (
+    AI_EVENT_ADAPTERS,
+    AIEventAdapter,
+    PageTooLong,
+    rss_links,
+    select_links,
+)
 from tsukuba_pipeline.adapters.base import FetchFailure, PermanentExtractError, SourceSpec
 from tsukuba_pipeline.extract_ai import (
     AIBudget,
@@ -252,6 +258,33 @@ def test_select_links_keeps_same_host_html_pages_once_and_applies_filters():
         "https://a.example/news/3.html",
     ]
     assert select_links(links, "a.example", r"/event/", r"list_calendar", 10) == ["https://a.example/event/1.html"]
+
+
+def test_toride_leaves_out_the_consultations_of_the_city_which_fill_half_of_its_calendar_and_keeps_every_other_event():
+    consultations = [
+        "jinken/202701122",
+        "fujishirosodan/20270113",
+        "horitsu/202701202",
+        "sharoshi/20270116",
+        "gyoseishoshi/20270124",
+        "shihoshoshi/20270203",
+        "godosodan/202701312",
+    ]
+    events = [
+        "art/event/tsa2025m",
+        "art/event/tsa2025",
+        "art/event/20270123bumon",
+        "art/event/20270210_maternity_concert_event",
+        "sanshin/event/57donndoevent",
+        "sanshin/event/58takoageevent",
+        "life-long/event/sodan-concert",
+    ]
+    site = "https://www.city.toride.ibaraki.jp"
+    listed = [f"{site}/shimin-sodan/event/{page}.html" for page in consultations]
+    kept = [f"{site}/{page}.html" for page in events]
+    toride = next(adapter for adapter in AI_EVENT_ADAPTERS if adapter.spec.slug == "toride-events")
+    chosen = select_links(listed + kept, "www.city.toride.ibaraki.jp", toride.include, toride.exclude, toride.max_pages)
+    assert chosen == kept
 
 
 LISTING = "https://a.example/rss.xml"

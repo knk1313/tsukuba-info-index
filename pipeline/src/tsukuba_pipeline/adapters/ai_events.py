@@ -268,7 +268,7 @@ AI_EVENT_ADAPTERS: tuple[AIEventAdapter, ...] = (
         listing_url="https://www.city.toride.ibaraki.jp/cgi-bin/event_cal_multi/calendar.cgi?type=2",
         listing_kind="html",
         include=r"/event/",
-        exclude=r"calendar\.cgi",
+        exclude=r"calendar\.cgi|/shimin-sodan/",
         month_url=(
             "https://www.city.toride.ibaraki.jp/cgi-bin/event_cal_multi/calendar.cgi?type=2&year={year}&month={month}"
         ),
