@@ -9,7 +9,7 @@ from tsukuba_pipeline.adapters.base import ExtractContext
 from tsukuba_pipeline.adapters.event_picks import EVENT_PICKS, parse_picks
 from tsukuba_pipeline.adapters.venues import VENUES
 from tsukuba_pipeline.adapters.workspaces import WORKSPACES
-from tsukuba_pipeline.dedupe import match_venue, normalize_address
+from tsukuba_pipeline.dedupe import is_same_event, match_venue, normalize_address
 from tsukuba_pipeline.event_categories import RULES
 from tsukuba_pipeline.municipalities import CITIES
 from tsukuba_pipeline.registry import RULE_ADAPTERS
@@ -347,3 +347,24 @@ def test_an_entry_held_at_several_places_says_what_happens_at_each_and_gives_the
 
 def test_an_entry_that_starts_away_from_its_address_says_where_it_starts_in_the_summary():
     assert "9時から龍ケ崎商店街大通り" in picked("ryugasaki-dezomeshiki-2027").summary
+
+
+def test_the_plum_festival_has_a_page_of_its_own_and_is_short_enough_for_the_lists_by_day_to_carry_it():
+    event = picked("tsukuba-umematsuri-2027")
+    [occurrence] = event.occurrences
+    assert (occurrence.starts_on, occurrence.ends_on) == (date(2027, 2, 6), date(2027, 3, 7))
+    assert (occurrence.ends_on - occurrence.starts_on).days <= 31
+    assert (event.city_slug, event.category_slug) == ("tsukuba", "festival")
+
+
+def test_the_plum_festival_says_what_may_change_its_days_and_that_the_cable_car_does_not_run():
+    summary = picked("tsukuba-umematsuri-2027").summary
+    assert "会期が変わることがあります" in summary
+    assert "ケーブルカーは1月12日から2月19日まで運休" in summary
+
+
+@pytest.mark.parametrize("name", ["筑波山梅まつり", "第54回筑波山梅まつり", "第54回 筑波山梅まつり"])
+@pytest.mark.parametrize("venue", ["筑波山梅林", "筑波山梅林（沼田）", None])
+def test_the_list_of_the_city_that_carries_the_plum_festival_later_finds_the_page_that_is_there(name, venue):
+    event = picked("tsukuba-umematsuri-2027")
+    assert is_same_event(name, event.name, venue, event.venue_name)
