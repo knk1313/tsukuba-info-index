@@ -9,7 +9,14 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict
 
-from tsukuba_pipeline.extract_ai import AIBudget, EvidencedText, ExtractionFailed, RefusedError, normalize
+from tsukuba_pipeline.extract_ai import (
+    MAX_OUTPUT_TOKENS,
+    AIBudget,
+    EvidencedText,
+    ExtractionFailed,
+    RefusedError,
+    normalize,
+)
 from tsukuba_pipeline.records import EventRecord
 
 log = logging.getLogger(__name__)
@@ -18,7 +25,6 @@ SUMMARY_MODEL = "claude-haiku-5-5"
 SUMMARY_PROMPT_VERSION = "summary-event-v2"
 MAX_SENTENCE_CHARS = 100
 MAX_COMMAS = 3
-MAX_OUTPUT_TOKENS = 4000
 
 BANNED_PHRASES = (
     "ぜひ",

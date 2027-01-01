@@ -10,9 +10,11 @@ from tsukuba_pipeline.extract_ai import (
     AIBudget,
     AIOccurrence,
     BudgetExceeded,
+    ClaudePageModel,
     EvidencedText,
     ExtractionFailed,
     RefusedError,
+    call_cost,
 )
 from tsukuba_pipeline.http import FetchResult
 from tsukuba_pipeline.records import EventRecord, Occurrence
@@ -506,6 +508,21 @@ def test_the_summary_call_charges_the_budget_and_is_skipped_when_the_cost_limit_
     with pytest.raises(BudgetExceeded):
         ClaudeSummaryModel(client, budget=spent).summarize(PAGE, "u", {})
     assert seen == {}
+
+
+def test_the_summary_call_has_as_much_room_as_the_extraction_since_thinking_before_the_answer_uses_it_too():
+    client, summary_call = make_client(usage=SimpleNamespace(input_tokens=1, output_tokens=1))
+    ClaudeSummaryModel(client).summarize(PAGE, "u", {})
+    client, page_call = make_client(usage=SimpleNamespace(input_tokens=1, output_tokens=1))
+    ClaudePageModel(client, "claude-haiku-5-5").extract(PAGE, "u")
+    assert summary_call["max_tokens"] == page_call["max_tokens"] == 16_000
+
+
+def test_a_summary_that_fills_all_its_room_on_the_longest_page_costs_under_2_cents_so_the_cost_limits_still_hold():
+    client, seen = make_client()
+    ClaudeSummaryModel(client).summarize(PAGE, "u", {})
+    two_tokens_a_character = SimpleNamespace(input_tokens=2 * 41_000, output_tokens=seen["max_tokens"])
+    assert call_cost("claude-haiku-5-5", two_tokens_a_character) < 0.02
 
 
 def test_a_summary_skipped_for_cost_leaves_the_event_with_a_summary_failed_flag():
