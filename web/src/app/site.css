@@ -27,6 +27,11 @@
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 24px;
 }
+.app__footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
 .app__missing {
   margin: 48px 0 8px;
   font-size: var(--text-2xl);
