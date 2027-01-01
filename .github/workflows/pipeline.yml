@@ -58,6 +58,7 @@ jobs:
         run: >-
           uv run pipeline run --all
           --exclude ami-facilities --exclude ami-spots --exclude joso-facilities
+          --exclude shimotsuma-bloom
           ${{ (github.event_name != 'workflow_dispatch' || inputs.ai) && '--ai' || '' }}
       - name: Find duplicates in saved data
         if: github.event_name != 'workflow_dispatch' || inputs.source == ''
