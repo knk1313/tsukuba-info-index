@@ -18,6 +18,7 @@ warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
 PROMPT_VERSION = "event-v1"
 MAX_TEXT_CHARS = 40_000
+MAX_OUTPUT_TOKENS = 16_000
 
 SYSTEM_PROMPT = (files("tsukuba_pipeline") / "prompts" / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
 
@@ -216,7 +217,7 @@ class ClaudePageModel:
             self.budget.check_cost()
         response = self.client.beta.messages.parse(
             model=self.model,
-            max_tokens=16000,
+            max_tokens=MAX_OUTPUT_TOKENS,
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": f"ページのURL: {page_url}\n\n<page>\n{page_text}\n</page>"}],
             output_config={"effort": self.effort},
