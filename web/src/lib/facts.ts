@@ -1,5 +1,7 @@
 import { heldDaysUnknown, isHttpUrl, type EventSchedule } from "@/components";
+import { formatEventSchedule } from "@/components/format";
 import { feeDetail } from "./fee";
+import { eventSchedule, wholeRun, type OccurrenceTimes } from "./search/mappers";
 
 export function presentFacts<T extends { value: string | null | undefined }>(rows: readonly T[]): T[] {
   return rows.filter((row) => typeof row.value === "string" && row.value.trim() !== "");
@@ -26,6 +28,25 @@ export interface EventFact {
 export function heldDaysNote({ schedule, officialUrl, open }: { schedule: EventSchedule | null; officialUrl: string | null; open: boolean }): string | null {
   if (!open || !heldDaysUnknown(schedule)) return null;
   return `期間中、毎日開かれるとは限りません。${isHttpUrl(officialUrl) ? "開催日は公式サイトで確かめてください。" : ""}`;
+}
+
+export function occurrenceText(o: OccurrenceTimes): string | null {
+  return formatEventSchedule(eventSchedule(o.starts_on, o.ends_on, o.start_time, o.end_time));
+}
+
+const SESSIONS_IN_A_RESULT = 3;
+
+export function searchDateText(occurrences: readonly OccurrenceTimes[], now: Date): string | null {
+  const run = wholeRun(occurrences, now);
+  if (!run) return null;
+  const sessions = occurrences
+    .filter((o) => o.starts_on === run.starts_on && o.ends_on === run.ends_on && o.start_time)
+    .sort((a, b) => (a.start_time ?? "").localeCompare(b.start_time ?? ""));
+  if (run.starts_on !== run.ends_on || !sessions.length) return occurrenceText(run);
+  const day = occurrenceText({ ...run, start_time: null, end_time: null });
+  const hours = [...new Set(sessions.map((o) => occurrenceText(o)?.replace(`${day} `, "")))];
+  const rest = hours.length - SESSIONS_IN_A_RESULT;
+  return `${day} ${hours.slice(0, SESSIONS_IN_A_RESULT).join("、")}${rest > 0 ? `（ほか${rest}回）` : ""}`;
 }
 
 export function eventFacts(input: EventFactsInput): EventFact[] {

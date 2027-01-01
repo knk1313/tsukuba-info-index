@@ -95,6 +95,11 @@ describe("ids listed for prerendering", () => {
     expect(staticIds(rows, "event")).toEqual([{ id: "a1" }]);
   });
 
+  it("can be none but an id that no entity has, for pages left to their first visit: the host gives out the copy from the build again whenever a page was not opened for longer than its copy may be kept, and that copy is as old as the last release", async () => {
+    const { noneBuiltAhead, UNUSED_ID } = await import("./cache");
+    expect(noneBuiltAhead()).toEqual([{ id: UNUSED_ID }]);
+  });
+
   it("lists one id that no entity has when none is published, since Cache Components refuses an empty list", async () => {
     const { staticIds, UNUSED_ID } = await import("./cache");
     expect(staticIds([], "event")).toEqual([{ id: UNUSED_ID }]);

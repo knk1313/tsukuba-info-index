@@ -4,15 +4,14 @@ import { notFound } from "next/navigation";
 import { cacheLife, cacheTag } from "next/cache";
 import { Suspense } from "react";
 import { EntityHeader, EventCard, SourceAttribution, eventBadge, formatEventFee, getEventStatus } from "@/components";
-import { formatEventSchedule } from "@/components/format";
-import { eventFee, eventPath, eventSchedule, eventStatus, headingDate, isOver, placePath, runUntilOver, shownOccurrences, toEventSummary, toSources, wholeRun, type OccurrenceTimes } from "@/lib/search/mappers";
+import { eventFee, eventPath, eventSchedule, eventStatus, headingDate, isOver, placePath, runUntilOver, shownOccurrences, toEventSummary, toSources } from "@/lib/search/mappers";
 import { parseEventQuery } from "@/lib/search/params";
 import { breadcrumbJsonLd, eventJsonLd, serializeJsonLd, webPageJsonLd } from "@/lib/seo/jsonld";
 import { detailMetadata, eventDescription, eventHeading, title } from "@/lib/seo/metadata";
-import { eventFacts, heldDaysNote } from "@/lib/facts";
+import { eventFacts, heldDaysNote, occurrenceText, searchDateText } from "@/lib/facts";
 import { formerName, nameForSearch } from "@/lib/former-name";
-import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, staticIds } from "@/lib/search/cache";
-import { getEntity, listIndexableEntities, nearbyPlaces, searchEvents } from "@/lib/search/repository";
+import { PUBLIC_CACHE_LIFE, PUBLIC_DATA_TAG, noneBuiltAhead } from "@/lib/search/cache";
+import { getEntity, nearbyPlaces, searchEvents } from "@/lib/search/repository";
 import { EndedNotice } from "@/area/EndedNotice";
 import { MapLink } from "@/app/_site/MapLink";
 import { NearbyParks } from "@/app/_site/NearbyParks";
@@ -27,16 +26,12 @@ import { Notice } from "@/area/Notice";
 import { DetailSection } from "@/area/Sections";
 
 export async function generateStaticParams() {
-  return staticIds(await listIndexableEntities(), "event");
+  return noneBuiltAhead();
 }
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
   const { id } = await params;
   return cachedEventMetadata(id);
-}
-
-function occurrenceText(o: OccurrenceTimes): string | null {
-  return formatEventSchedule(eventSchedule(o.starts_on, o.ends_on, o.start_time, o.end_time));
 }
 
 async function cachedEventMetadata(id: string): Promise<Metadata> {
@@ -47,8 +42,6 @@ async function cachedEventMetadata(id: string): Promise<Metadata> {
   if (!entity || entity.kind !== "event" || !entity.event) {
     return { title: title("イベントが見つかりません"), robots: { index: false } };
   }
-  const run = wholeRun(entity.event.occurrences, new Date());
-  const dateText = run ? occurrenceText(run) : null;
   const dated = headingDate(entity.event.occurrences, entity.event.event_status, new Date());
   return detailMetadata(
     eventPath(entity.public_id),
@@ -56,7 +49,7 @@ async function cachedEventMetadata(id: string): Promise<Metadata> {
     eventDescription({
       name: nameForSearch(entity.name),
       city: entity.city?.name ?? null,
-      dateText,
+      dateText: searchDateText(entity.event.occurrences, new Date()),
       venue: entity.event.venue_name,
       feeText: entity.event.fee_text ?? (entity.event.is_free ? "無料" : null),
     }),
@@ -92,7 +85,6 @@ async function CachedEventDetail({ id }: { id: string }) {
   const parks = await nearbyPlaces(entity.public_id, "park");
   const event = entity.event;
   const { shown, extra, main } = shownOccurrences(event.occurrences, new Date(now));
-  const run = wholeRun(event.occurrences, new Date(now));
   const ended = isOver(event.occurrences, new Date(now));
   const schedules = shown.map(occurrenceText).filter((text): text is string => Boolean(text));
   const current = main && runUntilOver(main, event.occurrences, new Date(now));
@@ -124,7 +116,7 @@ async function CachedEventDetail({ id }: { id: string }) {
     name: nameForSearch(entity.name),
     city: entity.city?.name ?? null,
     venue: event.venue_name,
-    dateText: run ? occurrenceText(run) : null,
+    dateText: searchDateText(event.occurrences, new Date(now)),
     feeText: event.fee_text ?? (event.is_free ? "無料" : null),
   });
   const structured = [

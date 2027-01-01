@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { PlaceDetailPage, placeDetailMetadata, placeStaticParams } from "../../../_site/PlacePages";
+import { PlaceDetailPage, placeDetailMetadata } from "../../../_site/PlacePages";
 import { PLACE_KINDS } from "@/lib/places";
+import { noneBuiltAhead } from "@/lib/search/cache";
 
 const CONFIG = PLACE_KINDS.spot;
 
 export async function generateStaticParams() {
-  return placeStaticParams(CONFIG.kind);
+  return noneBuiltAhead();
 }
 
 export async function generateMetadata({ params }: PageProps<"/spots/[id]">): Promise<Metadata> {
