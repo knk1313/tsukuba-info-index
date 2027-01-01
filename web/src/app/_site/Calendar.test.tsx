@@ -126,12 +126,23 @@ describe("calendar in search results", () => {
     expect(meta.description).toContain("2026年12月・2027年1月");
   });
 
-  it("is cached as long as other public pages, both the page and its title, so a day that is over leaves within minutes", () => {
-    for (const name of ["async function generateMetadata", "async function CalendarPage"]) {
-      const body = page.slice(page.indexOf(name), page.indexOf("\n}\n", page.indexOf(name)));
-      expect(body, name).toContain('"use cache";');
-      expect(body, name).toContain("cacheLife(PUBLIC_CACHE_LIFE);");
-      expect(body, name).toContain("cacheTag(PUBLIC_DATA_TAG);");
+  const body = (name: string) => page.slice(page.indexOf(name), page.indexOf("\n}\n", page.indexOf(name)));
+
+  it("waits for a visit before it asks for the day, both for the page and its title, since a copy made by the build comes back whenever nobody opened the page for an hour, with the day of the release as today", () => {
+    for (const name of ["async function generateMetadata", "async function CalendarToday"]) {
+      expect(body(name), name).toMatch(/await connection\(\);[^]*new Date\(\)/);
     }
+  });
+
+  it("draws the days once in five minutes for all visitors of a server, and anew when the day changes in Japan", () => {
+    expect(body("async function CalendarToday")).toContain("return <CalendarOfDay day={tokyoToday(new Date())} />;");
+    const code = body("async function CalendarOfDay");
+    expect(code).toContain('"use cache";');
+    expect(code).toContain("cacheLife(PUBLIC_CACHE_LIFE);");
+    expect(code).toContain("cacheTag(PUBLIC_DATA_TAG);");
+  });
+
+  it("goes to the day in the address once the days are there, since the browser looks for it while the page still says that it is loading", () => {
+    expect(body("async function CalendarOfDay")).toContain("<GoToHash />");
   });
 });
