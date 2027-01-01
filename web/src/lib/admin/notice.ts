@@ -33,6 +33,20 @@ export function decodeNotice(raw: string | undefined): Notice | null {
   };
 }
 
+export interface SentForm {
+  message: string | null;
+  errors: string[];
+  values: Record<string, string>;
+  times: number;
+}
+
+export const NOTHING_SENT: SentForm = { message: null, errors: [], values: {}, times: 0 };
+
+export function sentBack(form: FormData, { message, errors }: { message: string | null; errors: string[] }, times: number): SentForm {
+  const typed = [...form].filter((entry): entry is [string, string] => typeof entry[1] === "string" && !entry[0].startsWith("$"));
+  return { message, errors, values: Object.fromEntries(typed), times: times + 1 };
+}
+
 export function trustedOrigin(origin: string | null, siteUrl: string): string {
   const site = siteUrl.replace(/\/+$/, "");
   if (origin && (origin === site || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) return origin;
