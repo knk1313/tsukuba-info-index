@@ -189,6 +189,123 @@ def test_audiences_survive_when_the_summary_is_rejected():
     assert (result.text, result.audiences) == (None, ["どなたでも"])
 
 
+def kept_audience(value: str, words: str) -> bool:
+    page = PAGE.replace("対象 どなたでも", words)
+    summary = summary_of(audiences=[EvidencedText(value=value, evidence=words)])
+    return verify_summary(summary, page, (NAME,)).audiences == [value]
+
+
+@pytest.mark.parametrize(
+    ("value", "words"),
+    [
+        ("未就学児", "未就学児も入場できます"),
+        ("未就学児", "未就学児もご参加いただけます"),
+        ("未就学児", "※未就学児入場可"),
+        ("未就学児", "未就学児は膝の上なら無料です"),
+        ("未就学児", "未就学児のご入場はご遠慮ください"),
+        ("未就学児", "未就学児の入場はできません"),
+        ("未就学児", "※未就学児は、必ず保護者の方が同伴してください"),
+        ("未就学児", "対象外:未就学児"),
+        ("未就学児", "未就学児は対象外です"),
+        ("未就学児(無料)", "未就学児は無料"),
+        ("未就学児", "参加費 未就学児は無料"),
+        ("小学生以下", "小学生以下無料"),
+        ("小学生以下", "小学生以下0円"),
+        ("小学生以下", "小学生以下は入場料無料(対象:どなたでも)"),
+        ("65歳以上", "65歳以上は割引対象"),
+        ("市民", "市民は無料"),
+        ("小学3年生以下", "小学3年生以下は保護者の同伴が必要です"),
+    ],
+)
+def test_a_note_on_who_may_come_in_or_who_pays_is_not_who_the_event_is_for(value, words):
+    assert not kept_audience(value, words)
+
+
+@pytest.mark.parametrize(
+    ("value", "words"),
+    [
+        ("三世代", "三世代でお楽しみいただけます"),
+        ("親子", "親子でお楽しみください"),
+        ("小さい子どもや大人", "小さいお子様も大人も大歓迎"),
+        ("興味のある方", "興味のある方は是非ご参加ください"),
+        ("関心のある方", "関心のある方はお気軽にご参加ください"),
+        ("日本ワインの歴史に興味がある方", "日本ワインの歴史に興味がある方におすすめです"),
+    ],
+)
+def test_an_invitation_is_not_who_the_event_is_for(value, words):
+    assert not kept_audience(value, words)
+
+
+@pytest.mark.parametrize(
+    ("value", "words"),
+    [
+        ("小学生とその保護者", "対象 小学生とその保護者(未就学児は入場できません)"),
+        ("市内在住の方", "対象者:市内在住の方 参加費:無料"),
+        ("高校生", "参加資格 高校生(保護者の見学も大歓迎)"),
+        ("市内在住の小学生", "【参加者】市内在住の小学生 費用無料"),
+        ("小学生と保護者", "小学生と保護者 定員20組 無料"),
+        ("小学生", "小学生20名(参加費無料)"),
+        ("中学生以上", "中学生以上(小学生以下不可)"),
+        ("小学生以上", "小学生以上(小学3年生以下は保護者同伴)"),
+        ("65歳以上の市民", "65歳以上の市民 ※車での来場はご遠慮ください"),
+        ("市内在住の方", "市内在住の方に限ります。電話での申込不可"),
+    ],
+)
+def test_a_note_or_invitation_that_follows_the_audience_does_not_drop_it(value, words):
+    assert kept_audience(value, words)
+
+
+@pytest.mark.parametrize(
+    ("value", "words"),
+    [
+        ("どなたでも", "どなたでも無料で入場できます"),
+        ("誰でも", "誰でも大歓迎"),
+        ("未就学児入場不可", "※未就学児入場不可"),
+        ("未就学児の入場はご遠慮ください", "未就学児の入場はご遠慮ください"),
+    ],
+)
+def test_an_audience_that_is_open_to_all_or_says_who_may_not_come_is_kept(value, words):
+    assert kept_audience(value, words)
+
+
+@pytest.mark.parametrize(
+    ("value", "words"),
+    [
+        ("市内在住の親子", "市内在住の親子"),
+        ("小学生", "小学生(保護者同伴)"),
+        ("中学生以上", "中学生以上入場可"),
+        ("中学生以上の方", "中学生以上の方は参加できます"),
+        ("親子", "親子自然教室"),
+        ("親子", "親子で楽しめるコンサート"),
+    ],
+)
+def test_an_audience_without_a_label_is_kept_when_its_words_read_as_a_limit_or_as_the_name_of_the_event(value, words):
+    assert kept_audience(value, words)
+
+
+def test_a_word_from_a_sentence_on_the_aim_of_the_event_still_passes_since_only_the_prompt_can_tell_an_aim_apart():
+    assert kept_audience("市民", "市民の交流を深める")
+
+
+def test_a_dropped_audience_raises_no_flag_because_its_words_are_on_the_page_and_an_empty_audience_needs_no_review():
+    words = "未就学児も入場できます"
+    summary = summary_of("作家が出品します。", audiences=[EvidencedText(value="未就学児", evidence=words)])
+    result = verify_summary(summary, f"{PAGE}\n{words}", (NAME,))
+    assert (result.text, result.audiences, result.flags) == ("作家が出品します。", [], [])
+
+
+@pytest.mark.parametrize("value", ["未就学児", "どなたでも"])
+def test_a_dropped_audience_leaves_no_evidence_behind_even_when_the_same_audience_is_kept_from_other_words(value):
+    note = "未就学児も入場できます"
+    audiences = [
+        EvidencedText(value="未就学児", evidence=note),
+        EvidencedText(value=value, evidence=f"対象 {value}"),
+    ]
+    page = f"{PAGE}\n{note}\n対象 {value}"
+    after = attach_summary(record(), page, FakeSummaryModel(summary_of(audiences=audiences)))
+    assert (after.audiences, after.evidence["audiences"]) == ([value], f"対象 {value}")
+
+
 class FakeSummaryModel:
     model = "fake-summary"
 
@@ -291,7 +408,7 @@ def test_the_claude_call_raises_when_the_model_declines_or_returns_nothing():
 
 
 def test_the_prompt_version_names_the_summary_prompt():
-    assert SUMMARY_PROMPT_VERSION == "summary-event-v1"
+    assert SUMMARY_PROMPT_VERSION == "summary-event-v2"
 
 
 class FakePageModel:
@@ -362,7 +479,7 @@ def test_the_event_adapter_skips_the_summary_call_for_pages_that_are_not_events(
 
 
 def test_the_prompt_version_records_both_prompts_only_when_a_summary_model_is_bound():
-    assert make_adapter(FakeSummaryModel(summary_of())).prompt_version == "event-v1+summary-event-v1"
+    assert make_adapter(FakeSummaryModel(summary_of())).prompt_version == "event-v1+summary-event-v2"
     assert make_adapter().prompt_version == "event-v1"
 
 
