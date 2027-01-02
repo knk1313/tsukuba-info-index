@@ -4,6 +4,8 @@ from unittest.mock import create_autospec
 
 import pytest
 
+from tsukuba_pipeline.adapters.base import EVENT_PICKS_SLUG, ExtractContext, standing
+from tsukuba_pipeline.adapters.event_picks import EVENT_PICKS
 from tsukuba_pipeline.db import ExistingEntity, Repository
 from tsukuba_pipeline.http import PoliteFetcher
 from tsukuba_pipeline.reconcile import fee_to_fill, plan_update, snapshot, stated
@@ -138,7 +140,13 @@ def run(
     entity = ExistingEntity("e1", "event", "published", origins or {}, snapshot(shown))
     repo.find_by_source.return_value = entity if linked else None
     repo.public_events_on_the_same_day.return_value = [
-        {"id": "e1", "name": shown.name, "venue_name": shown.venue_name, "sources": sources}
+        {
+            "id": "e1",
+            "name": shown.name,
+            "venue_name": shown.venue_name,
+            "official_url": shown.official_url,
+            "sources": sources,
+        }
     ]
     repo.load_snapshot.return_value = entity.snapshot
     repo.field_origins.return_value = entity.field_origins
@@ -229,3 +237,43 @@ def test_a_filled_fee_becomes_the_own_fee_of_the_page_once_its_own_source_says_a
 def test_a_fee_is_not_taken_over_when_its_own_source_gives_no_ground_for_it(record, origins):
     repo, _ = run(record, event(**FEE), rank=0, sources=["a-list"], linked=True, origins=origins)
     repo.own_fee.assert_not_called()
+
+
+def the_sumo_tour_by_hand() -> EventRecord:
+    [record] = [
+        record
+        for document in EVENT_PICKS.fetch(None)
+        for record in EVENT_PICKS.extract(document, ExtractContext(TODAY))
+        if record.external_key == "sumo-ami-tsuchiura-2027"
+    ]
+    return record
+
+
+SUMO_ON_THE_SITE = EventRecord(
+    external_key="0000011582",
+    source_url="https://www.town.ami.lg.jp/promotion/0000011582.html",
+    name="令和9年春巡業「大相撲阿見・土浦場所」",
+    city_slug="tsuchiura",
+    venue_name="霞ヶ浦文化体育会館",
+    occurrences=[
+        Occurrence(starts_on=date(2027, 4, 10), ends_on=date(2027, 4, 10), start_time=time(9, 0), end_time=time(14, 30))
+    ],
+)
+
+
+def test_the_prices_on_the_flyer_of_the_sumo_tour_reach_the_page_of_the_town_which_has_them_only_in_a_pdf():
+    repo, summary = run(
+        the_sumo_tour_by_hand(), SUMO_ON_THE_SITE, rank=standing([EVENT_PICKS_SLUG]), sources=["ami-news"]
+    )
+    repo.fill_fee.assert_called_once()
+    fee = repo.fill_fee.call_args.args[1]
+    assert fee["is_free"] is False
+    for words in ("18,000円", "33,000円", "15,000円", "7,000円", "20,000円", "1月9日10時から"):
+        assert words in fee["fee_text"]
+    assert (summary.created, summary.updated) == (0, 1)
+    repo.add_entity_source.assert_not_called()
+    repo.update_entity.assert_not_called()
+
+
+def test_the_time_the_doors_of_the_sumo_tour_open_is_not_written_as_its_start():
+    assert [o.start_time for o in the_sumo_tour_by_hand().occurrences] == [None]

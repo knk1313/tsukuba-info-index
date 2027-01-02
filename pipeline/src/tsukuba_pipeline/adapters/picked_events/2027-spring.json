@@ -27,6 +27,36 @@
   }
  },
  {
+  "key": "sumo-ami-tsuchiura-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "令和9年春巡業「大相撲阿見・土浦場所」",
+  "city_slug": "tsuchiura",
+  "category_slug": "sports",
+  "summary": "大相撲の春の巡業です。公開稽古、土俵入り、幕内の取組などがあります。開場は9時で、14時30分ごろに終わります。館内は土足で入れないので、スリッパを持参します。",
+  "occurrences": [
+   {
+    "starts_on": "2027-04-10",
+    "ends_on": "2027-04-10"
+   }
+  ],
+  "venue_name": "霞ヶ浦文化体育会館",
+  "address": "茨城県土浦市大岩田1051",
+  "is_free": false,
+  "fee_text": "タマリ席18,000円、ペアマス席（2人）33,000円、1階イス席15,000円、2階スタンドイス席7,000円、車イス席（付添1人つき）20,000円。一般発売は1月9日10時から",
+  "organizer_name": "大相撲阿見・土浦場所実行委員会",
+  "official_url": "https://www.town.ami.lg.jp/promotion/0000011582.html",
+  "evidence": {
+   "name": "令和9年春巡業「大相撲阿見・土浦場所」",
+   "occurrences": "令和9年4月10日（土曜日）9時～午後2時30分 / 9:00 開場（https://www.town.ami.lg.jp/promotion/cmsfiles/contents/0000011/11582/amitutiurabasho.pdf）",
+   "year": "令和9年4月10日（土曜日）",
+   "venue_name": "霞ヶ浦文化体育会館",
+   "address": "〒300-0835 茨城県土浦市大岩田1051（https://www.town.ami.lg.jp/promotion/cmsfiles/contents/0000011/11582/amitutiurabasho.pdf）",
+   "fee_text": "タマリ席 18,000円 / ペアマス席/2名様 33,000円 / 1階イス席 15,000円 / 2階スタンドイス席 7,000円 / 車イス席(付添1名付) 20,000円 / チケット一般発売日1/9(土)10:00（https://www.town.ami.lg.jp/promotion/cmsfiles/contents/0000011/11582/amitutiurabasho.pdf）",
+   "organizer_name": "大相撲阿見・土浦場所実行委員会（https://www.town.ami.lg.jp/promotion/cmsfiles/contents/0000011/11582/amitutiurabasho.pdf）",
+   "summary": "公開稽古 / 幕内・横綱土俵入り / 幕内取組 / 打ち出し（終了） / 会場は土足厳禁です。スリッパを持参（https://www.town.ami.lg.jp/promotion/cmsfiles/contents/0000011/11582/amitutiurabasho.pdf）"
+  }
+ },
+ {
   "key": "kanamura-setsubun-2027",
   "checked_at": "2026-12-28T09:45:00+09:00",
   "name": "金村別雷神社節分祭",
