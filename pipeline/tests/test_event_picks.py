@@ -294,6 +294,21 @@ def test_the_hours_of_the_shop_are_not_the_time_of_its_event_since_each_part_of_
     assert (occurrence.start_time, occurrence.end_time) == (None, None)
 
 
+@pytest.mark.parametrize(
+    "key",
+    [
+        "toride-f-photographers-2027",
+        "toride-suibokuga-ten-2027",
+        "toride-kennan-shoten-2027",
+        "toride-moeginokai-shashinten-2027",
+    ],
+)
+def test_the_last_day_at_the_toride_gallery_has_no_closing_time_since_its_schedule_may_leave_out_an_early_close(key):
+    *earlier, final = picked(key).occurrences
+    assert earlier and all(o.end_time for o in earlier)
+    assert (final.starts_on, final.start_time, final.end_time) == (final.ends_on, time(10, 0), None)
+
+
 @pytest.mark.parametrize("key", ["tsukuba-art-master-exhibition-2027", "tsukuba-art-undergrad-exhibition-2027"])
 def test_a_last_day_whose_closing_time_is_not_announced_has_only_the_opening_time(key):
     *earlier, final = picked(key).occurrences
