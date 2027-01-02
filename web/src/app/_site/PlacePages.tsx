@@ -167,6 +167,7 @@ async function PlaceResults({ config, searchParams }: { config: PlaceKindConfig;
 }
 
 export async function placeDetailMetadata(config: PlaceKindConfig, params: Promise<{ id: string }>): Promise<Metadata> {
+  await connection();
   const { id } = await params;
   return cachedPlaceMetadata(config.kind, id);
 }
@@ -230,6 +231,7 @@ export function PlaceDetailPage({ config, params }: { config: PlaceKindConfig; p
 }
 
 async function PlaceDetail({ config, params }: { config: PlaceKindConfig; params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
   return <CachedPlaceDetail kind={config.kind} id={id} />;
 }
