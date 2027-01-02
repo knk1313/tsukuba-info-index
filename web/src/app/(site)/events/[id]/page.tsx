@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { EntityHeader, EventCard, SourceAttribution, eventBadge, formatEventFee, getEventStatus } from "@/components";
 import { eventFee, eventPath, eventSchedule, eventStatus, headingDate, isOver, placePath, runUntilOver, shownOccurrences, toEventSummary, toSources } from "@/lib/search/mappers";
@@ -30,6 +31,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/events/[id]">): Promise<Metadata> {
+  await connection();
   const { id } = await params;
   return cachedEventMetadata(id);
 }
@@ -68,6 +70,7 @@ export default function EventPage({ params }: PageProps<"/events/[id]">) {
 }
 
 async function EventDetail({ params }: { params: Promise<{ id: string }> }) {
+  await connection();
   const { id } = await params;
   return <CachedEventDetail id={id} />;
 }
