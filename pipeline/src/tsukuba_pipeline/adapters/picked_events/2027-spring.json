@@ -987,5 +987,726 @@
    "address": "〒300-1211 茨城県牛久市柏田町1606-1（https://www.city.ushiku.lg.jp/kanko-bunka-sports/culture/shogaigakushu-center/page000327.html）",
    "summary": "出店募集 / フリーマーケット / 個人・グループ・プロ・ア…マチュアは問いません / 約50区画 / ※定員を超えた場合は抽選 / ▼申込期間／１月 4日 （月） ～ 18日 （月）必着"
   }
+ },
+ {
+  "key": "tsuchiura-museum-mukashi-no-dogu-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "土浦市立博物館「昔のくらしの道具」",
+  "city_slug": "tsuchiura",
+  "category_slug": "exhibition-workshop",
+  "summary": "昔の暮らしで使った道具を並べる、冬の展示です。同じ期間に、土浦のはたおりなどを取り上げる冬季展示もあります。月曜日（祝日を除く）と祝日の翌日は休館です。",
+  "occurrences": [
+   {
+    "starts_on": "2027-01-09",
+    "ends_on": "2027-03-07",
+    "start_time": "09:00",
+    "end_time": "16:30"
+   }
+  ],
+  "venue_name": "土浦市立博物館",
+  "address": "茨城県土浦市中央一丁目15-18",
+  "is_free": false,
+  "fee_text": "一般200円、高校生以下無料",
+  "organizer_name": "土浦市立博物館",
+  "official_url": "https://www.city.tsuchiura.lg.jp/tsuchiurashiritsuhakubutsukan/news/page023829.html",
+  "evidence": {
+   "name": "昔のくらしの道具（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf）",
+   "occurrences": "1/9（土）～3/7（日）（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf） / 【開館時間】午前9時～午後4時30分（見学は午後5時まで）（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf）",
+   "year": "2026年度 土浦市立博物館・上高津貝塚ふるさと歴史の広場 年間スケジュール / 2027 1月 2月 3月 4月 5月 / 2026年12月現在（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf）",
+   "venue_name": "土浦市立博物館（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf）",
+   "address": "〒300-0043 茨城県土浦市中央1-15-18（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf）",
+   "fee_text": "一般 200円（150円） 高校生以下 無料 / （ ）内は20名以上の団体料金（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf）",
+   "summary": "作品展・展覧会の段 / 2026年度冬季展示 1/5（火）～3/28（日） ●土浦地方のはたおり（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf） / 【休館日】月曜日、祝日の翌日（ただし、翌日が土日の場合は開館）（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf）"
+  }
+ },
+ {
+  "key": "tsuchiura-museum-hataori-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "土浦市立博物館 はたおり作品展",
+  "city_slug": "tsuchiura",
+  "category_slug": "exhibition-workshop",
+  "summary": "はたおりの作品を並べる9日間の展示です。同じ期間の冬季展示でも、土浦のはたおりを取り上げています。2月22日と24日は休館です。",
+  "occurrences": [
+   {
+    "starts_on": "2027-02-20",
+    "ends_on": "2027-02-21",
+    "start_time": "09:00",
+    "end_time": "16:30"
+   },
+   {
+    "starts_on": "2027-02-23",
+    "ends_on": "2027-02-23",
+    "start_time": "09:00",
+    "end_time": "16:30"
+   },
+   {
+    "starts_on": "2027-02-25",
+    "ends_on": "2027-02-28",
+    "start_time": "09:00",
+    "end_time": "16:30"
+   }
+  ],
+  "venue_name": "土浦市立博物館",
+  "address": "茨城県土浦市中央一丁目15-18",
+  "is_free": false,
+  "fee_text": "一般200円、高校生以下無料",
+  "organizer_name": "土浦市立博物館",
+  "official_url": "https://www.city.tsuchiura.lg.jp/tsuchiurashiritsuhakubutsukan/news/page023829.html",
+  "evidence": {
+   "name": "はたおり作品展（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf）",
+   "occurrences": "2/20（土）～28（日）（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf） / 【開館時間】午前9時～午後4時30分（見学は午後5時まで）（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf）",
+   "year": "2026年度 土浦市立博物館・上高津貝塚ふるさと歴史の広場 年間スケジュール / 2027 1月 2月 3月 4月 5月 / 2026年12月現在（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf）",
+   "venue_name": "土浦市立博物館（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf）",
+   "address": "〒300-0043 茨城県土浦市中央1-15-18（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf）",
+   "fee_text": "一般 200円（150円） 高校生以下 無料 / （ ）内は20名以上の団体料金（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf）",
+   "summary": "2026年度冬季展示 1/5（火）～3/28（日） ●土浦地方のはたおり（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf） / 開館カレンダー 2月22日・24日 休館日（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf）"
+  }
+ },
+ {
+  "key": "tsuchiura-museum-mizube-no-kaze-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "土浦市立博物館 企画展「水辺の風を読む」",
+  "city_slug": "tsuchiura",
+  "category_slug": "exhibition-workshop",
+  "summary": "土浦市立博物館の春の企画展です。3月の水曜日には、古文書講座「水辺の古文書を読む」もあります。月曜日（祝日を除く）と祝日の翌日は休館です。題や内容が変わることがあります。",
+  "occurrences": [
+   {
+    "starts_on": "2027-03-13",
+    "ends_on": "2027-05-05",
+    "start_time": "09:00",
+    "end_time": "16:30"
+   }
+  ],
+  "venue_name": "土浦市立博物館",
+  "address": "茨城県土浦市中央一丁目15-18",
+  "is_free": false,
+  "fee_text": "一般200円、高校生以下無料",
+  "organizer_name": "土浦市立博物館",
+  "official_url": "https://www.city.tsuchiura.lg.jp/tsuchiurashiritsuhakubutsukan/news/page023829.html",
+  "evidence": {
+   "name": "企画展「水辺の風を読む」（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf）",
+   "occurrences": "3/13（土）～5/5（水）（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf） / 【開館時間】午前9時～午後4時30分（見学は午後5時まで）（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf）",
+   "year": "2026年度 土浦市立博物館・上高津貝塚ふるさと歴史の広場 年間スケジュール / 2027 1月 2月 3月 4月 5月 / 2026年12月現在（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf）",
+   "venue_name": "土浦市立博物館（https://www.city.tsuchiura.lg.jp/data/doc/1797399109_doc_44_0.pdf）",
+   "address": "〒300-0043 茨城県土浦市中央1-15-18（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf）",
+   "fee_text": "一般 200円（150円） 高校生以下 無料 / （ ）内は20名以上の団体料金（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf）",
+   "summary": "※展覧会のタイトル・内容は、変更となる場合があります / 【休館日】月曜日、祝日の翌日（ただし、翌日が土日の場合は開館）（https://www.city.tsuchiura.lg.jp/data/doc/1797399133_doc_44_0.pdf） / 古文書講座「水辺の古文書を読む」 3月3日・10日・17日・24日・31日 いずれも水曜日（https://www.city.tsuchiura.lg.jp/kanko-bunka-sports/news/page022367.html）"
+  }
+ },
+ {
+  "key": "toride-minions-eiga-2027",
+  "checked_at": "2027-01-02T19:24:00+09:00",
+  "name": "子供向け映画上映会「ミニオンズ＆モンスターズ」",
+  "city_slug": "toride",
+  "category_slug": "kids",
+  "summary": "午前と午後に1回ずつ上映する、子ども向けの映画会です。定員は各回先着250人で、1月4日10時から電話で申し込みます。2歳以下の子どもとベビーカーのための場所が前方にあります。開場は各回の30分前です。",
+  "occurrences": [
+   {
+    "starts_on": "2027-02-11",
+    "ends_on": "2027-02-11",
+    "start_time": "10:00",
+    "end_time": "11:30"
+   },
+   {
+    "starts_on": "2027-02-11",
+    "ends_on": "2027-02-11",
+    "start_time": "13:00",
+    "end_time": "14:30"
+   }
+  ],
+  "venue_name": "ニチガス取手ウェルネスプラザ",
+  "address": "茨城県取手市新町2-5-25",
+  "is_free": false,
+  "fee_text": "一般800円、高校生以下500円、2歳以下無料",
+  "official_url": "https://www.city.toride.ibaraki.jp/koho/shise/kohokocho/kohoshi/kohotoride/2027backnumber/documents/koho_toride_20270101_all_5.pdf",
+  "evidence": {
+   "name": "子供向け映画上映会『ミニオンズ＆モンスターズ』",
+   "occurrences": "2月11日（木・祝）①10:00 ～ 11:30（9:30開場）②13:00 ～ 14:30（12:30開場）",
+   "year": "広報とりで 2027年1月1日号 / 2月11日（木・祝）は2027年の曜日と一致",
+   "venue_name": "ニチガス取手ウェルネスプラザ",
+   "address": "取手市新町2-5-25（https://www.city.toride.ibaraki.jp/wellness/shisetsu/001.html）",
+   "fee_text": "▶一般…800円 ▶高校生以下…500円 ※2歳以下は無料",
+   "summary": "各回先着250人 / 電話：1月4日(月）10:00 ～ / 2歳以下のこどもやベビーカー利用者用のスペース（ホール前方）"
+  }
+ },
+ {
+  "key": "toride-f-photographers-2027",
+  "checked_at": "2027-01-02T19:24:00+09:00",
+  "name": "f-photographers photo Exhibition",
+  "city_slug": "toride",
+  "category_slug": "exhibition-workshop",
+  "summary": "写真のグループ展です。会場は、アトレ取手4階の「たいけん美じゅつ場VIVA」の中にあります。",
+  "occurrences": [
+   {
+    "starts_on": "2027-02-19",
+    "ends_on": "2027-02-24",
+    "start_time": "10:00",
+    "end_time": "18:00"
+   }
+  ],
+  "venue_name": "とりでアートギャラリー",
+  "address": "茨城県取手市中央町2-5 アトレ取手4階",
+  "official_url": "https://www.city.toride.ibaraki.jp/art/bunkakatsudo/bunkagejutsu/moyoshimono/art-gallery/r8schedule2.html",
+  "evidence": {
+   "name": "f-photographers photo Exhibition【写真グループ展】",
+   "occurrences": "2月19日（金曜日）から2月24日（水曜日） / 時間　午前10時から午後6時",
+   "year": "令和8年度とりでアートギャラリー催し物案内 / 2027年の曜日と一致",
+   "venue_name": "とりでアートギャラリー / 場所　ギャラリー1、ギャラリー2、ギャラリー3",
+   "address": "取手市中央町2番5号（アトレ取手（旧ボックスヒル取手）4階　たいけん美じゅつ場VIVA内）（https://www.city.toride.ibaraki.jp/art/shisetsu/bunkashisetsu/torideartgallery.html）",
+   "summary": "f-photographers photo Exhibition【写真グループ展】 / 場所　ギャラリー1、ギャラリー2、ギャラリー3"
+  }
+ },
+ {
+  "key": "toride-fukushi-charity-concert-2027",
+  "checked_at": "2027-01-02T19:24:00+09:00",
+  "name": "取手福祉チャリティコンサート「ひろがれ春の息吹 ～アコーディオンの調べとともに～」",
+  "city_slug": "toride",
+  "category_slug": "music-culture",
+  "summary": "アコーディオン、歌とハープ、ピアノの3人によるコンサートです。チケットは1月5日から、市民会館や取手市社会福祉協議会などの窓口で買えます。定員は先着300人で、開場は13時です。",
+  "occurrences": [
+   {
+    "starts_on": "2027-03-01",
+    "ends_on": "2027-03-01",
+    "start_time": "13:30"
+   }
+  ],
+  "venue_name": "ニチガス取手ウェルネスプラザ 多目的ホール",
+  "address": "茨城県取手市新町2-5-25",
+  "is_free": false,
+  "fee_text": "1,000円（膝の上での鑑賞は無料）",
+  "official_url": "https://www.city.toride.ibaraki.jp/koho/shise/kohokocho/kohoshi/kohotoride/2027backnumber/documents/koho_toride_20270101_all_4.pdf",
+  "evidence": {
+   "name": "取手福祉チャリティコンサート / ひろがれ春の息吹 ～アコーディオンの調べとともに～",
+   "occurrences": "3月1日（月）13:30 ～（開場13:00）",
+   "year": "広報とりで 2027年1月1日号 / 3月1日（月）は2027年の曜日と一致",
+   "venue_name": "ニチガス取手ウェルネスプラザ多目的ホール",
+   "address": "取手市新町2-5-25（https://www.city.toride.ibaraki.jp/wellness/shisetsu/001.html）",
+   "fee_text": "1,000円※膝上鑑賞無料（座席を使用する場合は年齢問わず1,000円）",
+   "summary": "岩城里江子 アコーディオン / 酒井布美子 うた・ハープ / 安田桂子 ピアノ / 先着300人 / 以下の各窓口で直接チケットを購入：1月5日（火）～ / 取手市社会福祉協議会・同藤代支所、市民会館ほか"
+  }
+ },
+ {
+  "key": "toride-shimin-musical-2027",
+  "checked_at": "2027-01-02T19:24:00+09:00",
+  "name": "とりで市民ミュージカル「まぼろしメモリー～ふしぎなお店とひみつの記憶～」",
+  "city_slug": "toride",
+  "category_slug": "music-culture",
+  "summary": "市民が作って演じるミュージカルの5作目です。チケットは1月13日10時から、電話か市民会館の予約サイトで受け付けます。定員は各回先着898人で、開場は開演の30分前です。",
+  "occurrences": [
+   {
+    "starts_on": "2027-03-06",
+    "ends_on": "2027-03-06",
+    "start_time": "16:00"
+   },
+   {
+    "starts_on": "2027-03-07",
+    "ends_on": "2027-03-07",
+    "start_time": "14:00"
+   }
+  ],
+  "venue_name": "取手市民会館",
+  "address": "取手市東一丁目1番5号",
+  "is_free": false,
+  "fee_text": "1,000円",
+  "official_url": "https://www.city.toride.ibaraki.jp/koho/shise/kohokocho/kohoshi/kohotoride/2027backnumber/documents/koho_toride_20270101_all_5.pdf",
+  "evidence": {
+   "name": "とりで市民ミュージカル / まぼろしメモリー～ふしぎなお店とひみつの記憶～",
+   "occurrences": "3月6日（土）16:00開演（15:30開場）・7日（日）14:00開演（13:30開場）",
+   "year": "広報とりで 2027年1月1日号 / 3月6日（土）は2027年の曜日と一致",
+   "venue_name": "市民会館",
+   "address": "取手市東一丁目1番5号（https://www.city.toride.ibaraki.jp/art/shisetsu/001.html）",
+   "fee_text": "1,000円",
+   "summary": "市民で創るミュージカルの第5弾 / 世代を超えて楽しめる、ファンタジーファミリーミュージカル / 各回先着898人 / 電話か市民会館チケットWeb予約：1月13日（水）10:00 ～"
+  }
+ },
+ {
+  "key": "toride-suibokuga-ten-2027",
+  "checked_at": "2027-01-02T19:24:00+09:00",
+  "name": "水墨画展（藤代水墨画会）",
+  "city_slug": "toride",
+  "category_slug": "exhibition-workshop",
+  "summary": "藤代水墨画会の作品展です。会場は、アトレ取手4階の「たいけん美じゅつ場VIVA」の中にあります。",
+  "occurrences": [
+   {
+    "starts_on": "2027-03-12",
+    "ends_on": "2027-03-17",
+    "start_time": "10:00",
+    "end_time": "16:00"
+   }
+  ],
+  "venue_name": "とりでアートギャラリー",
+  "address": "茨城県取手市中央町2-5 アトレ取手4階",
+  "organizer_name": "藤代水墨画会",
+  "official_url": "https://www.city.toride.ibaraki.jp/art/bunkakatsudo/bunkagejutsu/moyoshimono/art-gallery/r8schedule2.html",
+  "evidence": {
+   "name": "水墨画展",
+   "occurrences": "3月12日(金曜日)から3月17日(水曜日) / 時間　午前10時から午後4時",
+   "year": "令和8年度とりでアートギャラリー催し物案内 / 2027年の曜日と一致",
+   "venue_name": "とりでアートギャラリー / 場所　ギャラリー3",
+   "address": "取手市中央町2番5号（アトレ取手（旧ボックスヒル取手）4階　たいけん美じゅつ場VIVA内）（https://www.city.toride.ibaraki.jp/art/shisetsu/bunkashisetsu/torideartgallery.html）",
+   "summary": "水墨画展 / 場所　ギャラリー3",
+   "organizer_name": "主催　藤代水墨画会"
+  }
+ },
+ {
+  "key": "toride-kennan-shoten-2027",
+  "checked_at": "2027-01-02T19:24:00+09:00",
+  "name": "茨城県南書展",
+  "city_slug": "toride",
+  "category_slug": "exhibition-workshop",
+  "summary": "茨城県南書人会が開く書の展覧会です。会場は、アトレ取手4階の「たいけん美じゅつ場VIVA」の中にあります。",
+  "occurrences": [
+   {
+    "starts_on": "2027-03-19",
+    "ends_on": "2027-03-24",
+    "start_time": "10:00",
+    "end_time": "18:00"
+   }
+  ],
+  "venue_name": "とりでアートギャラリー",
+  "address": "茨城県取手市中央町2-5 アトレ取手4階",
+  "organizer_name": "茨城県南書人会",
+  "official_url": "https://www.city.toride.ibaraki.jp/art/bunkakatsudo/bunkagejutsu/moyoshimono/art-gallery/r8schedule2.html",
+  "evidence": {
+   "name": "茨城県南書展【書作品の展示】",
+   "occurrences": "3月19日(金曜日)から3月24日(水曜日) / 時間　午前10時から午後6時",
+   "year": "令和8年度とりでアートギャラリー催し物案内 / 2027年の曜日と一致",
+   "venue_name": "とりでアートギャラリー / 場所　ギャラリー1、ギャラリー2、ギャラリー3",
+   "address": "取手市中央町2番5号（アトレ取手（旧ボックスヒル取手）4階　たいけん美じゅつ場VIVA内）（https://www.city.toride.ibaraki.jp/art/shisetsu/bunkashisetsu/torideartgallery.html）",
+   "summary": "茨城県南書展【書作品の展示】 / 場所　ギャラリー1、ギャラリー2、ギャラリー3",
+   "organizer_name": "主催　茨城県南書人会"
+  }
+ },
+ {
+  "key": "toride-moeginokai-shashinten-2027",
+  "checked_at": "2027-01-02T19:24:00+09:00",
+  "name": "第23回萌黄の会写真展",
+  "city_slug": "toride",
+  "category_slug": "exhibition-workshop",
+  "summary": "萌黄の会の会員による写真展です。会場は、アトレ取手4階の「たいけん美じゅつ場VIVA」の中にあります。",
+  "occurrences": [
+   {
+    "starts_on": "2027-03-26",
+    "ends_on": "2027-03-31",
+    "start_time": "10:00",
+    "end_time": "17:00"
+   }
+  ],
+  "venue_name": "とりでアートギャラリー",
+  "address": "茨城県取手市中央町2-5 アトレ取手4階",
+  "organizer_name": "萌黄の会",
+  "official_url": "https://www.city.toride.ibaraki.jp/art/bunkakatsudo/bunkagejutsu/moyoshimono/art-gallery/r8schedule2.html",
+  "evidence": {
+   "name": "第23回萌黄の会写真展【写真の展示会】",
+   "occurrences": "3月26日(金曜日)から3月31日(水曜日) / 時間　午前10時から午後5時",
+   "year": "令和8年度とりでアートギャラリー催し物案内 / 2027年の曜日と一致",
+   "venue_name": "とりでアートギャラリー / 場所　ギャラリー1",
+   "address": "取手市中央町2番5号（アトレ取手（旧ボックスヒル取手）4階　たいけん美じゅつ場VIVA内）（https://www.city.toride.ibaraki.jp/art/shisetsu/bunkashisetsu/torideartgallery.html）",
+   "summary": "第23回萌黄の会写真展【写真の展示会】 / 場所　ギャラリー1",
+   "organizer_name": "主催　萌黄の会"
+  }
+ },
+ {
+  "key": "toride-kyoboku-sakura-shashinten-2027",
+  "checked_at": "2027-01-02T19:24:00+09:00",
+  "name": "取手市巨木・名木及び桜の名所写真展",
+  "city_slug": "toride",
+  "category_slug": "exhibition-workshop",
+  "summary": "取手市内の大きな木や名木と、桜の名所の写真を並べる展示です。取手駅の東西をつなぐ地下通路で見られます。初日は13時ごろから見られます。",
+  "occurrences": [
+   {
+    "starts_on": "2027-03-31",
+    "ends_on": "2027-04-06"
+   }
+  ],
+  "venue_name": "取手駅市民ギャラリー（取手駅東西連絡地下通路内）",
+  "official_url": "https://www.city.toride.ibaraki.jp/art/bunkakatsudo/bunkagejutsu/moyoshimono/torideki/torideeki_202610-03.html",
+  "evidence": {
+   "name": "取手市巨木・名木及び桜の名所写真展",
+   "occurrences": "3月31日（水曜）から4月6日（火曜）まで",
+   "year": "令和8年10月から令和9年3月まで取手駅市民ギャラリー展示案内",
+   "venue_name": "取手駅市民ギャラリー展示案内 / 取手駅東西連絡地下通路内（https://www.city.toride.ibaraki.jp/art/shisetsu/guide/gallery.html）",
+   "summary": "取手市巨木・名木及び桜の名所写真展 / 展示初日は午後1時から鑑賞できますが、飾り付けの状況により前後する場合もあります。"
+  }
+ },
+ {
+  "key": "toride-koi-no-gajuku-2027",
+  "checked_at": "2027-01-02T19:24:00+09:00",
+  "name": "恋の画塾成果発表展",
+  "city_slug": "toride",
+  "category_slug": "exhibition-workshop",
+  "summary": "恋の画塾で学ぶ人たちの作品展です。会場は、アトレ取手4階の「たいけん美じゅつ場VIVA」の中にあります。最終日は16時に終わります。",
+  "occurrences": [
+   {
+    "starts_on": "2027-04-02",
+    "ends_on": "2027-04-06",
+    "start_time": "10:00",
+    "end_time": "19:00"
+   },
+   {
+    "starts_on": "2027-04-07",
+    "ends_on": "2027-04-07",
+    "start_time": "10:00",
+    "end_time": "16:00"
+   }
+  ],
+  "venue_name": "とりでアートギャラリー",
+  "address": "茨城県取手市中央町2-5 アトレ取手4階",
+  "organizer_name": "恋の画塾",
+  "official_url": "https://www.city.toride.ibaraki.jp/art/bunkakatsudo/bunkagejutsu/moyoshimono/art-gallery/r9schedule.html",
+  "evidence": {
+   "name": "恋の画塾成果発表展",
+   "occurrences": "4月2日（金曜日）から4月7日（水曜日） / 時間　午前10時から午後7時（最終日は午後4時まで）",
+   "year": "令和9年度とりでアートギャラリー催し物案内 / 2027年の曜日と一致",
+   "venue_name": "とりでアートギャラリー / 場所　ギャラリー1、ギャラリー2、ギャラリー3",
+   "address": "取手市中央町2番5号（アトレ取手（旧ボックスヒル取手）4階　たいけん美じゅつ場VIVA内）（https://www.city.toride.ibaraki.jp/art/shisetsu/bunkashisetsu/torideartgallery.html）",
+   "summary": "恋の画塾成果発表展 / 場所　ギャラリー1、ギャラリー2、ギャラリー3",
+   "organizer_name": "主催　恋の画塾"
+  }
+ },
+ {
+  "key": "toride-kanko-photo-contest-2027",
+  "checked_at": "2027-01-02T19:24:00+09:00",
+  "name": "第14回とりで観光フォトコンテスト 作品展",
+  "city_slug": "toride",
+  "category_slug": "exhibition-workshop",
+  "summary": "取手市の名所や四季の風景、イベントを写した応募作品の展示です。取手駅の東西をつなぐ地下通路で見られます。初日は13時ごろから見られます。3月25日から31日までは、取手市役所の藤代庁舎でも展示する予定です。",
+  "occurrences": [
+   {
+    "starts_on": "2027-04-07",
+    "ends_on": "2027-04-13"
+   }
+  ],
+  "venue_name": "取手駅市民ギャラリー（取手駅東西連絡地下通路内）",
+  "organizer_name": "取手市観光協会",
+  "official_url": "https://www.city.toride.ibaraki.jp/art/bunkakatsudo/bunkagejutsu/moyoshimono/torideki/torideeki_202704-09.html",
+  "evidence": {
+   "name": "第14回とりで観光フォトコンテスト",
+   "occurrences": "4月7日（水曜）から4月13日（火曜）まで",
+   "year": "令和9年4月から令和9年9月まで取手駅市民ギャラリー展示案内",
+   "venue_name": "取手駅市民ギャラリー展示案内 / 取手駅東西連絡地下通路内（https://www.city.toride.ibaraki.jp/art/shisetsu/guide/gallery.html）",
+   "organizer_name": "取手市観光協会（https://www.city.toride.ibaraki.jp/sanshin/bunkakatsudo/kanko/oshirase/13fotokonn.html）",
+   "summary": "市内の名所・旧跡や四季の風景、イベント等を題材とし、取手市の観光を表現した写真。 / 令和9年3月25日（木曜日）から31日（水曜日）藤代庁舎にて展示予定です。（https://www.city.toride.ibaraki.jp/sanshin/bunkakatsudo/kanko/oshirase/13fotokonn.html） / 展示初日は午後1時から鑑賞できますが、飾り付けの状況により前後する場合もあります。（https://www.city.toride.ibaraki.jp/art/bunkakatsudo/bunkagejutsu/moyoshimono/torideki/torideeki_202610-03.html）"
+  }
+ },
+ {
+  "key": "toride-fujishiro-shayukai-2027",
+  "checked_at": "2027-01-02T19:24:00+09:00",
+  "name": "藤代写友会写真展",
+  "city_slug": "toride",
+  "category_slug": "exhibition-workshop",
+  "summary": "藤代写友会の会員による写真展です。会場は、アトレ取手4階の「たいけん美じゅつ場VIVA」の中にあります。最終日は16時に終わります。",
+  "occurrences": [
+   {
+    "starts_on": "2027-04-23",
+    "ends_on": "2027-04-27",
+    "start_time": "10:00",
+    "end_time": "17:00"
+   },
+   {
+    "starts_on": "2027-04-28",
+    "ends_on": "2027-04-28",
+    "start_time": "10:00",
+    "end_time": "16:00"
+   }
+  ],
+  "venue_name": "とりでアートギャラリー",
+  "address": "茨城県取手市中央町2-5 アトレ取手4階",
+  "organizer_name": "藤代写友会",
+  "official_url": "https://www.city.toride.ibaraki.jp/art/bunkakatsudo/bunkagejutsu/moyoshimono/art-gallery/r9schedule.html",
+  "evidence": {
+   "name": "藤代写友会写真展",
+   "occurrences": "4月23日（金曜日）から4月28日（水曜日） / 時間　午前10時から午後5時（最終日は午後4時まで）",
+   "year": "令和9年度とりでアートギャラリー催し物案内 / 2027年の曜日と一致",
+   "venue_name": "とりでアートギャラリー / 場所　ギャラリー3",
+   "address": "取手市中央町2番5号（アトレ取手（旧ボックスヒル取手）4階　たいけん美じゅつ場VIVA内）（https://www.city.toride.ibaraki.jp/art/shisetsu/bunkashisetsu/torideartgallery.html）",
+   "summary": "藤代写友会写真展 / 場所　ギャラリー3",
+   "organizer_name": "主催　藤代写友会"
+  }
+ },
+ {
+  "key": "tamiyama-yoshi-haruka-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "嘉春佳 展 家をしまう",
+  "city_slug": "tsukuba",
+  "category_slug": "exhibition-workshop",
+  "summary": "つくばにゆかりのある作家、嘉春佳さんの個展です。亡くなった祖母が遺したものと、家の間取りをもとにした新作を出します。1月17日11時から作家のトークがあります。月曜日（祝日を除く）は休みです。",
+  "occurrences": [
+   {
+    "starts_on": "2027-01-17",
+    "ends_on": "2027-02-23",
+    "start_time": "10:00",
+    "end_time": "18:00"
+   }
+  ],
+  "venue_name": "つくばアートスタジオたみやま 2F ギャラリー",
+  "address": "つくば市水守620",
+  "is_free": true,
+  "fee_text": "無料",
+  "organizer_name": "つくば市",
+  "official_url": "https://tsukuba-tamiyama.jp/events/yoshi-20270117-20270223",
+  "evidence": {
+   "name": "嘉春佳 展 家をしまう",
+   "occurrences": "会期：2027年1月17日（日）〜2027年2月23日（火・祝）10:00〜18:00",
+   "year": "2027年1月17日（日）",
+   "venue_name": "会場：つくばアートスタジオたみやま 2F ギャラリー",
+   "address": "〒300-4245 茨城県つくば市水守620（ページ下部の施設の案内）",
+   "fee_text": "料金：無料",
+   "organizer_name": "主催：つくば市",
+   "summary": "そこで暮らす人々から収集した古着を用いて / 亡くなった祖母が遺したものに着目し / 祖母が住んでいた家の間取りを手がかりに / 休館日：月曜日（祝、休日の場合は翌平日が休館） / 1月17日（日）11:00〜11:30 オープニングアーティスト・トーク"
+  }
+ },
+ {
+  "key": "tamiyama-sing-early-spring-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "Sing! in Early Spring!",
+  "city_slug": "tsukuba",
+  "category_slug": "music-culture",
+  "summary": "オールディーズから最近の曲まで、洋楽を歌うライブです。ジャズ、ポップス、ロックを、ソロやデュオ、グループで聞かせます。",
+  "occurrences": [
+   {
+    "starts_on": "2027-03-03",
+    "ends_on": "2027-03-07"
+   }
+  ],
+  "venue_name": "つくばアートスタジオたみやま パフォーマンススタジオ1",
+  "address": "つくば市水守620",
+  "organizer_name": "Sing! Produced by Maria Jeanne",
+  "official_url": "https://tsukuba-tamiyama.jp/events/sing-in-early-spring",
+  "evidence": {
+   "name": "Sing! in Early Spring!",
+   "occurrences": "日時：2027年3月3日（水）～3月7日（日）",
+   "year": "2027年3月3日（水）",
+   "venue_name": "パフォーマンススタジオ1",
+   "address": "〒300-4245 茨城県つくば市水守620（ページ下部の施設の案内）",
+   "organizer_name": "主催 Sing! Produced by Maria Jeanne / 共催 つくば市",
+   "summary": "懐かしのオールディーズから最新ヒット曲まで、ジャズ、ポップス、ロックなど、多彩な洋楽ナンバーをお届け♪ / ソロやデュオ、グループによる本格的ライブパフォーマンス"
+  }
+ },
+ {
+  "key": "tamiyama-small-world-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "Small World in Tsukuba - つながる世界、ひろがる未来",
+  "city_slug": "tsukuba",
+  "category_slug": "music-culture",
+  "summary": "音楽、ダンス、世界の文化を題材にした国際交流の催しです。見て聞くほか、体験や表現にも加われます。",
+  "occurrences": [
+   {
+    "starts_on": "2027-03-20",
+    "ends_on": "2027-03-22"
+   }
+  ],
+  "venue_name": "つくばアートスタジオたみやま パフォーマンススタジオ1",
+  "address": "つくば市水守620",
+  "organizer_name": "SWiT つくばで国際交流しよう",
+  "official_url": "https://tsukuba-tamiyama.jp/events/small-world-in-tsukuba",
+  "evidence": {
+   "name": "Small World in Tsukuba - つながる世界、ひろがる未来",
+   "occurrences": "2027年3月20日（土）～3月22日（月・祝）",
+   "year": "2027年3月20日（土）",
+   "venue_name": "パフォーマンススタジオ1",
+   "address": "〒300-4245 茨城県つくば市水守620（ページ下部の施設の案内）",
+   "organizer_name": "主催：SWiT つくばで国際交流しよう（共催：つくば市）",
+   "summary": "音楽・ダンス・世界の文化ーみて、きいて、体験する、表現する、交流する、体感する。 / 人と人をつなぐ体験型イベント。"
+  }
+ },
+ {
+  "key": "tamiyama-open-studio-march-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "スタジオ・トライアル オープンスタジオ【後期】",
+  "city_slug": "tsukuba",
+  "category_slug": "exhibition-workshop",
+  "summary": "公募で選ばれた美術の作家3組が、制作の様子を公開します。入倉鍛斗レオナルドさん、袁方洲さん、好光義也さんと金沢慧さんの組です。",
+  "occurrences": [
+   {
+    "starts_on": "2027-03-27",
+    "ends_on": "2027-03-27",
+    "start_time": "13:00",
+    "end_time": "17:00"
+   },
+   {
+    "starts_on": "2027-03-28",
+    "ends_on": "2027-03-28",
+    "start_time": "13:00",
+    "end_time": "17:00"
+   }
+  ],
+  "venue_name": "つくばアートスタジオたみやま 2F 創作室",
+  "address": "つくば市水守620",
+  "is_free": true,
+  "fee_text": "無料",
+  "organizer_name": "つくば市",
+  "official_url": "https://tsukuba-tamiyama.jp/events/studio-trial-open-studio-march",
+  "evidence": {
+   "name": "スタジオ・トライアル オープンスタジオ【後期】",
+   "occurrences": "2027年3月27日（土）ー3月28日（日）13:00〜17:00",
+   "year": "2027年3月27日（土）",
+   "venue_name": "2F 創作室",
+   "address": "〒300-4245 茨城県つくば市水守620（ページ下部の施設の案内）",
+   "fee_text": "無料",
+   "organizer_name": "つくば市",
+   "summary": "決定したアーティストは、たみやまの創作室を拠点に多彩な創作やリサーチを行い、このオープンスタジオで活動を公開します。 / 入倉鍛斗レオナルド（スタジオプログラム） / 袁方洲（招聘交流プログラム） / 好光義也×金沢慧（リサーチプログラム）"
+  }
+ },
+ {
+  "key": "tsukuba-craft-market-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "つくばクラフト市",
+  "city_slug": "tsukuba",
+  "category_slug": "festival",
+  "summary": "手作りの作品を中心に、植物、焼き菓子、飲食の店が集まる市です。2月と4月に2日ずつ開く予定です。小雨なら開き、荒天のときは中止です。",
+  "occurrences": [
+   {
+    "starts_on": "2027-02-06",
+    "ends_on": "2027-02-06",
+    "start_time": "10:00",
+    "end_time": "16:00"
+   },
+   {
+    "starts_on": "2027-02-07",
+    "ends_on": "2027-02-07",
+    "start_time": "10:00",
+    "end_time": "16:00"
+   },
+   {
+    "starts_on": "2027-04-03",
+    "ends_on": "2027-04-03",
+    "start_time": "10:00",
+    "end_time": "16:00"
+   },
+   {
+    "starts_on": "2027-04-04",
+    "ends_on": "2027-04-04",
+    "start_time": "10:00",
+    "end_time": "16:00"
+   }
+  ],
+  "venue_name": "トナリエつくばスクエア前2階ペデストリアンデッキ広場",
+  "address": "茨城県つくば市吾妻1-6-1",
+  "organizer_name": "IKINA MARKET",
+  "official_url": "https://ikinamarket.com/%E3%81%A4%E3%81%8F%E3%81%B0%E3%82%AF%E3%83%A9%E3%83%95%E3%83%88%E5%B8%82/",
+  "evidence": {
+   "name": "つくばクラフト市",
+   "occurrences": "2/6(土) 7(日) / 4/3(土) 4(日) / 10:00 – 16:00 / ※予定。",
+   "year": "【 2027年 開催予定 】 2/6(土) 7(日) つくばクラフト市 / 4/3(土) 4(日) つくばクラフト市（https://ikinamarket.com/）",
+   "venue_name": "トナリエつくばスクエア前2階ペデストリアンデッキ広場",
+   "address": "茨城県つくば市吾妻１−６−１",
+   "organizer_name": "IKINA MARKET（サイトの運営者）",
+   "summary": "クラフト作品をメインに、植物、焼き菓子や飲食まで取り扱うショップ様による / ※小雨決行、荒天中止。"
+  }
+ },
+ {
+  "key": "kanamura-kottoichi-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "金村別雷神社 フリーマーケット＆骨董市",
+  "city_slug": "tsukuba",
+  "category_slug": "festival",
+  "summary": "第2土曜に開く市です。関東近郊の骨董商が約20店出て、フリーマーケットも一緒に開きます。4月は開きません。小雨なら開きます。",
+  "occurrences": [
+   {
+    "starts_on": "2027-02-13",
+    "ends_on": "2027-02-13",
+    "start_time": "07:00",
+    "end_time": "14:00"
+   },
+   {
+    "starts_on": "2027-03-13",
+    "ends_on": "2027-03-13",
+    "start_time": "07:00",
+    "end_time": "14:00"
+   }
+  ],
+  "venue_name": "金村別雷神社",
+  "address": "つくば市上郷8319-1",
+  "is_free": true,
+  "fee_text": "入場無料",
+  "organizer_name": "青天井",
+  "official_url": "https://aotenjo2.web.fc2.com/index2.html",
+  "evidence": {
+   "name": "金村別雷神社のフリーマーケット＆骨董市",
+   "occurrences": "毎月第２土曜日に定期開催　7時～14時 / 2027年2月13日(土) 予定 / 2027年3月13日(土) 予定",
+   "year": "2027年2月13日(土)",
+   "venue_name": "つくば市　金村別雷神社(つくば市上郷8319-1)",
+   "address": "つくば市上郷8319-1",
+   "fee_text": "入場料無料",
+   "organizer_name": "青天井",
+   "summary": "約20店の骨董商 / フリーマーケットも同時開催 / 小雨決行 / 第4回（4月10日）スキップ"
+  }
+ },
+ {
+  "key": "ichinoya-kottoichi-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "一ノ矢八坂神社骨董市",
+  "city_slug": "tsukuba",
+  "category_slug": "festival",
+  "summary": "第4日曜に開く骨董市です。約40店が、古美術、着物、陶磁器、古道具などを売ります。小雨なら開きます。",
+  "occurrences": [
+   {
+    "starts_on": "2027-02-28",
+    "ends_on": "2027-02-28",
+    "start_time": "07:00"
+   },
+   {
+    "starts_on": "2027-03-28",
+    "ends_on": "2027-03-28",
+    "start_time": "07:00"
+   },
+   {
+    "starts_on": "2027-04-25",
+    "ends_on": "2027-04-25",
+    "start_time": "07:00"
+   }
+  ],
+  "venue_name": "一ノ矢八坂神社",
+  "address": "つくば市玉取2617",
+  "is_free": true,
+  "fee_text": "入場無料",
+  "organizer_name": "青天井",
+  "official_url": "https://aotenjo2.web.fc2.com/",
+  "evidence": {
+   "name": "学園都市の一ノ矢八坂神社骨董市",
+   "occurrences": "毎月第4日曜日 / 2027年2月28日（日） 予定 / 2027年3月28日（日） 予定 / 2027年4月25日（日） 予定 / 毎月第4日曜日に定期開催　7:00～14:00",
+   "year": "2027年2月28日（日）",
+   "venue_name": "一ノ矢八坂神社",
+   "address": "つくば市玉取2617",
+   "fee_text": "入場料無料",
+   "organizer_name": "青天井",
+   "summary": "関東近郊各地から約40店の骨董商が集まるアンティーク市 / 古美術、茶道具、刀剣、掛軸、着物、陶磁器、古道具、アンティーク / 小雨決行"
+  }
+ },
+ {
+  "key": "tsukuba-bonsai-spring-2027",
+  "checked_at": "2027-01-02T19:20:00+09:00",
+  "name": "日本盆栽協会つくば支部 春季展示会",
+  "city_slug": "tsukuba",
+  "category_slug": "exhibition-workshop",
+  "summary": "日本盆栽協会つくば支部の会員が育てた盆栽の展示会です。25日は15時に終わります。",
+  "occurrences": [
+   {
+    "starts_on": "2027-04-24",
+    "ends_on": "2027-04-24",
+    "start_time": "09:00",
+    "end_time": "16:00"
+   },
+   {
+    "starts_on": "2027-04-25",
+    "ends_on": "2027-04-25",
+    "start_time": "09:00",
+    "end_time": "15:00"
+   }
+  ],
+  "venue_name": "市民ホールやたべ",
+  "address": "つくば市谷田部4711",
+  "organizer_name": "日本盆栽協会つくば支部",
+  "official_url": "https://n-bonsai-a-tsukuba.opal.ne.jp/",
+  "evidence": {
+   "name": "春季展示会（予定） / 日本盆栽協会 つくば支部",
+   "occurrences": "２０２７年４月２４日、２５日 / ２４日（土）９時～１６時 / ２５日（日）９時～１５時",
+   "year": "２０２７年４月２４日",
+   "venue_name": "市民ホールやたべ（つくば市谷田部４７１１）",
+   "address": "つくば市谷田部４７１１",
+   "organizer_name": "日本盆栽協会　つくば支部（ページの運営元）",
+   "summary": "春季展示会（予定）"
+  }
  }
 ]

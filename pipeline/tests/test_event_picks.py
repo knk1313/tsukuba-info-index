@@ -206,6 +206,12 @@ def open_days(record) -> set[date]:
             date(2027, 3, 7),
             {date(2027, 2, day) for day in (8, 12, 15, 22, 24)} | {date(2027, 3, 1)},
         ),
+        (
+            "tsuchiura-museum-hataori-2027",
+            date(2027, 2, 20),
+            date(2027, 2, 28),
+            {date(2027, 2, 22), date(2027, 2, 24)},
+        ),
     ],
 )
 def test_a_short_exhibition_is_split_so_that_no_session_covers_a_day_the_place_is_closed(key, first, last, closed):
@@ -231,11 +237,48 @@ def test_an_exhibition_that_names_its_closed_days_is_split_only_when_it_lasts_up
         ("tsukuba-bunka-geijutsuten-2027", date(2027, 1, 24), time(13, 0)),
         ("ushiku-yacho-photo-2027", date(2027, 1, 24), time(14, 0)),
         ("tsuchiura-te-wo-tsunagu-2027", date(2027, 1, 27), time(12, 0)),
+        ("toride-koi-no-gajuku-2027", date(2027, 4, 7), time(16, 0)),
+        ("toride-fujishiro-shayukai-2027", date(2027, 4, 28), time(16, 0)),
     ],
 )
 def test_a_last_day_that_closes_early_is_a_session_of_its_own(key, last, closes):
     [occurrence] = [o for o in picked(key).occurrences if o.ends_on == last]
     assert (occurrence.starts_on, occurrence.end_time) == (last, closes)
+
+
+def test_a_market_held_every_month_is_one_entry_so_that_its_page_lives_on_after_each_month():
+    markets = [record for record in published() if record.name == "つくば蚤の市"]
+    assert [record.external_key for record in markets] == ["tonarie-nominoichi-2027-01"]
+    assert sorted({(o.starts_on.month, o.starts_on.day) for o in markets[0].occurrences}) == [
+        (1, 16),
+        (1, 17),
+        (2, 20),
+        (2, 21),
+        (3, 20),
+        (3, 21),
+        (4, 10),
+        (4, 11),
+    ]
+
+
+def test_a_market_whose_page_gives_two_closing_times_has_only_the_opening_time():
+    assert {(o.start_time, o.end_time) for o in picked("ichinoya-kottoichi-2027").occurrences} == {(time(7, 0), None)}
+
+
+@pytest.mark.parametrize(
+    ("key", "opens"),
+    [
+        ("toride-minions-eiga-2027", "1月4日10時から"),
+        ("toride-fukushi-charity-concert-2027", "1月5日から"),
+        ("toride-shimin-musical-2027", "1月13日10時から"),
+    ],
+)
+def test_a_show_whose_tickets_are_not_on_sale_yet_says_when_they_are(key, opens):
+    assert opens in picked(key).summary
+
+
+def test_an_exhibition_known_only_from_the_schedule_of_the_museum_says_that_it_may_change():
+    assert "題や内容が変わることがあります" in picked("tsuchiura-museum-mizube-no-kaze-2027").summary
 
 
 def test_an_event_of_a_shop_over_the_new_year_says_that_the_shop_is_open_and_when_since_people_search_for_that():
