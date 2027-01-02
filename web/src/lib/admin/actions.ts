@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { KINDS } from "@/site/sections";
 import { changesFromForm, type EntityKind } from "./changes";
 import { flash } from "./flash";
-import { trustedOrigin } from "./notice";
+import { sentBack, trustedOrigin, type SentForm } from "./notice";
 import { adminClient } from "./server-client";
 import { LOGIN_PATH, isAdminClaims, requireAdmin } from "./session";
 
@@ -166,15 +166,15 @@ export async function rejectReviewForm(form: FormData): Promise<void> {
   await back(returnPath(form, "/admin"), await rejectReview(INITIAL, form));
 }
 
-export async function updateEntityForm(form: FormData): Promise<void> {
-  await back(returnPath(form, "/admin/entities"), await updateEntity(INITIAL, form));
+export async function updateEntityForm(before: SentForm, form: FormData): Promise<SentForm> {
+  const state = await updateEntity(INITIAL, form);
+  return state.ok ? back(returnPath(form, "/admin/entities"), state) : sentBack(form, state, before.times);
 }
 
 export async function setStatusForm(form: FormData): Promise<void> {
   await back(returnPath(form, "/admin/entities"), await setStatus(INITIAL, form));
 }
 
-export async function createEntityForm(form: FormData): Promise<void> {
-  const state = await createEntity(INITIAL, form);
-  await back(returnPath(form, "/admin/entities/new"), state);
+export async function createEntityForm(before: SentForm, form: FormData): Promise<SentForm> {
+  return sentBack(form, await createEntity(INITIAL, form), before.times);
 }

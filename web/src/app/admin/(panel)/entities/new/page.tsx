@@ -7,7 +7,7 @@ import type { EntityKind } from "@/lib/admin/changes";
 import { listOptions } from "@/lib/admin/queries";
 import { KIND_LABELS } from "@/lib/admin/view";
 import { KIND_ADDED_BY_HAND } from "@/site/sections";
-import { EntityFields } from "../../../EntityForm";
+import { EntityForm } from "../../../EntityForm";
 import { PendingButton } from "../../../PendingButton";
 import { NoticeAlert } from "../../../NoticeAlert";
 
@@ -48,14 +48,12 @@ async function NewEntity({ searchParams }: { searchParams: Promise<Record<string
       <p className="admin__note">
         公式サイトで確かめた事実だけを入れます。登録したデータは、確認待ちの画面で承認すると公開されます。
       </p>
-      <form className="admin__form" action={createEntityForm}>
+      <EntityForm action={createEntityForm} kind={kind} snapshot={{}} origins={{}} options={options}>
         <input type="hidden" name="kind" value={kind} />
-        <input type="hidden" name="return_to" value={`/admin/entities/new?kind=${kind}`} />
-        <EntityFields kind={kind} snapshot={{}} origins={{}} options={options} />
         <div className="admin__buttons">
           <PendingButton>登録する</PendingButton>
         </div>
-      </form>
+      </EntityForm>
     </>
   );
 }

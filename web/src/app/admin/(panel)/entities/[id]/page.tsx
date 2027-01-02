@@ -10,7 +10,7 @@ import { getAdminEntity, listOptions } from "@/lib/admin/queries";
 import { AdminExternalLink } from "../../../AdminExternalLink";
 import { KIND_LABELS, STATUS_LABELS, linkLabel, toRevision, type RevisionRow } from "@/lib/admin/view";
 import { eventPath, placePath } from "@/lib/search/mappers";
-import { EntityFields } from "../../../EntityForm";
+import { EntityForm } from "../../../EntityForm";
 import { PendingButton } from "../../../PendingButton";
 import { NoticeAlert } from "../../../NoticeAlert";
 import { ADMIN_BREAKPOINT } from "../../../breakpoint";
@@ -71,23 +71,23 @@ async function Entity({ params, searchParams }: { params: Promise<{ id: string }
         {(entity.status === "published" || entity.status === "stale") && <Link href={publicPath}>公開ページを見る</Link>}
       </p>
       <NoticeAlert />
-      <form className="admin__form" action={updateEntityForm}>
+      <EntityForm
+        action={updateEntityForm}
+        kind={kind}
+        snapshot={snapshot}
+        origins={(entity.field_origins ?? {}) as Record<string, { by?: string }>}
+        options={options}
+      >
         <input type="hidden" name="entity_id" value={entity.id} />
         <input type="hidden" name="kind" value={kind} />
         <input type="hidden" name="return_to" value={returnTo} />
-        <EntityFields
-          kind={kind}
-          snapshot={snapshot}
-          origins={(entity.field_origins ?? {}) as Record<string, { by?: string }>}
-          options={options}
-        />
         <div className="admin__buttons">
           <PendingButton>保存する</PendingButton>
           <Link className="admin__cancel" href={returnTo}>
             戻る
           </Link>
         </div>
-      </form>
+      </EntityForm>
       <form className="admin__decision" action={setStatusForm}>
         <input type="hidden" name="entity_id" value={entity.id} />
         <input type="hidden" name="return_to" value={self} />

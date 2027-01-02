@@ -1,5 +1,9 @@
-import { FormField, TriStateField, type FormFieldType } from "@/components";
+"use client";
+
+import { useActionState, type ReactNode } from "react";
+import { Alert, FormField, TriStateField, type FormFieldType } from "@/components";
 import { AMENITY_FIELDS, editableFields, formatOccurrences, type EntityKind, type Occurrence } from "@/lib/admin/changes";
+import { NOTHING_SENT, type SentForm } from "@/lib/admin/notice";
 import { provenanceOf } from "@/lib/admin/view";
 
 export interface FormOptions {
@@ -26,20 +30,17 @@ function valueOf(field: string, value: unknown): string | null {
   return String(value);
 }
 
-export function EntityFields({
-  kind,
-  snapshot,
-  origins,
-  options,
-  errors = {},
-}: {
+interface EntityFieldsProps {
   kind: EntityKind;
   snapshot: Readonly<Record<string, unknown>>;
   origins: Readonly<Record<string, { by?: string } | undefined>>;
   options: FormOptions;
-  errors?: Readonly<Record<string, string>>;
-}) {
+  values?: Readonly<Record<string, string>>;
+}
+
+export function EntityFields({ kind, snapshot, origins, options, values = {} }: EntityFieldsProps) {
   const amenities = (snapshot.amenities ?? {}) as Record<string, "yes" | "no" | "unknown">;
+  const typed = (name: string, saved: string | null) => values[name] ?? saved;
   const sourceOf = (name: string) => (origins[name]?.by ? provenanceOf(origins[name]?.by) : null);
   const selectOptions = (name: string, fallback?: readonly { value: string; label: string }[]) => {
     if (name === "city_slug") return [{ value: "", label: "未設定" }, ...options.cities.map((c) => ({ value: c.slug, label: c.name }))];
@@ -71,9 +72,8 @@ export function EntityFields({
               name={f.name}
               label={f.formLabel ?? f.label}
               required={f.name === "name"}
-              defaultValue={valueOf(f.name, snapshot[f.name])}
+              defaultValue={typed(f.name, valueOf(f.name, snapshot[f.name]))}
               options={TYPE[f.type] === "select" ? selectOptions(f.name, f.options) : undefined}
-              error={errors[f.name] ?? null}
               source={sourceOf(f.name)}
               rows={f.type === "occurrences" ? 6 : undefined}
             />
@@ -88,7 +88,7 @@ export function EntityFields({
                 key={a.name}
                 name={`amenity.${a.name}`}
                 label={a.label}
-                value={amenities[a.name] ?? null}
+                value={typed(`amenity.${a.name}`, amenities[a.name] ?? null) as "yes" | "no" | "unknown" | null}
                 source={sourceOf("amenities")}
               />
             ))}
@@ -96,5 +96,32 @@ export function EntityFields({
         </section>
       )}
     </>
+  );
+}
+
+interface EntityFormProps extends Omit<EntityFieldsProps, "values"> {
+  action: (before: SentForm, form: FormData) => Promise<SentForm>;
+  children: ReactNode;
+}
+
+export function EntityForm({ action, children, ...fields }: EntityFormProps) {
+  const [sent, send] = useActionState(action, NOTHING_SENT);
+  return (
+    <form className="admin__form" action={send}>
+      <EntityFields key={sent.times} {...fields} values={sent.values} />
+      {sent.message && (
+        <Alert key={`sent-${sent.times}`} tone="error" title="できませんでした">
+          {sent.message}
+          {sent.errors.length > 0 && (
+            <ul>
+              {sent.errors.map((error) => (
+                <li key={error}>{error}</li>
+              ))}
+            </ul>
+          )}
+        </Alert>
+      )}
+      {children}
+    </form>
   );
 }
